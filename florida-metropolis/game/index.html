@@ -12,16 +12,21 @@ canvas{display:block}
 #msg{position:fixed;top:30%;left:50%;transform:translate(-50%,-50%);font-size:clamp(22px,5vw,44px);color:#ff4fd8;text-shadow:0 0 18px #ff4fd8;opacity:0;transition:opacity .4s;text-align:center;pointer-events:none}
 #live{position:fixed;top:12px;right:14px;background:rgba(15,10,30,.8);border:2px solid #ff3cac;border-radius:8px;padding:8px 12px;font:600 12px system-ui;min-width:170px}
 #live b{color:#ff3cac}
-#start{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#0b0618aa,#0b0618ee),url(img/street.jpg) center/cover,#0b0618;z-index:5;text-align:center;padding:20px}
+#start{position:fixed;inset:0;display:flex;overflow-y:auto;background:linear-gradient(#0b0618aa,#0b0618ee),url(img/street.jpg) center/cover,#0b0618;z-index:5;text-align:center;padding:20px}
+#start>div{margin:auto}
 #start h1{font-size:clamp(36px,8vw,76px);margin:0;color:#3ff;text-shadow:0 0 24px #0ff,0 0 4px #fff;line-height:1}
 #start p{font:500 15px/1.6 system-ui;max-width:520px;margin:16px auto}
 #cast{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:0 0 18px}#cast figure{margin:0;font:700 12px system-ui}#cast img{width:72px;height:72px;border-radius:50%;border:3px solid #ff3cac;object-fit:cover;display:block;margin:0 auto 4px}
 #face{width:52px;height:52px;border-radius:50%;border:3px solid #3ff;object-fit:cover;float:left;margin-right:10px}
 #start button{font:900 20px 'Arial Black',sans-serif;padding:14px 40px;border:0;border-radius:10px;background:#ff3cac;color:#fff;cursor:pointer;box-shadow:0 0 24px #ff3cac}
 #touch{position:fixed;inset:auto 0 60px 0;display:none;justify-content:space-between;padding:0 18px;pointer-events:none}
-#touch div{display:grid;grid-template-columns:repeat(3,58px);gap:6px;pointer-events:auto}
-#touch button{width:58px;height:58px;border-radius:12px;border:2px solid #fff6;background:#0008;color:#fff;font:800 16px system-ui}
+#touch>div{display:grid;grid-template-columns:repeat(2,64px);gap:10px;pointer-events:auto;align-content:end}
+#joy{width:140px;height:140px;border-radius:50%;background:radial-gradient(#ffffff14,#0009);border:3px solid #3ff8;position:relative;pointer-events:auto;touch-action:none;box-shadow:0 0 18px #0ff5}
+#knob{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#3ff 45%,#0aa);box-shadow:0 0 14px #3ff}
+#pad{position:fixed;top:118px;right:14px;font:600 11px system-ui;color:#9ff;display:none}
+#touch button{width:64px;height:64px;border-radius:50%!important;border-radius:12px;border:2px solid #fff6;background:#0008;color:#fff;font:800 16px system-ui}
 @media(pointer:coarse){#touch{display:flex}#hint{display:none}}
+@media(max-height:520px){#start h1{font-size:34px}#start p{font-size:12px;margin:8px auto}#cast img{width:48px;height:48px}#cast{margin-bottom:10px}#start button{padding:10px 30px}#touch{bottom:12px}#joy{width:112px;height:112px}#knob{width:50px;height:50px;margin:-25px}#hud{font-size:12px;line-height:1.3}#face{width:34px;height:34px}#cash{font-size:20px}#gl,#bank{display:none}#live{font-size:10px;min-width:0;padding:5px 8px}}
 </style></head><body>
 <div id="start"><div><h1>SUNSTATE<br>CITY</h1>
 <p>Neon, rain and a broken build. Earn cash, spend it in shops, dance at LUMEN 1010, and keep your savings in APEX BANK. This build is buggy: do weird things and you might break the city.<br><br>
@@ -31,8 +36,8 @@ canvas{display:block}
 <div id="live"><b>◉ SnapVibe LIVE</b> · Macy<br><span id="views">12,000</span> watching<br><span id="breach" style="color:#0f6">CITYNET breach 0%</span></div>
 <div id="msg"></div>
 <div id="prompt"></div><div id="hint">Explore · <b>E</b> at doors, ATMs and the car · this build has bugs, find them</div>
-<div id="touch"><div><span></span><button data-k="KeyW">▲</button><span></span><button data-k="KeyA">◀</button><button data-k="KeyS">▼</button><button data-k="KeyD">▶</button></div>
-<div><button data-k="Tab">⇄</button><button data-k="KeyE">E</button><button data-k="Space">⤒</button></div></div>
+<div id="pad">🎮 Mando conectado</div><div id="touch"><div id="joy"><div id="knob"></div></div>
+<div><button data-k="Tab">⇄</button><button data-k="KeyE">E</button><button data-k="ShiftLeft">⚡</button><button data-k="Space">⤒</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
@@ -235,8 +240,17 @@ function spawnCop(){const c=carMesh(0x111111);box(1.2,.3,.6,M(0xff0000,{emissive
 // input
 const K={};addEventListener('keydown',e=>{if(e.code=='Tab'){e.preventDefault();if(!K.Tab)swap()}if(e.code=='KeyE'&&!K.KeyE)act();if(dance&&arrows[e.code]&&!K[e.code]){if(e.code==dance.k){dance.streak++;money+=50+dance.streak*10;glitch=.5;nextMove()}else{dance.streak=0;msg('MISSED THE BEAT')}}K[e.code]=1});addEventListener('keyup',e=>K[e.code]=0);
 document.querySelectorAll('#touch button').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();if(k=='Tab')swap();else if(k=='KeyE')act();else K[k]=1});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>K[k]=0))});
-let yaw=0,pitch=.35,drag=null;R.domElement.addEventListener('pointerdown',e=>drag=[e.clientX,e.clientY]);addEventListener('pointerup',()=>drag=null);
-addEventListener('pointermove',e=>{if(!drag)return;yaw-=(e.clientX-drag[0])*.005;pitch=Math.max(.05,Math.min(1.2,pitch+(e.clientY-drag[1])*.004));drag=[e.clientX,e.clientY]});
+let JX=0,JY=0,joyId=null;{const jy=$('joy'),kn=$('knob');const mv=e=>{const r=jy.getBoundingClientRect();let dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2;const L=Math.hypot(dx,dy),mx=r.width/2-20;if(L>mx){dx*=mx/L;dy*=mx/L}kn.style.transform=`translate(${dx}px,${dy}px)`;JX=dx/mx;JY=dy/mx};
+ jy.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();joyId=e.pointerId;try{jy.setPointerCapture(e.pointerId)}catch(_){}mv(e)});jy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)mv(e)});
+ const end=e=>{if(e.pointerId!==joyId)return;joyId=null;JX=JY=0;kn.style.transform=''};jy.addEventListener('pointerup',end);jy.addEventListener('pointercancel',end)}
+// physical gamepad: left stick move, right stick camera, A jump, X enter, Y swap, RB/RT sprint, d-pad dance
+const padMap={0:'Space',2:'KeyE',1:'KeyE',3:'Tab',5:'ShiftLeft',7:'ShiftLeft',12:'ArrowUp',13:'ArrowDown',14:'ArrowLeft',15:'ArrowRight'},padPrev={};let padJ=0;
+addEventListener('gamepadconnected',()=>{$('pad').style.display='block'});addEventListener('gamepaddisconnected',()=>{$('pad').style.display='none'});
+function pollPad(dt){const gp=[...(navigator.getGamepads?navigator.getGamepads():[])].find(g=>g);if(!gp){if(padJ){padJ=0;if(joyId===null)JX=JY=0}return}
+ const dz=v=>Math.abs(v)<.15?0:v;if(joyId===null){JX=dz(gp.axes[0]);JY=dz(gp.axes[1]);padJ=1}yaw-=dz(gp.axes[2]||0)*dt*2.5;pitch=Math.max(.05,Math.min(1.2,pitch+dz(gp.axes[3]||0)*dt*1.5));
+ for(const i in padMap){const on=!!(gp.buttons[i]&&gp.buttons[i].pressed);if(on!==!!padPrev[i]){dispatchEvent(new KeyboardEvent(on?'keydown':'keyup',{code:padMap[i]}));padPrev[i]=on}}}
+let yaw=0,pitch=.35,drag=null;R.domElement.addEventListener('pointerdown',e=>drag=[e.clientX,e.clientY,e.pointerId]);addEventListener('pointerup',e=>{if(drag&&e.pointerId===drag[2])drag=null});
+addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag[2])return;yaw-=(e.clientX-drag[0])*.005;pitch=Math.max(.05,Math.min(1.2,pitch+(e.clientY-drag[1])*.004));drag=[e.clientX,e.clientY,e.pointerId]});
 // state
 let inCar=false,vy=0,carSpd=0,money=0,glitch=0,t=0,msgT=0;
 const player=()=>inCar?car.position:heroes[cur].position;
@@ -261,13 +275,13 @@ function animWalk(h,s){const p=h.userData,a=Math.sin(t*12)*s;p.legL.rotation.x=a
 const clock=new THREE.Clock();let running=false;
 $('go').onclick=()=>{$('start').style.display='none';running=true;clock.start();msg('WELCOME TO SUNSTATE CITY')};
 function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);if(!running){R.render(S,cam);return}t+=dt;
- const fw=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0),rt=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0);
+ pollPad(dt);const cl=v=>Math.max(-1,Math.min(1,v));const fw=cl((K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0)-JY),rt=cl((K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0)+JX);
  if(inCar){carSpd+=fw*dt*(fw>0?28:40);carSpd*=.985;carSpd=Math.max(-12,Math.min(55,carSpd));car.rotation.y-=rt*dt*1.8*Math.sign(carSpd)*Math.min(1,Math.abs(carSpd)/6);
   const nx=car.position.x+Math.cos(car.rotation.y)*carSpd*dt,nz=car.position.z-Math.sin(car.rotation.y)*carSpd*dt;const bx=car.position.x,bz=car.position.z;collide(car,nx,nz,2.5);if(car.position.x==bx&&car.position.z==bz&&Math.abs(carSpd)>5){if(Math.abs(carSpd)>35&&bx>34&&bx<46&&bz>56&&bz<82){found('clip');clip.position.set(40,0,68);clip.rotation.y=.15;G.clipOn=1}carSpd*=-.3}
   if(Math.abs(carSpd)>45&&car.position.x>-4&&car.position.x<12&&car.position.z>-62&&car.position.z<-20){found('texture');patch.visible=wf.visible=true}
   heroes[cur].position.copy(car.position);yaw+=((car.rotation.y-Math.PI/2)-yaw)*dt*2.5}
- else{const h=heroes[cur],run=(K.ShiftLeft||K.ShiftRight?2:1)*(boost>0?1.8:1),sp=dance?0:7*run;boost-=dt;
-  if(fw||rt){const a=Math.atan2(-rt,-fw)+yaw;const nx=h.position.x+Math.sin(a)*sp*dt,nz=h.position.z+Math.cos(a)*sp*dt;collide(h,nx,nz,.5);h.rotation.y=a+Math.PI;animWalk(h,.8)}else animWalk(h,0);
+ else{const h=heroes[cur],run=(K.ShiftLeft||K.ShiftRight||Math.hypot(JX,JY)>.95?2:1)*(boost>0?1.8:1),sp=dance?0:7*run;boost-=dt;
+  if(fw||rt){const a=Math.atan2(-rt,-fw)+yaw;const mg=Math.min(1,Math.hypot(fw,rt));const nx=h.position.x+Math.sin(a)*sp*mg*dt,nz=h.position.z+Math.cos(a)*sp*mg*dt;collide(h,nx,nz,.5);h.rotation.y=a+Math.PI;animWalk(h,.8)}else animWalk(h,0);
   if(K.Space&&h.position.y<=0)vy=8;vy-=22*dt;h.position.y=Math.max(0,h.position.y+vy*dt);
   const o=heroes[1-cur];const d=h.position.clone().sub(o.position);if(d.length()>3){o.position.addScaledVector(d.normalize(),Math.min(d.length()-3,sp*dt*1.05));o.rotation.y=Math.atan2(d.x,d.z);animWalk(o,.8)}else animWalk(o,0)}
  // ghost glitch
