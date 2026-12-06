@@ -27,14 +27,26 @@ canvas{display:block}
 #touch button{width:64px;height:64px;border-radius:50%!important;border-radius:12px;border:2px solid #fff6;background:#0008;color:#fff;font:800 16px system-ui}
 @media(pointer:coarse){#hint{display:none}}#touch{z-index:3}
 @media(max-height:520px){#start h1{font-size:34px}#start p{font-size:12px;margin:8px auto}#cast img{width:48px;height:48px}#cast{margin-bottom:10px}#start button{padding:10px 30px}#touch{bottom:12px}#joy{width:112px;height:112px}#knob{width:50px;height:50px;margin:-25px}#hud{font-size:12px;line-height:1.3}#face{width:34px;height:34px}#cash{font-size:20px}#gl,#bank{display:none}#live{font-size:10px;min-width:0;padding:5px 8px}}
+#phone{position:fixed;right:18px;bottom:18px;width:230px;padding:14px 12px 18px;border-radius:34px;background:#111;border:3px solid #444;box-shadow:0 10px 40px #000c,0 0 0 2px #222 inset;z-index:6;display:none;font-family:system-ui}
+#phone .scr{background:linear-gradient(#2a0f4a,#0b0618);border-radius:22px;padding:14px 10px;color:#fff;text-align:center}
+#phone .app{font:800 13px system-ui;color:#ff3cac}#phone .num{font:700 28px ui-monospace,monospace;letter-spacing:4px;min-height:38px;margin:10px 0 4px;color:#7dff8a;overflow:hidden}
+#phone .st{font:600 12px system-ui;min-height:16px;color:#ccc}#phone .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+#phone .keys button{height:44px;border-radius:50%;border:0;background:#ffffff1c;color:#fff;font:700 20px system-ui}#phone .keys button:active{background:#ff3cac}
+#phone .row{display:flex;gap:8px;margin-top:10px}#phone .row button{flex:1;height:40px;border-radius:20px;border:0;font:800 14px system-ui}
+#phoneBtn{position:fixed;right:14px;top:112px;width:48px;height:48px;border-radius:14px;border:2px solid #ff3cac;background:#0b0618cc;color:#fff;font:800 22px system-ui;z-index:4}
+@media(max-height:520px){#phone{transform:scale(.8);transform-origin:bottom right;bottom:6px}#phoneBtn{top:70px;width:40px;height:40px;font-size:18px}}
 </style></head><body>
 <div id="start"><div><h1>SUNSTATE<br>CITY</h1>
 <p>Neon, rain and a broken build. Earn cash, spend it in shops, dance at LUMEN 1010, and keep your savings in APEX BANK. This build is buggy: do weird things and you might break the city.<br><br>
-<b>WASD / arrows</b> move · <b>Shift</b> sprint · <b>Space</b> jump · <b>E</b> get in or out of the car · <b>Tab</b> swap Jordan ↔ Lucy · <b>drag mouse</b> turn camera</p>
+<b>WASD / arrows</b> move · <b>Shift</b> sprint · <b>Space</b> jump · <b>E</b> get in or out of the car · <b>Tab</b> swap Jordan ↔ Lucy · <b>P</b> / 📱 phone · <b>drag mouse</b> turn camera</p>
 <div id="cast"><figure><img src="img/jordan.jpg" alt="">Jordan</figure><figure><img src="img/lucy.jpg" alt="">Lucy</figure><figure><img src="img/macy.jpg" alt="">Macy</figure><figure><img src="img/bobby.jpg" alt="">Bobby King</figure></div><button id="go">PLAY</button><p id="load" style="font-size:12px;opacity:.7">Loading engine…</p></div></div>
 <div id="hud"><img id="face" src="img/jordan.jpg" alt=""><div id="who">JORDAN</div><div id="cash">$0</div><div id="wanted"></div><div id="bank" style="font:600 13px system-ui">Bank: $0</div><div id="gl">Glitches found 0/6</div></div>
 <div id="live"><b>◉ SnapVibe LIVE</b> · Macy<br><span id="views">12,000</span> watching<br><span id="breach" style="color:#0f6">CITYNET breach 0%</span></div>
-<div id="msg"></div>
+<div id="msg"></div><button id="phoneBtn" aria-label="Teléfono">📱</button>
+<div id="phone"><div class="scr"><div class="app">SnapVibe Phone · marca un código</div><div class="num" id="pnum"></div><div class="st" id="pst">Pista: el código de área de Miami, dos veces</div>
+<div class="keys"><button data-d="1">1</button><button data-d="2">2</button><button data-d="3">3</button><button data-d="4">4</button><button data-d="5">5</button><button data-d="6">6</button><button data-d="7">7</button><button data-d="8">8</button><button data-d="9">9</button><button data-d="*">*</button><button data-d="0">0</button><button data-d="#">#</button></div>
+<div class="row"><button id="pdel" style="background:#444;color:#fff">⌫</button><button id="pcall" style="background:#2ecc71;color:#fff">Llamar</button></div>
+<div class="row"><button id="pclose" style="background:#c0392b;color:#fff">Colgar</button></div></div></div>
 <div id="prompt"></div><div id="hint">Explore · <b>E</b> at doors, ATMs and the car · this build has bugs, find them</div>
 <div id="pad">🎮 Mando conectado</div><div id="touch"><div id="joy"><div id="knob"></div></div>
 <div><button data-k="Tab">⇄</button><button data-k="KeyE">E</button><button data-k="ShiftLeft">⚡</button><button data-k="Space">⤒</button></div></div>
@@ -225,6 +237,13 @@ const doors=[{p:new THREE.Vector3(12.8,0,30),name:'APEX BANK',room:'bank'},{p:ne
  {p:new THREE.Vector3(-11,0,-80),name:'THE LOCKER',closed:'OPENS AT MIDNIGHT'},{p:new THREE.Vector3(-15.5,0,-118),name:'SKYLINE ROOFTOP LOUNGE',closed:'GUEST LIST ONLY'}];
 {const bt=new THREE.TextureLoader().load('img/street.jpg');const bb=new THREE.Mesh(new THREE.PlaneGeometry(32,18),new THREE.MeshBasicMaterial({map:bt,fog:false}));bb.position.set(0,26,-150);S.add(bb);box(.8,18,.8,M(0x333333),-10,9,-150.6);box(.8,18,.8,M(0x333333),10,9,-150.6);box(34,1.2,.6,M(0x222222),0,17,-150.4)}
 const bobby=human({top:0x3a6ad0,floral:'#2b56b8',legs:0x23324a,skin:0x5a3622,hair:'short',hairCol:0x111111,beard:true,chain:true,shoes:0xffffff,belly:true,wide:1.35,scale:1.05});bobby.position.set(-15.5,0,7);bobby.rotation.y=Math.PI/2;S.add(bobby);
+let phoneOpen=false,pcode='';const usedCodes={};
+const CODES={'305305':{cash:30000,txt:'+$30,000 depositados en tu bolsillo'}};
+function phone(open){phoneOpen=open;$('phone').style.display=open?'block':'none';pcode='';$('pnum').textContent='';if(open)for(const k in K)K[k]=0}
+function pkey(d){if(pcode.length<10){pcode+=d;$('pnum').textContent=pcode}}
+function pcall(){const c=CODES[pcode];if(c){money+=c.cash;$('pst').textContent=c.txt;msg('📱 +$'+c.cash.toLocaleString());glitch=.6}else{$('pst').textContent=pcode?'Código no válido':'Marca un código'}pcode='';$('pnum').textContent=''}
+document.querySelectorAll('#phone [data-d]').forEach(b=>b.onclick=()=>pkey(b.dataset.d));$('pdel').onclick=()=>{pcode=pcode.slice(0,-1);$('pnum').textContent=pcode};$('pcall').onclick=pcall;$('pclose').onclick=()=>phone(false);
+$('phoneBtn').onclick=()=>phone(!phoneOpen);
 let inRoom=null,backPos=null,saved=0,boost=0,dance=null;const arrows={ArrowUp:'⬆',ArrowDown:'⬇',ArrowLeft:'⬅',ArrowRight:'➡'};
 function nextMove(){const ks=Object.keys(arrows);dance.k=ks[Math.random()*4|0];dance.tm=1.4-Math.min(.7,dance.streak*.05);$('msg').textContent=arrows[dance.k];$('msg').style.opacity=1;msgT=99}
 // glitches
@@ -241,7 +260,7 @@ const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.BufferA
 let wanted=0,cops=[];
 function spawnCop(){const c=carMesh(0x111111);box(1.2,.3,.6,M(0xff0000,{emissive:0xff0000}),0,2.2,0,c);const l=new THREE.PointLight(0xff0000,3,25);l.position.y=3;c.add(l);c.userData.l=l;const p=player();c.position.set(p.x+(Math.random()-.5)*120,0,p.z+(Math.random()<.5?-90:90));S.add(c);cops.push(c)}
 // input
-const K={};addEventListener('keydown',e=>{if(e.code=='Tab'){e.preventDefault();if(!K.Tab)swap()}if(e.code=='KeyE'&&!K.KeyE)act();if(dance&&arrows[e.code]&&!K[e.code]){if(e.code==dance.k){dance.streak++;money+=50+dance.streak*10;glitch=.5;nextMove()}else{dance.streak=0;msg('MISSED THE BEAT')}}K[e.code]=1});addEventListener('keyup',e=>K[e.code]=0);
+const K={};addEventListener('keydown',e=>{if(e.code=='KeyP'&&running){phone(!phoneOpen);return}if(phoneOpen){e.preventDefault();if(/^[0-9]$/.test(e.key))pkey(e.key);else if(e.key=='Backspace'){pcode=pcode.slice(0,-1);$('pnum').textContent=pcode}else if(e.key=='Enter')pcall();else if(e.key=='Escape')phone(false);return}if(e.code=='Tab'){e.preventDefault();if(!K.Tab)swap()}if(e.code=='KeyE'&&!K.KeyE)act();if(dance&&arrows[e.code]&&!K[e.code]){if(e.code==dance.k){dance.streak++;money+=50+dance.streak*10;glitch=.5;nextMove()}else{dance.streak=0;msg('MISSED THE BEAT')}}K[e.code]=1});addEventListener('keyup',e=>K[e.code]=0);
 document.querySelectorAll('#touch button').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();if(k=='Tab')swap();else if(k=='KeyE')act();else K[k]=1});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>K[k]=0))});
 let JX=0,JY=0,joyId=null;{const jy=$('joy'),kn=$('knob');const mv=e=>{const r=jy.getBoundingClientRect();let dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2;const L=Math.hypot(dx,dy),mx=r.width/2-20;if(L>mx){dx*=mx/L;dy*=mx/L}kn.style.transform=`translate(${dx}px,${dy}px)`;JX=dx/mx;JY=dy/mx};
  jy.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();joyId=e.pointerId;try{jy.setPointerCapture(e.pointerId)}catch(_){}mv(e)});jy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)mv(e)});
@@ -279,7 +298,7 @@ function animWalk(h,s){const p=h.userData,a=Math.sin(t*12)*s;p.legL.rotation.x=a
 const clock=new THREE.Clock();let running=false;
 $('go').onclick=()=>{$('start').style.display='none';running=true;clock.start();msg('WELCOME TO SUNSTATE CITY')};
 let fpsT=0,fpsN=0;function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);fpsT+=dt;fpsN++;if(fpsT>2){const fps=fpsN/fpsT;fpsT=fpsN=0;if(fps<40&&PR>.75){PR=Math.max(.75,PR-.25);R.setPixelRatio(PR);R.setSize(innerWidth,innerHeight);if(R.shadowMap.enabled){R.shadowMap.enabled=false;S.traverse(o=>{if(o.material)o.material.needsUpdate=true})}}}if(!running){R.render(S,cam);return}t+=dt;
- pollPad(dt);const cl=v=>Math.max(-1,Math.min(1,v));const fw=cl((K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0)-JY),rt=cl((K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0)+JX);
+ pollPad(dt);if(phoneOpen){JX=JY=0;carSpd*=.95}const cl=v=>Math.max(-1,Math.min(1,v));const fw=cl((K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0)-JY),rt=cl((K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0)+JX);
  if(inCar){carSpd+=fw*dt*(fw>0?28:40);carSpd*=.985;carSpd=Math.max(-12,Math.min(55,carSpd));car.rotation.y-=rt*dt*1.8*Math.sign(carSpd)*Math.min(1,Math.abs(carSpd)/6);
   const nx=car.position.x+Math.cos(car.rotation.y)*carSpd*dt,nz=car.position.z-Math.sin(car.rotation.y)*carSpd*dt;const bx=car.position.x,bz=car.position.z;collide(car,nx,nz,2.5);if(car.position.x==bx&&car.position.z==bz&&Math.abs(carSpd)>5){if(Math.abs(carSpd)>35&&bx>34&&bx<46&&bz>56&&bz<82){found('clip');clip.position.set(40,0,68);clip.rotation.y=.15;G.clipOn=1}carSpd*=-.3}
   if(Math.abs(carSpd)>45&&car.position.x>-4&&car.position.x<12&&car.position.z>-62&&car.position.z<-20){found('texture');patch.visible=wf.visible=true}
