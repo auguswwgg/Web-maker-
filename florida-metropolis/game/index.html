@@ -19,13 +19,13 @@ canvas{display:block}
 #cast{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:0 0 18px}#cast figure{margin:0;font:700 12px system-ui}#cast img{width:72px;height:72px;border-radius:50%;border:3px solid #ff3cac;object-fit:cover;display:block;margin:0 auto 4px}
 #face{width:52px;height:52px;border-radius:50%;border:3px solid #3ff;object-fit:cover;float:left;margin-right:10px}
 #start button{font:900 20px 'Arial Black',sans-serif;padding:14px 40px;border:0;border-radius:10px;background:#ff3cac;color:#fff;cursor:pointer;box-shadow:0 0 24px #ff3cac}
-#touch{position:fixed;inset:auto 0 60px 0;display:none;justify-content:space-between;padding:0 18px;pointer-events:none}
+#touch{position:fixed;inset:auto 0 60px 0;display:flex;justify-content:space-between;padding:0 18px;pointer-events:none}
 #touch>div{display:grid;grid-template-columns:repeat(2,64px);gap:10px;pointer-events:auto;align-content:end}
 #joy{width:140px;height:140px;border-radius:50%;background:radial-gradient(#ffffff14,#0009);border:3px solid #3ff8;position:relative;pointer-events:auto;touch-action:none;box-shadow:0 0 18px #0ff5}
 #knob{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#3ff 45%,#0aa);box-shadow:0 0 14px #3ff}
 #pad{position:fixed;top:118px;right:14px;font:600 11px system-ui;color:#9ff;display:none}
 #touch button{width:64px;height:64px;border-radius:50%!important;border-radius:12px;border:2px solid #fff6;background:#0008;color:#fff;font:800 16px system-ui}
-@media(pointer:coarse){#touch{display:flex}#hint{display:none}}
+@media(pointer:coarse){#hint{display:none}}#touch{z-index:3}
 @media(max-height:520px){#start h1{font-size:34px}#start p{font-size:12px;margin:8px auto}#cast img{width:48px;height:48px}#cast{margin-bottom:10px}#start button{padding:10px 30px}#touch{bottom:12px}#joy{width:112px;height:112px}#knob{width:50px;height:50px;margin:-25px}#hud{font-size:12px;line-height:1.3}#face{width:34px;height:34px}#cash{font-size:20px}#gl,#bank{display:none}#live{font-size:10px;min-width:0;padding:5px 8px}}
 </style></head><body>
 <div id="start"><div><h1>SUNSTATE<br>CITY</h1>
