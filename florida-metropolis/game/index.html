@@ -12,9 +12,11 @@ canvas{display:block}
 #msg{position:fixed;top:30%;left:50%;transform:translate(-50%,-50%);font-size:clamp(22px,5vw,44px);color:#ff4fd8;text-shadow:0 0 18px #ff4fd8;opacity:0;transition:opacity .4s;text-align:center;pointer-events:none}
 #live{position:fixed;top:12px;right:14px;background:rgba(15,10,30,.8);border:2px solid #ff3cac;border-radius:8px;padding:8px 12px;font:600 12px system-ui;min-width:170px}
 #live b{color:#ff3cac}
-#start{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#5a1d6e,#0b0618 70%);z-index:5;text-align:center;padding:20px}
+#start{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#0b0618aa,#0b0618ee),url(img/street.jpg) center/cover,#0b0618;z-index:5;text-align:center;padding:20px}
 #start h1{font-size:clamp(36px,8vw,76px);margin:0;color:#3ff;text-shadow:0 0 24px #0ff,0 0 4px #fff;line-height:1}
 #start p{font:500 15px/1.6 system-ui;max-width:520px;margin:16px auto}
+#cast{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:0 0 18px}#cast figure{margin:0;font:700 12px system-ui}#cast img{width:72px;height:72px;border-radius:50%;border:3px solid #ff3cac;object-fit:cover;display:block;margin:0 auto 4px}
+#face{width:52px;height:52px;border-radius:50%;border:3px solid #3ff;object-fit:cover;float:left;margin-right:10px}
 #start button{font:900 20px 'Arial Black',sans-serif;padding:14px 40px;border:0;border-radius:10px;background:#ff3cac;color:#fff;cursor:pointer;box-shadow:0 0 24px #ff3cac}
 #touch{position:fixed;inset:auto 0 60px 0;display:none;justify-content:space-between;padding:0 18px;pointer-events:none}
 #touch div{display:grid;grid-template-columns:repeat(3,58px);gap:6px;pointer-events:auto}
@@ -24,8 +26,8 @@ canvas{display:block}
 <div id="start"><div><h1>SUNSTATE<br>CITY</h1>
 <p>Neon, rain and a broken build. Earn cash, spend it in shops, dance at LUMEN 1010, and keep your savings in APEX BANK. This build is buggy: do weird things and you might break the city.<br><br>
 <b>WASD / arrows</b> move · <b>Shift</b> sprint · <b>Space</b> jump · <b>E</b> get in or out of the car · <b>Tab</b> swap Jordan ↔ Lucy · <b>drag mouse</b> turn camera</p>
-<button id="go">PLAY</button><p id="load" style="font-size:12px;opacity:.7">Loading engine…</p></div></div>
-<div id="hud"><div id="who">JORDAN</div><div id="cash">$0</div><div id="wanted"></div><div id="bank" style="font:600 13px system-ui">Bank: $0</div><div id="gl">Glitches found 0/6</div></div>
+<div id="cast"><figure><img src="img/jordan.jpg" alt="">Jordan</figure><figure><img src="img/lucy.jpg" alt="">Lucy</figure><figure><img src="img/macy.jpg" alt="">Macy</figure><figure><img src="img/bobby.jpg" alt="">Bobby King</figure></div><button id="go">PLAY</button><p id="load" style="font-size:12px;opacity:.7">Loading engine…</p></div></div>
+<div id="hud"><img id="face" src="img/jordan.jpg" alt=""><div id="who">JORDAN</div><div id="cash">$0</div><div id="wanted"></div><div id="bank" style="font:600 13px system-ui">Bank: $0</div><div id="gl">Glitches found 0/6</div></div>
 <div id="live"><b>◉ SnapVibe LIVE</b> · Macy<br><span id="views">12,000</span> watching<br><span id="breach" style="color:#0f6">CITYNET breach 0%</span></div>
 <div id="msg"></div>
 <div id="prompt"></div><div id="hint">Explore · <b>E</b> at doors, ATMs and the car · this build has bugs, find them</div>
@@ -212,6 +214,7 @@ rClub.spots.push({p:new THREE.Vector3(800,0,0),label:'E: Dance for tips',fn:()=>
 const doors=[{p:new THREE.Vector3(12.8,0,30),name:'APEX BANK',room:'bank'},{p:new THREE.Vector3(-11.5,0,-36),name:'LUMEN 1010 ($100 cover)',room:'club',fee:100},{p:new THREE.Vector3(21,0,-52),name:'SUNSTATE MART',room:'shop'},
  {p:new THREE.Vector3(-13.5,0,10),name:'ROYAL HEARTS',closed:'STUDIO SESSION IN PROGRESS'},{p:new THREE.Vector3(-13.5,0,55),name:'NEON DREAMS CABARET',closed:'21+ · ID CHECK FAILED'},
  {p:new THREE.Vector3(-11,0,-80),name:'THE LOCKER',closed:'OPENS AT MIDNIGHT'},{p:new THREE.Vector3(-15.5,0,-118),name:'SKYLINE ROOFTOP LOUNGE',closed:'GUEST LIST ONLY'}];
+{const bt=new THREE.TextureLoader().load('img/street.jpg');const bb=new THREE.Mesh(new THREE.PlaneGeometry(32,18),new THREE.MeshBasicMaterial({map:bt,fog:false}));bb.position.set(0,26,-150);S.add(bb);box(.8,18,.8,M(0x333333),-10,9,-150.6);box(.8,18,.8,M(0x333333),10,9,-150.6);box(34,1.2,.6,M(0x222222),0,17,-150.4)}
 const bobby=human({top:0x3a6ad0,floral:'#2b56b8',legs:0x23324a,skin:0x5a3622,hair:'short',hairCol:0x111111,beard:true,chain:true,shoes:0xffffff,belly:true,wide:1.35,scale:1.05});bobby.position.set(-15.5,0,7);bobby.rotation.y=Math.PI/2;S.add(bobby);
 let inRoom=null,backPos=null,saved=0,boost=0,dance=null;const arrows={ArrowUp:'⬆',ArrowDown:'⬇',ArrowLeft:'⬅',ArrowRight:'➡'};
 function nextMove(){const ks=Object.keys(arrows);dance.k=ks[Math.random()*4|0];dance.tm=1.4-Math.min(.7,dance.streak*.05);$('msg').textContent=arrows[dance.k];$('msg').style.opacity=1;msgT=99}
@@ -237,7 +240,7 @@ addEventListener('pointermove',e=>{if(!drag)return;yaw-=(e.clientX-drag[0])*.005
 let inCar=false,vy=0,carSpd=0,money=0,glitch=0,t=0,msgT=0;
 const player=()=>inCar?car.position:heroes[cur].position;
 function msg(s){$('msg').textContent=s;$('msg').style.opacity=1;msgT=2.2}
-function swap(){if(inCar||inRoom)return;swapT=swapT.filter(x=>t-x<1.5);swapT.push(t);if(swapT.length>=5)found('swap');const a=heroes[cur],b=heroes[1-cur];const pa=a.position.clone(),ra=a.rotation.y;a.position.copy(b.position);a.rotation.y=b.rotation.y;b.position.copy(pa);b.rotation.y=ra;cur=1-cur;glitch=G.swap?1:.2;$('who').textContent=cur?'LUCY':'JORDAN';msg('CHAR_SWAP ⇄ '+(cur?'LUCY':'JORDAN'))}
+function swap(){if(inCar||inRoom)return;swapT=swapT.filter(x=>t-x<1.5);swapT.push(t);if(swapT.length>=5)found('swap');const a=heroes[cur],b=heroes[1-cur];const pa=a.position.clone(),ra=a.rotation.y;a.position.copy(b.position);a.rotation.y=b.rotation.y;b.position.copy(pa);b.rotation.y=ra;cur=1-cur;glitch=G.swap?1:.2;$('who').textContent=cur?'LUCY':'JORDAN';$('face').src='img/'+(cur?'lucy':'jordan')+'.jpg';msg('CHAR_SWAP ⇄ '+(cur?'LUCY':'JORDAN'))}
 function near(){const p=heroes[cur].position;if(inCar)return{label:'E: Get out',fn:toggleCar};
  if(inRoom){const q=rooms[inRoom];if(p.distanceTo(q.exit)<3)return{label:'E: Leave',fn:leave};for(const sp of q.spots)if(p.distanceTo(sp.p)<3)return sp;return null}
  for(const d of doors)if(p.distanceTo(d.p)<3.5)return{label:'E: Enter '+d.name,fn:()=>enter(d)};
