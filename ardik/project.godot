@@ -1,0 +1,19 @@
+; ARDIK - proyecto de Godot 4
+
+config_version=5
+
+[application]
+
+config/name="ARDIK"
+config/description="Ardillas con parkour contra una ardilla mutante."
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.3", "Forward Plus")
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+
+[physics]
+
+common/physics_ticks_per_second=60
