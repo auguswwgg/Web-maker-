@@ -72,7 +72,7 @@ func _build_test_map() -> void:
 	rng.seed = 7
 	for i in 18:
 		var p := Vector3(rng.randf_range(-30, 30), 0, rng.randf_range(-30, 30))
-		if p.length() < 5:
+		if p.length() < 5 or not _libre(p):
 			continue
 		var h := rng.randf_range(8, 16)
 		_tree(p, h, rng.randf_range(0.6, 1.1))
@@ -87,6 +87,15 @@ func _build_test_map() -> void:
 
 	# torre para planear desde arriba
 	_box(Vector3(0, 7, -20), Vector3(4, 14, 4), Color(0.3, 0.3, 0.33))
+
+
+# no poner árboles encima de las paredes, la escalera o la torre
+func _libre(p: Vector3) -> bool:
+	if p.x > 3 and p.x < 16 and abs(p.z) < 9:
+		return false
+	if p.x > -28 and p.x < -2 and p.z > -12 and p.z < 0:
+		return false
+	return Vector2(p.x, p.z + 20).length() > 6
 
 
 func _box(pos: Vector3, size: Vector3, color: Color) -> void:

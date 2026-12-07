@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>ARDIK prueba</title>
+<meta name="claude:search" content="Prueba jugable de ARDIK en el navegador: una ardilla en primera persona hace parkour en un bosque oscuro con niebla, corre, salta, trepa árboles y paredes, rebota entre paredes y planea. Controles táctiles para celular y teclado y mouse en computadora, con botón para cambiar a tercera persona.">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0c120f;font-family:system-ui,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{display:block}
+#hud{position:fixed;top:12px;left:12px;font-size:14px;text-shadow:0 1px 3px #000;pointer-events:none}
+#bar{width:160px;height:8px;background:#0006;border-radius:4px;margin-bottom:6px}
+#bar i{display:block;height:100%;background:#f2a541;border-radius:4px}
+#mira{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff8;pointer-events:none}
+.btn{position:fixed;width:70px;height:70px;border-radius:50%;background:#ffffff26;border:2px solid #fff5;color:#fff;font:600 13px system-ui;display:none;align-items:center;justify-content:center;text-align:center}
+.btn.on{background:#f2a54188}
+#bSaltar{right:24px;bottom:40px;width:90px;height:90px;font-size:15px}
+#bCorrer{right:130px;bottom:30px}
+#bSoltar{right:30px;bottom:150px}
+#bVista{right:12px;top:12px;width:56px;height:56px;border-radius:12px;font-size:12px}
+#stick{position:fixed;width:120px;height:120px;border-radius:50%;border:2px solid #fff4;display:none;pointer-events:none}
+#stick i{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#fff5}
+#intro{position:fixed;inset:0;background:#0c120fee;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+#intro h1{font-size:54px;margin:0;letter-spacing:4px;color:#f2a541}
+#intro p{max-width:420px;line-height:1.5;color:#cdd}
+#intro button{font-size:20px;padding:14px 40px;border:0;border-radius:10px;background:#f2a541;color:#221;font-weight:700;margin-top:8px;min-height:44px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="hud"><div id="bar"><i></i></div><div id="est">En el suelo</div></div>
+<div id="mira"></div>
+<div id="stick"><i></i></div>
+<div class="btn" id="bSaltar">SALTAR</div>
+<div class="btn" id="bCorrer">CORRER</div>
+<div class="btn" id="bSoltar">SOLTAR</div>
+<div class="btn" id="bVista">1ª / 3ª</div>
+<div id="intro">
+  <h1>ARDIK</h1>
+  <p><b>Prueba de parkour</b> — eres una ardilla.<br><br>
+  <b>Celular:</b> lado izquierdo = moverte, lado derecho = mirar.<br>
+  Salta contra un árbol o pared y sigue empujando para <b>trepar</b>.<br>
+  Pegada a la pared, SALTAR = <b>salto de pared</b>.<br>
+  Mantén SALTAR cayendo = <b>planear</b>.<br><br>
+  <b>Compu:</b> WASD, mouse, Shift correr, Espacio saltar, Ctrl soltar, V vista.</p>
+  <button id="go">JUGAR</button>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+// ---------- ajustes (los mismos del proyecto de Godot) ----------
+const VEL_CAMINAR=6, VEL_CORRER=10, SALTO=7.5, GRAV=22, VEL_TREPAR=5,
+      PARED_EMPUJE=7, PARED_ALTURA=8, PLANEO_CAIDA=2, PLANEO_VEL=11, ENERGIA_MAX=100;
+const SUELO=0, AIRE=1, TREPANDO=2, PLANEANDO=3;
+const NOMBRES=['En el suelo','En el aire','Trepando','Planeando'];
+
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+document.body.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x0c120f);
+scene.fog=new THREE.FogExp2(0x1e2924,0.035);
+const cam=new THREE.PerspectiveCamera(80,1,0.05,200);
+function resize(){renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+resize();addEventListener('resize',resize);
+
+scene.add(new THREE.HemisphereLight(0x9fb3c8,0x2a3320,0.7));
+const sun=new THREE.DirectionalLight(0xccd8ff,0.7);
+sun.position.set(20,30,10);sun.castShadow=true;
+sun.shadow.camera.left=sun.shadow.camera.bottom=-40;sun.shadow.camera.right=sun.shadow.camera.top=40;
+sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+
+// ---------- mapa: todo colisiona como cajas ----------
+const solidos=[];
+const mat=c=>new THREE.MeshLambertMaterial({color:c});
+function caja(x,y,z,sx,sy,sz,c){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat(c));
+  m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;scene.add(m);
+  solidos.push({min:[x-sx/2,y-sy/2,z-sz/2],max:[x+sx/2,y+sy/2,z+sz/2]});
+}
+function arbol(x,z,h,r){
+  const t=new THREE.Mesh(new THREE.CylinderGeometry(r*.8,r,h,10),mat(0x4d3320));
+  t.position.set(x,h/2,z);t.castShadow=true;scene.add(t);
+  solidos.push({min:[x-r*.9,0,z-r*.9],max:[x+r*.9,h,z+r*.9]});
+  for(let j=0;j<3;j++){const a=j*2.1,bx=x+Math.cos(a)*1.8,bz=z+Math.sin(a)*1.8,by=3+j*3;
+    const b=new THREE.Mesh(new THREE.BoxGeometry(3,.3,.5),mat(0x47301c));
+    b.position.set(bx,by,bz);b.rotation.y=-a;b.castShadow=true;scene.add(b);
+    // rama como plataforma (caja aproximada)
+    solidos.push({min:[bx-1,by-.15,bz-1],max:[bx+1,by+.15,bz+1]});}
+  const copa=new THREE.Mesh(new THREE.SphereGeometry(r*4,12,10),mat(0x1a331a));
+  copa.scale.y=.75;copa.position.set(x,h+1,z);scene.add(copa);
+}
+caja(0,-.5,0,80,1,80,0x2e381f);
+// no poner árboles encima de las paredes, la escalera o la torre
+const libre=(x,z)=>!(x>3&&x<16&&Math.abs(z)<9)&&!(x>-28&&x<-2&&z>-12&&z<0)&&Math.hypot(x,z+20)>6;
+let seed=7;const rnd=(a,b)=>{seed=(seed*16807)%2147483647;return a+(seed/2147483647)*(b-a)};
+for(let i=0;i<18;i++){const x=rnd(-30,30),z=rnd(-30,30),h=rnd(8,16),r=rnd(.6,1.1);if(Math.hypot(x,z)>5&&libre(x,z))arbol(x,z,h,r)}
+caja(8,4,0,1,8,10,0x594d40);caja(11,4,0,1,8,10,0x594d40);
+for(let i=0;i<8;i++)caja(-6-i*2.5,1+i*1.2,-6+Math.sin(i)*2,2,.4,2,0x735233);
+caja(0,7,-20,4,14,4,0x4d4d54);
+
+// ---------- ardilla ----------
+const modelo=new THREE.Group();scene.add(modelo);
+function parte(x,y,z,sx,sy,sz,c,padre=modelo){const m=new THREE.Mesh(new THREE.SphereGeometry(.5,14,10),mat(c));
+  m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;padre.add(m);return m}
+const cafe=0x8c4d26,crema=0xe6cca6;
+parte(0,.5,0,.7,.8,.7,cafe);parte(0,.45,-.2,.45,.55,.4,crema);parte(0,1,-.1,.5,.45,.5,cafe);
+parte(-.15,1.28,-.05,.12,.2,.08,cafe);parte(.15,1.28,-.05,.12,.2,.08,cafe);
+parte(-.1,1.05,-.33,.1,.12,.08,0);parte(.1,1.05,-.33,.1,.12,.08,0);parte(0,.92,-.36,.08,.06,.06,0x331a1a);
+const cola=new THREE.Group();cola.position.set(0,.35,.3);modelo.add(cola);
+parte(0,.35,.2,.4,.8,.4,0xa0603a,cola);parte(0,.85,.1,.45,.5,.45,0xab6a42,cola);
+
+const P={pos:new THREE.Vector3(0,2,0),vel:new THREE.Vector3(),estado:AIRE,energia:ENERGIA_MAX,
+  normal:new THREE.Vector3(),bloqueo:0,suelo:false,paredN:null,yaw:0,pitch:-.1,primera:true,rotY:0,rotX:0};
+const R=.35,ALTO=1;
+
+function choca(x,y,z){for(const s of solidos)
+  if(x+R>s.min[0]&&x-R<s.max[0]&&y+ALTO>s.min[1]&&y<s.max[1]&&z+R>s.min[2]&&z-R<s.max[2])return s;return null}
+
+function mover(dt){
+  P.suelo=false;P.paredN=null;
+  for(let eje=0;eje<3;eje++){
+    const d=P.vel.getComponent(eje)*dt;if(!d)continue;
+    P.pos.setComponent(eje,P.pos.getComponent(eje)+d);
+    const s=choca(P.pos.x,P.pos.y,P.pos.z);
+    if(s){
+      if(eje===1){P.pos.y=d<0?s.max[1]:s.min[1]-ALTO;if(d<0)P.suelo=true;P.vel.y=0}
+      else{const k=eje===0?'x':'z',i=eje;
+        P.pos[k]=d>0?s.min[i]-R-1e-3:s.max[i]+R+1e-3;
+        P.paredN=new THREE.Vector3(eje===0?-Math.sign(d):0,0,eje===2?-Math.sign(d):0);
+        P.vel.setComponent(eje,0)}
+    }
+  }
+  if(!P.suelo&&P.vel.y<=0&&choca(P.pos.x,P.pos.y-.05,P.pos.z))P.suelo=true;
+}
+// revisa a la altura del pecho: si ya no hay pared ahí, llegó a la orilla
+function hayPared(){const n=P.normal;return !!choca(P.pos.x-n.x*.15,P.pos.y+.5,P.pos.z-n.z*.15)}
+
+// ---------- entrada ----------
+const K={},tecla=e=>({KeyW:'w',ArrowUp:'w',KeyS:'s',ArrowDown:'s',KeyA:'a',ArrowLeft:'a',KeyD:'d',ArrowRight:'d',
+  Space:'salto',ShiftLeft:'correr',ShiftRight:'correr',ControlLeft:'soltar',ControlRight:'soltar'}[e.code]);
+const I={mx:0,my:0,salto:false,saltoAhora:false,correr:false,soltar:false};
+addEventListener('keydown',e=>{const t=tecla(e);if(t){if(t==='salto'&&!K.salto)I.saltoAhora=true;K[t]=true;e.preventDefault()}
+  if(e.code==='KeyV'&&!e.repeat)cambiarVista()});
+addEventListener('keyup',e=>{const t=tecla(e);if(t)K[t]=false});
+const canvas=renderer.domElement;
+canvas.addEventListener('click',()=>{if(!tactil&&document.pointerLockElement!==canvas)canvas.requestPointerLock?.()});
+addEventListener('mousemove',e=>{if(document.pointerLockElement===canvas){P.yaw-=e.movementX*.003;P.pitch=Math.max(-1.3,Math.min(1.2,P.pitch-e.movementY*.003))}});
+
+const tactil='ontouchstart' in window;
+const stick=document.getElementById('stick'),knob=stick.firstElementChild;
+let tMover=null,tMirar=null;const T={x:0,y:0,salto:false,correr:false,soltar:false};
+function boton(id,key,toggle){const b=document.getElementById(id);
+  b.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();
+    if(toggle){T[key]=!T[key];b.classList.toggle('on',T[key])}else{if(key==='salto'&&!T.salto)I.saltoAhora=true;T[key]=true;b.classList.add('on')}},{passive:false});
+  if(!toggle)b.addEventListener('touchend',e=>{e.preventDefault();T[key]=false;b.classList.remove('on')});
+  return b}
+if(tactil){
+  boton('bSaltar','salto');boton('bCorrer','correr',true);boton('bSoltar','soltar');
+  document.querySelectorAll('.btn').forEach(b=>b.style.display='flex');
+}
+document.getElementById('bVista').addEventListener('click',cambiarVista);
+document.getElementById('bVista').addEventListener('touchstart',e=>{e.preventDefault();cambiarVista()},{passive:false});
+canvas.addEventListener('touchstart',e=>{for(const t of e.changedTouches){
+  if(t.clientX<innerWidth/2&&!tMover){tMover={id:t.identifier,ox:t.clientX,oy:t.clientY};
+    stick.style.display='block';stick.style.left=t.clientX-60+'px';stick.style.top=t.clientY-60+'px'}
+  else if(!tMirar)tMirar={id:t.identifier,x:t.clientX,y:t.clientY}}},{passive:false});
+canvas.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches){
+  if(tMover&&t.identifier===tMover.id){let dx=t.clientX-tMover.ox,dy=t.clientY-tMover.oy;const l=Math.hypot(dx,dy),m=Math.min(l,50);
+    if(l>0){dx=dx/l*m;dy=dy/l*m}T.x=dx/50;T.y=dy/50;knob.style.transform=`translate(${dx}px,${dy}px)`}
+  if(tMirar&&t.identifier===tMirar.id){P.yaw-=(t.clientX-tMirar.x)*.006;P.pitch=Math.max(-1.3,Math.min(1.2,P.pitch-(t.clientY-tMirar.y)*.006));tMirar.x=t.clientX;tMirar.y=t.clientY}}},{passive:false});
+canvas.addEventListener('touchend',e=>{for(const t of e.changedTouches){
+  if(tMover&&t.identifier===tMover.id){tMover=null;T.x=T.y=0;stick.style.display='none';knob.style.transform=''}
+  if(tMirar&&t.identifier===tMirar.id)tMirar=null}});
+
+function cambiarVista(){P.primera=!P.primera;modelo.visible=!P.primera}
+modelo.visible=false;
+
+// ---------- lógica (igual que squirrel.gd) ----------
+const est=document.getElementById('est'),bar=document.querySelector('#bar i');
+function paso(dt){
+  P.bloqueo=Math.max(0,P.bloqueo-dt);
+  let ex=(K.d?1:0)-(K.a?1:0)+T.x,ez=(K.s?1:0)-(K.w?1:0)+T.y;
+  const el=Math.hypot(ex,ez);if(el>1){ex/=el;ez/=el}
+  const s=Math.sin(P.yaw),c=Math.cos(P.yaw);
+  const dir=new THREE.Vector3(ex*c+ez*s,0,-ex*s+ez*c);if(dir.length()>1)dir.normalize();
+  const salto=K.salto||T.salto,saltoAhora=I.saltoAhora;I.saltoAhora=false;
+  const correr=K.correr||T.correr,soltar=K.soltar||T.soltar;
+
+  if(P.estado===SUELO||P.estado===AIRE){
+    const v=correr?VEL_CORRER:VEL_CAMINAR,ctl=(P.suelo?1:.35)*12*dt;
+    P.vel.x+=(dir.x*v-P.vel.x)*Math.min(1,ctl);P.vel.z+=(dir.z*v-P.vel.z)*Math.min(1,ctl);
+    P.vel.y-=GRAV*dt;
+    if(saltoAhora&&P.suelo)P.vel.y=SALTO;
+  }else if(P.estado===TREPANDO){
+    P.energia-=18*dt;
+    const lado=new THREE.Vector3().crossVectors(P.normal,new THREE.Vector3(0,1,0)).normalize();
+    P.vel.set(0,-ez*VEL_TREPAR,0).addScaledVector(lado,-ex*VEL_TREPAR).addScaledVector(P.normal,-1);
+    if(saltoAhora){P.vel.copy(P.normal).multiplyScalar(PARED_EMPUJE);P.vel.y=PARED_ALTURA;P.bloqueo=.25;P.estado=AIRE}
+    else if(soltar||P.energia<=0){P.vel.copy(P.normal).multiplyScalar(2);P.bloqueo=.4;P.estado=AIRE}
+  }else if(P.estado===PLANEANDO){
+    P.energia-=8*dt;
+    const ad=new THREE.Vector3(-Math.sin(P.rotY),0,-Math.cos(P.rotY));
+    if(dir.lengthSq()>0)ad.lerp(dir.clone().normalize(),Math.min(1,2*dt)).normalize();
+    P.vel.x+=(ad.x*PLANEO_VEL-P.vel.x)*Math.min(1,3*dt);P.vel.z+=(ad.z*PLANEO_VEL-P.vel.z)*Math.min(1,3*dt);
+    P.vel.y=Math.max(P.vel.y-GRAV*dt,-PLANEO_CAIDA);
+  }
+  mover(dt);
+
+  // estados
+  if(P.suelo&&P.estado!==TREPANDO)P.estado=SUELO;
+  else if(P.suelo&&P.estado===TREPANDO&&ez>=0)P.estado=SUELO;
+  else if(P.estado!==TREPANDO&&P.bloqueo<=0&&P.paredN&&P.energia>10&&!P.suelo&&dir.dot(P.paredN)<-.5){
+    P.normal.copy(P.paredN);P.estado=TREPANDO}
+  else if(P.estado===TREPANDO){
+    if(!hayPared()){P.vel.set(0,5,0).addScaledVector(P.normal,-3);P.estado=AIRE}}
+  else if(!P.suelo){P.estado=(salto&&P.vel.y<0&&P.energia>0)?PLANEANDO:AIRE}
+
+  if(P.estado===SUELO)P.energia=Math.min(ENERGIA_MAX,P.energia+40*dt);
+  P.energia=Math.max(0,P.energia);
+  if(P.pos.y<-20){P.pos.set(0,2,0);P.vel.set(0,0,0)}
+
+  // animación
+  let mirar=P.primera?new THREE.Vector3(-s,0,-c):dir;
+  if(P.estado===TREPANDO)mirar=P.normal.clone().negate();
+  if(mirar.lengthSq()>.01){let obj=Math.atan2(-mirar.x,-mirar.z),d=obj-P.rotY;d=Math.atan2(Math.sin(d),Math.cos(d));P.rotY+=d*Math.min(1,12*dt)}
+  const objX=P.estado===TREPANDO?-1.3:P.estado===PLANEANDO?.6:0;P.rotX+=(objX-P.rotX)*Math.min(1,10*dt);
+  modelo.position.copy(P.pos);modelo.rotation.set(0,0,0);modelo.rotateY(P.rotY);modelo.rotateX(P.rotX);
+  const sc=P.estado===PLANEANDO?[1.6,.7,1]:[1,1,1];modelo.scale.x+=(sc[0]-modelo.scale.x)*.15;modelo.scale.y+=(sc[1]-modelo.scale.y)*.15;
+  cola.rotation.x=.6+Math.sin(performance.now()/125)*.15*(P.vel.length()/VEL_CORRER+.3);
+
+  // cámara
+  const ojo=P.pos.clone();ojo.y+=P.primera?1.05:1;
+  const fw=new THREE.Vector3(-Math.sin(P.yaw)*Math.cos(P.pitch),Math.sin(P.pitch),-Math.cos(P.yaw)*Math.cos(P.pitch));
+  if(P.primera)cam.position.copy(ojo);
+  else{let dist=4.5;for(let d=.3;d<=4.5;d+=.15){const q=ojo.clone().addScaledVector(fw,-d);
+      if(choca(q.x,q.y-.5,q.z)){dist=Math.max(.3,d-.3);break}}cam.position.copy(ojo).addScaledVector(fw,-dist)}
+  cam.lookAt(cam.position.clone().add(fw));
+
+  est.textContent=NOMBRES[P.estado]+(P.primera?' · 1ª persona':' · 3ª persona');
+  bar.style.width=P.energia+'%';
+}
+
+let ultimo=performance.now(),jugando=false;
+function loop(t){const dt=Math.min(.05,(t-ultimo)/1000);ultimo=t;if(jugando)paso(dt);renderer.render(scene,cam);requestAnimationFrame(loop)}
+paso(0);requestAnimationFrame(loop);
+document.getElementById('go').addEventListener('click',()=>{document.getElementById('intro').style.display='none';jugando=true;
+  if(!tactil)canvas.requestPointerLock?.()});
+}
+</script>
+</body>
+</html>
