@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Cuarto Rojo</title>
+<meta name="claude:search" content="Juego de terror en el navegador: guías a un monito azul por un laberinto oscuro con luz roja, juntas plátanos dorados y escapas por la salida mientras sombras rojas te persiguen. Vista desde arriba, linterna parpadeante, niveles cada vez más grandes. Estilo laberinto de sigilo y huida.">
+<style>@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:system-ui,sans-serif;color:#fff;touch-action:none}
+  canvas{display:block;margin:0 auto}
+  #hud{position:fixed;top:10px;left:0;right:0;text-align:center;font-size:18px;text-shadow:0 0 6px #f00;pointer-events:none}
+  #msg{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.85);text-align:center;padding:20px}
+  #msg h1{font-size:56px;margin:0 0 10px;color:#e22;letter-spacing:6px;text-shadow:0 0 20px #f00}
+  #msg p{max-width:420px;line-height:1.5;color:#ccc}
+  button{font-size:20px;padding:12px 30px;border:0;border-radius:8px;background:#e22;color:#fff;cursor:pointer;margin-top:10px}
+  #stick{position:fixed;bottom:30px;left:30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.08);display:none}
+  #knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.3)}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud"></div>
+<div id="stick"><div id="knob"></div></div>
+<div id="msg">
+  <h1>CUARTO ROJO</h1>
+  <p>Eres <b>Bluo</b>, un monito azul atrapado en una bodega oscura.<br>
+  Junta todos los <b style="color:#ffd23f">plátanos dorados</b> y corre a la <b style="color:#4f4">salida</b>.<br>
+  Las sombras rojas te oyen… mantente en la luz.<br><br>
+  Muévete con <b>WASD / flechas</b> (o arrastra en el celular).<br><b>Shift</b> = correr (gasta energía).</p>
+  <button id="go">JUGAR</button>
+</div>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const hud=document.getElementById('hud'),msg=document.getElementById('msg');
+const T=48; // tamaño de celda
+let W,H;function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight}resize();addEventListener('resize',resize);
+
+// ---------- generador de laberinto ----------
+function makeMaze(cols,rows){
+  const g=Array.from({length:rows*2+1},()=>Array(cols*2+1).fill(1));
+  const st=[[0,0]],seen=new Set(['0,0']);g[1][1]=0;
+  while(st.length){
+    const [x,y]=st[st.length-1];
+    const n=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>[x+dx,y+dy,dx,dy])
+      .filter(([a,b])=>a>=0&&b>=0&&a<cols&&b<rows&&!seen.has(a+','+b));
+    if(!n.length){st.pop();continue}
+    const [a,b,dx,dy]=n[Math.random()*n.length|0];
+    g[y*2+1+dy][x*2+1+dx]=0;g[b*2+1][a*2+1]=0;seen.add(a+','+b);st.push([a,b]);
+  }
+  // abre huecos extra para que haya rutas de escape
+  for(let i=0;i<cols*rows/4;i++){
+    const x=1+(Math.random()*(cols*2-1)|0),y=1+(Math.random()*(rows*2-1)|0);g[y][x]=0;
+  }
+  return g;
+}
+
+let map,player,enemies,bananas,exit,level=1,state='menu',stamina=1,shake=0,t=0;
+const keys={};
+addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+
+function wall(x,y){const cx=Math.floor(x/T),cy=Math.floor(y/T);return !map[cy]||map[cy][cx]!==0}
+function freeCells(){const f=[];map.forEach((r,y)=>r.forEach((v,x)=>{if(!v)f.push([x,y])}));return f}
+function center(c){return{x:c[0]*T+T/2,y:c[1]*T+T/2}}
+
+function start(){
+  const s=5+level*2;map=makeMaze(s,s);
+  const free=freeCells();
+  player={x:T*1.5,y:T*1.5,r:14,face:0};
+  const far=free.filter(c=>Math.hypot(c[0]-1,c[1]-1)>8);
+  const pick=arr=>arr.splice(Math.random()*arr.length|0,1)[0];
+  exit=center(pick(far));
+  bananas=[];for(let i=0;i<3+level;i++)bananas.push(center(pick(far)));
+  enemies=[];for(let i=0;i<1+level;i++){const p=center(pick(far));enemies.push({...p,r:16,speed:1.3+level*0.25,path:[],timer:0,seen:false})}
+  stamina=1;state='play';msg.style.display='none';
+}
+
+// ---------- búsqueda de camino (BFS) para los monstruos ----------
+function bfs(sx,sy,tx,ty){
+  const k=(x,y)=>y*1000+x,prev=new Map([[k(sx,sy),null]]),q=[[sx,sy]];
+  while(q.length){const [x,y]=q.shift();if(x===tx&&y===ty)break;
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;
+      if(map[ny]&&map[ny][nx]===0&&!prev.has(k(nx,ny))){prev.set(k(nx,ny),[x,y]);q.push([nx,ny])}}}
+  const path=[];let c=[tx,ty];if(!prev.has(k(tx,ty)))return path;
+  while(c){path.unshift(c);c=prev.get(k(c[0],c[1]))}return path;
+}
+function lineOfSight(a,b){const d=Math.hypot(b.x-a.x,b.y-a.y),n=d/8;
+  for(let i=1;i<n;i++)if(wall(a.x+(b.x-a.x)*i/n,a.y+(b.y-a.y)*i/n))return false;return true}
+
+function move(o,dx,dy){
+  if(!wall(o.x+dx+Math.sign(dx)*o.r,o.y-o.r+2)&&!wall(o.x+dx+Math.sign(dx)*o.r,o.y+o.r-2))o.x+=dx;
+  if(!wall(o.x-o.r+2,o.y+dy+Math.sign(dy)*o.r)&&!wall(o.x+o.r-2,o.y+dy+Math.sign(dy)*o.r))o.y+=dy;
+}
+
+// ---------- controles táctiles ----------
+const stick=document.getElementById('stick'),knob=document.getElementById('knob');let touch=null;
+if('ontouchstart'in window)stick.style.display='block';
+cv.addEventListener('touchstart',e=>{const p=e.touches[0];touch={ox:p.clientX,oy:p.clientY,dx:0,dy:0}});
+cv.addEventListener('touchmove',e=>{if(!touch)return;const p=e.touches[0];touch.dx=p.clientX-touch.ox;touch.dy=p.clientY-touch.oy;
+  const m=Math.min(1,Math.hypot(touch.dx,touch.dy)/50);knob.style.left=35+touch.dx/Math.max(1,Math.hypot(touch.dx,touch.dy))*35*m+'px';knob.style.top=35+touch.dy/Math.max(1,Math.hypot(touch.dx,touch.dy))*35*m+'px'});
+cv.addEventListener('touchend',()=>{touch=null;knob.style.left=knob.style.top='35px'});
+
+// ---------- sonido sencillo ----------
+let ac;function beep(f,d,type='sine',v=.15){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);
+  o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+
+function update(){
+  t++;
+  let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
+  if(touch&&Math.hypot(touch.dx,touch.dy)>10){const l=Math.hypot(touch.dx,touch.dy);dx=touch.dx/l;dy=touch.dy/l}
+  const run=keys.shift&&stamina>0.05&&(dx||dy);
+  stamina=Math.max(0,Math.min(1,stamina+(run?-0.012:0.004)));
+  const sp=run?3.6:2.3,l=Math.hypot(dx,dy)||1;
+  if(dx||dy){player.face=Math.atan2(dy,dx);move(player,dx/l*sp,dy/l*sp)}
+
+  bananas=bananas.filter(b=>{if(Math.hypot(b.x-player.x,b.y-player.y)<24){beep(880,.15);beep(1320,.2);return false}return true});
+  if(!bananas.length&&Math.hypot(exit.x-player.x,exit.y-player.y)<26){level++;beep(523,.2);beep(784,.4);end(true);return}
+
+  let danger=Infinity;
+  for(const e of enemies){
+    const d=Math.hypot(player.x-e.x,player.y-e.y);danger=Math.min(danger,d);
+    e.seen=(d<T*6&&lineOfSight(e,player))||(run&&d<T*4);
+    if(--e.timer<=0){e.timer=20;
+      const tgt=e.seen?[player.x/T|0,player.y/T|0]:(e.path.length?e.path[e.path.length-1]:freeCells()[Math.random()*freeCells().length|0]);
+      e.path=bfs(e.x/T|0,e.y/T|0,tgt[0],tgt[1]);}
+    const nx=e.path[1]||e.path[0];
+    if(nx){const tx=nx[0]*T+T/2,ty=nx[1]*T+T/2,ex=tx-e.x,ey=ty-e.y,el=Math.hypot(ex,ey);
+      const s=e.seen?e.speed*1.3:e.speed*.7;
+      if(el<s){e.x=tx;e.y=ty;e.path.shift()}else{e.x+=ex/el*s;e.y+=ey/el*s}}
+    if(d<e.r+player.r-4){beep(90,.8,'sawtooth',.4);shake=30;end(false);return}
+  }
+  if(danger<T*3&&t%30===0)beep(60+Math.random()*20,.3,'square',.08);
+  hud.innerHTML=`Nivel ${level} &nbsp; 🍌 ${bananas.length} restantes ${bananas.length?'':'— ¡CORRE A LA SALIDA!'}<br>
+    <span style="display:inline-block;width:120px;height:6px;background:#333"><span style="display:block;height:6px;width:${stamina*120}px;background:#4af"></span></span>`;
+}
+
+function end(win){
+  state='over';msg.style.display='flex';
+  msg.innerHTML=win?`<h1 style="color:#4f4">¡ESCAPASTE!</h1><p>Pero la bodega se hace más grande… y ellos son más.</p><button id="go">NIVEL ${level}</button>`
+    :`<h1>TE ATRAPARON</h1><p>Llegaste al nivel ${level}.</p><button id="go">OTRA VEZ</button>`;
+  if(!win)level=1;document.getElementById('go').onclick=start;
+}
+
+// ---------- dibujo ----------
+function drawMonkey(x,y,a){
+  ctx.save();ctx.translate(x,y);
+  const bob=Math.sin(t*.3)*1.5;
+  ctx.fillStyle='#2b5cff';ctx.beginPath();ctx.arc(0,bob,15,0,7);ctx.fill();               // cuerpo
+  ctx.fillStyle='#bbb';ctx.beginPath();ctx.arc(0,bob+5,7,0,7);ctx.fill();                  // panza
+  ctx.fillStyle='#2b5cff';ctx.beginPath();ctx.arc(-14,bob-8,5,0,7);ctx.arc(14,bob-8,5,0,7);ctx.fill(); // orejas
+  const lx=Math.cos(a)*2,ly=Math.sin(a)*2;
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-5,bob-5,5,0,7);ctx.arc(5,bob-5,5,0,7);ctx.fill();
+  ctx.fillStyle='#000';ctx.beginPath();ctx.arc(-5+lx,bob-5+ly,2.3,0,7);ctx.arc(5+lx,bob-5+ly,2.3,0,7);ctx.fill();
+  ctx.restore();
+}
+function drawShadow(e){
+  ctx.save();ctx.translate(e.x,e.y);
+  const w=Math.sin(t*.2+e.x)*3;
+  ctx.fillStyle='#0a0000';ctx.beginPath();
+  ctx.moveTo(-16,14);for(let i=0;i<=8;i++)ctx.lineTo(-16+i*4,14+(i%2?6:0)+w*(i%3?1:-1)*.3);
+  ctx.lineTo(16,-4);ctx.quadraticCurveTo(0,-26,-16,-4);ctx.fill();
+  ctx.fillStyle=e.seen?'#ff2020':'#801010';ctx.shadowColor='#f00';ctx.shadowBlur=e.seen?20:8;
+  ctx.beginPath();ctx.arc(-6,-6,3,0,7);ctx.arc(6,-6,3,0,7);ctx.fill();
+  if(e.seen){ctx.fillRect(-7,3,14,2)}
+  ctx.restore();
+}
+
+function draw(){
+  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+  if(!map)return;
+  const sx=(Math.random()-.5)*shake,sy=(Math.random()-.5)*shake;shake*=.9;
+  ctx.translate(W/2-player.x+sx,H/2-player.y+sy);
+  // piso y paredes
+  for(let y=0;y<map.length;y++)for(let x=0;x<map[0].length;x++){
+    if(map[y][x]){ctx.fillStyle='#2a0505';ctx.fillRect(x*T,y*T,T,T);ctx.fillStyle='#3d0a0a';ctx.fillRect(x*T,y*T,T,6)}
+    else{ctx.fillStyle=(x+y)%2?'#140606':'#180808';ctx.fillRect(x*T,y*T,T,T)}
+  }
+  // salida
+  const open=!bananas.length;
+  ctx.fillStyle=open?'#3f3':'#333';ctx.shadowColor='#3f3';ctx.shadowBlur=open?30:0;
+  ctx.fillRect(exit.x-14,exit.y-18,28,36);ctx.shadowBlur=0;
+  ctx.fillStyle='#000';ctx.font='bold 10px sans-serif';ctx.textAlign='center';ctx.fillText('SALIDA',exit.x,exit.y+3);
+  // plátanos
+  for(const b of bananas){ctx.save();ctx.translate(b.x,b.y+Math.sin(t*.1+b.x)*3);ctx.rotate(.5);
+    ctx.strokeStyle='#ffd23f';ctx.lineWidth=6;ctx.shadowColor='#ffd23f';ctx.shadowBlur=15;
+    ctx.beginPath();ctx.arc(0,-6,10,.3,2.6);ctx.stroke();ctx.restore()}
+  enemies.forEach(drawShadow);
+  drawMonkey(player.x,player.y,player.face);
+  // oscuridad con linterna
+  ctx.setTransform(1,0,0,1,0,0);
+  const flick=150+Math.sin(t*.13)*6+(Math.random()<.02?-40:0);
+  const g=ctx.createRadialGradient(W/2,H/2,20,W/2,H/2,flick);
+  g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.7,'rgba(10,0,0,.6)');g.addColorStop(1,'rgba(0,0,0,.97)');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='rgba(120,0,0,.12)';ctx.fillRect(0,0,W,H); // tinte rojo
+}
+
+function loop(){if(state==='play')update();draw();requestAnimationFrame(loop)}
+document.getElementById('go').onclick=start;loop();
+</script>
+</body>
+</html>
