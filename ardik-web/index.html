@@ -26,6 +26,9 @@ canvas{display:block}
 #bSoltar{right:28px;bottom:140px}
 #bAgarrar{right:28px;bottom:140px;width:84px;height:84px;background:#ff3b3044;border-color:#ff6b60}
 #bTransf{right:124px;bottom:112px;font-size:11px}
+#bJalar{right:124px;bottom:112px;background:#ff3b3033}#bApretar{right:124px;bottom:26px;background:#ff3b3033}#bMorder{right:28px;bottom:236px;background:#ff3b3033}
+#ayudaAgarre{position:fixed;left:0;right:0;bottom:14px;text-align:center;font:600 13px system-ui;color:#fcc;text-shadow:0 1px 3px #000;pointer-events:none}
+#forc{display:inline-block;width:120px;height:6px;background:#0007;border-radius:3px;vertical-align:middle;margin-left:6px}#forc i{display:block;height:100%;background:#ff6b60;border-radius:3px}
 #bVista,#bMenu{right:12px;top:12px;width:56px;height:56px;border-radius:12px;font-size:12px}
 #bMenu{right:76px}
 #stick{position:fixed;width:120px;height:120px;border-radius:50%;border:2px solid #fff4;display:none;pointer-events:none}
@@ -50,6 +53,10 @@ canvas{display:block}
 <div class="btn" id="bCorrer">CORRER</div>
 <div class="btn" id="bSoltar">SOLTAR</div>
 <div class="btn" id="bAgarrar">AGARRAR</div>
+<div class="btn" id="bJalar">JALAR</div>
+<div class="btn" id="bApretar">APRETAR</div>
+<div class="btn" id="bMorder">MORDER</div>
+<div id="ayudaAgarre"></div>
 <div class="btn" id="bTransf">TRANS-<br>FORMAR</div>
 <div class="btn" id="bVista">1ª / 3ª</div>
 <div class="btn" id="bMenu">MENÚ</div>
@@ -239,16 +246,16 @@ function hayPared(){const n=P.normal;return !!choca(P.pos.x-n.x*.15,P.pos.y+.5,P
 // ================= ENTRADA =================
 const K={},I={saltoAhora:false,agarrarAhora:false};
 const tecla=e=>({KeyW:'w',ArrowUp:'w',KeyS:'s',ArrowDown:'s',KeyA:'a',ArrowLeft:'a',KeyD:'d',ArrowRight:'d',
-  Space:'salto',ShiftLeft:'correr',ShiftRight:'correr',ControlLeft:'soltar',ControlRight:'soltar'}[e.code]);
+  Space:'salto',ShiftLeft:'correr',ShiftRight:'correr',ControlLeft:'soltar',ControlRight:'soltar',KeyQ:'jalar',KeyR:'apretar'}[e.code]);
 addEventListener('keydown',e=>{if(!jugando)return;const t=tecla(e);if(t){if(t==='salto'&&!K.salto)I.saltoAhora=true;K[t]=true;e.preventDefault()}
   if(e.repeat)return;if(e.code==='KeyV')cambiarVista();if(e.code==='KeyE')I.agarrarAhora=true;if(e.code==='KeyF')transformar()});
 addEventListener('keyup',e=>{const t=tecla(e);if(t)K[t]=false});
 const canvas=renderer.domElement;
-canvas.addEventListener('mousedown',()=>{if(!jugando||tactil)return;if(document.pointerLockElement!==canvas)canvas.requestPointerLock?.();else I.agarrarAhora=true});
-addEventListener('mousemove',e=>{if(document.pointerLockElement===canvas){P.yaw-=e.movementX*.003;P.pitch=Math.max(-1.3,Math.min(1.2,P.pitch-e.movementY*.003))}});
+canvas.addEventListener('mousedown',()=>{if(!jugando||tactil)return;if(document.pointerLockElement!==canvas)canvas.requestPointerLock?.();else if(G)morder();else I.agarrarAhora=true});
+addEventListener('mousemove',e=>{if(document.pointerLockElement===canvas&&G){AC.x+=e.movementX*.004;AC.y-=e.movementY*.004}else if(document.pointerLockElement===canvas){P.yaw-=e.movementX*.003;P.pitch=Math.max(-1.3,Math.min(1.2,P.pitch-e.movementY*.003))}});
 const tactil='ontouchstart' in window;
 const stick=$('stick'),knob=stick.firstElementChild;
-let tMover=null,tMirar=null;const T={x:0,y:0,salto:false,correr:false,soltar:false};
+let tMover=null,tMirar=null;const T={x:0,y:0,salto:false,correr:false,soltar:false,jalar:false,apretar:false};
 function boton(id,fn,fin){const b=$(id);
   b.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();fn(b)},{passive:false});
   b.addEventListener('touchend',e=>{e.preventDefault();fin&&fin(b)});b.addEventListener('click',()=>{if(!tactil)fn(b)});}
@@ -256,6 +263,9 @@ boton('bSaltar',b=>{if(!T.salto)I.saltoAhora=true;T.salto=true;b.classList.add('
 boton('bCorrer',b=>{T.correr=!T.correr;b.classList.toggle('on',T.correr)});
 boton('bSoltar',b=>{T.soltar=true},()=>{T.soltar=false});
 boton('bAgarrar',()=>{I.agarrarAhora=true});
+boton('bJalar',b=>{T.jalar=true;b.classList.add('on')},b=>{T.jalar=false;b.classList.remove('on')});
+boton('bApretar',b=>{T.apretar=true;b.classList.add('on')},b=>{T.apretar=false;b.classList.remove('on')});
+boton('bMorder',()=>morder());
 boton('bTransf',()=>transformar());
 boton('bVista',()=>cambiarVista());
 boton('bMenu',()=>mostrarMenu());
@@ -265,7 +275,8 @@ canvas.addEventListener('touchstart',e=>{for(const t of e.changedTouches){
 canvas.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches){
   if(tMover&&t.identifier===tMover.id){let dx=t.clientX-tMover.ox,dy=t.clientY-tMover.oy;const l=Math.hypot(dx,dy),m=Math.min(l,50);
     if(l>0){dx=dx/l*m;dy=dy/l*m}T.x=dx/50;T.y=dy/50;knob.style.transform=`translate(${dx}px,${dy}px)`}
-  if(tMirar&&t.identifier===tMirar.id){P.yaw-=(t.clientX-tMirar.x)*.006;P.pitch=Math.max(-1.3,Math.min(1.2,P.pitch-(t.clientY-tMirar.y)*.006));tMirar.x=t.clientX;tMirar.y=t.clientY}}},{passive:false});
+  if(tMirar&&t.identifier===tMirar.id&&G){AC.x+=(t.clientX-tMirar.x)*.008;AC.y-=(t.clientY-tMirar.y)*.008;tMirar.x=t.clientX;tMirar.y=t.clientY}
+  else if(tMirar&&t.identifier===tMirar.id){P.yaw-=(t.clientX-tMirar.x)*.006;P.pitch=Math.max(-1.3,Math.min(1.2,P.pitch-(t.clientY-tMirar.y)*.006));tMirar.x=t.clientX;tMirar.y=t.clientY}}},{passive:false});
 canvas.addEventListener('touchend',e=>{for(const t of e.changedTouches){
   if(tMover&&t.identifier===tMover.id){tMover=null;T.x=T.y=0;stick.style.display='none';knob.style.transform=''}
   if(tMirar&&t.identifier===tMirar.id)tMirar=null}});
@@ -274,11 +285,11 @@ function cambiarVista(){P.primera=!P.primera;actualizarVisibles()}
 function actualizarVisibles(){
   const h=P.forma==='hueca';modeloArdilla.visible=!h&&!P.primera;modeloHueca.visible=h&&!P.primera;brazosFP.visible=h&&P.primera;
   const show=(id,v)=>$(id).style.display=v?'flex':'none';
-  show('bSaltar',tactil);show('bCorrer',tactil);show('bSoltar',tactil&&!h);show('bAgarrar',h);show('bTransf',modo==='sandbox');
+  show('bSaltar',tactil);show('bCorrer',tactil);show('bSoltar',tactil&&!h);show('bAgarrar',h);show('bJalar',!!G&&tactil);show('bApretar',!!G&&tactil);show('bMorder',!!G&&tactil);if(tactil&&G)$('bCorrer').style.display='none';$('bAgarrar').textContent=G?'LANZAR':'AGARRAR';show('bTransf',modo==='sandbox');
   show('bVista',true);show('bMenu',true);$('mira').style.display='block';
 }
 function transformar(){
-  if(modo!=='sandbox'||!jugando)return;
+  if(modo!=='sandbox'||!jugando)return;if(G)lanzar();
   const nueva=P.forma==='ardilla'?HUECA:ARDILLA;
   if(choca(P.pos.x,P.pos.y,P.pos.z,nueva.r,nueva.h)){avisar('No cabes aquí');return}
   P.forma=P.forma==='ardilla'?'hueca':'ardilla';P.r=nueva.r;P.h=nueva.h;P.estado=P.suelo?SUELO:AIRE;
@@ -326,40 +337,20 @@ function actualizarNPC(n,dt){
   n.m.position.copy(n.pos);n.m.position.y+=Math.abs(Math.sin(n.t*12))*.08*Math.min(1,n.vel.length()/4);n.m.rotation.set(0,n.rotY,0);
   n.m.userData.cola.rotation.x=.6+Math.sin(n.t*10)*.2;
 }
-// las distintas muertes, según dónde agarres
-function matar(n,parteNom,mesh){
-  const atras=new THREE.Vector3(-Math.sin(n.rotY),0,-Math.cos(n.rotY)).dot(new THREE.Vector3().subVectors(n.pos,P.pos).setY(0).normalize())>.3;
-  const ud=n.m.userData,centro=n.pos.clone().setY(n.pos.y+.6);
-  if(parteNom==='brazo'&&n.brazos>0){
-    n.brazos--;const b=mesh;ud.brazos=ud.brazos.filter(x=>x!==b);
-    soltarPedazo(b,new THREE.Vector3().subVectors(P.pos,n.pos).setY(0).normalize().multiplyScalar(3).setY(4));
-    S.desgarro(centro);salpicar(centro,10);S.chillidoArdilla(n.pos);avisar(n.brazos?'¡BRAZO ARRANCADO!':'¡SIN BRAZOS!');
-    if(n.brazos===0){n.anim={tipo:'desangrar',t:0}}
-    return;
-  }
-  n.muerto=true;
-  if(parteNom==='cabeza'){n.anim={tipo:'mordida',t:0};
-    const cab=ud.cab;soltarPedazo(cab,new THREE.Vector3(rnd(-1,1),6,rnd(-1,1)));S.crujido(centro);salpicar(centro.setY(n.pos.y+1),18);avisar('¡MORDIDA!')}
-  else if(parteNom==='cola'){n.anim={tipo:'azote',t:0,y0:n.pos.y};S.chillidoArdilla(n.pos);avisar('¡AZOTÓN!')}
-  else if(atras){n.anim={tipo:'aplastar',t:0};S.golpe(centro);salpicar(centro,16);avisar('¡APLASTADA POR LA ESPALDA!')}
-  else{n.anim={tipo:'lanzar',t:0};const f=new THREE.Vector3(-Math.sin(P.yaw),0,-Math.cos(P.yaw));n.vel.copy(f.multiplyScalar(14)).setY(7);
-    S.golpe(centro);avisar('¡LANZADA!')}
-  kills++;P.sacudida=.25;
-}
 function animarMuerte(n,dt){
   const a=n.anim;a.t+=dt;const m=n.m;
-  if(a.tipo==='mordida'||a.tipo==='desangrar'){
-    if(a.tipo==='desangrar'&&a.t<1.2){m.rotation.z=Math.sin(a.t*20)*.1;if(Math.random()<.1)salpicar(n.pos.clone().setY(n.pos.y+.6),2);return}
-    if(a.tipo==='desangrar'&&!n.muerto){n.muerto=true;kills++}
+  if(a.tipo==='desangrar'){
+    if(a.t<1.2){m.rotation.z=Math.sin(a.t*20)*.1;if(Math.random()<.1)salpicar(n.pos.clone().setY(n.pos.y+.6),2);return}
+    if(!n.muerto){n.muerto=true;kills++}
     m.rotation.z=Math.min(Math.PI/2,m.rotation.z+dt*5);m.position.y=n.pos.y+.1;
-  }else if(a.tipo==='azote'){
-    if(a.t<.35){m.position.y=a.y0+a.t*8;m.rotation.x=-a.t*6}
-    else if(a.t<.5){m.position.y=Math.max(a.y0,a.y0+2.8-(a.t-.35)*20)}
-    else if(!a.golpe){a.golpe=true;m.position.y=a.y0;S.golpe(m.position);salpicar(m.position.clone().setY(a.y0+.3),20);m.scale.set(1.4,.35,1.4);m.rotation.x=0;P.sacudida=.3}
-  }else if(a.tipo==='aplastar'){m.scale.y=Math.max(.2,1-a.t*6);m.scale.x=m.scale.z=1+Math.min(.5,a.t*3)}
-  else if(a.tipo==='lanzar'){
-    if(!a.cayo){n.vel.y-=GRAV*dt;mover(n,dt);m.position.copy(n.pos);m.rotation.x+=dt*12;m.rotation.z+=dt*7;
-      if((n.suelo||n.paredN)&&a.t>.15){a.cayo=true;S.golpe(n.pos);salpicar(n.pos.clone().setY(n.pos.y+.3),12);m.rotation.set(0,n.rotY,Math.PI/2);m.position.y=n.pos.y+.2}}
+  }else if(a.tipo==='lanzar'){ // volando: lanzada (viva) o cadáver que cae
+    if(!a.cayo){const v=n.vel.length();n.vel.y-=GRAV*dt;mover(n,dt);m.position.copy(n.pos);m.rotation.x+=dt*a.giro;m.rotation.z+=dt*a.giro*.6;
+      if((n.suelo||n.paredN)&&a.t>.1){a.cayo=true;
+        if(a.vivo&&v<10){n.anim=null;m.rotation.set(0,n.rotY,0);m.scale.set(1,1,1);S.chillidoArdilla(n.pos);
+          if(n.brazos===0)n.anim={tipo:'desangrar',t:0};return}
+        if(!n.muerto){n.muerto=true;kills++;avisar('¡REVENTADA!')}
+        if(v>6){S.golpe(n.pos);salpicar(n.pos.clone().setY(n.pos.y+.3),14);m.scale.set(1.3,.5,1.3)}
+        m.rotation.set(0,n.rotY,Math.PI/2);m.position.y=n.pos.y+.2}}
   }
   if(a.t>9){quitarNPC(n);if(modo==='sandbox')crearNPC()}
 }
@@ -367,10 +358,136 @@ const raycaster=new THREE.Raycaster();let objetivoMira=null;
 function buscarObjetivo(){
   objetivoMira=null;if(P.forma!=='hueca')return;
   raycaster.setFromCamera({x:0,y:0},cam);raycaster.far=P.primera?ALCANCE+.3:ALCANCE+6;
-  const vivos=npcs.filter(n=>!n.muerto&&!(n.anim&&n.anim.tipo==='desangrar')).map(n=>n.m);
+  const vivos=npcs.filter(n=>!n.muerto&&!n.anim&&!(G&&G.n===n)).map(n=>n.m);
   const hit=raycaster.intersectObjects(vivos,true).find(h=>h.object.userData.parte);
   if(hit){const n=hit.object.userData.npc;if(n&&hit.point.distanceTo(P.pos.clone().setY(P.pos.y+1.6))<ALCANCE)
     objetivoMira={n,parte:hit.object.userData.parte,mesh:hit.object}}
+}
+
+
+// ================= AGARRE CONTROLADO =================
+// Agarras a la ardilla por una parte y la controlas con tu mano:
+// mueve la mano para azotarla contra el piso o árboles, JALAR para arrancar,
+// APRETAR para aplastarla, MORDER (acércala a tu boca) o LANZAR.
+let G=null;const AC={x:0,y:0};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const CENTRO_LOCAL=new THREE.Vector3(0,.55,0);
+function manoLocal(x,y){return new THREE.Vector3(x*.85,-.15+y*.85,-1.7)}
+function manoMundo(x,y){return manoLocal(x,y).applyMatrix4(cam.matrixWorld)}
+function agarrarNPC(n,parteNom,mesh){
+  n.m.updateMatrixWorld(true);
+  const w=new THREE.Vector3();mesh.getWorldPosition(w);
+  let local=n.m.worldToLocal(w.clone());
+  if(parteNom==='cuerpo')local=new THREE.Vector3(0,.85,.12); // del pellejo
+  const dirLocal=local.clone().sub(CENTRO_LOCAL);if(dirLocal.lengthSq()<.01)dirLocal.set(0,1,0);dirLocal.normalize();
+  const ud=n.m.userData;
+  const grupo=parteNom==='cabeza'?ud.cab:parteNom==='cola'?ud.cola:null;
+  G={n,parte:parteNom,mesh,grupo,origen:grupo?grupo.position.clone():mesh.scale.clone(),local,dirLocal,
+    B:n.m.localToWorld(CENTRO_LOCAL.clone()),vB:new THREE.Vector3(),x:0,y:.15,mano:w.clone(),velMano:new THREE.Vector3(),
+    jalarRest:0,estirar:0,apretar:0,forcejeo:0,golpes:0,primeraAntes:P.primera,golpeT:0};
+  P.primera=true;actualizarVisibles();
+  n.objetivo=null;S.chillidoArdilla(n.pos);swipe=1;
+  avisar({cabeza:'¡DE LA CABEZA!',brazo:'¡DEL BRAZO!',cola:'¡DE LA COLA!',cuerpo:'¡LA TIENES!'}[parteNom],1);
+}
+function terminarAgarre(){
+  if(!G)return;const n=G.n;
+  if(G.grupo){if(G.grupo.parent===n.m)G.grupo.position.copy(G.origen)}else if(G.mesh.parent===n.m)G.mesh.scale.copy(G.origen);
+  n.m.scale.set(1,1,1);
+  P.primera=G.primeraAntes;G=null;actualizarVisibles();
+}
+function soltarComo(vivo,vel){ // suelta a la ardilla (viva o muerta) con una velocidad
+  const n=G.n;const root=n.m.position.clone();
+  n.pos.copy(root);n.pos.y=Math.max(n.pos.y,0);
+  for(let i=0;i<10&&choca(n.pos.x,n.pos.y,n.pos.z,n.r,n.h);i++)n.pos.y+=.25;
+  n.vel.copy(vel);n.rotY=P.yaw;
+  n.anim={tipo:'lanzar',t:0,vivo,giro:clamp(vel.length(),2,14)};
+  terminarAgarre();
+}
+function morirEnMano(texto){
+  const n=G.n;n.muerto=true;kills++;avisar(texto);P.sacudida=.3;
+  soltarComo(false,G.vB.clone().multiplyScalar(.3));
+}
+function lanzar(){
+  if(!G)return;const v=G.velMano.clone().multiplyScalar(1.4);
+  const f=new THREE.Vector3();cam.getWorldDirection(f);v.addScaledVector(f,3);
+  S.salto();avisar(v.length()>12?'¡LANZADA!':'La soltaste',.8);soltarComo(true,v);
+}
+function morder(){
+  if(!G)return;const n=G.n,ud=n.m.userData;
+  if(Math.abs(G.x)>.4||G.y<-.35){avisar('Acércala a tu boca (mano al centro)',1);return}
+  swipe=1;const c=n.m.localToWorld(new THREE.Vector3(0,1,0));
+  if(ud.cab.parent===n.m){soltarPedazo(ud.cab,new THREE.Vector3(rnd(-1,1),3,rnd(-1,1)));S.crujido(c);salpicar(c,22);morirEnMano('¡MORDIDA!')}
+  else{S.crujido(c);salpicar(c,16);morirEnMano('¡MORDIDA!')}
+}
+function arrancar(){
+  const n=G.n,ud=n.m.userData,c=G.mano.clone();
+  S.desgarro(c);salpicar(c,16);P.sacudida=.3;
+  const vel=G.velMano.clone().multiplyScalar(.5).setY(3);
+  if(G.grupo)G.grupo.position.copy(G.origen);else G.mesh.scale.copy(G.origen);
+  if(G.parte==='brazo'){n.brazos--;ud.brazos=ud.brazos.filter(x=>x!==G.mesh);soltarPedazo(G.mesh,vel);
+    avisar(n.brazos?'¡BRAZO ARRANCADO!':'¡SIN BRAZOS!');S.chillidoArdilla(n.pos);
+    soltarComo(true,new THREE.Vector3(0,1,0))}
+  else if(G.parte==='cabeza'){soltarPedazo(ud.cab,vel);morirEnMano('¡DECAPITADA!')}
+  else if(G.parte==='cola'){soltarPedazo(ud.cola,vel);avisar('¡SIN COLA!');S.chillidoArdilla(n.pos);soltarComo(true,new THREE.Vector3(0,1,0))}
+}
+function golpeAgarre(v){
+  const n=G.n;G.golpes+=v>16?2:1;G.golpeT=.4;
+  S.golpe(G.B);salpicar(G.B.clone(),Math.round(v));P.sacudida=Math.min(.4,v*.02);
+  if(G.golpes>=3)morirEnMano('¡AZOTADA!');else{S.chillidoArdilla(n.pos);avisar(G.golpes>=2?'¡OTRO MÁS!':'¡GOLPE!',.7)}
+}
+function actualizarAgarre(dt,jalando,apretando){
+  const n=G.n,m=n.m;
+  G.x=clamp(G.x+AC.x,-1,1);G.y=clamp(G.y+AC.y,-1,1);AC.x=AC.y=0;
+  // la cámara sigue a la mano cuando llega al borde
+  if(Math.abs(G.x)>.75)P.yaw-=(G.x-Math.sign(G.x)*.75)*dt*5;
+  // la cámara baja contigo al azotar hacia abajo
+  P.pitch+=(clamp(-.3+G.y*.75,-1.2,.6)-P.pitch)*Math.min(1,12*dt);
+  cam.updateMatrixWorld();
+  const mano=manoMundo(G.x,G.y);
+  G.velMano.lerp(mano.clone().sub(G.mano).divideScalar(Math.max(dt,1e-3)),.5);G.mano.copy(mano);
+  // forcejea y se puede escapar
+  G.forcejeo+=dt*(apretando?.3:1);
+  if(G.forcejeo>8){avisar('¡SE ESCAPÓ!');S.chillidoArdilla(n.pos);soltarComo(true,new THREE.Vector3(rnd(-2,2),3,rnd(-2,2)));return}
+  const q=new THREE.Quaternion();
+  if(jalando){ // mano izquierda sujeta el cuerpo; la derecha estira la parte
+    const pin=manoMundo(-.62,-.45);
+    if(!G.jalarRest)G.jalarRest=Math.max(.2,mano.distanceTo(pin));
+    G.estirar=Math.max(0,mano.distanceTo(pin)-G.jalarRest);
+    G.B.copy(pin);G.vB.set(0,0,0);
+    const dir=mano.clone().sub(pin).normalize();q.setFromUnitVectors(G.dirLocal,dir);
+    m.quaternion.copy(q);m.position.copy(pin).sub(CENTRO_LOCAL.clone().applyQuaternion(q));
+    // estirar la parte
+    if(G.parte==='cuerpo'){G.estirar=0}
+    else if(G.grupo)G.grupo.position.copy(G.origen).addScaledVector(G.dirLocal,G.estirar*.9);
+    else G.mesh.scale.set(G.origen.x,G.origen.y*(1+G.estirar*2.2),G.origen.z);
+    if(G.estirar>.12&&Math.random()<dt*10)S.rasguño();
+    if(G.estirar>.42){arrancar();return}
+  }else{
+    G.jalarRest=0;G.estirar=0;
+    if(G.grupo)G.grupo.position.lerp(G.origen,.3);else G.mesh.scale.lerp(G.origen,.3);
+    // péndulo: el cuerpo cuelga de tu mano y se balancea
+    const prev=G.B.clone();
+    G.vB.y-=GRAV*dt;if(Math.random()<dt*4)G.vB.add(new THREE.Vector3(rnd(-3,3),rnd(0,2),rnd(-3,3)));
+    G.B.addScaledVector(G.vB,dt);
+    const L=Math.max(.25,G.local.distanceTo(CENTRO_LOCAL));
+    const d=G.B.clone().sub(mano);if(d.length()>L)G.B.copy(mano).add(d.setLength(L));
+    const v=G.B.clone().sub(prev).divideScalar(Math.max(dt,1e-3));
+    if(choca(G.B.x,G.B.y-.62,G.B.z,.28,.95)){G.B.copy(prev);G.vB.copy(v).multiplyScalar(-.15);
+      if(v.length()>5.5&&G.golpeT<=0){golpeAgarre(v.length());if(!G)return}}
+    else G.vB.copy(v).multiplyScalar(.985);
+    G.golpeT=Math.max(0,G.golpeT-dt);
+    const dir=mano.clone().sub(G.B).normalize();q.setFromUnitVectors(G.dirLocal,dir);
+    m.quaternion.copy(q);m.position.copy(mano).sub(G.local.clone().applyQuaternion(q));
+  }
+  // apretar
+  if(apretando){G.apretar+=dt;if(Math.random()<dt*6)S.chillidoArdilla(G.B);if(Math.random()<dt*5)S.rasguño()}else G.apretar=Math.max(0,G.apretar-dt*.5);
+  const a=Math.min(1,G.apretar/1.6),gs=G.golpeT>0?.75:1;
+  m.scale.set(1-a*.45,(1+a*.25)*gs,1-a*.45);
+  if(apretando){m.position.x+=rnd(-.02,.02);m.position.y+=rnd(-.02,.02)}
+  if(G.apretar>=1.6){S.crujido(G.B);salpicar(G.B.clone(),26);morirEnMano('¡APLASTADA!');return}
+  n.pos.copy(m.position);
+  // patalea
+  m.userData.cola.rotation.x=.6+Math.sin(tiempo*25)*.5;m.userData.brazos.forEach((b,i)=>b.rotation.x=Math.sin(tiempo*30+i*2)*.8);
 }
 
 // ================= HUECA NPC (modo escapa) =================
@@ -425,7 +542,7 @@ function crearNueces(n){for(let i=0;i<n;i++){const g=new THREE.Group();
 
 // ================= MODOS Y MENÚ =================
 let modo=null,jugando=false,kills=0,tiempo=0,terminado=false;
-function limpiar(){while(npcs.length)quitarNPC(npcs[0]);if(M){scene.remove(M.m);M=null}
+function limpiar(){if(G)terminarAgarre();while(npcs.length)quitarNPC(npcs[0]);if(M){scene.remove(M.m);M=null}
   nueces.forEach(n=>scene.remove(n));nueces.length=0;pedazos.forEach(p=>scene.remove(p.m));pedazos.length=0}
 function empezar(m){
   iniciarAudio();limpiar();modo=m;kills=0;tiempo=0;terminado=false;
@@ -437,14 +554,14 @@ function empezar(m){
   jugando=true;actualizarVisibles();if(!tactil)canvas.requestPointerLock?.();
 }
 function mostrarMenu(fin){
-  jugando=false;document.exitPointerLock?.();$('hud').style.display='none';
+  jugando=false;if(G)terminarAgarre();$('ayudaAgarre').innerHTML='';document.exitPointerLock?.();$('hud').style.display='none';
   document.querySelectorAll('.btn').forEach(b=>b.style.display='none');$('mira').style.display='none';$('parte').textContent='';
   const m=$('menu');m.style.display='flex';
   const sub=fin?fin:'<p class="sub">Ardillas · parkour · una de ellas no es ardilla</p>';
   m.innerHTML=`<h1>ARDIK</h1>${sub}
-   <button class="modo rojo" data-m="sandbox"><b>Sandbox</b>Eres la Ardilla Hueca. Prueba cómo atrapar a las ardillas: cabeza, brazos, cola o por la espalda.</button>
+   <button class="modo rojo" data-m="sandbox"><b>Sandbox</b>Eres la Ardilla Hueca. Agarra ardillas y controla tu mano: azótalas, arráncales partes, apriétalas, muérdelas o lánzalas.</button>
    <button class="modo" data-m="escapa"><b>Escapa</b>Eres una ardilla. La Hueca te caza por el ruido. Junta 8 nueces para ganar.</button>
-   <div class="ctl">${tactil?'Izquierda: moverte · Derecha: mirar · Botones a la derecha':'WASD mover · Mouse mirar · Shift correr · Espacio saltar/planear · Ctrl soltar · Clic o E agarrar · F transformar · V vista'}</div>`;
+   <div class="ctl">${tactil?'Izquierda: moverte · Derecha: mirar · Botones a la derecha':'WASD mover · Mouse mirar · Shift correr · Espacio saltar/planear · Ctrl soltar · Clic o E agarrar · F transformar · Q jalar · R apretar · V vista'}</div>`;
   m.querySelectorAll('.modo').forEach(b=>b.addEventListener('click',()=>empezar(b.dataset.m)));
 }
 function atrapado(){if(terminado)return;terminado=true;
@@ -508,13 +625,13 @@ function paso(dt){
   // agarrar (Hueca)
   swipe=Math.max(0,swipe-dt*4);
   if(P.forma==='hueca'){buscarObjetivo();
-    if(agarrar&&!terminado){swipe=1;if(objetivoMira)matar(objetivoMira.n,objetivoMira.parte,objetivoMira.mesh);else ruido(.15,1200,.12,0,'bandpass',.7)}}
+    if(agarrar&&!terminado){if(G)lanzar();else{swipe=1;if(objetivoMira)agarrarNPC(objetivoMira.n,objetivoMira.parte,objetivoMira.mesh);else ruido(.15,1200,.12,0,'bandpass',.7)}}}
   else objetivoMira=null;
+  if(G&&(P.forma!=='hueca'||G.n.muerto||!npcs.includes(G.n)))terminarAgarre();
   $('mira').classList.toggle('lista',!!objetivoMira);
-  $('parte').textContent=objetivoMira?{cabeza:'CABEZA · morder',brazo:'BRAZO · arrancar',cola:'COLA · azotar',cuerpo:'CUERPO · '+
-    (new THREE.Vector3(-Math.sin(objetivoMira.n.rotY),0,-Math.cos(objetivoMira.n.rotY)).dot(new THREE.Vector3().subVectors(objetivoMira.n.pos,P.pos).setY(0).normalize())>.3?'aplastar':'lanzar')}[objetivoMira.parte]:'';
+  $('parte').textContent=!G&&objetivoMira?{cabeza:'Agarrar de la CABEZA',brazo:'Agarrar del BRAZO',cola:'Agarrar de la COLA',cuerpo:'Agarrar del CUERPO'}[objetivoMira.parte]:'';
 
-  npcs.slice().forEach(n=>actualizarNPC(n,dt));
+  npcs.slice().forEach(n=>{if(!(G&&G.n===n))actualizarNPC(n,dt)});
   if(M&&!terminado)actualizarMonstruo(dt);else if(M)animarHueca(M.m,M.pos,M.rotY,0,tiempo);
   for(let i=nueces.length-1;i>=0;i--){const n=nueces[i];n.rotation.y+=dt*2;
     if(n.position.distanceTo(P.pos.clone().setY(P.pos.y+.5))<1.1&&!terminado){scene.remove(n);nueces.splice(i,1);S.nuez();avisar(`🌰 ${8-nueces.length}/8`);if(!nueces.length)ganar()}}
@@ -529,7 +646,6 @@ function paso(dt){
     const sc=P.estado===PLANEANDO?[1.6,.7]:[1,1];modelo.scale.x+=(sc[0]-modelo.scale.x)*.15;modelo.scale.y+=(sc[1]-modelo.scale.y)*.15;
     modelo.userData.cola.rotation.x=.6+Math.sin(tiempo*8)*.15*(P.vel.length()/10+.3)}
   else{animarHueca(modelo,P.pos,P.rotY,vh,tiempo);modelo.userData.brazos.forEach(b=>b.rotation.x-=swipe*1.6)}
-  brazosFP.children.forEach((b,i)=>{b.position.z=-.3-swipe*.45;b.rotation.x=-1.25-swipe*.5;b.position.y=-.32+Math.sin(tiempo*(vh>8?13:8)+i*Math.PI)*.03*Math.min(1,vh/4)});
 
   // cámara
   const alto=ardilla?(P.primera?1.05:1):(P.primera?2.15:2);
@@ -541,6 +657,18 @@ function paso(dt){
       if(choca(q.x,q.y-.2,q.z,.15,.3)){dist=Math.max(.3,d-.3);break}}cam.position.copy(ojo).addScaledVector(fw,-dist)}
   cam.lookAt(cam.position.clone().add(fw));
   sun.position.copy(P.pos).add(new THREE.Vector3(20,30,10));sun.target.position.copy(P.pos);
+  if(G)actualizarAgarre(dt,K.jalar||T.jalar,K.apretar||T.apretar);
+  // brazos en primera persona: la derecha va a tu mano, la izquierda sujeta al jalar
+  const jal=G&&(K.jalar||T.jalar);
+  brazosFP.children.forEach((b,i)=>{
+    let objetivo=null;if(G&&i===1)objetivo=manoLocal(G.x,G.y);if(jal&&i===0)objetivo=manoLocal(-.62,-.45);
+    if(objetivo){ // el brazo se estira desde el hombro hasta la mano
+      const hombro=new THREE.Vector3(i?.32:-.32,-.42,-.1),d=objetivo.clone().sub(hombro),len=d.length();
+      b.position.copy(hombro);b.quaternion.setFromUnitVectors(new THREE.Vector3(0,-1,0),d.normalize());b.scale.set(1,len/.85,1)}
+    else{b.scale.set(1,1,1);b.rotation.set(-1.25-swipe*.5,0,0);b.position.set(i?.32:-.32,-.32+Math.sin(tiempo*(vh>8?13:8)+i*Math.PI)*.03*Math.min(1,vh/4),-.3-swipe*.45)}});
+  $('ayudaAgarre').innerHTML=G?(tactil?'Arrastra a la derecha para mover la mano · azótala contra el piso o un árbol':
+    'Mouse: mover la mano (azótala contra el piso) · Q jalar · R apretar · Clic morder · E lanzar')+
+    ` <span id="forc"><i style="width:${Math.max(0,100-G.forcejeo/8*100)}%"></i></span>`:'';
 
   // HUD
   est.textContent=(ardilla?NOMBRES[P.estado]:'Ardilla Hueca')+(P.primera?' · 1ª':' · 3ª');
