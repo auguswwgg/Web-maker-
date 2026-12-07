@@ -22,7 +22,10 @@ var energia := ENERGIA_MAX
 var normal_pared := Vector3.ZERO
 var _salto_pared_bloqueo := 0.0   # evita volver a pegarse justo después de saltar
 
+var primera_persona := true      # V cambia entre primera y tercera persona
+
 var _pivote: Node3D
+var _brazo: SpringArm3D
 var _camara: Camera3D
 var _modelo: Node3D
 var _cola: Node3D
@@ -38,6 +41,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		_pivote.rotation.y -= event.relative.x * SENSIBILIDAD_MOUSE
 		_pivote.rotation.x = clamp(_pivote.rotation.x - event.relative.y * SENSIBILIDAD_MOUSE, -1.3, 0.6)
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_V:
+		_set_vista(not primera_persona)
 	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventMouseButton and event.pressed:
@@ -150,6 +155,8 @@ func _hay_pared_enfrente() -> bool:
 # ---------- animación sencilla del modelo ----------
 func _animar(dir: Vector3, delta: float) -> void:
 	var mirar := dir
+	if primera_persona:
+		mirar = -Basis(Vector3.UP, _pivote.rotation.y).z
 	if estado == Estado.TREPANDO:
 		mirar = -normal_pared
 	if mirar.length() > 0.1:
@@ -223,12 +230,24 @@ func _crear_camara() -> void:
 	_pivote.position.y = 1.0
 	_pivote.top_level = false
 	add_child(_pivote)
-	var brazo := SpringArm3D.new()
-	brazo.spring_length = 4.5
-	brazo.margin = 0.3
-	brazo.add_excluded_object(get_rid())
-	_pivote.add_child(brazo)
+	_brazo = SpringArm3D.new()
+	_brazo.margin = 0.3
+	_brazo.add_excluded_object(get_rid())
+	_pivote.add_child(_brazo)
 	_camara = Camera3D.new()
-	_camara.fov = 75
-	brazo.add_child(_camara)
-	_pivote.rotation.x = -0.3
+	_camara.fov = 80
+	_camara.near = 0.05
+	_brazo.add_child(_camara)
+	_set_vista(primera_persona)
+
+
+func _set_vista(primera: bool) -> void:
+	primera_persona = primera
+	if primera:
+		_pivote.position.y = 1.05          # a la altura de los ojos
+		_brazo.spring_length = 0.0
+		_modelo.visible = false            # no ver tu propio cuerpo por dentro
+	else:
+		_pivote.position.y = 1.0
+		_brazo.spring_length = 4.5
+		_modelo.visible = true
