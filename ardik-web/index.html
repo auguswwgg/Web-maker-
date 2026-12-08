@@ -78,6 +78,8 @@ canvas{display:block}
 <div class="btn" id="bMenu">MENÚ</div>
 <div id="menu"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="ardilla.js"></script>
 <script>
 {
 // ================= AJUSTES =================
@@ -210,7 +212,37 @@ function lugarLibre(r,h,lejosDe,min){for(let i=0;i<300;i++){const x=rnd(-LIM+4,L
 // ================= MODELOS =================
 function parte(padre,x,y,z,sx,sy,sz,c,nombre){const m=new THREE.Mesh(new THREE.SphereGeometry(.5,12,9),mat(c));
   m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;if(nombre)m.userData.parte=nombre;padre.add(m);return m}
+// ---- modelo 3D de la ardilla (ardilla.glb), partido en cabeza/brazos/cola/cuerpo para poder arrancarlos ----
+let PLANTILLA=null;
+function partirArdilla(mesh){
+  mesh.updateMatrixWorld(true);
+  // copiar a arreglos planos (el GLB viene intercalado y toNonIndexed de r128 no lo lee bien)
+  const sg=mesh.geometry,sp=sg.attributes.position,su=sg.attributes.uv,ix=sg.index,n=ix?ix.count:sp.count;
+  const PA=new Float32Array(n*3),UA=new Float32Array(n*2),v3=new THREE.Vector3();
+  for(let j=0;j<n;j++){const i=ix?ix.getX(j):j;v3.set(sp.getX(i),sp.getY(i),sp.getZ(i)).applyMatrix4(mesh.matrixWorld);PA[j*3]=v3.x;PA[j*3+1]=v3.y;PA[j*3+2]=v3.z;if(su){UA[j*2]=su.getX(i);UA[j*2+1]=su.getY(i)}}
+  const pos=new THREE.BufferAttribute(PA,3),uv=new THREE.BufferAttribute(UA,2);
+  const ES=1.3/1.75,A=1.2;
+  const B={brazoX:.33,brazoY0:-.26,brazoY1:.08,colaZ:.27,colaY:-.6,cuelloY:.12};
+  const cls=t=>{let x=0,y=0,z=0;for(let k=0;k<3;k++){x+=pos.getX(t+k);y+=pos.getY(t+k);z+=pos.getZ(t+k)}x/=3;y/=3;z/=3;
+    if(Math.abs(x)>B.brazoX&&y>B.brazoY0&&y<B.brazoY1)return x<0?'bi':'bd';if(z<B.colaZ&&y>B.colaY)return 'cola';if(y>B.cuelloY)return 'cabeza';return 'cuerpo'};
+  const L={cuerpo:[],cabeza:[],bi:[],bd:[],cola:[]};
+  for(let t=0;t<n;t+=3){const k=cls(t);for(let j=0;j<3;j++)L[k].push(t+j)}
+  const fin=(x,y,z)=>new THREE.Vector3(-x*ES,(y+.88)*ES,-z*ES+.41); // escala, pies en 0, mirando a -z
+  const out={};
+  for(const k in L){const idx=L[k];if(!idx.length)continue;
+    const P=new Float32Array(idx.length*3),U=new Float32Array(idx.length*2);
+    const sx=k==='bi'?-1:1,pv=[sx*B.brazoX,-.09];
+    idx.forEach((i,j)=>{let x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);
+      if(k==='bi'||k==='bd'){const a=sx<0?A:-A,dx=x-pv[0],dy=y-pv[1];x=pv[0]+dx*Math.cos(a)-dy*Math.sin(a);y=pv[1]+dx*Math.sin(a)+dy*Math.cos(a)}
+      const v=fin(x,y,z);P[j*3]=v.x;P[j*3+1]=v.y;P[j*3+2]=v.z;if(uv){U[j*2]=uv.getX(i);U[j*2+1]=uv.getY(i)}});
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('uv',new THREE.BufferAttribute(U,2));
+    g.computeBoundingBox();const bb=g.boundingBox,c=new THREE.Vector3();bb.getCenter(c);
+    const piv=k==='cabeza'?new THREE.Vector3(c.x,bb.min.y,c.z):k==='cola'?new THREE.Vector3(c.x,bb.min.y,bb.min.z):k==='cuerpo'?new THREE.Vector3():fin(pv[0],pv[1],c.z/-ES);
+    g.translate(-piv.x,-piv.y,-piv.z);g.computeVertexNormals();out[k]={g,piv}}
+  return out;
+}
 function crearArdilla(tono=0x8c4d26){
+  if(PLANTILLA)return llenarArdilla(new THREE.Group(),tono);
   const g=new THREE.Group(),crema=0xe6cca6;
   parte(g,0,.5,0,.7,.8,.7,tono,'cuerpo');parte(g,0,.45,-.2,.45,.55,.4,crema,'cuerpo');
   const cab=new THREE.Group();g.add(cab);
@@ -220,8 +252,26 @@ function crearArdilla(tono=0x8c4d26){
   bi.rotation.z=.4;bd.rotation.z=-.4;
   const cola=new THREE.Group();cola.position.set(0,.35,.3);g.add(cola);
   parte(cola,0,.35,.2,.4,.8,.4,0xa0603a,'cola');parte(cola,0,.85,.1,.45,.5,.45,0xab6a42,'cola');
-  g.userData={cab,cola,brazos:[bi,bd]};return g;
+  g.userData={cab,cola,brazos:[bi,bd],tono};return g;
 }
+function llenarArdilla(g,tono){
+  const T=PLANTILLA,c=new THREE.Color(tono).lerp(new THREE.Color(0xffffff),.55).multiplyScalar(1.25);
+  const m=new THREE.MeshLambertMaterial({map:T.mapa,color:c});
+  const mk=(k,nom)=>{const me=new THREE.Mesh(T.partes[k].g,m);me.userData.parte=nom;return me};
+  g.add(mk('cuerpo','cuerpo'));
+  const cab=new THREE.Group();cab.position.copy(T.partes.cabeza.piv);g.add(cab);cab.add(mk('cabeza','cabeza'));
+  const cola=new THREE.Group();cola.position.copy(T.partes.cola.piv);g.add(cola);const cm=mk('cola','cola');cm.rotation.x=-.6;cola.add(cm);
+  const bi=mk('bi','brazo'),bd=mk('bd','brazo');bi.position.copy(T.partes.bi.piv);bd.position.copy(T.partes.bd.piv);g.add(bi,bd);
+  g.userData={...g.userData,cab,cola,brazos:[bi,bd],tono};return g;
+}
+if(THREE.GLTFLoader&&window.ARDILLA_GLB)new THREE.GLTFLoader().parse(Uint8Array.from(atob(ARDILLA_GLB),c=>c.charCodeAt(0)).buffer,'',gl=>{
+  let mesh=null;gl.scene.updateMatrixWorld(true);gl.scene.traverse(o=>{if(o.isMesh&&!mesh)mesh=o});if(!mesh)return;
+  const mapa=mesh.material.map;if(mapa)mapa.encoding=THREE.LinearEncoding;
+  PLANTILLA={partes:partirArdilla(mesh),mapa};
+  // cambiar el modelo del jugador y de las ardillas que ya existan
+  const cambiar=m=>{const pg=m.userData.pistola;[...m.children].forEach(ch=>{if(ch!==pg)m.remove(ch)});llenarArdilla(m,m.userData.tono||0x8c4d26)};
+  cambiar(modeloArdilla);if(typeof npcs!=='undefined')npcs.forEach(n=>{if(n.m.userData.cab.parent===n.m&&n.m.userData.brazos.length===2)cambiar(n.m)});
+},()=>{});
 function crearHueca(){
   const g=new THREE.Group(),piel=0x8a8a86,hueso=0xb9b6a8,diente=0xd8c25a;
   const piernas=[];
