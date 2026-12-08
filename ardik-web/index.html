@@ -263,7 +263,7 @@ for(const s of[-1,1]){const b=new THREE.Group();b.userData.lado=s;manosArdilla.a
 function animarManos(dt,vh){
   manosArdilla.children.forEach((b,i)=>{const s=b.userData.lado;
     b.visible=s===1?P.brazos>=1:P.brazos>=2;                // pierdes primero la izquierda
-    if(b.userData.pistola)b.userData.pistola.visible=modo==='escapa';
+    if(b.userData.pistola)b.userData.pistola.visible=modo==='escapa'&&P.pistola;
     let z=-.3,x=s*Math.min(.2,anchoVista(.3)*.55),y=-.25,rx=0,rz=0;
     const paso=Math.sin(tiempo*(vh>8?14:9)+i*Math.PI)*Math.min(1,vh/4);
     if(P.estado===TREPANDO){const a=Math.sin(tiempo*10+i*Math.PI);y=-.08+a*.09;z=-.32;rx=.9+a*.2;x=s*Math.min(.17,anchoVista(.32)*.5)}
@@ -326,7 +326,7 @@ const S={
 // ================= JUGADOR =================
 const P={pos:new THREE.Vector3(0,0,0),vel:new THREE.Vector3(),r:ARDILLA.r,h:ARDILLA.h,estado:SUELO,energia:ENERGIA_MAX,
   normal:new THREE.Vector3(),bloqueo:0,suelo:true,paredN:null,yaw:0,pitch:-.1,primera:true,rotY:0,rotX:0,forma:'ardilla',
-  pasoT:0,enAire:0,golpeT:0,sacudida:0,brazos:2,cola:true,balas:5,invul:0,retroceso:0};
+  pasoT:0,enAire:0,golpeT:0,sacudida:0,brazos:2,cola:true,balas:0,pistola:false,invul:0,retroceso:0};
 const modeloArdilla=crearArdilla();scene.add(modeloArdilla);
 {const pg=new THREE.Group();pg.position.set(.42,.42,-.32);modeloArdilla.add(pg);modeloArdilla.userData.pistola=pg;
   const a=new THREE.Mesh(new THREE.BoxGeometry(.07,.1,.26),mat(0x3a3d44));pg.add(a);
@@ -379,7 +379,7 @@ function cambiarVista(){if(G)return;P.primera=!P.primera;actualizarVisibles()}
 function actualizarVisibles(){
   const h=P.forma==='hueca';modeloArdilla.visible=!h&&!P.primera;modeloHueca.visible=h&&!P.primera;brazosFP.visible=h&&P.primera;
   const show=(id,v)=>$(id).style.display=v?'flex':'none';
-  show('bSaltar',tactil);show('bCorrer',tactil);show('bSoltar',false);show('bDisparar',!h&&modo==='escapa');manosArdilla.visible=!h&&P.primera;show('bAgarrar',h&&!G);show('bTransf',modo==='sandbox'&&!G);if(G){show('bSaltar',false);show('bCorrer',false)}$('acciones').style.display=G?'grid':'none';
+  show('bSaltar',tactil);show('bCorrer',tactil);show('bSoltar',false);show('bDisparar',!h&&modo==='escapa'&&P.pistola);manosArdilla.visible=!h&&P.primera;show('bAgarrar',h&&!G);show('bTransf',modo==='sandbox'&&!G);if(G){show('bSaltar',false);show('bCorrer',false)}$('acciones').style.display=G?'grid':'none';
   show('bVista',true);show('bMenu',true);$('mira').style.display='block';
 }
 function transformar(){
@@ -639,7 +639,7 @@ function actualizarAgarre(dt,jalando,apretando){
 // ================= PISTOLA DE LAS ARDILLAS =================
 const fogonazo=new THREE.PointLight(0xffc060,0,6);cam.add(fogonazo);fogonazo.position.set(.2,-.15,-.7);
 function disparar(){
-  if(!jugando||terminado||P.forma!=='ardilla'||modo!=='escapa')return;
+  if(!jugando||terminado||P.forma!=='ardilla'||modo!=='escapa'||!P.pistola)return;
   if(P.brazos===0){avisar('Sin brazos no puedes disparar',1);return}
   if(P.balas<=0){S.vacio();avisar('Sin balas',.8);return}
   P.balas--;P.retroceso=1;P.sacudida=Math.max(P.sacudida,.12);fogonazo.intensity=4;setTimeout(()=>fogonazo.intensity=0,60);S.disparo();
@@ -655,6 +655,24 @@ function disparar(){
   if(hit){M.aturdido=4;M.caza=false;salpicar(hit.point,10,0x3a3a38);S.chillidoHueca(M.pos,true);avisar('¡ATURDIDA! ¡CORRE!',1.6)}
   else{salpicar(fin,5,0xffd060);S.chispa(fin)}
 }
+
+// la pistola está tirada en algún lugar del mapa: hay que encontrarla
+let pistolaSuelo=null;
+function crearPistolaSuelo(){
+  const g=new THREE.Group();
+  const a=new THREE.Mesh(new THREE.BoxGeometry(.12,.17,.4),new THREE.MeshBasicMaterial({color:0x4a4e57}));g.add(a);
+  const c=new THREE.Mesh(new THREE.BoxGeometry(.09,.22,.1),new THREE.MeshBasicMaterial({color:0x6b4a2a}));c.position.set(0,-.14,.12);c.rotation.x=.3;g.add(c);
+  const caja=new THREE.Mesh(new THREE.BoxGeometry(.25,.12,.18),new THREE.MeshBasicMaterial({color:0x8a6a20}));caja.position.set(.3,-.15,0);g.add(caja); // caja con 5 balas
+  g.add(new THREE.PointLight(0x9fd8ff,1.2,7));
+  // ni muy cerca ni muy lejos del inicio
+  let p=null;for(let i=0;i<60&&!p;i++){const q=lugarLibre(.4,1,P.pos,18);if(q.distanceTo(P.pos)<LIM*.9)p=q}
+  g.position.copy(p||lugarLibre(.4,1,P.pos,10)).setY(.55);scene.add(g);pistolaSuelo=g}
+function revisarPistolaSuelo(dt){
+  if(!pistolaSuelo)return;pistolaSuelo.rotation.y+=dt*1.5;pistolaSuelo.position.y=.55+Math.sin(tiempo*3)*.08;
+  if(pistolaSuelo.position.distanceTo(P.pos.clone().setY(P.pos.y+.5))<1.2&&!terminado&&P.forma==='ardilla'){
+    if(P.brazos===0){avisar('Sin brazos no puedes agarrarla',.5);return}
+    scene.remove(pistolaSuelo);pistolaSuelo=null;P.pistola=true;P.balas=5;S.nuez();tono(300,600,.15,.15,'square');
+    avisar('¡PISTOLA! 5 balas',1.8);actualizarVisibles()}}
 
 // ================= HUECA NPC (modo escapa) =================
 let M=null;const nueces=[];
@@ -715,15 +733,15 @@ function crearNueces(n){for(let i=0;i<n;i++){const g=new THREE.Group();
 
 // ================= MODOS Y MENÚ =================
 let modo=null,jugando=false,kills=0,tiempo=0,terminado=false,mapaSel='bosque';
-function limpiar(){if(G)terminarAgarre();while(npcs.length)quitarNPC(npcs[0]);if(M){scene.remove(M.m);M=null}
+function limpiar(){if(G)terminarAgarre();if(pistolaSuelo){scene.remove(pistolaSuelo);pistolaSuelo=null}while(npcs.length)quitarNPC(npcs[0]);if(M){scene.remove(M.m);M=null}
   nueces.forEach(n=>scene.remove(n));nueces.length=0;pedazos.forEach(p=>scene.remove(p.m));pedazos.length=0}
 function empezar(m){
   iniciarAudio();limpiar();construirMapa(mapaSel);modo=m;kills=0;tiempo=0;terminado=false;
-  P.brazos=2;P.cola=true;P.balas=5;P.invul=0;P.retroceso=0;modeloArdilla.userData.brazos.forEach(b=>b.visible=true);modeloArdilla.userData.cola.visible=true;
+  P.brazos=2;P.cola=true;P.balas=0;P.pistola=false;P.invul=0;P.retroceso=0;modeloArdilla.userData.brazos.forEach(b=>b.visible=true);modeloArdilla.userData.cola.visible=true;
   P.pos.set(0,0,0);P.vel.set(0,0,0);P.estado=SUELO;P.energia=ENERGIA_MAX;P.yaw=0;P.pitch=-.1;
   P.forma=m==='sandbox'?'hueca':'ardilla';Object.assign(P,P.forma==='hueca'?{r:HUECA.r,h:HUECA.h}:{r:ARDILLA.r,h:ARDILLA.h});
   if(m==='sandbox'){for(let i=0;i<10;i++)crearNPC();avisar('Eres la ARDILLA HUECA',2.2)}
-  else{crearMonstruo();crearNueces(8);avisar('Junta 8 nueces… sin hacer ruido',2.5)}
+  else{crearMonstruo();crearNueces(8);crearPistolaSuelo();avisar('Junta 8 nueces… y busca la pistola',2.5)}
   $('menu').style.display='none';$('hud').style.display='block';$('rojo').style.opacity=0;
   jugando=true;actualizarVisibles();if(!tactil)canvas.requestPointerLock?.();
 }
@@ -734,7 +752,7 @@ function mostrarMenu(fin){
   const sub=fin?fin:'<p class="sub">Ardillas · parkour · una de ellas no es ardilla</p>';
   m.innerHTML=`<h1>ARDIK</h1>${sub}
    <button class="modo rojo" data-m="sandbox"><b>Sandbox</b>Eres la Ardilla Hueca. Agarra ardillas y controla tu mano: azótalas, arráncales partes, apriétalas, muérdelas o lánzalas.</button>
-   <button class="modo" data-m="escapa"><b>Escapa</b>Eres una ardilla con una pistola de 5 balas que aturde. La Hueca te caza por el ruido y te arranca los brazos. Junta 8 nueces.</button>
+   <button class="modo" data-m="escapa"><b>Escapa</b>Eres una ardilla. Busca la pistola (5 balas que aturden). La Hueca te caza por el ruido y te arranca los brazos. Junta 8 nueces.</button>
    <div class="mapas"><span>Mapa:</span><button data-mapa="bosque">🌲 Bosque</button><button data-mapa="backrooms">🟨 Backrooms</button></div>
    <div class="ctl">${tactil?'Izquierda: moverte · Derecha: mirar · Botones a la derecha':'WASD mover · Mouse mirar · Shift correr · Espacio saltar/planear · Ctrl soltar · Clic o E agarrar · F transformar · Q jalar · R apretar · V vista'}</div>`;
   m.querySelectorAll('.modo').forEach(b=>b.addEventListener('click',()=>empezar(b.dataset.m)));
@@ -836,6 +854,7 @@ function paso(dt){
 
   npcs.slice().forEach(n=>{if(!(G&&G.n===n))actualizarNPC(n,dt)});
   if(M&&!terminado)actualizarMonstruo(dt);else if(M)animarHueca(M.m,M.pos,M.rotY,0,tiempo);
+  revisarPistolaSuelo(dt);
   for(let i=nueces.length-1;i>=0;i--){const n=nueces[i];n.rotation.y+=dt*2;
     if(n.position.distanceTo(P.pos.clone().setY(P.pos.y+.5))<1.1&&!terminado){scene.remove(n);nueces.splice(i,1);S.nuez();avisar(`🌰 ${8-nueces.length}/8`);if(!nueces.length)ganar()}}
   actualizarPedazos(dt);
@@ -864,7 +883,7 @@ function paso(dt){
   sun.position.copy(P.pos).add(new THREE.Vector3(20,30,10));sun.target.position.copy(P.pos);
   if(G)actualizarAgarre(dt,K.jalar||T.jalar,K.apretar||T.apretar);
   if(ardilla){manosArdilla.visible=P.primera;animarManos(dt,vh)}else manosArdilla.visible=false;
-  modeloArdilla.userData.pistola.visible=modo==='escapa'&&P.brazos>=1;
+  modeloArdilla.userData.pistola.visible=modo==='escapa'&&P.pistola&&P.brazos>=1;
   // brazos en primera persona: la derecha va a tu mano, la izquierda sujeta al jalar
   const jal=G&&(K.jalar||T.jalar||(G.auto&&G.auto.tipo!=='azotar'));
   brazosFP.children.forEach((b,i)=>{
@@ -881,7 +900,7 @@ function paso(dt){
   // HUD
   est.textContent=(ardilla?NOMBRES[P.estado]:'Ardilla Hueca')+(P.primera?' · 1ª':' · 3ª');
   bar.style.width=P.energia+'%';$('bar').style.visibility=ardilla?'visible':'hidden';
-  obj.textContent=modo==='sandbox'?`Atrapadas: ${kills}`:`Nueces: ${8-nueces.length}/8 · Balas: ${P.balas}/5 · Brazos: ${P.brazos}/2 · Cola: ${P.cola?'sí':'no'}`+(M&&M.aturdido>0?' · ATURDIDA':M&&M.caza?' · ¡TE ESTÁ CAZANDO!':'');
+  obj.textContent=modo==='sandbox'?`Atrapadas: ${kills}`:`Nueces: ${8-nueces.length}/8 · ${P.pistola?`Balas: ${P.balas}/5`:'Pistola: búscala'} · Brazos: ${P.brazos}/2 · Cola: ${P.cola?'sí':'no'}`+(M&&M.aturdido>0?' · ATURDIDA':M&&M.caza?' · ¡TE ESTÁ CAZANDO!':'');
   avisoT-=dt;if(avisoT<=0)$('aviso').style.opacity=0;
 }
 
