@@ -26,8 +26,12 @@ canvas{display:block}
 #bSoltar{right:28px;bottom:140px}
 #bAgarrar{right:28px;bottom:140px;width:84px;height:84px;background:#ff3b3044;border-color:#ff6b60}
 #bTransf{right:124px;bottom:112px;font-size:11px}
-#bJalar{right:124px;bottom:112px;background:#ff3b3033}#bApretar{right:124px;bottom:26px;background:#ff3b3033}#bMorder{right:28px;bottom:236px;background:#ff3b3033}
-#ayudaAgarre{position:fixed;left:0;right:0;bottom:14px;text-align:center;font:600 13px system-ui;color:#fcc;text-shadow:0 1px 3px #000;pointer-events:none}
+#acciones{position:fixed;right:10px;bottom:40px;display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:min(300px,52vw)}
+#acciones button{min-height:48px;border-radius:12px;border:2px solid #ff6b60;background:#2a0b0bcc;color:#fff;font:800 12px system-ui;padding:6px 4px;line-height:1.1}
+#acciones button small{display:block;font-weight:500;font-size:10px;color:#f99;margin-top:2px}
+#acciones button.on{background:#ff3b30}#acciones button.off{opacity:.3}
+#acciones button:focus-visible{outline:3px solid #fff}
+#ayudaAgarre{position:fixed;left:12px;right:calc(min(300px,52vw) + 20px);bottom:14px;text-align:center;font:600 13px system-ui;color:#fcc;text-shadow:0 1px 3px #000;pointer-events:none}
 #forc{display:inline-block;width:120px;height:6px;background:#0007;border-radius:3px;vertical-align:middle;margin-left:6px}#forc i{display:block;height:100%;background:#ff6b60;border-radius:3px}
 #bVista,#bMenu{right:12px;top:12px;width:56px;height:56px;border-radius:12px;font-size:12px}
 #bMenu{right:76px}
@@ -53,9 +57,16 @@ canvas{display:block}
 <div class="btn" id="bCorrer">CORRER</div>
 <div class="btn" id="bSoltar">SOLTAR</div>
 <div class="btn" id="bAgarrar">AGARRAR</div>
-<div class="btn" id="bJalar">JALAR</div>
-<div class="btn" id="bApretar">APRETAR</div>
-<div class="btn" id="bMorder">MORDER</div>
+<div id="acciones">
+  <button data-a="brazo">QUITAR BRAZO<small>1</small></button>
+  <button data-a="cabeza">QUITAR CABEZA<small>2</small></button>
+  <button data-a="cola">QUITAR COLA<small>3</small></button>
+  <button data-a="cheese">CHEESE PULL<small>4</small></button>
+  <button data-a="azotar">AZOTAR<small>5</small></button>
+  <button data-a="apretar">APRETAR<small>R</small></button>
+  <button data-a="morder">MORDER<small>clic</small></button>
+  <button data-a="lanzar">LANZAR<small>E</small></button>
+</div>
 <div id="ayudaAgarre"></div>
 <div class="btn" id="bTransf">TRANS-<br>FORMAR</div>
 <div class="btn" id="bVista">1ª / 3ª</div>
@@ -248,7 +259,7 @@ const K={},I={saltoAhora:false,agarrarAhora:false};
 const tecla=e=>({KeyW:'w',ArrowUp:'w',KeyS:'s',ArrowDown:'s',KeyA:'a',ArrowLeft:'a',KeyD:'d',ArrowRight:'d',
   Space:'salto',ShiftLeft:'correr',ShiftRight:'correr',ControlLeft:'soltar',ControlRight:'soltar',KeyQ:'jalar',KeyR:'apretar'}[e.code]);
 addEventListener('keydown',e=>{if(!jugando)return;const t=tecla(e);if(t){if(t==='salto'&&!K.salto)I.saltoAhora=true;K[t]=true;e.preventDefault()}
-  if(e.repeat)return;if(e.code==='KeyV')cambiarVista();if(e.code==='KeyE')I.agarrarAhora=true;if(e.code==='KeyF')transformar()});
+  if(e.repeat)return;if(e.code==='KeyV')cambiarVista();if(e.code==='KeyE')I.agarrarAhora=true;if(e.code==='KeyF')transformar();const num={Digit1:'brazo',Digit2:'cabeza',Digit3:'cola',Digit4:'cheese',Digit5:'azotar'}[e.code];if(num&&G)accion(num)});
 addEventListener('keyup',e=>{const t=tecla(e);if(t)K[t]=false});
 const canvas=renderer.domElement;
 canvas.addEventListener('mousedown',()=>{if(!jugando||tactil)return;if(document.pointerLockElement!==canvas)canvas.requestPointerLock?.();else if(G)morder();else I.agarrarAhora=true});
@@ -263,9 +274,11 @@ boton('bSaltar',b=>{if(!T.salto)I.saltoAhora=true;T.salto=true;b.classList.add('
 boton('bCorrer',b=>{T.correr=!T.correr;b.classList.toggle('on',T.correr)});
 boton('bSoltar',b=>{T.soltar=true},()=>{T.soltar=false});
 boton('bAgarrar',()=>{I.agarrarAhora=true});
-boton('bJalar',b=>{T.jalar=true;b.classList.add('on')},b=>{T.jalar=false;b.classList.remove('on')});
-boton('bApretar',b=>{T.apretar=true;b.classList.add('on')},b=>{T.apretar=false;b.classList.remove('on')});
-boton('bMorder',()=>morder());
+document.querySelectorAll('#acciones button').forEach(b=>{const a=b.dataset.a;
+  const ini=e=>{e.preventDefault();e.stopPropagation();if(a==='apretar'){T.apretar=true;b.classList.add('on')}else accion(a)};
+  const fin=e=>{e.preventDefault();if(a==='apretar'){T.apretar=false;b.classList.remove('on')}};
+  b.addEventListener('touchstart',ini,{passive:false});b.addEventListener('touchend',fin);
+  b.addEventListener('mousedown',e=>{if(!tactil)ini(e)});b.addEventListener('mouseup',e=>{if(!tactil)fin(e)});b.addEventListener('mouseleave',e=>{if(!tactil&&a==='apretar')fin(e)})});
 boton('bTransf',()=>transformar());
 boton('bVista',()=>cambiarVista());
 boton('bMenu',()=>mostrarMenu());
@@ -285,7 +298,7 @@ function cambiarVista(){P.primera=!P.primera;actualizarVisibles()}
 function actualizarVisibles(){
   const h=P.forma==='hueca';modeloArdilla.visible=!h&&!P.primera;modeloHueca.visible=h&&!P.primera;brazosFP.visible=h&&P.primera;
   const show=(id,v)=>$(id).style.display=v?'flex':'none';
-  show('bSaltar',tactil);show('bCorrer',tactil);show('bSoltar',tactil&&!h);show('bAgarrar',h);show('bJalar',!!G&&tactil);show('bApretar',!!G&&tactil);show('bMorder',!!G&&tactil);if(tactil&&G)$('bCorrer').style.display='none';$('bAgarrar').textContent=G?'LANZAR':'AGARRAR';show('bTransf',modo==='sandbox');
+  show('bSaltar',tactil);show('bCorrer',tactil);show('bSoltar',tactil&&!h);show('bAgarrar',h&&!G);show('bTransf',modo==='sandbox'&&!G);if(G){show('bSaltar',false);show('bCorrer',false)}$('acciones').style.display=G?'grid':'none';
   show('bVista',true);show('bMenu',true);$('mira').style.display='block';
 }
 function transformar(){
@@ -390,7 +403,7 @@ function agarrarNPC(n,parteNom,mesh){
   avisar({cabeza:'¡DE LA CABEZA!',brazo:'¡DEL BRAZO!',cola:'¡DE LA COLA!',cuerpo:'¡LA TIENES!'}[parteNom],1);
 }
 function terminarAgarre(){
-  if(!G)return;const n=G.n;
+  if(!G)return;const n=G.n;quitarHilos();
   if(G.grupo){if(G.grupo.parent===n.m)G.grupo.position.copy(G.origen)}else if(G.mesh.parent===n.m)G.mesh.scale.copy(G.origen);
   n.m.scale.set(1,1,1);
   P.primera=G.primeraAntes;G=null;actualizarVisibles();
@@ -430,6 +443,37 @@ function arrancar(){
   else if(G.parte==='cabeza'){soltarPedazo(ud.cab,vel);morirEnMano('¡DECAPITADA!')}
   else if(G.parte==='cola'){soltarPedazo(ud.cola,vel);avisar('¡SIN COLA!');S.chillidoArdilla(n.pos);soltarComo(true,new THREE.Vector3(0,1,0))}
 }
+// cambia de qué parte la tienes agarrada (para las acciones de los botones)
+function cambiarAgarre(parte){
+  const n=G.n,ud=n.m.userData;
+  if(G.grupo){if(G.grupo.parent===n.m)G.grupo.position.copy(G.origen)}else if(G.mesh.parent===n.m)G.mesh.scale.copy(G.origen);
+  const mesh=parte==='brazo'?ud.brazos[ud.brazos.length-1]:parte==='cabeza'?ud.cab.children[0]:ud.cola.children[0];
+  n.m.updateMatrixWorld(true);const w=new THREE.Vector3();mesh.getWorldPosition(w);
+  const local=n.m.worldToLocal(w);const dirLocal=local.clone().sub(CENTRO_LOCAL).normalize();
+  const grupo=parte==='cabeza'?ud.cab:parte==='cola'?ud.cola:null;
+  Object.assign(G,{parte,mesh,grupo,origen:grupo?grupo.position.clone():mesh.scale.clone(),local,dirLocal,jalarRest:0,estirar:0});
+}
+function tieneParte(a){if(!G)return false;const ud=G.n.m.userData;
+  return a==='brazo'?ud.brazos.length>0:a==='cabeza'||a==='cheese'?ud.cab.parent===G.n.m:a==='cola'?ud.cola.parent===G.n.m:true}
+function accion(a){
+  if(!G||G.auto)return;
+  if(a==='lanzar')return lanzar();
+  if(a==='morder'){G.x=0;G.y=.1;return morder()}
+  if(!tieneParte(a)){avisar({brazo:'Ya no tiene brazos',cabeza:'Ya no tiene cabeza',cola:'Ya no tiene cola',cheese:'Ya no tiene cabeza'}[a],1);return}
+  if(a==='azotar'){G.auto={tipo:'azotar',t:0};return}
+  cambiarAgarre(a==='cheese'?'cabeza':a);G.x=-.2;G.y=-.15;G.auto={tipo:a==='cheese'?'cheese':'quitar',t:0};
+  if(a==='cheese'){G.hilos=[];for(let i=0;i<7;i++){const h=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,1,4),mat(i%2?0x7a1010:0x8c4d26));scene.add(h);G.hilos.push(h)}}
+  S.chillidoArdilla(G.n.pos);
+}
+function quitarHilos(){if(G&&G.hilos){G.hilos.forEach(h=>scene.remove(h));G.hilos=null}}
+function cheeseSnap(){
+  const n=G.n,ud=n.m.userData,a=n.m.localToWorld(CENTRO_LOCAL.clone()),b=G.mano.clone();
+  for(let i=0;i<=6;i++)salpicar(a.clone().lerp(b,i/6),5);
+  quitarHilos();S.desgarro(b);S.crujido(a);P.sacudida=.45;
+  if(G.grupo)G.grupo.position.copy(G.origen);
+  soltarPedazo(ud.cab,new THREE.Vector3().subVectors(b,a).setLength(3).setY(2));
+  morirEnMano('¡CHEESE PULL!');
+}
 function golpeAgarre(v){
   const n=G.n;G.golpes+=v>16?2:1;G.golpeT=.4;
   S.golpe(G.B);salpicar(G.B.clone(),Math.round(v));P.sacudida=Math.min(.4,v*.02);
@@ -437,7 +481,12 @@ function golpeAgarre(v){
 }
 function actualizarAgarre(dt,jalando,apretando){
   const n=G.n,m=n.m;
-  G.x=clamp(G.x+AC.x,-1,1);G.y=clamp(G.y+AC.y,-1,1);AC.x=AC.y=0;
+  if(G.auto){ // los botones mueven tus manos solos
+    const A=G.auto;A.t+=dt;AC.x=AC.y=0;
+    if(A.tipo==='quitar'){jalando=true;const k=Math.min(1,A.t/.8);G.x=-.2+k*k*1.1;G.y=-.15+k*.3;if(A.t>1.5)G.auto=null}
+    else if(A.tipo==='cheese'){jalando=true;const k=Math.min(1,A.t/1.8);G.x=-.2+k*1.2;G.y=-.15+Math.sin(A.t*9)*.04*k;if(A.t>2.5)G.auto=null}
+    else if(A.tipo==='azotar'){const f=(A.t%.55)/.55;G.x=0;G.y=f<.45?.9:-1;if(A.t>2.2)G.auto=null}
+  }else{G.x=clamp(G.x+AC.x,-1,1);G.y=clamp(G.y+AC.y,-1,1);AC.x=AC.y=0}
   // la cámara sigue a la mano cuando llega al borde
   if(Math.abs(G.x)>.75)P.yaw-=(G.x-Math.sign(G.x)*.75)*dt*5;
   // la cámara baja contigo al azotar hacia abajo
@@ -446,7 +495,7 @@ function actualizarAgarre(dt,jalando,apretando){
   const mano=manoMundo(G.x,G.y);
   G.velMano.lerp(mano.clone().sub(G.mano).divideScalar(Math.max(dt,1e-3)),.5);G.mano.copy(mano);
   // forcejea y se puede escapar
-  G.forcejeo+=dt*(apretando?.3:1);
+  G.forcejeo+=G.auto?0:dt*(apretando?.3:1);
   if(G.forcejeo>8){avisar('¡SE ESCAPÓ!');S.chillidoArdilla(n.pos);soltarComo(true,new THREE.Vector3(rnd(-2,2),3,rnd(-2,2)));return}
   const q=new THREE.Quaternion();
   if(jalando){ // mano izquierda sujeta el cuerpo; la derecha estira la parte
@@ -461,7 +510,16 @@ function actualizarAgarre(dt,jalando,apretando){
     else if(G.grupo)G.grupo.position.copy(G.origen).addScaledVector(G.dirLocal,G.estirar*.9);
     else G.mesh.scale.set(G.origen.x,G.origen.y*(1+G.estirar*2.2),G.origen.z);
     if(G.estirar>.12&&Math.random()<dt*10)S.rasguño();
-    if(G.estirar>.42){arrancar();return}
+    const cheese=G.auto&&G.auto.tipo==='cheese';
+    if(cheese){ // hilos que se estiran entre el cuerpo y la cabeza
+      m.updateMatrixWorld(true);const cab=new THREE.Vector3();G.mesh.getWorldPosition(cab);const ini=pin.clone(),d=cab.clone().sub(ini),len=d.length();
+      G.hilos.forEach((h,i)=>{const off=new THREE.Vector3(Math.sin(i*2.3)*.09,Math.cos(i*1.7)*.07-.02*G.estirar,Math.sin(i*3.1)*.05);
+        h.position.copy(ini).addScaledVector(d,.5).add(off);h.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize());
+        h.scale.set(1-G.estirar*.4,len,1-G.estirar*.4)});
+      m.scale.set(1,1+G.estirar*.6,1);
+      if(Math.random()<dt*14)S.rasguño();
+      if(G.estirar>.8||G.auto.t>2.2){cheeseSnap();return}
+    }else if(G.estirar>.42){arrancar();return}
   }else{
     G.jalarRest=0;G.estirar=0;
     if(G.grupo)G.grupo.position.lerp(G.origen,.3);else G.mesh.scale.lerp(G.origen,.3);
@@ -482,7 +540,7 @@ function actualizarAgarre(dt,jalando,apretando){
   // apretar
   if(apretando){G.apretar+=dt;if(Math.random()<dt*6)S.chillidoArdilla(G.B);if(Math.random()<dt*5)S.rasguño()}else G.apretar=Math.max(0,G.apretar-dt*.5);
   const a=Math.min(1,G.apretar/1.6),gs=G.golpeT>0?.75:1;
-  m.scale.set(1-a*.45,(1+a*.25)*gs,1-a*.45);
+  if(!(G.auto&&G.auto.tipo==='cheese'))m.scale.set(1-a*.45,(1+a*.25)*gs,1-a*.45);
   if(apretando){m.position.x+=rnd(-.02,.02);m.position.y+=rnd(-.02,.02)}
   if(G.apretar>=1.6){S.crujido(G.B);salpicar(G.B.clone(),26);morirEnMano('¡APLASTADA!');return}
   n.pos.copy(m.position);
@@ -625,7 +683,7 @@ function paso(dt){
   // agarrar (Hueca)
   swipe=Math.max(0,swipe-dt*4);
   if(P.forma==='hueca'){buscarObjetivo();
-    if(agarrar&&!terminado){if(G)lanzar();else{swipe=1;if(objetivoMira)agarrarNPC(objetivoMira.n,objetivoMira.parte,objetivoMira.mesh);else ruido(.15,1200,.12,0,'bandpass',.7)}}}
+    if(agarrar&&!terminado){if(G)accion('lanzar');else{swipe=1;if(objetivoMira)agarrarNPC(objetivoMira.n,objetivoMira.parte,objetivoMira.mesh);else ruido(.15,1200,.12,0,'bandpass',.7)}}}
   else objetivoMira=null;
   if(G&&(P.forma!=='hueca'||G.n.muerto||!npcs.includes(G.n)))terminarAgarre();
   $('mira').classList.toggle('lista',!!objetivoMira);
@@ -659,15 +717,16 @@ function paso(dt){
   sun.position.copy(P.pos).add(new THREE.Vector3(20,30,10));sun.target.position.copy(P.pos);
   if(G)actualizarAgarre(dt,K.jalar||T.jalar,K.apretar||T.apretar);
   // brazos en primera persona: la derecha va a tu mano, la izquierda sujeta al jalar
-  const jal=G&&(K.jalar||T.jalar);
+  const jal=G&&(K.jalar||T.jalar||(G.auto&&G.auto.tipo!=='azotar'));
   brazosFP.children.forEach((b,i)=>{
     let objetivo=null;if(G&&i===1)objetivo=manoLocal(G.x,G.y);if(jal&&i===0)objetivo=manoLocal(-.62,-.45);
     if(objetivo){ // el brazo se estira desde el hombro hasta la mano
       const hombro=new THREE.Vector3(i?.32:-.32,-.42,-.1),d=objetivo.clone().sub(hombro),len=d.length();
       b.position.copy(hombro);b.quaternion.setFromUnitVectors(new THREE.Vector3(0,-1,0),d.normalize());b.scale.set(1,len/.85,1)}
     else{b.scale.set(1,1,1);b.rotation.set(-1.25-swipe*.5,0,0);b.position.set(i?.32:-.32,-.32+Math.sin(tiempo*(vh>8?13:8)+i*Math.PI)*.03*Math.min(1,vh/4),-.3-swipe*.45)}});
-  $('ayudaAgarre').innerHTML=G?(tactil?'Arrastra a la derecha para mover la mano · azótala contra el piso o un árbol':
-    'Mouse: mover la mano (azótala contra el piso) · Q jalar · R apretar · Clic morder · E lanzar')+
+  if(G)document.querySelectorAll('#acciones button').forEach(b=>b.classList.toggle('off',!tieneParte(b.dataset.a)));
+  $('ayudaAgarre').innerHTML=G?(tactil?'Arrastra el dedo para mover la mano y azotarla':
+    'Mouse: mover la mano · 1-5 acciones · Q jalar a mano · R apretar · Clic morder · E lanzar')+
     ` <span id="forc"><i style="width:${Math.max(0,100-G.forcejeo/8*100)}%"></i></span>`:'';
 
   // HUD
