@@ -124,8 +124,10 @@ const solidos=[];const mapa=new THREE.Group();scene.add(mapa);
 let LIM=MAPA,mapaActual=null,altos=[],paneles=null,parpadeo=0;
 const mats={};const mat=c=>mats[c]||(mats[c]=new THREE.MeshLambertMaterial({color:c}));
 let seed=7;const rnd=(a,b)=>{seed=(seed*16807)%2147483647;return a+(seed/2147483647)*(b-a)};
+let LOTE=null; // si está activo, las cajas se juntan en una malla por material
 function caja(x,y,z,sx,sy,sz,c,ver=true,material){
-  if(ver){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material||mat(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;mapa.add(m)}
+  if(ver&&LOTE){const mt=material||mat(c),g=new THREE.BoxGeometry(sx,sy,sz).toNonIndexed();g.translate(x,y,z);(LOTE.get(mt)||LOTE.set(mt,[]).get(mt)).push(g)}
+  else if(ver){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material||mat(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;mapa.add(m)}
   solidos.push({min:[x-sx/2,y-sy/2,z-sz/2],max:[x+sx/2,y+sy/2,z+sz/2]});
 }
 function arbol(x,z,h,r){
@@ -143,6 +145,13 @@ function texturaRayas(c1,c2,n){const cv=document.createElement('canvas');cv.widt
   for(let i=0;i<200;i++){g.fillStyle=`rgba(80,60,0,${Math.random()*.08})`;g.fillRect(Math.random()*64,Math.random()*64,2,2)}
   const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
 
+function vaciarLote(){if(!LOTE)return;
+  for(const[mt,gs]of LOTE){let n=0;for(const g of gs)n+=g.attributes.position.count;
+    const P=new Float32Array(n*3),N=new Float32Array(n*3),U=new Float32Array(n*2);let o=0;
+    for(const g of gs){const c=g.attributes.position.count;P.set(g.attributes.position.array,o*3);N.set(g.attributes.normal.array,o*3);U.set(g.attributes.uv.array,o*2);o+=c;g.dispose()}
+    const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(P,3));bg.setAttribute('normal',new THREE.BufferAttribute(N,3));bg.setAttribute('uv',new THREE.BufferAttribute(U,2));
+    const m=new THREE.Mesh(bg,mt);m.receiveShadow=true;mapa.add(m)}
+  LOTE=null}
 function construirMapa(tipo){
   if(mapaActual===tipo)return;mapaActual=tipo;
   while(mapa.children.length)mapa.remove(mapa.children[0]);solidos.length=0;altos=[];paneles=null;seed=7;
@@ -173,33 +182,123 @@ function construirMapa(tipo){
     for(let i=0;i<110;i++){const x=rnd(-75,75),z=rnd(-75,75);if(libre(x,z))arbol(x,z,rnd(8,17),rnd(.6,1.1))}
     for(let i=0;i<25;i++){const x=rnd(-75,75),z=rnd(-75,75);if(libre(x,z))roca(x,z,rnd(.6,1.6))}
     altos=[[8.5,8.4,-2],[0,14.4,-20],[-23.5,10.2,-4.5],[30,4.7,30],[-40,7.95,35],[-32,8.2,35]];
-  }else{ // BACKROOMS: cuartos amarillos infinitos con luz fluorescente
-    const N=12,C=5,H=3.6;LIM=N*C/2;
-    scene.background.set(0x2e2812);scene.fog.color.set(0x5c5430);scene.fog.density=.055;
+  }else if(tipo==='backrooms'){ // BACKROOMS: 3 pisos (sótano, cuartos amarillos, oficinas) unidos por pozos + salón de clases
+    LOTE=new Map();
+    const N=14,C=5,H=3.6,PISO=4;LIM=N*C/2;
+    scene.background.set(0x2e2812);scene.fog.color.set(0x5c5430);scene.fog.density=.05;
     hemi.color.set(0xfff2b8);hemi.groundColor.set(0x8a7840);hemi.intensity=1;sun.intensity=0;sun.castShadow=false;
     const papel=new THREE.MeshLambertMaterial({map:texturaRayas('#c9b65e','#bba84f',6)});
-    const alfombra=new THREE.MeshLambertMaterial({map:(()=>{const t=texturaRayas('#8a7944','#86753f',1);t.repeat.set(40,40);return t})()});
-    caja(0,-.5,0,LIM*2,1,LIM*2,0,true,alfombra);
-    caja(0,H+.1,0,LIM*2,.2,LIM*2,0xc7bc8c);
-    for(const [x,z,sx,sz] of [[LIM,0,.4,LIM*2],[-LIM,0,.4,LIM*2],[0,LIM,LIM*2,.4],[0,-LIM,LIM*2,.4]])caja(x,H/2,z,sx,H,sz,0,true,papel);
-    const pared=(x,z,largo,vertical)=>{ // pared con o sin puerta
-      const conPuerta=rnd(0,1)<.55;
-      if(!conPuerta){vertical?caja(x,H/2,z,.25,H,largo,0,true,papel):caja(x,H/2,z,largo,H,.25,0,true,papel);return}
+    const alfombra=new THREE.MeshLambertMaterial({map:texturaRayas('#8a7944','#86753f',1)});
+    const concreto=new THREE.MeshLambertMaterial({map:texturaRayas('#4a4f46','#41463e',3)});
+    const piso0=new THREE.MeshLambertMaterial({color:0x34362f});
+    const oficina=new THREE.MeshLambertMaterial({map:texturaRayas('#a9acb0','#9ea1a6',4)});
+    const gris=new THREE.MeshLambertMaterial({color:0x6b6e73});
+    const NIV={'-1':{pared:concreto,suelo:piso0},'0':{pared:papel,suelo:alfombra},'1':{pared:oficina,suelo:gris}};
+    const celda=(i,j)=>[-LIM+i*C+C/2,-LIM+j*C+C/2];
+    const esCentro=(i,j)=>{const[cx,cz]=celda(i,j);return Math.abs(cx)<C&&Math.abs(cz)<C};
+    const esSalon=(i,j)=>i<3&&j<3; // salón de clases en la esquina (piso principal)
+    // pozos: hoyos en el piso principal (bajan al sótano) y en el techo (suben a las oficinas)
+    const pozosAbajo=new Set(),pozosArriba=new Set();
+    while(pozosAbajo.size<7){const i=Math.floor(rnd(0,N)),j=Math.floor(rnd(0,N));if(!esCentro(i,j)&&!esSalon(i,j))pozosAbajo.add(i+','+j)}
+    while(pozosArriba.size<7){const i=Math.floor(rnd(0,N)),j=Math.floor(rnd(0,N)),k=i+','+j;if(!esCentro(i,j)&&!esSalon(i,j)&&!pozosAbajo.has(k))pozosArriba.add(k)}
+    // losas de piso por filas, saltando los hoyos
+    const losa=(y,hoyos,mt)=>{for(let j=0;j<N;j++){let i=0;while(i<N){if(hoyos.has(i+','+j)){i++;continue}let k=i;while(k<N&&!hoyos.has(k+','+j))k++;
+      const x0=-LIM+i*C,x1=-LIM+k*C;caja((x0+x1)/2,y-.2,-LIM+j*C+C/2,x1-x0,.4,C,0,true,mt);i=k}}};
+    losa(-PISO,new Set(),piso0);losa(0,pozosAbajo,alfombra);losa(PISO,pozosArriba,gris);
+    caja(0,PISO+H+.1,0,LIM*2,.2,LIM*2,0x8d8f92); // techo de arriba
+    const alto=PISO*2+H+.4,ym=(-PISO-.4+PISO+H+.2)/2;
+    for(const [x,z,sx,sz] of [[LIM,0,.4,LIM*2],[-LIM,0,.4,LIM*2],[0,LIM,LIM*2,.4],[0,-LIM,LIM*2,.4]])caja(x,ym,z,sx,alto,sz,0,true,papel);
+    // pared con o sin puerta, en el piso k
+    const pared=(x,z,largo,vertical,k,puerta)=>{const y0=k*PISO,mt=NIV[k].pared;
+      const conPuerta=puerta??rnd(0,1)<.55;
+      if(!conPuerta){vertical?caja(x,y0+H/2,z,.25,H,largo,0,true,mt):caja(x,y0+H/2,z,largo,H,.25,0,true,mt);return}
       const hueco=1.6,seg=(largo-hueco)/2,o=hueco/2+seg/2;
-      if(vertical){caja(x,H/2,z-o,.25,H,seg,0,true,papel);caja(x,H/2,z+o,.25,H,seg,0,true,papel);caja(x,H-.4,z,.25,.8,hueco,0,true,papel)}
-      else{caja(x-o,H/2,z,seg,H,.25,0,true,papel);caja(x+o,H/2,z,seg,H,.25,0,true,papel);caja(x,H-.4,z,hueco,.8,.25,0,true,papel)}};
-    for(let i=0;i<N;i++)for(let j=0;j<N;j++){
-      const x0=-LIM+i*C,z0=-LIM+j*C,cx=x0+C/2,cz=z0+C/2,centro=Math.abs(cx)<C&&Math.abs(cz)<C;
-      if(i<N-1&&!centro&&rnd(0,1)<.42)pared(x0+C,cz,C,true);
-      if(j<N-1&&!centro&&rnd(0,1)<.42)pared(cx,z0+C,C,false);
-      if(!centro&&rnd(0,1)<.12)caja(cx+rnd(-1,1),H/2,cz+rnd(-1,1),.7,H,.7,0,true,papel);       // pilar
-      if(!centro&&rnd(0,1)<.18){const ax=cx+rnd(-1.2,1.2),az=cz+rnd(-1.2,1.2),ah=rnd(.9,1.6);   // mueble viejo para trepar
-        caja(ax,ah/2,az,1.4,ah,.8,0x7a6a45);altos.push([ax,ah+.6,az])}
-    }
-    // lámparas fluorescentes en el techo
-    paneles=new THREE.MeshBasicMaterial({color:0xfff6d0});
-    for(let i=0;i<N;i++)for(let j=0;j<N;j++){const m=new THREE.Mesh(new THREE.BoxGeometry(1.4,.05,.5),paneles);
-      m.position.set(-LIM+i*C+C/2,H-.03,-LIM+j*C+C/2);mapa.add(m)}
+      if(vertical){caja(x,y0+H/2,z-o,.25,H,seg,0,true,mt);caja(x,y0+H/2,z+o,.25,H,seg,0,true,mt);caja(x,y0+H-.4,z,.25,.8,hueco,0,true,mt)}
+      else{caja(x-o,y0+H/2,z,seg,H,.25,0,true,mt);caja(x+o,y0+H/2,z,seg,H,.25,0,true,mt);caja(x,y0+H-.4,z,hueco,.8,.25,0,true,mt)}};
+    for(const k of[-1,0,1]){const y0=k*PISO;
+      for(let i=0;i<N;i++)for(let j=0;j<N;j++){
+        if(k===0&&esSalon(i,j))continue;
+        const[cx,cz]=celda(i,j),x0=-LIM+i*C,z0=-LIM+j*C,libreC=!(k===0&&esCentro(i,j))&&!pozosAbajo.has(i+','+j)&&!pozosArriba.has(i+','+j);
+        if(k===0&&(i<3&&j===2||j<3&&i===2))continue; // las paredes del salón se hacen aparte
+        if(i<N-1&&libreC&&rnd(0,1)<(k?.36:.42))pared(x0+C,cz,C,true,k);
+        if(j<N-1&&libreC&&rnd(0,1)<(k?.36:.42))pared(cx,z0+C,C,false,k);
+        if(libreC&&rnd(0,1)<.1)caja(cx+rnd(-1,1),y0+H/2,cz+rnd(-1,1),.7,H,.7,0,true,NIV[k].pared);
+        if(libreC&&rnd(0,1)<.16){const ax=cx+rnd(-1.2,1.2),az=cz+rnd(-1.2,1.2),ah=rnd(.9,1.6);
+          caja(ax,y0+ah/2,az,1.4,ah,.8,k===-1?0x4d4a40:k===1?0x5a5f66:0x7a6a45);altos.push([ax,y0+ah+.6,az])}
+        if(k===-1&&rnd(0,1)<.25)caja(cx,y0+H-.35,cz,C,.25,.25,0x3a3f3a); // tubos del sótano
+      }}
+    // escaleras de cajas debajo de cada pozo para poder subir
+    const escalera=(i,j,yBase,tope,mt)=>{const[cx,cz]=celda(i,j);const n=4;
+      for(let s=0;s<n;s++){const t=(s+1)/n,h=tope*t,x=cx-1.6+s*1.05,z=cz-1.6+s*1.05;caja(x,yBase+h/2,z,1.3,h,1.3,0,true,mt);if(s===n-1)altos.push([x,yBase+h+.6,z])}};
+    for(const k of pozosAbajo){const[i,j]=k.split(',').map(Number);escalera(i,j,-PISO,3.45,concreto)}
+    for(const k of pozosArriba){const[i,j]=k.split(',').map(Number);escalera(i,j,0,3.45,papel)}
+    // ----- SALÓN DE CLASES (esquina, piso principal, 15x15) -----
+    {const x0=-LIM,z0=-LIM,L=3*C,cx=x0+L/2,cz=z0+L/2;
+     pared(x0+L,cz-C,C,true,0,true);pared(x0+L,cz,C,true,0,false);pared(x0+L,cz+C,C,true,0,false);
+     pared(cx-C,z0+L,C,false,0,false);pared(cx,z0+L,C,false,0,true);pared(cx+C,z0+L,C,false,0,false);
+     caja(x0+.35,1.8,cz,.12,1.6,7,0x1f3a2a); // pizarrón
+     caja(x0+.45,1,cz,.3,.06,7,0x7a6040);    // repisa de gises
+     caja(x0+2.6,.4,cz-3,1.8,.8,1,0x5a3e26);altos.push([x0+2.6,1.4,cz-3]); // escritorio del maestro
+     for(let r=0;r<4;r++)for(let c=0;c<4;c++){const dx=x0+5.2+r*2.4,dz=cz-4.5+c*3;
+       caja(dx,.38,dz,.9,.76,1.2,0x8a6a42);caja(dx+.75,.25,dz,.5,.5,.5,0x3a4a6a);caja(dx+.98,.65,dz,.05,.8,.5,0x3a4a6a);
+       if((r+c)%3===0)altos.push([dx,1.4,dz])}
+     caja(x0+L-1,1,z0+.5,4,2,.8,0x6a5030); // repisa de mochilas
+     caja(cx,2.9,z0+.15,6,.9,.1,0x2a3a6a); // mural
+     const reloj=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,.08,20),new THREE.MeshBasicMaterial({color:0xeeeeee}));reloj.rotation.z=Math.PI/2;reloj.position.set(x0+.35,3.1,cz);mapa.add(reloj)}
+    // lámparas en el techo de cada piso
+    paneles=new THREE.MeshBasicMaterial({color:0xfff6d0});const rojas=new THREE.MeshBasicMaterial({color:0xff5a3a});
+    for(const k of[-1,0,1])for(let i=0;i<N;i++)for(let j=0;j<N;j++){
+      if(k===-1&&(i+j)%2)continue;if(k===0&&pozosArriba.has(i+','+j))continue;
+      const[cx,cz]=celda(i,j),g=new THREE.BoxGeometry(1.4,.05,.5).toNonIndexed();g.translate(cx,k*PISO+H-.03,cz);const mt=k===-1?rojas:paneles;(LOTE.get(mt)||LOTE.set(mt,[]).get(mt)).push(g)}
+    // bordes de los pozos (franja amarilla y negra)
+    const franja=new THREE.MeshBasicMaterial({color:0xd8b020});
+    for(const k of pozosAbajo){const[i,j]=k.split(',').map(Number),[cx,cz]=celda(i,j);
+      for(const [dx,dz,sx,sz] of [[0,-C/2,C,.3],[0,C/2,C,.3],[-C/2,0,.3,C],[C/2,0,.3,C]]){const g=new THREE.BoxGeometry(sx,.03,sz).toNonIndexed();g.translate(cx+dx,.015,cz+dz);(LOTE.get(franja)||LOTE.set(franja,[]).get(franja)).push(g)}}
+    vaciarLote();
+  }else{ // FÁBRICA abandonada: estantes para trepar, bandas, máquinas, horno y pasarelas
+    LOTE=new Map();
+    LIM=45;const AL=14;
+    scene.background.set(0x0b0a09);scene.fog.color.set(0x231c15);scene.fog.density=.03;
+    hemi.color.set(0xffc890);hemi.groundColor.set(0x30261c);hemi.intensity=.75;sun.intensity=0;sun.castShadow=false;
+    const piso=new THREE.MeshLambertMaterial({map:(()=>{const t=texturaRayas('#4a4844','#45433f',2);t.repeat.set(30,30);return t})()});
+    const lamina=new THREE.MeshLambertMaterial({map:texturaRayas('#4d5257','#43474c',8)});
+    const oxido=new THREE.MeshLambertMaterial({color:0x6a3e22}),metal=new THREE.MeshLambertMaterial({color:0x707479});
+    const amarillo=new THREE.MeshLambertMaterial({color:0xc9a227}),madera=new THREE.MeshLambertMaterial({color:0x7a5a34});
+    const banda=new THREE.MeshLambertMaterial({map:texturaRayas('#1d1d1f','#2c2c30',10)});
+    caja(0,-.5,0,LIM*2,1,LIM*2,0,true,piso);caja(0,AL,0,LIM*2,.4,LIM*2,0,true,lamina);
+    for(const [x,z,sx,sz] of [[LIM,0,.6,LIM*2],[-LIM,0,.6,LIM*2],[0,LIM,LIM*2,.6],[0,-LIM,LIM*2,.6]])caja(x,AL/2,z,sx,AL,sz,0,true,lamina);
+    // estantes altos (se trepan por las repisas)
+    const estante=(x,z,largo,rotado)=>{const sx=rotado?2:largo,sz=rotado?largo:2;
+      for(const y of[1.6,3.2,4.8,6.4])caja(x,y,z,sx,.18,sz,0,true,metal);
+      for(let p=-largo/2;p<=largo/2+.01;p+=largo/3)caja(rotado?x-.9:x+p,3.3,rotado?z+p:z-.9,.15,6.6,.15,0,true,amarillo),caja(rotado?x+.9:x+p,3.3,rotado?z+p:z+.9,.15,6.6,.15,0,true,amarillo);
+      for(let k=0;k<5;k++){const t=rnd(-.4,.4)*largo,y=[1.6,3.2,4.8][Math.floor(rnd(0,3))]+.5;caja(rotado?x:x+t,y,rotado?z+t:z,.9,.8,.9,0,true,madera)}
+      altos.push([x,7,z])};
+    for(let f=0;f<3;f++)for(let c=0;c<2;c++)estante(-30+c*9,-28+f*9,14,false);
+    for(let f=0;f<3;f++)estante(28+0,-30+f*9,14,false);
+    // bandas transportadoras
+    for(const z of[8,14]){caja(-12,.6,z,34,1.2,1.6,0,true,banda);for(let x=-28;x<=4;x+=4)caja(x,.6,z,.3,1.2,1.8,0,true,amarillo)}
+    caja(-12,.6,11,1.6,1.2,6,0,true,banda);
+    // máquinas grandes
+    for(const [x,z,sx,sy,sz] of [[18,10,6,5,4],[26,20,5,7,5],[8,28,8,4,5],[-30,30,6,6,6]]){caja(x,sy/2,z,sx,sy,sz,0,true,oxido);caja(x,sy+.4,z,sx*.5,.8,sz*.5,0,true,metal);altos.push([x,sy+1.4,z])}
+    // tubos
+    for(const z of[-40,40])caja(0,10,z>0?z-1:z+1,LIM*2-2,.6,.6,0,true,oxido);
+    // horno con brillo
+    caja(-38,3,0,5,6,8,0,true,new THREE.MeshLambertMaterial({color:0x2a1e18}));
+    caja(-35.4,2,0,.2,2.4,3,0,true,new THREE.MeshBasicMaterial({color:0xff6a1a}));
+    {const l=new THREE.PointLight(0xff7a2a,2.2,22);l.position.set(-33,2,0);mapa.add(l)}
+    // pasarelas en las paredes (a 7 m) con escaleras
+    const P7=7;caja(0,P7,-LIM+1.6,LIM*2-2,.3,2.4,0,true,metal);caja(0,P7,LIM-1.6,LIM*2-2,.3,2.4,0,true,metal);
+    caja(-LIM+1.6,P7,0,2.4,.3,LIM*2-2,0,true,metal);caja(LIM-1.6,P7,0,2.4,.3,LIM*2-2,0,true,metal);
+    for(const [sx,sz] of[[1,1],[-1,-1]])for(let s=0;s<10;s++){const h=(s+1)*.7;caja(sx*(LIM-6-s*1.2),h/2,sz*(LIM-4.5),1.2,h,2,0,true,metal)}
+    altos.push([0,P7+.8,-LIM+1.6],[LIM-1.6,P7+.8,0],[0,P7+.8,LIM-1.6]);
+    // grúa
+    caja(0,11.5,0,LIM*2-2,.8,1.2,0,true,amarillo);caja(6,9.5,0,1.5,3,1.5,0,true,metal);
+    // cajas sueltas
+    for(let i=0;i<22;i++){const x=rnd(-38,38),z=rnd(-38,38),h=rnd(.8,2);if(Math.hypot(x,z)<6)continue;caja(x,h/2,z,h,h,h,0,true,madera);if(i%3===0)altos.push([x,h+.6,z])}
+    // lámparas colgantes
+    paneles=new THREE.MeshBasicMaterial({color:0xffd9a0});
+    for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){const g=new THREE.BoxGeometry(1.6,.1,.4).toNonIndexed();g.translate(i*12,AL-1.4,j*12);(LOTE.get(paneles)||LOTE.set(paneles,[]).get(paneles)).push(g)}
+    vaciarLote();
   }
 }
 construirMapa('bosque');
@@ -219,7 +318,7 @@ function mover(e,dt){
   if(!e.suelo&&e.vel.y<=0&&choca(e.pos.x,e.pos.y-.05,e.pos.z,e.r,e.h))e.suelo=true;
 }
 function lugarLibre(r,h,lejosDe,min){for(let i=0;i<300;i++){const x=rnd(-LIM+4,LIM-4),z=rnd(-LIM+4,LIM-4);
-  if(!choca(x,0,z,r+.3,h)&&(!lejosDe||Math.hypot(x-lejosDe.x,z-lejosDe.z)>min))return new THREE.Vector3(x,0,z)}return new THREE.Vector3(2,0,2)}
+  if(!choca(x,0,z,r+.3,h)&&choca(x,-.3,z,.05,.2)&&(!lejosDe||Math.hypot(x-lejosDe.x,z-lejosDe.z)>min))return new THREE.Vector3(x,0,z)}return new THREE.Vector3(2,0,2)}
 
 // ================= MODELOS =================
 function parte(padre,x,y,z,sx,sy,sz,c,nombre){const m=new THREE.Mesh(new THREE.SphereGeometry(.5,12,9),mat(c));
@@ -883,7 +982,7 @@ let killsPrev=0,menuVista='inicio';let modo=null,jugando=false,kills=0,tiempo=0,
 function limpiar(){if(G)terminarAgarre();if(pistolaSuelo){scene.remove(pistolaSuelo);pistolaSuelo=null}while(npcs.length)quitarNPC(npcs[0]);if(M){scene.remove(M.m);M=null}
   nueces.forEach(n=>scene.remove(n));nueces.length=0;pedazos.forEach(p=>scene.remove(p.m));pedazos.length=0;charcos.forEach(c=>scene.remove(c.m));charcos.length=0;chorros.length=0;limpiarRemotos()}
 function empezar(m){
-  iniciarAudio();limpiar();construirMapa(m==='online'?'bosque':mapaSel);modo=m;kills=0;killsPrev=0;P.muerto=false;P.aturO=0;P.rol='ardilla';tiempo=0;terminado=false;
+  iniciarAudio();limpiar();construirMapa(mapaSel);modo=m;kills=0;killsPrev=0;P.muerto=false;P.aturO=0;P.rol='ardilla';tiempo=0;terminado=false;
   P.brazos=2;P.cola=true;P.balas=0;P.pistola=false;P.invul=0;P.retroceso=0;modeloArdilla.userData.brazos.forEach(b=>b.visible=true);modeloArdilla.userData.cola.visible=true;
   P.pos.set(0,0,0);P.vel.set(0,0,0);P.estado=SUELO;P.energia=ENERGIA_MAX;P.yaw=0;P.pitch=-.1;
   P.forma=m==='sandbox'?'hueca':'ardilla';Object.assign(P,P.forma==='hueca'?{r:HUECA.r,h:HUECA.h}:{r:ARDILLA.r,h:ARDILLA.h});
@@ -904,7 +1003,7 @@ function mostrarMenu(fin){
    <button class="modo" data-m="escapa"><b>Escapa</b>Eres una ardilla. Busca la pistola (5 balas que aturden). La Hueca te caza por el ruido y te arranca los brazos. Junta 8 nueces.</button>
    <button class="modo verde" data-m="online" ${room?'':'disabled'}><b>Online <span id="cuantos"></span></b>${room?'Juega con otras personas. Una de ellas es la Hueca disfrazada de ardilla. Sobrevive o caza.':'Ábrelo desde Claude con tu cuenta para jugar en línea.'}</button>
    <div class="mapas"><span class="saldo">🪙 ${perfil.monedas}</span><button id="abrirTienda">🛒 Tienda</button></div>
-   <div class="mapas"><span>Mapa:</span><button data-mapa="bosque">🌲 Bosque</button><button data-mapa="backrooms">🟨 Backrooms</button></div>
+   <div class="mapas"><span>Mapa:</span><button data-mapa="bosque">🌲 Bosque</button><button data-mapa="backrooms">🟨 Backrooms</button><button data-mapa="fabrica">🏭 Fábrica</button></div>
    <div class="ctl">${tactil?'Izquierda: moverte · Derecha: mirar · Botones a la derecha':'WASD mover · Mouse mirar · Shift correr · Espacio saltar/planear · Ctrl soltar · Clic o E agarrar · F transformar · Q jalar · R apretar · V vista'}</div>`;
   m.querySelectorAll('.modo').forEach(b=>b.addEventListener('click',()=>{if(b.disabled)return;if(b.dataset.m==='online')mostrarOnline();else empezar(b.dataset.m)}));$('abrirTienda').addEventListener('click',()=>mostrarTienda('a'));actualizarMenuOnline();
   const marcar=()=>m.querySelectorAll('[data-mapa]').forEach(b=>b.classList.toggle('sel',b.dataset.mapa===mapaSel));
@@ -1023,8 +1122,12 @@ function mostrarTienda(tab){tabTienda=tab||tabTienda;menuVista='tienda';const m=
 // ================= ONLINE: SALAS PÚBLICAS Y CON CÓDIGO =================
 // room = vestíbulo (todos los que tienen el juego abierto): ahí se anuncian las partidas públicas.
 // sala = la partida (room.join('ardik-CODIGO')): ahí van posiciones, golpes, tiros y la ronda.
-const RONDA=150;
-let room=null,sala=null,salaCodigo='',salaPublica=false,miPeer=null,ronda=null,rondaHost=null,miRonda=-1,rondaHuecaPrev=null,hudOnline='';
+const RONDA=150,MAPAS=['bosque','backrooms','fabrica'];
+const NOMBRE_MAPA={bosque:'🌲 Bosque',backrooms:'🟨 Backrooms',fabrica:'🏭 Fábrica'};
+function mapaDeSala(otros){if(soyCreador)return mapaActual;const c=otros.find(p=>MAPAS.includes(p.presence.cr));return c?c.presence.cr:(ronda&&ronda.mapa)||mapaActual}
+function limpiarMapaOnline(){if(pistolaSuelo){scene.remove(pistolaSuelo);pistolaSuelo=null}nueces.forEach(n=>scene.remove(n));nueces.length=0;
+  pedazos.forEach(p=>scene.remove(p.m));pedazos.length=0;charcos.forEach(c=>scene.remove(c.m));charcos.length=0;chorros.length=0}
+let room=null,sala=null,salaCodigo='',salaPublica=false,soyCreador=false,miPeer=null,ronda=null,rondaHost=null,miRonda=-1,rondaHuecaPrev=null,hudOnline='';
 let misGolpes={},misTiros={},golpesVistos={},tirosVistos={},enviarT=0,ataqueT=0,uniendo=false;
 const remotos=new Map(),nombres={};
 const num=v=>{v=+v;return Number.isFinite(v)?Math.max(-500,Math.min(500,v)):0};
@@ -1033,30 +1136,32 @@ const codigoOk=c=>/^[A-Z0-9]{4,6}$/.test(c);
   r.onPeers(ch=>{for(const p of ch.peers)if(p.sameTab)miPeer=p.peer;if(!jugando&&menuVista==='online')pintarPublicas();actualizarMenuOnline()},()=>{});
   r.presence({c:null}).catch(()=>{});refrescarMenu()}catch(e){}})();
 function partidasPublicas(){if(!room)return[];const M=new Map();
-  for(const p of room.peers()){const pr=p.presence||{};if(p.sameTab||!pr.pub||typeof pr.c!=='string'||!codigoOk(pr.c))continue;M.set(pr.c,(M.get(pr.c)||0)+1)}
-  return[...M].map(([c,n])=>({c,n})).sort((a,b)=>b.n-a.n)}
+  for(const p of room.peers()){const pr=p.presence||{};if(p.sameTab||!pr.pub||typeof pr.c!=='string'||!codigoOk(pr.c))continue;const e=M.get(pr.c)||{n:0,m:MAPAS.includes(pr.m)?pr.m:''};e.n++;M.set(pr.c,e)}
+  return[...M].map(([c,e])=>({c,n:e.n,m:e.m})).sort((a,b)=>b.n-a.n)}
 function actualizarMenuOnline(){const e=$('cuantos');if(!e||!room)return;const n=room.peers().filter(p=>p.presence&&typeof p.presence.c==='string').length;e.textContent=n?`· ${n} jugando`:''}
 function nuevoCodigo(){const L='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<5;i++)c+=L[Math.floor(Math.random()*L.length)];return c}
 function mostrarOnline(msg){menuVista='online';const m=$('menu');
   m.innerHTML=`<h1 style="font-size:44px">ONLINE</h1><p class="sub">${msg?'<span style="color:#ff8a80">'+msg+'</span>':'Una de las ardillas es la Hueca disfrazada. Sobrevive… o caza.'}</p>
+   <div class="mapas"><span>Mapa:</span>${MAPAS.map(k=>`<button data-mapa="${k}" class="${k===mapaSel?'sel':''}">${NOMBRE_MAPA[k]}</button>`).join('')}</div>
    <button class="modo verde" id="crearPub" style="text-align:center"><b>🌍 Crear partida pública</b></button>
    <button class="modo" id="crearPriv" style="text-align:center"><b>🔒 Crear partida privada (con código)</b></button>
    <div class="mapas"><input id="codigo" maxlength="6" placeholder="CÓDIGO" autocomplete="off" style="min-height:44px;width:130px;border-radius:22px;border:2px solid #556;background:#0008;color:#fff;font:700 18px system-ui;text-align:center;text-transform:uppercase;letter-spacing:3px">
      <button id="unirse">Unirse</button></div>
    <p class="sub" style="margin:14px 0 4px">Partidas públicas</p><div id="publicas" style="width:min(360px,90vw)"></div>
    <button class="modo" id="volver" style="text-align:center"><b>← Volver</b></button>`;
-  $('crearPub').addEventListener('click',()=>entrarSala(nuevoCodigo(),true));
-  $('crearPriv').addEventListener('click',()=>entrarSala(nuevoCodigo(),false));
+  m.querySelectorAll('[data-mapa]').forEach(b=>b.addEventListener('click',()=>{mapaSel=b.dataset.mapa;mostrarOnline()}));
+  $('crearPub').addEventListener('click',()=>entrarSala(nuevoCodigo(),true,true));
+  $('crearPriv').addEventListener('click',()=>entrarSala(nuevoCodigo(),false,true));
   $('unirse').addEventListener('click',()=>{const c=$('codigo').value.trim().toUpperCase();if(!codigoOk(c)){mostrarOnline('Escribe un código de 4 a 6 letras o números');return}entrarSala(c,false)});
   $('volver').addEventListener('click',()=>mostrarMenu());pintarPublicas()}
 function pintarPublicas(){const d=$('publicas');if(!d)return;const L=partidasPublicas();d.innerHTML='';
   if(!L.length){d.innerHTML='<p class="sub" style="font-size:14px">No hay partidas públicas ahora. ¡Crea una!</p>';return}
-  for(const p of L){const b=document.createElement('button');b.className='modo';b.style.textAlign='center';b.textContent=`Partida ${p.c} · ${p.n} jugando · Entrar`;b.addEventListener('click',()=>entrarSala(p.c,true));d.appendChild(b)}}
-async function entrarSala(codigo,publica){if(!room||uniendo)return;uniendo=true;
+  for(const p of L){const b=document.createElement('button');b.className='modo';b.style.textAlign='center';b.textContent=`Partida ${p.c} · ${NOMBRE_MAPA[p.m]||''} · ${p.n} jugando · Entrar`;b.addEventListener('click',()=>entrarSala(p.c,true,false,p.m));d.appendChild(b)}}
+async function entrarSala(codigo,publica,creador,mapaPub){if(MAPAS.includes(mapaPub))mapaSel=mapaPub;if(!room||uniendo)return;uniendo=true;
   try{if(sala){await sala.leave().catch(()=>{});sala=null}
-    sala=await room.join('ardik-'+codigo.toLowerCase());salaCodigo=codigo;salaPublica=publica;
+    sala=await room.join('ardik-'+codigo.toLowerCase());salaCodigo=codigo;salaPublica=publica;soyCreador=!!creador;
     sala.onPeers(ch=>{for(const p of ch.left)quitarRemoto(p.peer)},()=>{});
-    room.presence({c:codigo,pub:publica}).catch(()=>{});uniendo=false;empezar('online')}
+    room.presence({c:codigo,pub:publica,m:mapaSel}).catch(()=>{});uniendo=false;empezar('online')}
   catch(e){uniendo=false;sala=null;mostrarOnline(e&&e.code==='limit_reached'?'Hay demasiadas salas, intenta luego':'No se pudo entrar a la sala')}}
 function quitarRemoto(peer){const R=remotos.get(peer);if(R){scene.remove(R.m);remotos.delete(peer)}}
 function limpiarRemotos(){for(const k of[...remotos.keys()])quitarRemoto(k)}
@@ -1099,7 +1204,7 @@ function actualizarOnline(dt){
   const ids=[miPeer,...otros.map(p=>p.peer)].sort(),host=ids[0];
   // --- ronda: la decide el anfitrión (el primero de la lista) ---
   if(host===miPeer){
-    if(!rondaHost){const pr=otros.map(p=>p.presence.ronda).find(r=>r&&typeof r.n==='number');rondaHost=pr?{n:pr.n,hueca:typeof pr.hueca==='string'?pr.hueca:null,resta:num(pr.resta)||RONDA}:ronda}
+    if(!rondaHost){const pr=otros.map(p=>p.presence.ronda).find(r=>r&&typeof r.n==='number');rondaHost=pr?{mapa:MAPAS.includes(pr.mapa)?pr.mapa:mapaDeSala(otros),n:pr.n,hueca:typeof pr.hueca==='string'?pr.hueca:null,resta:num(pr.resta)||RONDA}:ronda}
     let nueva=!rondaHost;
     if(rondaHost){rondaHost.resta-=dt;
       if(rondaHost.hueca&&!ids.includes(rondaHost.hueca))nueva=true;
@@ -1108,9 +1213,10 @@ function actualizarOnline(dt){
       if(rondaHost.hueca&&RONDA-rondaHost.resta>5){
         const vivos=otros.filter(p=>p.peer!==rondaHost.hueca&&p.presence.rn===rondaHost.n&&!p.presence.mu).length+(rondaHost.hueca!==miPeer&&miRonda===rondaHost.n&&!P.muerto?1:0);
         if(vivos===0){rondaHost.fin=(rondaHost.fin??4)-dt;if(rondaHost.fin<=0)nueva=true}}}
-    if(nueva)rondaHost={n:(rondaHost?rondaHost.n:0)+1,hueca:ids.length>1?ids[Math.floor(Math.random()*ids.length)]:null,resta:RONDA};
+    if(nueva)rondaHost={mapa:mapaDeSala(otros),n:(rondaHost?rondaHost.n:0)+1,hueca:ids.length>1?ids[Math.floor(Math.random()*ids.length)]:null,resta:RONDA};
     ronda=rondaHost}
-  else{rondaHost=null;const hp=otros.find(p=>p.peer===host),r=hp&&hp.presence.ronda;if(r&&typeof r.n==='number')ronda={n:r.n,hueca:typeof r.hueca==='string'?r.hueca:null,resta:num(r.resta)}}
+  else{rondaHost=null;const hp=otros.find(p=>p.peer===host),r=hp&&hp.presence.ronda;if(r&&typeof r.n==='number')ronda={mapa:MAPAS.includes(r.mapa)?r.mapa:null,n:r.n,hueca:typeof r.hueca==='string'?r.hueca:null,resta:num(r.resta)}}
+  if(ronda&&ronda.mapa&&ronda.mapa!==mapaActual){limpiarMapaOnline();construirMapa(ronda.mapa);mapaSel=ronda.mapa;crearNueces(8);crearPistolaSuelo();miRonda=-1}
   if(ronda&&ronda.n!==miRonda)iniciarRondaLocal(ronda);
   // --- golpes y tiros que me llegan; muertes que causé ---
   const vistos=new Set();
@@ -1130,10 +1236,10 @@ function actualizarOnline(dt){
   // --- mi presencia en la sala ---
   enviarT-=dt;if(enviarT<=0){enviarT=1/15;const pres={en:true,x:+P.pos.x.toFixed(2),y:+P.pos.y.toFixed(2),z:+P.pos.z.toFixed(2),ry:+(P.rotY||0).toFixed(2),
       f:P.forma==='hueca'?'h':'a',st:P.estado,br:P.brazos,co:P.cola,mu:!!P.muerto,sa:perfil.skinA,sh:perfil.skinH,ac:perfil.acc,rn:miRonda,
-      g:{r:miRonda,v:misGolpes},d:{r:miRonda,v:misTiros},ronda:host===miPeer&&ronda?{n:ronda.n,hueca:ronda.hueca,resta:Math.round(ronda.resta)}:null};
+      g:{r:miRonda,v:misGolpes},d:{r:miRonda,v:misTiros},cr:soyCreador?mapaActual:null,ronda:host===miPeer&&ronda?{mapa:mapaActual,n:ronda.n,hueca:ronda.hueca,resta:Math.round(ronda.resta)}:null};
     sala.presence(pres).catch(()=>{})}
   const vivas=otros.filter(p=>p.peer!==(ronda&&ronda.hueca)&&p.presence.rn===miRonda&&!p.presence.mu).length+(P.rol==='ardilla'&&!P.muerto?1:0);
-  hudOnline=`Sala ${salaCodigo}${salaPublica?' (pública)':''} · Ronda ${ronda?ronda.n:'-'} · ${P.rol==='hueca'?'ERES LA HUECA':P.muerto?'Muerta (espera)':'Ardilla'} · Jugadores: ${ids.length} · Vivas: ${vivas}`+
+  hudOnline=`${NOMBRE_MAPA[mapaActual]||''} · Sala ${salaCodigo}${salaPublica?' (pública)':''} · Ronda ${ronda?ronda.n:'-'} · ${P.rol==='hueca'?'ERES LA HUECA':P.muerto?'Muerta (espera)':'Ardilla'} · Jugadores: ${ids.length} · Vivas: ${vivas}`+
     (ronda&&ronda.hueca?` · ${Math.max(0,Math.round(ronda.resta))} s`:'')+(P.rol==='ardilla'?` · ${P.pistola?`Balas: ${P.balas}/5`:'Pistola: búscala'}`:'')+(P.aturO>0?' · ATURDIDA':'')}
 
 // ================= LÓGICA DEL JUGADOR =================
@@ -1196,8 +1302,8 @@ function paso(dt){
   if(vientoGain)vientoGain.gain.value+=((P.estado===PLANEANDO?.25:!P.suelo&&P.vel.y<-8?.15:0)-vientoGain.gain.value)*.1;
   if(mapaActual==='bosque'){buhoT-=dt;if(buhoT<0){S.buho();buhoT=rnd(12,25)}}
   // backrooms: zumbido y luces que parpadean (más si la Hueca está cerca)
-  if(zumbido)zumbido.gain.value=mapaActual==='backrooms'?.018:0;
-  if(mapaActual==='backrooms'&&paneles){const cerca=M&&M.pos.distanceTo(P.pos)<15;
+  if(zumbido)zumbido.gain.value=mapaActual==='backrooms'?.018:mapaActual==='fabrica'?.01:0;
+  if(mapaActual!=='bosque'&&paneles){const cerca=M&&M.pos.distanceTo(P.pos)<15;
     if(parpadeo>0){parpadeo-=dt;if(parpadeo<=0){hemi.intensity=1;paneles.color.set(0xfff6d0)}}
     else if(Math.random()<dt*(cerca?2.5:.25)){parpadeo=rnd(.06,cerca?.5:.2);hemi.intensity=rnd(.15,.45);paneles.color.set(0x55503a);ruido(.05,4000,.05,0,'highpass')}}
 
