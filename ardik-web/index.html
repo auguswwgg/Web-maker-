@@ -80,6 +80,7 @@ canvas{display:block}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="ardilla.js"></script>
+<script src="hueca.js"></script>
 <script>
 {
 // ================= AJUSTES =================
@@ -213,33 +214,45 @@ function lugarLibre(r,h,lejosDe,min){for(let i=0;i<300;i++){const x=rnd(-LIM+4,L
 function parte(padre,x,y,z,sx,sy,sz,c,nombre){const m=new THREE.Mesh(new THREE.SphereGeometry(.5,12,9),mat(c));
   m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;if(nombre)m.userData.parte=nombre;padre.add(m);return m}
 // ---- modelo 3D de la ardilla (ardilla.glb), partido en cabeza/brazos/cola/cuerpo para poder arrancarlos ----
-let PLANTILLA=null;
-function partirArdilla(mesh){
+let PLANTILLA=null,PLANTILLA_H=null;
+// parte un modelo en piezas: cls(x,y,z) dice a qué pieza va cada triángulo (coords del modelo),
+// pre() puede mover vértices (bajar brazos), fin() lo pasa a coords del juego, piv[k]=[eje,'min'|'max'] dónde va la bisagra
+function partirModelo(mesh,cls,fin,piv,pre){
   mesh.updateMatrixWorld(true);
   // copiar a arreglos planos (el GLB viene intercalado y toNonIndexed de r128 no lo lee bien)
   const sg=mesh.geometry,sp=sg.attributes.position,su=sg.attributes.uv,ix=sg.index,n=ix?ix.count:sp.count;
   const PA=new Float32Array(n*3),UA=new Float32Array(n*2),v3=new THREE.Vector3();
   for(let j=0;j<n;j++){const i=ix?ix.getX(j):j;v3.set(sp.getX(i),sp.getY(i),sp.getZ(i)).applyMatrix4(mesh.matrixWorld);PA[j*3]=v3.x;PA[j*3+1]=v3.y;PA[j*3+2]=v3.z;if(su){UA[j*2]=su.getX(i);UA[j*2+1]=su.getY(i)}}
-  const pos=new THREE.BufferAttribute(PA,3),uv=new THREE.BufferAttribute(UA,2);
-  const ES=1.3/1.75,A=1.2;
-  const B={brazoX:.33,brazoY0:-.26,brazoY1:.08,colaZ:.27,colaY:-.6,cuelloY:.12};
-  const cls=t=>{let x=0,y=0,z=0;for(let k=0;k<3;k++){x+=pos.getX(t+k);y+=pos.getY(t+k);z+=pos.getZ(t+k)}x/=3;y/=3;z/=3;
-    if(Math.abs(x)>B.brazoX&&y>B.brazoY0&&y<B.brazoY1)return x<0?'bi':'bd';if(z<B.colaZ&&y>B.colaY)return 'cola';if(y>B.cuelloY)return 'cabeza';return 'cuerpo'};
-  const L={cuerpo:[],cabeza:[],bi:[],bd:[],cola:[]};
-  for(let t=0;t<n;t+=3){const k=cls(t);for(let j=0;j<3;j++)L[k].push(t+j)}
-  const fin=(x,y,z)=>new THREE.Vector3(-x*ES,(y+.88)*ES,-z*ES+.41); // escala, pies en 0, mirando a -z
+  const L={};
+  for(let t=0;t<n;t+=3){let x=0,y=0,z=0;for(let k=0;k<3;k++){x+=PA[(t+k)*3];y+=PA[(t+k)*3+1];z+=PA[(t+k)*3+2]}
+    const k=cls(x/3,y/3,z/3)||'cuerpo';(L[k]=L[k]||[]).push(t,t+1,t+2)}
   const out={};
-  for(const k in L){const idx=L[k];if(!idx.length)continue;
-    const P=new Float32Array(idx.length*3),U=new Float32Array(idx.length*2);
-    const sx=k==='bi'?-1:1,pv=[sx*B.brazoX,-.09];
-    idx.forEach((i,j)=>{let x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);
-      if(k==='bi'||k==='bd'){const a=sx<0?A:-A,dx=x-pv[0],dy=y-pv[1];x=pv[0]+dx*Math.cos(a)-dy*Math.sin(a);y=pv[1]+dx*Math.sin(a)+dy*Math.cos(a)}
-      const v=fin(x,y,z);P[j*3]=v.x;P[j*3+1]=v.y;P[j*3+2]=v.z;if(uv){U[j*2]=uv.getX(i);U[j*2+1]=uv.getY(i)}});
+  for(const k in L){const idx=L[k],P=new Float32Array(idx.length*3),U=new Float32Array(idx.length*2);
+    idx.forEach((i,j)=>{let p=[PA[i*3],PA[i*3+1],PA[i*3+2]];if(pre)p=pre(k,...p);const v=fin(...p);P[j*3]=v.x;P[j*3+1]=v.y;P[j*3+2]=v.z;U[j*2]=UA[i*2];U[j*2+1]=UA[i*2+1]});
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('uv',new THREE.BufferAttribute(U,2));
-    g.computeBoundingBox();const bb=g.boundingBox,c=new THREE.Vector3();bb.getCenter(c);
-    const piv=k==='cabeza'?new THREE.Vector3(c.x,bb.min.y,c.z):k==='cola'?new THREE.Vector3(c.x,bb.min.y,bb.min.z):k==='cuerpo'?new THREE.Vector3():fin(pv[0],pv[1],c.z/-ES);
-    g.translate(-piv.x,-piv.y,-piv.z);g.computeVertexNormals();out[k]={g,piv}}
+    const pv=new THREE.Vector3();
+    if(piv[k]){const e={x:0,y:1,z:2}[piv[k][0]],mx=piv[k][1]==='max';let ext=mx?-1e9:1e9;
+      for(let j=0;j<idx.length;j++)ext=mx?Math.max(ext,P[j*3+e]):Math.min(ext,P[j*3+e]);
+      let c=0;for(let j=0;j<idx.length;j++)if(Math.abs(P[j*3+e]-ext)<.07){pv.x+=P[j*3];pv.y+=P[j*3+1];pv.z+=P[j*3+2];c++}pv.divideScalar(c)}
+    g.translate(-pv.x,-pv.y,-pv.z);g.computeVertexNormals();out[k]={g,piv:pv}}
   return out;
+}
+function partirArdilla(mesh){
+  const ES=1.3/1.75,A=1.2;
+  return partirModelo(mesh,(x,y,z)=>{
+      if(Math.abs(x)>.33&&y>-.26&&y<.08)return x<0?'bi':'bd';if(z<.27&&y>-.6)return 'cola';if(y>.12)return 'cabeza';if(y<-.6)return x<0?'pi':'pd'},
+    (x,y,z)=>new THREE.Vector3(-x*ES,(y+.88)*ES,-z*ES+.41),
+    {cabeza:['y','min'],cola:['y','min'],bi:['y','max'],bd:['y','max'],pi:['y','max'],pd:['y','max']},
+    (k,x,y,z)=>{if(k!=='bi'&&k!=='bd')return[x,y,z];const sx=k==='bi'?-1:1,a=sx<0?A:-A,dx=x-sx*.33,dy=y+.09;
+      return[sx*.33+dx*Math.cos(a)-dy*Math.sin(a),-.09+dx*Math.sin(a)+dy*Math.cos(a),z]});
+}
+function partirHueca(mesh){
+  const ES=1.1;
+  return partirModelo(mesh,(x,y,z)=>{
+      if(y>.55)return 'cabeza';if(Math.abs(x)>.24&&y>-.45&&y<.45)return x<0?'bi':'bd';
+      if(z<.4&&y<.15)return z>0?'c0':z>-.45?'c1':'c2';if(y<-.1)return (y<-.55?'r':'p')+(x<0?'i':'d')},
+    (x,y,z)=>new THREE.Vector3(-x*ES,(y+1)*ES,-z*ES+.66),
+    {cabeza:['y','min'],bi:['y','max'],bd:['y','max'],pi:['y','max'],pd:['y','max'],ri:['y','max'],rd:['y','max'],c0:['z','min'],c1:['z','min'],c2:['z','min']});
 }
 function crearArdilla(tono=0x8c4d26){
   if(PLANTILLA)return llenarArdilla(new THREE.Group(),tono);
@@ -262,7 +275,8 @@ function llenarArdilla(g,tono){
   const cab=new THREE.Group();cab.position.copy(T.partes.cabeza.piv);g.add(cab);cab.add(mk('cabeza','cabeza'));
   const cola=new THREE.Group();cola.position.copy(T.partes.cola.piv);g.add(cola);const cm=mk('cola','cola');cm.rotation.x=-.6;cola.add(cm);
   const bi=mk('bi','brazo'),bd=mk('bd','brazo');bi.position.copy(T.partes.bi.piv);bd.position.copy(T.partes.bd.piv);g.add(bi,bd);
-  g.userData={...g.userData,cab,cola,brazos:[bi,bd],tono};return g;
+  const piernas=['pi','pd'].filter(k=>T.partes[k]).map(k=>{const p=new THREE.Group();p.position.copy(T.partes[k].piv);p.add(mk(k,'cuerpo'));g.add(p);return p});
+  g.userData={...g.userData,cab,cola,brazos:[bi,bd],piernas,tono};return g;
 }
 if(THREE.GLTFLoader&&window.ARDILLA_GLB)new THREE.GLTFLoader().parse(Uint8Array.from(atob(ARDILLA_GLB),c=>c.charCodeAt(0)).buffer,'',gl=>{
   let mesh=null;gl.scene.updateMatrixWorld(true);gl.scene.traverse(o=>{if(o.isMesh&&!mesh)mesh=o});if(!mesh)return;
@@ -272,7 +286,24 @@ if(THREE.GLTFLoader&&window.ARDILLA_GLB)new THREE.GLTFLoader().parse(Uint8Array.
   const cambiar=m=>{const pg=m.userData.pistola;[...m.children].forEach(ch=>{if(ch!==pg)m.remove(ch)});llenarArdilla(m,m.userData.tono||0x8c4d26)};
   cambiar(modeloArdilla);if(typeof npcs!=='undefined')npcs.forEach(n=>{if(n.m.userData.cab.parent===n.m&&n.m.userData.brazos.length===2)cambiar(n.m)});
 },()=>{});
+if(THREE.GLTFLoader&&window.HUECA_GLB)new THREE.GLTFLoader().parse(Uint8Array.from(atob(HUECA_GLB),c=>c.charCodeAt(0)).buffer,'',gl=>{
+  let mesh=null;gl.scene.updateMatrixWorld(true);gl.scene.traverse(o=>{if(o.isMesh&&!mesh)mesh=o});if(!mesh)return;
+  PLANTILLA_H={partes:partirHueca(mesh),mapa:mesh.material.map};
+  const cambiar=m=>{[...m.children].forEach(ch=>m.remove(ch));llenarHueca(m)};
+  cambiar(modeloHueca);if(typeof M!=='undefined'&&M&&M.m)cambiar(M.m);if(typeof huecaFondo!=='undefined')cambiar(huecaFondo);
+},()=>{});
+function llenarHueca(g){
+  const T=PLANTILLA_H,m=new THREE.MeshLambertMaterial({map:T.mapa}),Q=T.partes;
+  const mk=k=>new THREE.Mesh(Q[k].g,m),en=(padre,k,rel)=>{const o=new THREE.Group();o.position.copy(Q[k].piv);if(rel)o.position.sub(Q[rel].piv);o.add(mk(k));padre.add(o);return o};
+  g.add(mk('cuerpo'));
+  const cab=en(g,'cabeza');
+  const brazos=[en(g,'bi'),en(g,'bd')];
+  const piernas=[['pi','ri'],['pd','rd']].map(([a,b])=>{const p=en(g,a);p.userData.rodilla=en(p,b,a);return p});
+  const cola=en(g,'c0'),c1=en(cola,'c1','c0');en(c1,'c2','c1');
+  g.userData={piernas,brazos,cab,cola};return g;
+}
 function crearHueca(){
+  if(PLANTILLA_H)return llenarHueca(new THREE.Group());
   const g=new THREE.Group(),piel=0x8a8a86,hueso=0xb9b6a8,diente=0xd8c25a;
   const piernas=[];
   for(const s of[-1,1]){const p=new THREE.Group();p.position.set(s*.25,1.2,0);g.add(p);
@@ -441,17 +472,66 @@ function transformar(){
 }
 let avisoT=0;function avisar(t,seg=1.4){$('aviso').textContent=t;$('aviso').style.opacity=1;avisoT=seg}
 
+// ================= ANIMACIÓN DE ARDILLA =================
+// vh: velocidad horizontal, aire: si está en el aire, dt
+function animarArdilla(m,vh,aire,dt,estado){
+  const u=m.userData;u.fase=(u.fase||0)+dt*(4+vh*1.6);const f=Math.min(1,vh/5),t=u.fase;
+  if(u.piernas)u.piernas.forEach((p,i)=>{const obj=aire?-.9:Math.sin(t+i*Math.PI)*.9*f;p.rotation.x+=(obj-p.rotation.x)*Math.min(1,15*dt)});
+  u.brazos.forEach((b,i)=>{if(b.parent!==m)return;let obj=Math.sin(t+i*Math.PI+Math.PI)*.7*f;
+    if(aire)obj=-1.2;if(estado===TREPANDO)obj=-2.4+Math.sin(t*1.5+i*Math.PI)*.5;if(estado===PLANEANDO)obj=-1.5;
+    b.rotation.x+=(obj-b.rotation.x)*Math.min(1,15*dt)});
+  if(u.cab.parent===m){u.cab.rotation.x=Math.sin(t*2)*.06*f+Math.sin(performance.now()/700)*.04;u.cab.rotation.y=Math.sin(performance.now()/1300)*.15*(1-f)}
+  if(u.cola.parent===m)u.cola.rotation.x=.6+Math.sin(t*.5+1)*.15*(f+.3)+(aire?.5:0);
+  m.position.y+=Math.abs(Math.sin(t))*.07*f;
+}
+
 // ================= PEDAZOS Y PARTÍCULAS =================
-const pedazos=[];
-function soltarPedazo(mesh,vel){scene.attach(mesh);mesh.userData.parte=null;pedazos.push({m:mesh,v:vel,giro:new THREE.Vector3(rnd(-8,8),rnd(-8,8),rnd(-8,8)),vida:12})}
-const partGeo=new THREE.BoxGeometry(.07,.07,.07);
-function salpicar(pos,n=14,color=0x5a0d0d){for(let i=0;i<n;i++){const m=new THREE.Mesh(partGeo,mat(i%3?color:0x7a4a2a));m.position.copy(pos);scene.add(m);
-  pedazos.push({m,v:new THREE.Vector3(rnd(-3,3),rnd(1,5),rnd(-3,3)),giro:new THREE.Vector3(5,5,0),vida:rnd(1.5,3)})}}
-function actualizarPedazos(dt){for(let i=pedazos.length-1;i>=0;i--){const p=pedazos[i];p.vida-=dt;
-  if(p.vida<=0){scene.remove(p.m);pedazos.splice(i,1);continue}
-  p.v.y-=GRAV*dt;p.m.position.addScaledVector(p.v,dt);
-  if(choca(p.m.position.x,p.m.position.y,p.m.position.z,.05,.05)){p.m.position.addScaledVector(p.v,-dt);p.v.multiplyScalar(-.3);p.v.x*=.5;p.v.z*=.5;p.giro.multiplyScalar(.5)}
-  p.m.rotation.x+=p.giro.x*dt;p.m.rotation.y+=p.giro.y*dt;p.m.rotation.z+=p.giro.z*dt}}
+const pedazos=[],charcos=[],chorros=[];
+const sangreMat=[0x6a0808,0x8a0f0f,0x4a0505].map(c=>new THREE.MeshBasicMaterial({color:c}));
+const charcoGeo=new THREE.CircleGeometry(1,12);charcoGeo.rotateX(-Math.PI/2);
+const charcoMat=new THREE.MeshBasicMaterial({color:0x3d0404,transparent:true,opacity:.85,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
+function charco(x,y,z,r){ // mancha de sangre en el piso (crece un poco)
+  if(charcos.length>160){const v=charcos.shift();scene.remove(v.m)}
+  const m=new THREE.Mesh(charcoGeo,charcoMat);m.position.set(x,y+.02,z);m.scale.setScalar(.01);m.rotation.y=rnd(0,6);scene.add(m);charcos.push({m,r,t:0})}
+function soltarPedazo(mesh,vel){
+  // chorro de sangre del muñón (donde estaba la pieza) y la pieza gotea
+  const padre=mesh.parent;if(padre&&padre!==scene)chorros.push({o:padre,p:mesh.position.clone(),t:2.5,dir:mesh.position.clone().normalize()});
+  scene.attach(mesh);mesh.userData.parte=null;chorros.push({o:mesh,p:new THREE.Vector3(),t:3,dir:new THREE.Vector3(0,-1,0)});
+  pedazos.push({m:mesh,v:vel,giro:new THREE.Vector3(rnd(-8,8),rnd(-8,8),rnd(-8,8)),vida:60,grande:true,r:.15})}
+const partGeo=new THREE.BoxGeometry(.07,.07,.07),gotaGeo=new THREE.SphereGeometry(.035,5,4);
+function salpicar(pos,n=14,color=0x5a0d0d){const sangre=color===0x5a0d0d;n=sangre?Math.round(n*1.8):n;
+  if(pedazos.length>500)n=Math.min(n,4);
+  for(let i=0;i<n;i++){const m=new THREE.Mesh(sangre?gotaGeo:partGeo,sangre?sangreMat[i%3]:mat(i%3?color:0x7a4a2a));m.position.copy(pos);
+    if(sangre)m.scale.setScalar(rnd(.6,1.8));scene.add(m);
+    pedazos.push({m,v:new THREE.Vector3(rnd(-4,4),rnd(1,6),rnd(-4,4)),giro:new THREE.Vector3(5,5,0),vida:rnd(1.5,3),sangre})}
+}
+const _w=new THREE.Vector3();
+function actualizarPedazos(dt){
+  // chorros de los muñones
+  for(let i=chorros.length-1;i>=0;i--){const c=chorros[i];c.t-=dt;if(c.t<=0||!c.o.parent){chorros.splice(i,1);continue}
+    if(Math.random()<dt*(c.t>1.5?40:15)&&pedazos.length<500){c.o.localToWorld(_w.copy(c.p));
+      const m=new THREE.Mesh(gotaGeo,sangreMat[Math.floor(rnd(0,3))]);m.position.copy(_w);scene.add(m);
+      const d=c.dir.clone().transformDirection(c.o.matrixWorld);
+      pedazos.push({m,v:d.multiplyScalar(rnd(1.5,4)).add(new THREE.Vector3(rnd(-.6,.6),rnd(0,1.5),rnd(-.6,.6))),giro:new THREE.Vector3(),vida:2,sangre:true})}}
+  for(const c of charcos)if(c.t<1){c.t+=dt*.7;c.m.scale.setScalar(c.r*Math.min(1,c.t*2)+.01)}
+  for(let i=pedazos.length-1;i>=0;i--){const p=pedazos[i];p.vida-=dt;
+    if(p.vida<=0){scene.remove(p.m);pedazos.splice(i,1);continue}
+    p.v.y-=GRAV*dt;const pp=p.m.position;pp.addScaledVector(p.v,dt);
+    const r=p.r||.05;
+    if(choca(pp.x,pp.y-r,pp.z,.05,.05)||pp.y-r<-.02){
+      pp.addScaledVector(p.v,-dt);
+      if(p.sangre){charco(pp.x,pp.y-r,pp.z,rnd(.12,.3));scene.remove(p.m);pedazos.splice(i,1);continue}
+      // rebote: si fue al caer, rebota hacia arriba; si fue contra pared, rebota de lado
+      if(p.v.y<0){p.v.y=Math.abs(p.v.y)*.35;if(p.v.y<1)p.v.y=0;p.v.x*=.7;p.v.z*=.7;
+        if(p.grande&&Math.hypot(p.v.x,p.v.z)>2&&Math.random()<.5)charco(pp.x,pp.y-r,pp.z,rnd(.1,.2))}
+      else{p.v.x*=-.4;p.v.z*=-.4}
+      p.giro.multiplyScalar(.6);
+      // rueda en el piso
+      if(p.grande){p.giro.x+=p.v.z*2;p.giro.z-=p.v.x*2}}
+    // las piezas se pueden patear
+    if(p.grande){const pl=P.forma==='hueca'?1.1:.6,dx=pp.x-P.pos.x,dz=pp.z-P.pos.z,dd=Math.hypot(dx,dz);
+      if(dd<pl&&pp.y<P.pos.y+1&&Math.hypot(P.vel.x,P.vel.z)>1.5){p.v.x=dx/dd*5+P.vel.x*.6;p.v.z=dz/dd*5+P.vel.z*.6;p.v.y=3;p.giro.set(rnd(-10,10),rnd(-10,10),rnd(-10,10));S.golpe&&ruido(.06,500,.12)}}
+    p.m.rotation.x+=p.giro.x*dt;p.m.rotation.y+=p.giro.y*dt;p.m.rotation.z+=p.giro.z*dt}}
 
 // ================= NPC ARDILLAS (sandbox) =================
 const npcs=[];
@@ -486,7 +566,7 @@ function actualizarNPC(n,dt){
   if(dir.lengthSq()>.01){let o=Math.atan2(-dir.x,-dir.z),df=o-n.rotY;df=Math.atan2(Math.sin(df),Math.cos(df));n.rotY+=df*Math.min(1,10*dt)}
   n.m.position.copy(n.pos);n.m.position.y+=Math.abs(Math.sin(n.t*12))*.08*Math.min(1,n.vel.length()/4);
   const inc=n.caida>0?1.45:n.brazos===2?(sinColaN?Math.sin(n.t*4)*.25:0):n.brazos===1?.18+Math.sin(n.t*5)*.08:(n.caida>0?1.45:Math.sin(n.t*6)*.35);n.m.rotation.set(0,n.rotY,0);n.m.rotateZ(inc);
-  n.m.userData.cola.rotation.x=.6+Math.sin(n.t*10)*.2;
+  animarArdilla(n.m,Math.hypot(n.vel.x,n.vel.z),!n.suelo,dt);
 }
 function animarMuerte(n,dt){
   const a=n.anim;a.t+=dt;const m=n.m;
@@ -784,7 +864,7 @@ function crearNueces(n){for(let i=0;i<n;i++){const g=new THREE.Group();
 // ================= MODOS Y MENÚ =================
 let modo=null,jugando=false,kills=0,tiempo=0,terminado=false,mapaSel='bosque';
 function limpiar(){if(G)terminarAgarre();if(pistolaSuelo){scene.remove(pistolaSuelo);pistolaSuelo=null}while(npcs.length)quitarNPC(npcs[0]);if(M){scene.remove(M.m);M=null}
-  nueces.forEach(n=>scene.remove(n));nueces.length=0;pedazos.forEach(p=>scene.remove(p.m));pedazos.length=0}
+  nueces.forEach(n=>scene.remove(n));nueces.length=0;pedazos.forEach(p=>scene.remove(p.m));pedazos.length=0;charcos.forEach(c=>scene.remove(c.m));charcos.length=0;chorros.length=0}
 function empezar(m){
   iniciarAudio();limpiar();construirMapa(mapaSel);modo=m;kills=0;tiempo=0;terminado=false;
   P.brazos=2;P.cola=true;P.balas=0;P.pistola=false;P.invul=0;P.retroceso=0;modeloArdilla.userData.brazos.forEach(b=>b.visible=true);modeloArdilla.userData.cola.visible=true;
@@ -916,7 +996,7 @@ function paso(dt){
   if(ardilla){const objX=P.estado===TREPANDO?-1.3:P.estado===PLANEANDO?.6:0;P.rotX+=(objX-P.rotX)*Math.min(1,10*dt);
     modelo.position.copy(P.pos);modelo.rotation.set(0,0,0);modelo.rotateY(P.rotY);modelo.rotateX(P.rotX);
     const sc=P.estado===PLANEANDO?[1.6,.7]:[1,1];modelo.scale.x+=(sc[0]-modelo.scale.x)*.15;modelo.scale.y+=(sc[1]-modelo.scale.y)*.15;
-    modelo.userData.cola.rotation.x=.6+Math.sin(tiempo*8)*.15*(P.vel.length()/10+.3)}
+    animarArdilla(modelo,Math.hypot(P.vel.x,P.vel.z),!P.suelo,dt,P.estado)}
   else{animarHueca(modelo,P.pos,P.rotY,vh,tiempo);modelo.userData.brazos.forEach(b=>b.rotation.x-=swipe*1.6)}
 
   // cámara
@@ -958,7 +1038,7 @@ let ultimo=performance.now();
 function loop(t){const dt=Math.min(.05,(t-ultimo)/1000);ultimo=t;if(jugando)paso(dt);renderer.render(scene,cam);requestAnimationFrame(loop)}
 // fondo del menú: la cámara gira despacio sobre el bosque
 cam.position.set(0,6,12);cam.lookAt(0,3,0);
-{const m=crearHueca();m.position.set(2,0,-2);m.rotation.y=.6;scene.add(m);const fondo=()=>{if(!jugando&&!modo){const t=performance.now()/6000;
+var huecaFondo;{const m=crearHueca();huecaFondo=m;m.position.set(2,0,-2);m.rotation.y=.6;scene.add(m);const fondo=()=>{if(!jugando&&!modo){const t=performance.now()/6000;
   cam.position.set(Math.sin(t)*10,5,Math.cos(t)*10);cam.lookAt(0,2,0);animarHueca(m,m.position,m.rotation.y,0,t*6);requestAnimationFrame(fondo)}else scene.remove(m)};fondo()}
 mostrarMenu();requestAnimationFrame(loop);
 }
