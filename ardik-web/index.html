@@ -1001,7 +1001,7 @@ function mostrarMenu(fin){
   m.innerHTML=`<h1>ARDIK</h1>${sub}
    <button class="modo rojo" data-m="sandbox"><b>Sandbox</b>Eres la Ardilla Hueca. Agarra ardillas y controla tu mano: azótalas, arráncales partes, apriétalas, muérdelas o lánzalas.</button>
    <button class="modo" data-m="escapa"><b>Escapa</b>Eres una ardilla. Busca la pistola (5 balas que aturden). La Hueca te caza por el ruido y te arranca los brazos. Junta 8 nueces.</button>
-   <button class="modo verde" data-m="online" ${room?'':'disabled'}><b>Online <span id="cuantos"></span></b>${room?'Juega con otras personas. Una de ellas es la Hueca disfrazada de ardilla. Sobrevive o caza.':'Ábrelo desde Claude con tu cuenta para jugar en línea.'}</button>
+   <button class="modo verde" data-m="online" ${room?'':'disabled'}><b>Online <span id="cuantos"></span></b>${room?'Juega con otras personas. Una de ellas es la Hueca disfrazada de ardilla. Sobrevive o caza.':'Conectando…'}</button>
    <div class="mapas"><span class="saldo">🪙 ${perfil.monedas}</span><button id="abrirTienda">🛒 Tienda</button></div>
    <div class="mapas"><span>Mapa:</span><button data-mapa="bosque">🌲 Bosque</button><button data-mapa="backrooms">🟨 Backrooms</button><button data-mapa="fabrica">🏭 Fábrica</button></div>
    <div class="ctl">${tactil?'Izquierda: moverte · Derecha: mirar · Botones a la derecha':'WASD mover · Mouse mirar · Shift correr · Espacio saltar/planear · Ctrl soltar · Clic o E agarrar · F transformar · Q jalar · R apretar · V vista'}</div>`;
@@ -1124,7 +1124,7 @@ function mostrarTienda(tab){tabTienda=tab||tabTienda;menuVista='tienda';const m=
 // sala = la partida (room.join('ardik-CODIGO')): ahí van posiciones, golpes, tiros y la ronda.
 const RONDA=150,MAPAS=['bosque','backrooms','fabrica'];
 const NOMBRE_MAPA={bosque:'🌲 Bosque',backrooms:'🟨 Backrooms',fabrica:'🏭 Fábrica'};
-function mapaDeSala(otros){if(soyCreador)return mapaActual;const c=otros.find(p=>MAPAS.includes(p.presence.cr));return c?c.presence.cr:(ronda&&ronda.mapa)||mapaActual}
+function mapaDeSala(otros){if(soyCreador)return MAPAS.includes(mapaSel)?mapaSel:mapaActual;const c=otros.find(p=>MAPAS.includes(p.presence.cr));return c?c.presence.cr:(ronda&&ronda.mapa)||mapaActual}
 function limpiarMapaOnline(){if(pistolaSuelo){scene.remove(pistolaSuelo);pistolaSuelo=null}nueces.forEach(n=>scene.remove(n));nueces.length=0;
   pedazos.forEach(p=>scene.remove(p.m));pedazos.length=0;charcos.forEach(c=>scene.remove(c.m));charcos.length=0;chorros.length=0}
 let room=null,sala=null,salaCodigo='',salaPublica=false,soyCreador=false,miPeer=null,ronda=null,rondaHost=null,miRonda=-1,rondaHuecaPrev=null,hudOnline='';
@@ -1132,7 +1132,28 @@ let misGolpes={},misTiros={},golpesVistos={},tirosVistos={},enviarT=0,ataqueT=0,
 const remotos=new Map(),nombres={};
 const num=v=>{v=+v;return Number.isFinite(v)?Math.max(-500,Math.min(500,v)):0};
 const codigoOk=c=>/^[A-Z0-9]{4,6}$/.test(c);
-(async()=>{try{if(!window.claude)return;const r=await claude.use('room');if(!r)return;room=r;
+// ---- red P2P sin cuenta (Trystero) con la misma forma que claude.use('room') ----
+let apodo=(localStorage.getItem('ardik-apodo')||'').slice(0,14);
+if(!apodo){apodo='Ardilla'+Math.floor(100+Math.random()*900);try{localStorage.setItem('ardik-apodo',apodo)}catch(e){}}
+const MI_ID_P2P=Math.random().toString(36).slice(2,12);
+async function salaP2P(nombre){
+  const T=window.__trystero||await import('./trystero.mjs').catch(()=>import('https://esm.run/trystero@0.27.0'));
+  const R=T.joinRoom({appId:'ardik-juego-ardillas-v1'},nombre);
+  const yo=MI_ID_P2P,otros=new Map(),deP=new Map(),fns=[];let mio={},vivo=true;
+  const act=R.makeAction('p');
+  const lista=()=>[{peer:yo,by:null,isMe:true,sameTab:true,kind:'viewer',guest:true,presence:mio,updatedAt:Date.now()},
+    ...[...otros].map(([k,v])=>({peer:k,by:null,isMe:false,sameTab:false,kind:'viewer',guest:true,presence:v.p,updatedAt:v.t}))];
+  let snap=lista();const avisar=(j=[],l=[])=>{snap=lista();fns.forEach(f=>{try{f({peers:snap,joined:j,left:l,updated:[]})}catch(e){}})};
+  const enviar=(target)=>{if(vivo)act.send({i:yo,p:mio},target?{target}:undefined).catch(()=>{})};
+  act.onMessage((d,ctx)=>{if(!vivo||!d||typeof d!=='object')return;if(typeof d.i!=='string'||!d.p||typeof d.p!=='object')return;const id=d.i.slice(0,12);deP.set(ctx.peerId,id);const nuevo=!otros.has(id);otros.set(id,{p:d.p,t:Date.now()});avisar(nuevo?[{peer:id}]:[])});
+  R.onPeerJoin(c=>enviar(c.peerId));
+  R.onPeerLeave(c=>{const id=deP.get(c.peerId);deP.delete(c.peerId);if(id&&otros.delete(id))avisar([],[{peer:id}])});
+  const iv=setInterval(()=>{enviar();const t=Date.now();for(const[k,v]of otros)if(t-v.t>8000){otros.delete(k);avisar([],[{peer:k}])}},700);
+  return{name:nombre,peers:()=>snap,onPeers(f){fns.push(f);setTimeout(()=>f({peers:snap,joined:snap,left:[],updated:[]}),0);return()=>{}},
+    presence:async pa=>{mio={...mio};for(const k in pa){if(pa[k]===null)delete mio[k];else mio[k]=pa[k]}snap=lista();enviar()},
+    emit:async()=>{},on:()=>()=>{},connected:()=>true,onConnection:()=>()=>{},
+    join:n=>salaP2P(n),leave:async()=>{vivo=false;clearInterval(iv);try{await R.leave()}catch(e){}}}}
+(async()=>{try{const r=window.claude?await claude.use('room'):await salaP2P('ardik-vestibulo');if(!r)return;room=r;
   r.onPeers(ch=>{for(const p of ch.peers)if(p.sameTab)miPeer=p.peer;if(!jugando&&menuVista==='online')pintarPublicas();actualizarMenuOnline()},()=>{});
   r.presence({c:null}).catch(()=>{});refrescarMenu()}catch(e){}})();
 function partidasPublicas(){if(!room)return[];const M=new Map();
@@ -1143,6 +1164,7 @@ function nuevoCodigo(){const L='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(l
 function mostrarOnline(msg){menuVista='online';const m=$('menu');
   m.innerHTML=`<h1 style="font-size:44px">ONLINE</h1><p class="sub">${msg?'<span style="color:#ff8a80">'+msg+'</span>':'Una de las ardillas es la Hueca disfrazada. Sobrevive… o caza.'}</p>
    <div class="mapas"><span>Mapa:</span>${MAPAS.map(k=>`<button data-mapa="${k}" class="${k===mapaSel?'sel':''}">${NOMBRE_MAPA[k]}</button>`).join('')}</div>
+   <div class="mapas"><span>Tu nombre:</span><input id="apodo" maxlength="14" value="${apodo.replace(/"/g,'')}" style="min-height:44px;width:160px;border-radius:22px;border:2px solid #556;background:#0008;color:#fff;font:700 16px system-ui;text-align:center"></div>
    <button class="modo verde" id="crearPub" style="text-align:center"><b>🌍 Crear partida pública</b></button>
    <button class="modo" id="crearPriv" style="text-align:center"><b>🔒 Crear partida privada (con código)</b></button>
    <div class="mapas"><input id="codigo" maxlength="6" placeholder="CÓDIGO" autocomplete="off" style="min-height:44px;width:130px;border-radius:22px;border:2px solid #556;background:#0008;color:#fff;font:700 18px system-ui;text-align:center;text-transform:uppercase;letter-spacing:3px">
@@ -1150,6 +1172,7 @@ function mostrarOnline(msg){menuVista='online';const m=$('menu');
    <p class="sub" style="margin:14px 0 4px">Partidas públicas</p><div id="publicas" style="width:min(360px,90vw)"></div>
    <button class="modo" id="volver" style="text-align:center"><b>← Volver</b></button>`;
   m.querySelectorAll('[data-mapa]').forEach(b=>b.addEventListener('click',()=>{mapaSel=b.dataset.mapa;mostrarOnline()}));
+  $('apodo').addEventListener('change',e=>{apodo=(e.target.value.trim()||apodo).slice(0,14);try{localStorage.setItem('ardik-apodo',apodo)}catch(x){}});
   $('crearPub').addEventListener('click',()=>entrarSala(nuevoCodigo(),true,true));
   $('crearPriv').addEventListener('click',()=>entrarSala(nuevoCodigo(),false,true));
   $('unirse').addEventListener('click',()=>{const c=$('codigo').value.trim().toUpperCase();if(!codigoOk(c)){mostrarOnline('Escribe un código de 4 a 6 letras o números');return}entrarSala(c,false)});
@@ -1174,6 +1197,7 @@ function remotoDe(p){const pr=p.presence,f=pr.f==='h'?'h':'a';let R=remotos.get(
     const m=f==='h'?crearHueca():crearArdilla(0x8c4d26);scene.add(m);
     R={...(R||{}),m,f,pos,obj:new THREE.Vector3(),ry:num(pr.ry),t:0,sk:'',peer:p.peer,etq:null,vh:0};remotos.set(p.peer,R);m.userData.remoto=R;
     if(p.by&&yo.user){if(nombres[p.by])R.nombre=nombres[p.by];else yo.user.profiles([p.by]).then(ps=>{nombres[p.by]=(ps[p.by]&&ps[p.by].name)||'Ardilla';R.nombre=nombres[p.by];if(remotos.get(p.peer)===R)etiqueta(R)})}
+    else if(!p.by&&typeof pr.nk==='string')R.nombre=pr.nk.replace(/[<>]/g,'').slice(0,14);
     etiqueta(R)}
   R.obj.set(num(pr.x),num(pr.y),num(pr.z));R.ryObj=num(pr.ry);R.mu=!!pr.mu;R.st=+pr.st||0;R.rn=pr.rn;
   const skin=f==='h'?String(pr.sh||''):String(pr.sa||''),ac=String(pr.ac||'nada'),sk=skin+'|'+ac;if(sk!==R.sk){R.sk=sk;aplicarSkin(R.m,f,skin,ac)}
@@ -1210,13 +1234,14 @@ function actualizarOnline(dt){
       if(rondaHost.hueca&&!ids.includes(rondaHost.hueca))nueva=true;
       if(!rondaHost.hueca&&ids.length>1)nueva=true;
       if(rondaHost.hueca&&rondaHost.resta<=0)nueva=true;
+      if(RONDA-rondaHost.resta<6&&mapaDeSala(otros)!==rondaHost.mapa)nueva=true;
       if(rondaHost.hueca&&RONDA-rondaHost.resta>5){
         const vivos=otros.filter(p=>p.peer!==rondaHost.hueca&&p.presence.rn===rondaHost.n&&!p.presence.mu).length+(rondaHost.hueca!==miPeer&&miRonda===rondaHost.n&&!P.muerto?1:0);
         if(vivos===0){rondaHost.fin=(rondaHost.fin??4)-dt;if(rondaHost.fin<=0)nueva=true}}}
     if(nueva)rondaHost={mapa:mapaDeSala(otros),n:(rondaHost?rondaHost.n:0)+1,hueca:ids.length>1?ids[Math.floor(Math.random()*ids.length)]:null,resta:RONDA};
     ronda=rondaHost}
   else{rondaHost=null;const hp=otros.find(p=>p.peer===host),r=hp&&hp.presence.ronda;if(r&&typeof r.n==='number')ronda={mapa:MAPAS.includes(r.mapa)?r.mapa:null,n:r.n,hueca:typeof r.hueca==='string'?r.hueca:null,resta:num(r.resta)}}
-  if(ronda&&ronda.mapa&&ronda.mapa!==mapaActual){limpiarMapaOnline();construirMapa(ronda.mapa);mapaSel=ronda.mapa;crearNueces(8);crearPistolaSuelo();miRonda=-1}
+  if(ronda&&ronda.mapa&&ronda.mapa!==mapaActual){limpiarMapaOnline();construirMapa(ronda.mapa);if(!soyCreador)mapaSel=ronda.mapa;crearNueces(8);crearPistolaSuelo();miRonda=-1}
   if(ronda&&ronda.n!==miRonda)iniciarRondaLocal(ronda);
   // --- golpes y tiros que me llegan; muertes que causé ---
   const vistos=new Set();
@@ -1236,8 +1261,8 @@ function actualizarOnline(dt){
   // --- mi presencia en la sala ---
   enviarT-=dt;if(enviarT<=0){enviarT=1/15;const pres={en:true,x:+P.pos.x.toFixed(2),y:+P.pos.y.toFixed(2),z:+P.pos.z.toFixed(2),ry:+(P.rotY||0).toFixed(2),
       f:P.forma==='hueca'?'h':'a',st:P.estado,br:P.brazos,co:P.cola,mu:!!P.muerto,sa:perfil.skinA,sh:perfil.skinH,ac:perfil.acc,rn:miRonda,
-      g:{r:miRonda,v:misGolpes},d:{r:miRonda,v:misTiros},cr:soyCreador?mapaActual:null,ronda:host===miPeer&&ronda?{mapa:mapaActual,n:ronda.n,hueca:ronda.hueca,resta:Math.round(ronda.resta)}:null};
-    sala.presence(pres).catch(()=>{})}
+      g:{r:miRonda,v:misGolpes},d:{r:miRonda,v:misTiros},cr:soyCreador&&MAPAS.includes(mapaSel)?mapaSel:null,ronda:host===miPeer&&ronda?{mapa:mapaActual,n:ronda.n,hueca:ronda.hueca,resta:Math.round(ronda.resta)}:null};
+    sala.presence((pres.nk=apodo,pres)).catch(()=>{})}
   const vivas=otros.filter(p=>p.peer!==(ronda&&ronda.hueca)&&p.presence.rn===miRonda&&!p.presence.mu).length+(P.rol==='ardilla'&&!P.muerto?1:0);
   hudOnline=`${NOMBRE_MAPA[mapaActual]||''} · Sala ${salaCodigo}${salaPublica?' (pública)':''} · Ronda ${ronda?ronda.n:'-'} · ${P.rol==='hueca'?'ERES LA HUECA':P.muerto?'Muerta (espera)':'Ardilla'} · Jugadores: ${ids.length} · Vivas: ${vivas}`+
     (ronda&&ronda.hueca?` · ${Math.max(0,Math.round(ronda.resta))} s`:'')+(P.rol==='ardilla'?` · ${P.pistola?`Balas: ${P.balas}/5`:'Pistola: búscala'}`:'')+(P.aturO>0?' · ATURDIDA':'')}
