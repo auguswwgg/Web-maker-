@@ -48,6 +48,15 @@ canvas{display:block}
 #menu .mapas{display:flex;gap:8px;align-items:center;justify-content:center;margin:10px 0 2px;color:#9ab;flex-wrap:wrap}
 #menu .mapas button{min-height:44px;padding:8px 16px;border-radius:22px;border:2px solid #556;background:#0008;color:#dde;font:600 15px system-ui;cursor:pointer}
 #menu .mapas button.sel{border-color:#f2a541;color:#f2a541;background:#f2a54122}
+#menu .modo.verde{border-color:#5fd38a}#menu .modo.verde b{color:#7dff9a}#menu .modo[disabled]{opacity:.5;cursor:default}
+#menu .saldo{font:800 18px system-ui;color:#ffd060;margin-right:6px}
+#moneda{position:fixed;top:70px;left:50%;transform:translateX(-50%);font:800 20px system-ui;color:#ffd060;text-shadow:0 2px 6px #000;opacity:0;transition:opacity .3s;pointer-events:none;z-index:30}
+.tienda{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;width:min(560px,92vw);margin:10px auto}
+.tienda .it{background:#0009;border:2px solid #445;border-radius:12px;padding:10px;color:#dde;font:14px system-ui}
+.tienda .it.usa{border-color:#7dff9a}.tienda .mu{width:54px;height:54px;border-radius:50%;margin:0 auto 6px;border:2px solid #0006;display:flex;align-items:center;justify-content:center;font-size:28px}
+.tienda .it button{margin-top:6px;width:100%;min-height:40px;border-radius:10px;border:0;font:700 14px system-ui;cursor:pointer;background:#f2a541;color:#111}
+.tienda .it button.ya{background:#334;color:#9ab}.tabs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.tabs button{min-height:44px;padding:8px 14px;border-radius:22px;border:2px solid #556;background:#0008;color:#dde;font:600 15px system-ui;cursor:pointer}.tabs button.sel{border-color:#f2a541;color:#f2a541}
 #menu .ctl{max-width:380px;font-size:13px;color:#8a9;line-height:1.5;margin-top:16px}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik+Mono+One&display=swap">
@@ -60,6 +69,7 @@ canvas{display:block}
 <div class="btn" id="bSaltar">SALTAR</div>
 <div class="btn" id="bCorrer">CORRER</div>
 <div class="btn" id="bSoltar">SOLTAR</div>
+<div id="moneda"></div>
 <div class="btn" id="bAgarrar">AGARRAR</div>
 <div class="btn" id="bDisparar">DISPA-<br>RAR</div>
 <div id="acciones">
@@ -81,6 +91,7 @@ canvas{display:block}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="ardilla.js"></script>
 <script src="hueca.js"></script>
+<script src="pistola.js"></script>
 <script>
 {
 // ================= AJUSTES =================
@@ -276,21 +287,21 @@ function llenarArdilla(g,tono){
   const cola=new THREE.Group();cola.position.copy(T.partes.cola.piv);g.add(cola);const cm=mk('cola','cola');cm.rotation.x=-.6;cola.add(cm);
   const bi=mk('bi','brazo'),bd=mk('bd','brazo');bi.position.copy(T.partes.bi.piv);bd.position.copy(T.partes.bd.piv);g.add(bi,bd);
   const piernas=['pi','pd'].filter(k=>T.partes[k]).map(k=>{const p=new THREE.Group();p.position.copy(T.partes[k].piv);p.add(mk(k,'cuerpo'));g.add(p);return p});
-  g.userData={...g.userData,cab,cola,brazos:[bi,bd],piernas,tono};return g;
+  g.userData={...g.userData,cab,cola,brazos:[bi,bd],piernas,tono,mat:m,cabH:T.cabH};return g;
 }
 if(THREE.GLTFLoader&&window.ARDILLA_GLB)new THREE.GLTFLoader().parse(Uint8Array.from(atob(ARDILLA_GLB),c=>c.charCodeAt(0)).buffer,'',gl=>{
   let mesh=null;gl.scene.updateMatrixWorld(true);gl.scene.traverse(o=>{if(o.isMesh&&!mesh)mesh=o});if(!mesh)return;
   const mapa=mesh.material.map;if(mapa)mapa.encoding=THREE.LinearEncoding;
-  PLANTILLA={partes:partirArdilla(mesh),mapa};
+  PLANTILLA={partes:partirArdilla(mesh),mapa};{const gc=PLANTILLA.partes.cabeza.g;gc.computeBoundingBox();PLANTILLA.cabH=gc.boundingBox.max.y*.82}
   // cambiar el modelo del jugador y de las ardillas que ya existan
   const cambiar=m=>{const pg=m.userData.pistola;[...m.children].forEach(ch=>{if(ch!==pg)m.remove(ch)});llenarArdilla(m,m.userData.tono||0x8c4d26)};
-  cambiar(modeloArdilla);if(typeof npcs!=='undefined')npcs.forEach(n=>{if(n.m.userData.cab.parent===n.m&&n.m.userData.brazos.length===2)cambiar(n.m)});
+  cambiar(modeloArdilla);aplicarSkinsJugador();if(typeof npcs!=='undefined')npcs.forEach(n=>{if(n.m.userData.cab.parent===n.m&&n.m.userData.brazos.length===2)cambiar(n.m)});
 },()=>{});
 if(THREE.GLTFLoader&&window.HUECA_GLB)new THREE.GLTFLoader().parse(Uint8Array.from(atob(HUECA_GLB),c=>c.charCodeAt(0)).buffer,'',gl=>{
   let mesh=null;gl.scene.updateMatrixWorld(true);gl.scene.traverse(o=>{if(o.isMesh&&!mesh)mesh=o});if(!mesh)return;
   PLANTILLA_H={partes:partirHueca(mesh),mapa:mesh.material.map};
   const cambiar=m=>{[...m.children].forEach(ch=>m.remove(ch));llenarHueca(m)};
-  cambiar(modeloHueca);if(typeof M!=='undefined'&&M&&M.m)cambiar(M.m);if(typeof huecaFondo!=='undefined')cambiar(huecaFondo);
+  cambiar(modeloHueca);aplicarSkinsJugador();if(typeof M!=='undefined'&&M&&M.m)cambiar(M.m);if(typeof huecaFondo!=='undefined')cambiar(huecaFondo);
 },()=>{});
 function llenarHueca(g){
   const T=PLANTILLA_H,m=new THREE.MeshLambertMaterial({map:T.mapa}),Q=T.partes;
@@ -300,7 +311,7 @@ function llenarHueca(g){
   const brazos=[en(g,'bi'),en(g,'bd')];
   const piernas=[['pi','ri'],['pd','rd']].map(([a,b])=>{const p=en(g,a);p.userData.rodilla=en(p,b,a);return p});
   const cola=en(g,'c0'),c1=en(cola,'c1','c0');en(c1,'c2','c1');
-  g.userData={piernas,brazos,cab,cola};return g;
+  g.userData={piernas,brazos,cab,cola,mat:m};return g;
 }
 function crearHueca(){
   if(PLANTILLA_H)return llenarHueca(new THREE.Group());
@@ -344,7 +355,7 @@ for(const s of[-1,1]){const b=new THREE.Group();b.userData.lado=s;manosArdilla.a
 function animarManos(dt,vh){
   manosArdilla.children.forEach((b,i)=>{const s=b.userData.lado;
     b.visible=s===1?P.brazos>=1:P.brazos>=2;                // pierdes primero la izquierda
-    if(b.userData.pistola)b.userData.pistola.visible=modo==='escapa'&&P.pistola;
+    if(b.userData.pistola)b.userData.pistola.visible=conPistola()&&P.pistola;
     let z=-.3,x=s*Math.min(.2,anchoVista(.3)*.55),y=-.25,rx=0,rz=0;
     const paso=Math.sin(tiempo*(vh>8?14:9)+i*Math.PI)*Math.min(1,vh/4);
     if(P.estado===TREPANDO){const a=Math.sin(tiempo*10+i*Math.PI);y=-.08+a*.09;z=-.32;rx=.9+a*.2;x=s*Math.min(.17,anchoVista(.32)*.5)}
@@ -460,11 +471,11 @@ function cambiarVista(){if(G)return;P.primera=!P.primera;actualizarVisibles()}
 function actualizarVisibles(){
   const h=P.forma==='hueca';modeloArdilla.visible=!h&&!P.primera;modeloHueca.visible=h&&!P.primera;brazosFP.visible=h&&P.primera;
   const show=(id,v)=>$(id).style.display=v?'flex':'none';
-  show('bSaltar',tactil);show('bCorrer',tactil);show('bSoltar',false);show('bDisparar',!h&&modo==='escapa'&&P.pistola);manosArdilla.visible=!h&&P.primera;show('bAgarrar',h&&!G);show('bTransf',modo==='sandbox'&&!G);if(G){show('bSaltar',false);show('bCorrer',false)}$('acciones').style.display=G?'grid':'none';
+  show('bSaltar',tactil);show('bCorrer',tactil);show('bSoltar',false);show('bDisparar',!h&&conPistola()&&P.pistola);manosArdilla.visible=!h&&P.primera;show('bAgarrar',h&&!G);show('bTransf',(modo==='sandbox'||modo==='online'&&P.rol==='hueca'&&!P.muerto)&&!G);if(G){show('bSaltar',false);show('bCorrer',false)}$('acciones').style.display=G?'grid':'none';
   show('bVista',true);show('bMenu',true);$('mira').style.display='block';
 }
 function transformar(){
-  if(modo!=='sandbox'||!jugando)return;if(G)lanzar();
+  if(!(modo==='sandbox'||modo==='online'&&P.rol==='hueca'&&!P.muerto)||!jugando)return;if(G)lanzar();
   const nueva=P.forma==='ardilla'?HUECA:ARDILLA;
   if(choca(P.pos.x,P.pos.y,P.pos.z,nueva.r,nueva.h)){avisar('No cabes aquí');return}
   P.forma=P.forma==='ardilla'?'hueca':'ardilla';P.r=nueva.r;P.h=nueva.h;P.estado=P.suelo?SUELO:AIRE;
@@ -769,7 +780,7 @@ function actualizarAgarre(dt,jalando,apretando){
 // ================= PISTOLA DE LAS ARDILLAS =================
 const fogonazo=new THREE.PointLight(0xffc060,0,6);cam.add(fogonazo);fogonazo.position.set(.2,-.15,-.7);
 function disparar(){
-  if(!jugando||terminado||P.forma!=='ardilla'||modo!=='escapa'||!P.pistola)return;
+  if(!jugando||terminado||P.forma!=='ardilla'||!conPistola()||!P.pistola)return;
   if(P.brazos===0){avisar('Sin brazos no puedes disparar',1);return}
   if(P.balas<=0){S.vacio();avisar('Sin balas',.8);return}
   P.balas--;P.retroceso=1;P.sacudida=Math.max(P.sacudida,.12);fogonazo.intensity=4;setTimeout(()=>fogonazo.intensity=0,60);S.disparo();
@@ -778,11 +789,16 @@ function disparar(){
   for(let t=.3;t<60;t+=.25){const q=o.clone().addScaledVector(d,t);if(choca(q.x,q.y,q.z,.02,.02)){pared=t;break}}
   raycaster.set(o,d);raycaster.far=pared;
   const hit=M?raycaster.intersectObject(M.m,true)[0]:null;
+  if(modo==='online'){const objs=[...remotos.values()].filter(R=>!R.mu).map(R=>R.m);const h=objs.length?raycaster.intersectObjects(objs,true)[0]:null;
+    if(h){let o=h.object;while(o&&!o.userData.remoto)o=o.parent;const R=o&&o.userData.remoto;
+      if(R){misTiros[R.peer]=(misTiros[R.peer]||0)+1;salpicar(h.point,8,0x3a3a38);salpicar(h.point,6);S.golpe(h.point);avisar('¡LE DISTE!',1)}
+      const g=new THREE.BufferGeometry().setFromPoints([cam.position.clone().addScaledVector(d,.6).add(new THREE.Vector3(0,-.1,0)),h.point]);
+      const ln=new THREE.Line(g,new THREE.LineBasicMaterial({color:0xffe08a}));scene.add(ln);setTimeout(()=>scene.remove(ln),70);return}}
   const fin=hit?hit.point:o.clone().addScaledVector(d,pared);
   // trazo de la bala
   const g=new THREE.BufferGeometry().setFromPoints([o.clone().addScaledVector(d,.6).add(new THREE.Vector3(0,-.1,0)),fin]);
   const ln=new THREE.Line(g,new THREE.LineBasicMaterial({color:0xffe08a}));scene.add(ln);setTimeout(()=>scene.remove(ln),70);
-  if(hit){M.aturdido=4;M.caza=false;salpicar(hit.point,10,0x3a3a38);S.chillidoHueca(M.pos,true);avisar('¡ATURDIDA! ¡CORRE!',1.6)}
+  if(hit){monedas(5,'¡aturdida!');M.aturdido=4;M.caza=false;salpicar(hit.point,10,0x3a3a38);S.chillidoHueca(M.pos,true);avisar('¡ATURDIDA! ¡CORRE!',1.6)}
   else{salpicar(fin,5,0xffd060);S.chispa(fin)}
 }
 
@@ -793,6 +809,7 @@ function crearPistolaSuelo(){
   const a=new THREE.Mesh(new THREE.BoxGeometry(.12,.17,.4),new THREE.MeshBasicMaterial({color:0x4a4e57}));g.add(a);
   const c=new THREE.Mesh(new THREE.BoxGeometry(.09,.22,.1),new THREE.MeshBasicMaterial({color:0x6b4a2a}));c.position.set(0,-.14,.12);c.rotation.x=.3;g.add(c);
   const caja=new THREE.Mesh(new THREE.BoxGeometry(.25,.12,.18),new THREE.MeshBasicMaterial({color:0x8a6a20}));caja.position.set(.3,-.15,0);g.add(caja); // caja con 5 balas
+  if(PISTOLA){g.remove(a);g.remove(c);const pm=pistolaModelo(.5);pm.rotation.z=.15;g.add(pm)}
   g.add(new THREE.PointLight(0x9fd8ff,1.2,7));
   // ni muy cerca ni muy lejos del inicio
   let p=null;for(let i=0;i<60&&!p;i++){const q=lugarLibre(.4,1,P.pos,18);if(q.distanceTo(P.pos)<LIM*.9)p=q}
@@ -862,20 +879,22 @@ function crearNueces(n){for(let i=0;i<n;i++){const g=new THREE.Group();
   g.position.copy(p);scene.add(g);nueces.push(g)}}
 
 // ================= MODOS Y MENÚ =================
-let modo=null,jugando=false,kills=0,tiempo=0,terminado=false,mapaSel='bosque';
+let killsPrev=0,menuVista='inicio';let modo=null,jugando=false,kills=0,tiempo=0,terminado=false,mapaSel='bosque';
 function limpiar(){if(G)terminarAgarre();if(pistolaSuelo){scene.remove(pistolaSuelo);pistolaSuelo=null}while(npcs.length)quitarNPC(npcs[0]);if(M){scene.remove(M.m);M=null}
-  nueces.forEach(n=>scene.remove(n));nueces.length=0;pedazos.forEach(p=>scene.remove(p.m));pedazos.length=0;charcos.forEach(c=>scene.remove(c.m));charcos.length=0;chorros.length=0}
+  nueces.forEach(n=>scene.remove(n));nueces.length=0;pedazos.forEach(p=>scene.remove(p.m));pedazos.length=0;charcos.forEach(c=>scene.remove(c.m));charcos.length=0;chorros.length=0;limpiarRemotos()}
 function empezar(m){
-  iniciarAudio();limpiar();construirMapa(mapaSel);modo=m;kills=0;tiempo=0;terminado=false;
+  iniciarAudio();limpiar();construirMapa(m==='online'?'bosque':mapaSel);modo=m;kills=0;killsPrev=0;P.muerto=false;P.aturO=0;P.rol='ardilla';tiempo=0;terminado=false;
   P.brazos=2;P.cola=true;P.balas=0;P.pistola=false;P.invul=0;P.retroceso=0;modeloArdilla.userData.brazos.forEach(b=>b.visible=true);modeloArdilla.userData.cola.visible=true;
   P.pos.set(0,0,0);P.vel.set(0,0,0);P.estado=SUELO;P.energia=ENERGIA_MAX;P.yaw=0;P.pitch=-.1;
   P.forma=m==='sandbox'?'hueca':'ardilla';Object.assign(P,P.forma==='hueca'?{r:HUECA.r,h:HUECA.h}:{r:ARDILLA.r,h:ARDILLA.h});
   if(m==='sandbox'){for(let i=0;i<10;i++)crearNPC();avisar('Eres la ARDILLA HUECA',2.2)}
+  else if(m==='online'){miRonda=-1;ronda=null;rondaHost=null;crearNueces(8);crearPistolaSuelo();avisar('Conectando con la sala…',2.5)}
   else{crearMonstruo();crearNueces(8);crearPistolaSuelo();avisar('Junta 8 nueces… y busca la pistola',2.5)}
   $('menu').style.display='none';$('hud').style.display='block';$('rojo').style.opacity=0;
   jugando=true;actualizarVisibles();if(!tactil)canvas.requestPointerLock?.();
 }
 function mostrarMenu(fin){
+  if(modo==='online'){salirOnline()}menuVista='inicio';
   jugando=false;if(G)terminarAgarre();$('ayudaAgarre').innerHTML='';document.exitPointerLock?.();$('hud').style.display='none';
   document.querySelectorAll('.btn').forEach(b=>b.style.display='none');$('mira').style.display='none';$('parte').textContent='';
   const m=$('menu');m.style.display='flex';
@@ -883,21 +902,24 @@ function mostrarMenu(fin){
   m.innerHTML=`<h1>ARDIK</h1>${sub}
    <button class="modo rojo" data-m="sandbox"><b>Sandbox</b>Eres la Ardilla Hueca. Agarra ardillas y controla tu mano: azótalas, arráncales partes, apriétalas, muérdelas o lánzalas.</button>
    <button class="modo" data-m="escapa"><b>Escapa</b>Eres una ardilla. Busca la pistola (5 balas que aturden). La Hueca te caza por el ruido y te arranca los brazos. Junta 8 nueces.</button>
+   <button class="modo verde" data-m="online" ${room?'':'disabled'}><b>Online <span id="cuantos"></span></b>${room?'Juega con otras personas. Una de ellas es la Hueca disfrazada de ardilla. Sobrevive o caza.':'Ábrelo desde Claude con tu cuenta para jugar en línea.'}</button>
+   <div class="mapas"><span class="saldo">🪙 ${perfil.monedas}</span><button id="abrirTienda">🛒 Tienda</button></div>
    <div class="mapas"><span>Mapa:</span><button data-mapa="bosque">🌲 Bosque</button><button data-mapa="backrooms">🟨 Backrooms</button></div>
    <div class="ctl">${tactil?'Izquierda: moverte · Derecha: mirar · Botones a la derecha':'WASD mover · Mouse mirar · Shift correr · Espacio saltar/planear · Ctrl soltar · Clic o E agarrar · F transformar · Q jalar · R apretar · V vista'}</div>`;
-  m.querySelectorAll('.modo').forEach(b=>b.addEventListener('click',()=>empezar(b.dataset.m)));
+  m.querySelectorAll('.modo').forEach(b=>b.addEventListener('click',()=>{if(b.disabled)return;if(b.dataset.m==='online')mostrarOnline();else empezar(b.dataset.m)}));$('abrirTienda').addEventListener('click',()=>mostrarTienda('a'));actualizarMenuOnline();
   const marcar=()=>m.querySelectorAll('[data-mapa]').forEach(b=>b.classList.toggle('sel',b.dataset.mapa===mapaSel));
   m.querySelectorAll('[data-mapa]').forEach(b=>b.addEventListener('click',()=>{mapaSel=b.dataset.mapa;marcar()}));marcar();
 }
-function arrancarBrazoJugador(){
+function arrancarBrazoJugador(desde){
+  const dp=desde||M.pos;
   const quitaCola=P.cola&&(P.brazos===0||Math.random()<.4);
   if(quitaCola)P.cola=false;else P.brazos--;
-  P.invul=3;M.comiendo=2.6;
+  P.invul=3;if(M)M.comiendo=2.6;
   const fw=new THREE.Vector3();cam.getWorldDirection(fw);const frente=cam.position.clone().addScaledVector(fw,.6);
-  S.desgarro(frente);S.chillidoHueca(M.pos,true);salpicar(frente,20);P.sacudida=.7;
-  const fuera=new THREE.Vector3(P.pos.x-M.pos.x,0,P.pos.z-M.pos.z).normalize();P.vel.copy(fuera.multiplyScalar(8)).setY(4);P.estado=AIRE;P.bloqueo=.5;
+  S.desgarro(frente);S.chillidoHueca(dp,true);salpicar(frente,20);P.sacudida=.7;
+  const fuera=new THREE.Vector3(P.pos.x-dp.x,0,P.pos.z-dp.z).normalize();P.vel.copy(fuera.multiplyScalar(8)).setY(4);P.estado=AIRE;P.bloqueo=.5;
   // el brazo queda en la boca del monstruo
-  const b=new THREE.Mesh(new THREE.SphereGeometry(.5,10,8),mat(quitaCola?0xa0603a:0x8c4d26));b.scale.set(quitaCola?.4:.16,quitaCola?.8:.38,quitaCola?.4:.16);b.position.copy(M.pos).setY(M.pos.y+2);scene.add(b);
+  const b=new THREE.Mesh(new THREE.SphereGeometry(.5,10,8),mat(quitaCola?0xa0603a:0x8c4d26));b.scale.set(quitaCola?.4:.16,quitaCola?.8:.38,quitaCola?.4:.16);b.position.copy(dp).setY(dp.y+2);scene.add(b);
   pedazos.push({m:b,v:new THREE.Vector3(0,2,0),giro:new THREE.Vector3(6,3,0),vida:8});
   if(quitaCola)modeloArdilla.userData.cola.visible=false;else modeloArdilla.userData.brazos[P.brazos===1?0:1].visible=false;
   $('rojo').style.opacity=.85;setTimeout(()=>$('rojo').style.opacity=0,700);
@@ -908,8 +930,211 @@ function atrapado(){if(terminado)return;terminado=true;
   // girar la cámara hacia el monstruo
   const a=M.pos.clone().setY(M.pos.y+2).sub(P.pos.clone().setY(P.pos.y+1));P.yaw=Math.atan2(-a.x,-a.z);P.pitch=.35;
   setTimeout(()=>mostrarMenu(`<p class="sub" style="color:#ff6b60;font-size:22px;font-weight:800">TE ATRAPÓ</p><p class="sub">Nueces: ${8-nueces.length}/8 · Sobreviviste ${Math.floor(tiempo)} s</p>`),1600)}
-function ganar(){if(terminado)return;terminado=true;S.nuez();setTimeout(S.nuez,200);
+function ganar(){if(terminado)return;terminado=true;monedas(50,'¡escapaste!');S.nuez();setTimeout(S.nuez,200);
   setTimeout(()=>mostrarMenu(`<p class="sub" style="color:#7dff9a;font-size:22px;font-weight:800">¡ESCAPASTE!</p><p class="sub">Juntaste las 8 nueces en ${Math.floor(tiempo)} s</p>`),900)}
+
+
+// ================= PISTOLA 3D =================
+let PISTOLA=null;
+function b64buf(t){return Uint8Array.from(atob(t),c=>c.charCodeAt(0)).buffer}
+function conPistola(){return modo==='escapa'||modo==='online'}
+function pistolaModelo(largo){const o=PISTOLA.clone();o.scale.setScalar(largo/PISTOLA.userData.largo);return o}
+function ponerPistolas(){
+  const cambiar=(g,largo,z)=>{if(!g)return;[...g.children].forEach(ch=>{if(ch.isMesh)g.remove(ch)});const pm=pistolaModelo(largo);pm.position.z=z||0;g.add(pm)};
+  manosArdilla.children.forEach(b=>{if(b.userData.pistola){cambiar(b.userData.pistola,.2,-.04);b.userData.pistola.children[b.userData.pistola.children.length-1].rotation.x=-.45}});
+  cambiar(modeloArdilla.userData.pistola,.3,0);
+  if(pistolaSuelo){const p=pistolaSuelo.position.clone();scene.remove(pistolaSuelo);crearPistolaSuelo();pistolaSuelo.position.copy(p)}}
+if(THREE.GLTFLoader&&window.PISTOLA_GLB)new THREE.GLTFLoader().parse(b64buf(PISTOLA_GLB),'',gl=>{
+  const sc=gl.scene;sc.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(sc),c=bb.getCenter(new THREE.Vector3()),t=bb.getSize(new THREE.Vector3());
+  sc.traverse(o=>{if(o.isMesh)o.material=new THREE.MeshLambertMaterial({map:o.material.map})});
+  sc.position.sub(c);const ad=new THREE.Group();ad.add(sc);ad.rotation.y=Math.PI/2; // el cañón hacia -z
+  const g=new THREE.Group();g.add(ad);g.userData.largo=Math.max(t.x,t.z);PISTOLA=g;ponerPistolas()},()=>{});
+
+// ================= MONEDAS, SKINS Y TIENDA =================
+const SKINS_A=[
+  {id:'clasica',nom:'Clásica',precio:0,c:0xffffff},{id:'ceniza',nom:'Ceniza',precio:40,c:0xa9b3bd,e:0x101418},
+  {id:'nocturna',nom:'Nocturna',precio:60,c:0x45455a},{id:'albina',nom:'Albina',precio:80,c:0xffffff,e:0x707070},
+  {id:'zombi',nom:'Zombi',precio:120,c:0x8fd27a,e:0x0a1a05},{id:'lava',nom:'Lava',precio:150,c:0xff6a3a,e:0x5a1000},
+  {id:'dorada',nom:'Dorada',precio:250,c:0xffd040,e:0x4a3000},{id:'fantasma',nom:'Fantasma',precio:300,c:0xcfefff,e:0x3a6080,op:.5}];
+const SKINS_H=[
+  {id:'palida',nom:'Pálida',precio:0,c:0xffffff},{id:'sombra',nom:'Sombra',precio:80,c:0x3a3a3a},
+  {id:'sangrienta',nom:'Sangrienta',precio:150,c:0xff7070,e:0x300000},{id:'toxica',nom:'Tóxica',precio:200,c:0x9cff7a,e:0x0c3000},
+  {id:'espectral',nom:'Espectral',precio:350,c:0xbfe0ff,e:0x203850,op:.45}];
+const ACCS=[{id:'nada',nom:'Nada',precio:0,ic:'—'},{id:'gorra',nom:'Gorra',precio:50,ic:'🧢'},{id:'sombrero',nom:'Sombrero',precio:90,ic:'🎩'},
+  {id:'cuernos',nom:'Cuernos',precio:120,ic:'😈'},{id:'aureola',nom:'Aureola',precio:160,ic:'😇'},{id:'corona',nom:'Corona',precio:200,ic:'👑'}];
+const TODOS=new Set([...SKINS_A,...SKINS_H,...ACCS].map(k=>k.id));
+function limpiarPerfil(p){const o={monedas:Math.max(0,Math.min(1e7,Math.floor(+p.monedas||0))),
+    tengo:(Array.isArray(p.tengo)?p.tengo:[]).filter(x=>TODOS.has(x)),skinA:p.skinA,skinH:p.skinH,acc:p.acc};
+  for(const k of['clasica','palida','nada'])if(!o.tengo.includes(k))o.tengo.push(k);o.tengo=[...new Set(o.tengo)];
+  if(!o.tengo.includes(o.skinA)||!SKINS_A.some(k=>k.id===o.skinA))o.skinA='clasica';
+  if(!o.tengo.includes(o.skinH)||!SKINS_H.some(k=>k.id===o.skinH))o.skinH='palida';
+  if(!o.tengo.includes(o.acc)||!ACCS.some(k=>k.id===o.acc))o.acc='nada';return o}
+let perfil=limpiarPerfil({});
+try{const g=JSON.parse(localStorage.getItem('ardik_perfil')||'null');if(g&&typeof g==='object')perfil=limpiarPerfil(g)}catch(e){}
+let dbDoc=null,guardando=false,otraVez=false;
+async function guardarPerfil(){try{localStorage.setItem('ardik_perfil',JSON.stringify(perfil))}catch(e){}
+  if(!dbDoc)return;if(guardando){otraVez=true;return}guardando=true;
+  try{await dbDoc.set({monedas:perfil.monedas,tengo:[...perfil.tengo],skinA:perfil.skinA,skinH:perfil.skinH,acc:perfil.acc})}catch(e){if(e&&e.code==='invalid_argument')dbDoc=null}
+  guardando=false;if(otraVez){otraVez=false;guardarPerfil()}}
+function monedas(n,por){perfil.monedas+=n;guardarPerfil();const e=$('moneda');if(!e)return;e.textContent=`+${n} 🪙 ${por||''}`;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>e.style.opacity=0,1500)}
+const yo={user:null,id:null};
+(async()=>{try{if(!window.claude)return;const user=await claude.use('user');yo.user=user;if(!user)return;
+  const id=await user.id();yo.id=id;const db=await claude.use('db');if(!db||!id)return;
+  const ref=db.doc('data/users/'+id+'/ardik');const sn=await ref.get();
+  if(sn.exists){const d=sn.data()||{};perfil=limpiarPerfil({...d,monedas:Math.max(+d.monedas||0,perfil.monedas),tengo:[...(Array.isArray(d.tengo)?d.tengo:[]),...perfil.tengo],
+    skinA:d.skinA||perfil.skinA,skinH:d.skinH||perfil.skinH,acc:d.acc||perfil.acc})}
+  dbDoc=ref;guardarPerfil();aplicarSkinsJugador();refrescarMenu()}catch(e){}})();
+function refrescarMenu(){if(jugando)return;if(menuVista==='tienda')mostrarTienda();else if(menuVista==='online')mostrarOnline();else if(menuVista==='inicio')mostrarMenu()}
+
+function crearAcc(id){const g=new THREE.Group(),M=c=>new THREE.MeshLambertMaterial({color:c});
+  if(id==='gorra'){const a=new THREE.Mesh(new THREE.SphereGeometry(.16,14,7,0,Math.PI*2,0,Math.PI/2),M(0xd8322a));g.add(a);
+    const v=new THREE.Mesh(new THREE.BoxGeometry(.2,.02,.16),M(0xd8322a));v.position.set(0,0,-.15);g.add(v)}
+  else if(id==='sombrero'){const a=new THREE.Mesh(new THREE.CylinderGeometry(.21,.21,.02,18),M(0x151515));g.add(a);
+    const b=new THREE.Mesh(new THREE.CylinderGeometry(.12,.13,.24,18),M(0x151515));b.position.y=.12;g.add(b);
+    const c=new THREE.Mesh(new THREE.CylinderGeometry(.132,.132,.04,18),M(0x8a1a1a));c.position.y=.03;g.add(c)}
+  else if(id==='corona'){const mt=new THREE.MeshLambertMaterial({color:0xffcc33,emissive:0x553300,side:THREE.DoubleSide});
+    const a=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.08,16,1,true),mt);g.add(a);
+    for(let i=0;i<6;i++){const p=new THREE.Mesh(new THREE.ConeGeometry(.03,.08,5),mt);const an=i/6*Math.PI*2;p.position.set(Math.cos(an)*.115,.08,Math.sin(an)*.115);g.add(p)}}
+  else if(id==='cuernos'){for(const s of[-1,1]){const c=new THREE.Mesh(new THREE.ConeGeometry(.04,.2,8),M(0xb01010));c.position.set(s*.1,.06,0);c.rotation.z=-s*.4;g.add(c)}}
+  else if(id==='aureola'){const t=new THREE.Mesh(new THREE.TorusGeometry(.14,.018,8,24),new THREE.MeshBasicMaterial({color:0xfff2a0}));t.rotation.x=Math.PI/2;t.position.y=.16;g.add(t)}
+  return g}
+function aplicarSkin(m,tipo,id,acc){if(!m)return;const L=tipo==='h'?SKINS_H:SKINS_A,sk=L.find(k=>k.id===id)||L[0],mt=m.userData.mat;
+  if(mt){mt.color.setHex(sk.c);mt.emissive.setHex(sk.e||0);mt.transparent=!!sk.op;mt.opacity=sk.op||1;mt.needsUpdate=true}
+  if(m.userData.accObj){m.userData.accObj.parent&&m.userData.accObj.parent.remove(m.userData.accObj);m.userData.accObj=null}
+  if(tipo==='a'&&acc&&acc!=='nada'&&m.userData.cab){const o=crearAcc(acc);o.position.y=m.userData.cabH||1.32;m.userData.cab.add(o);m.userData.accObj=o}}
+function aplicarSkinsJugador(){aplicarSkin(modeloArdilla,'a',perfil.skinA,perfil.acc);aplicarSkin(modeloHueca,'h',perfil.skinH)}
+let tabTienda='a';
+function mostrarTienda(tab){tabTienda=tab||tabTienda;menuVista='tienda';const m=$('menu');
+  const L=tabTienda==='a'?SKINS_A:tabTienda==='h'?SKINS_H:ACCS,usando=tabTienda==='a'?perfil.skinA:tabTienda==='h'?perfil.skinH:perfil.acc;
+  m.innerHTML=`<h1 style="font-size:44px">TIENDA</h1><p class="sub"><span class="saldo">🪙 ${perfil.monedas}</span> · ganas monedas jugando</p>
+   <div class="tabs"><button data-t="a">🐿️ Ardilla</button><button data-t="h">👹 Hueca</button><button data-t="x">🎩 Accesorios</button></div>
+   <div class="tienda">${L.map(k=>{const ya=perfil.tengo.includes(k.id),usa=usando===k.id;
+     const col='#'+((k.c??0x666666)).toString(16).padStart(6,'0');
+     return `<div class="it ${usa?'usa':''}"><div class="mu" style="background:${k.ic?'#223':col};${k.op?'opacity:.55;':''}${k.e?'box-shadow:0 0 14px #'+k.e.toString(16).padStart(6,'0'):''}">${k.ic||''}</div>
+       <b>${k.nom}</b><button data-id="${k.id}" class="${usa?'ya':''}">${usa?'Usando':ya?'Usar':'🪙 '+k.precio}</button></div>`}).join('')}</div>
+   <button class="modo" id="volver" style="text-align:center"><b>← Volver</b></button>`;
+  m.querySelectorAll('.tabs button').forEach(b=>{b.classList.toggle('sel',b.dataset.t===tabTienda);b.addEventListener('click',()=>mostrarTienda(b.dataset.t))});
+  m.querySelectorAll('.it button').forEach(b=>b.addEventListener('click',()=>{const k=L.find(x=>x.id===b.dataset.id);if(!k)return;
+    if(!perfil.tengo.includes(k.id)){if(perfil.monedas<k.precio){b.textContent='Te faltan '+(k.precio-perfil.monedas);return}perfil.monedas-=k.precio;perfil.tengo.push(k.id);iniciarAudio();S.nuez()}
+    if(tabTienda==='a')perfil.skinA=k.id;else if(tabTienda==='h')perfil.skinH=k.id;else perfil.acc=k.id;
+    guardarPerfil();aplicarSkinsJugador();mostrarTienda()}));
+  $('volver').addEventListener('click',()=>mostrarMenu())}
+
+// ================= ONLINE: SALAS PÚBLICAS Y CON CÓDIGO =================
+// room = vestíbulo (todos los que tienen el juego abierto): ahí se anuncian las partidas públicas.
+// sala = la partida (room.join('ardik-CODIGO')): ahí van posiciones, golpes, tiros y la ronda.
+const RONDA=150;
+let room=null,sala=null,salaCodigo='',salaPublica=false,miPeer=null,ronda=null,rondaHost=null,miRonda=-1,rondaHuecaPrev=null,hudOnline='';
+let misGolpes={},misTiros={},golpesVistos={},tirosVistos={},enviarT=0,ataqueT=0,uniendo=false;
+const remotos=new Map(),nombres={};
+const num=v=>{v=+v;return Number.isFinite(v)?Math.max(-500,Math.min(500,v)):0};
+const codigoOk=c=>/^[A-Z0-9]{4,6}$/.test(c);
+(async()=>{try{if(!window.claude)return;const r=await claude.use('room');if(!r)return;room=r;
+  r.onPeers(ch=>{for(const p of ch.peers)if(p.sameTab)miPeer=p.peer;if(!jugando&&menuVista==='online')pintarPublicas();actualizarMenuOnline()},()=>{});
+  r.presence({c:null}).catch(()=>{});refrescarMenu()}catch(e){}})();
+function partidasPublicas(){if(!room)return[];const M=new Map();
+  for(const p of room.peers()){const pr=p.presence||{};if(p.sameTab||!pr.pub||typeof pr.c!=='string'||!codigoOk(pr.c))continue;M.set(pr.c,(M.get(pr.c)||0)+1)}
+  return[...M].map(([c,n])=>({c,n})).sort((a,b)=>b.n-a.n)}
+function actualizarMenuOnline(){const e=$('cuantos');if(!e||!room)return;const n=room.peers().filter(p=>p.presence&&typeof p.presence.c==='string').length;e.textContent=n?`· ${n} jugando`:''}
+function nuevoCodigo(){const L='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<5;i++)c+=L[Math.floor(Math.random()*L.length)];return c}
+function mostrarOnline(msg){menuVista='online';const m=$('menu');
+  m.innerHTML=`<h1 style="font-size:44px">ONLINE</h1><p class="sub">${msg?'<span style="color:#ff8a80">'+msg+'</span>':'Una de las ardillas es la Hueca disfrazada. Sobrevive… o caza.'}</p>
+   <button class="modo verde" id="crearPub" style="text-align:center"><b>🌍 Crear partida pública</b></button>
+   <button class="modo" id="crearPriv" style="text-align:center"><b>🔒 Crear partida privada (con código)</b></button>
+   <div class="mapas"><input id="codigo" maxlength="6" placeholder="CÓDIGO" autocomplete="off" style="min-height:44px;width:130px;border-radius:22px;border:2px solid #556;background:#0008;color:#fff;font:700 18px system-ui;text-align:center;text-transform:uppercase;letter-spacing:3px">
+     <button id="unirse">Unirse</button></div>
+   <p class="sub" style="margin:14px 0 4px">Partidas públicas</p><div id="publicas" style="width:min(360px,90vw)"></div>
+   <button class="modo" id="volver" style="text-align:center"><b>← Volver</b></button>`;
+  $('crearPub').addEventListener('click',()=>entrarSala(nuevoCodigo(),true));
+  $('crearPriv').addEventListener('click',()=>entrarSala(nuevoCodigo(),false));
+  $('unirse').addEventListener('click',()=>{const c=$('codigo').value.trim().toUpperCase();if(!codigoOk(c)){mostrarOnline('Escribe un código de 4 a 6 letras o números');return}entrarSala(c,false)});
+  $('volver').addEventListener('click',()=>mostrarMenu());pintarPublicas()}
+function pintarPublicas(){const d=$('publicas');if(!d)return;const L=partidasPublicas();d.innerHTML='';
+  if(!L.length){d.innerHTML='<p class="sub" style="font-size:14px">No hay partidas públicas ahora. ¡Crea una!</p>';return}
+  for(const p of L){const b=document.createElement('button');b.className='modo';b.style.textAlign='center';b.textContent=`Partida ${p.c} · ${p.n} jugando · Entrar`;b.addEventListener('click',()=>entrarSala(p.c,true));d.appendChild(b)}}
+async function entrarSala(codigo,publica){if(!room||uniendo)return;uniendo=true;
+  try{if(sala){await sala.leave().catch(()=>{});sala=null}
+    sala=await room.join('ardik-'+codigo.toLowerCase());salaCodigo=codigo;salaPublica=publica;
+    sala.onPeers(ch=>{for(const p of ch.left)quitarRemoto(p.peer)},()=>{});
+    room.presence({c:codigo,pub:publica}).catch(()=>{});uniendo=false;empezar('online')}
+  catch(e){uniendo=false;sala=null;mostrarOnline(e&&e.code==='limit_reached'?'Hay demasiadas salas, intenta luego':'No se pudo entrar a la sala')}}
+function quitarRemoto(peer){const R=remotos.get(peer);if(R){scene.remove(R.m);remotos.delete(peer)}}
+function limpiarRemotos(){for(const k of[...remotos.keys()])quitarRemoto(k)}
+function salirOnline(){if(sala){sala.leave().catch(()=>{});sala=null}if(room)room.presence({c:null,pub:null}).catch(()=>{});limpiarRemotos();rondaHost=null;ronda=null;salaCodigo=''}
+function etiqueta(R){if(R.etq){R.etq.parent&&R.etq.parent.remove(R.etq)}const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');
+  x.font='bold 30px system-ui';x.textAlign='center';x.fillStyle='#000a';const t=(R.nombre||'Ardilla').slice(0,18),w=x.measureText(t).width+24;x.fillRect(128-w/2,8,w,46);x.fillStyle='#fff';x.fillText(t,128,42);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));sp.scale.set(1.2,.3,1);sp.position.y=R.f==='h'?2.7:1.75;R.m.add(sp);R.etq=sp}
+function remotoDe(p){const pr=p.presence,f=pr.f==='h'?'h':'a';let R=remotos.get(p.peer);
+  if(!R||R.f!==f){const pos=R?R.pos:new THREE.Vector3(num(pr.x),num(pr.y),num(pr.z));if(R)scene.remove(R.m);
+    const m=f==='h'?crearHueca():crearArdilla(0x8c4d26);scene.add(m);
+    R={...(R||{}),m,f,pos,obj:new THREE.Vector3(),ry:num(pr.ry),t:0,sk:'',peer:p.peer,etq:null,vh:0};remotos.set(p.peer,R);m.userData.remoto=R;
+    if(p.by&&yo.user){if(nombres[p.by])R.nombre=nombres[p.by];else yo.user.profiles([p.by]).then(ps=>{nombres[p.by]=(ps[p.by]&&ps[p.by].name)||'Ardilla';R.nombre=nombres[p.by];if(remotos.get(p.peer)===R)etiqueta(R)})}
+    etiqueta(R)}
+  R.obj.set(num(pr.x),num(pr.y),num(pr.z));R.ryObj=num(pr.ry);R.mu=!!pr.mu;R.st=+pr.st||0;R.rn=pr.rn;
+  const skin=f==='h'?String(pr.sh||''):String(pr.sa||''),ac=String(pr.ac||'nada'),sk=skin+'|'+ac;if(sk!==R.sk){R.sk=sk;aplicarSkin(R.m,f,skin,ac)}
+  if(f==='a'){const ud=R.m.userData,br=Math.max(0,Math.min(2,+pr.br||0));ud.brazos.forEach((b,i)=>b.visible=i<br);ud.cola.visible=pr.co!==false}
+  return R}
+function iniciarRondaLocal(r){
+  if(miRonda>=0&&rondaHuecaPrev&&P.rol==='ardilla'&&!P.muerto)monedas(30,'¡sobreviviste!');
+  miRonda=r.n;rondaHuecaPrev=r.hueca;misGolpes={};misTiros={};golpesVistos={};tirosVistos={};
+  for(const R of remotos.values())R.muVisto=false;
+  const soy=r.hueca&&r.hueca===miPeer;P.rol=soy?'hueca':'ardilla';P.muerto=false;P.aturO=0;
+  P.brazos=2;P.cola=true;P.invul=3;P.forma='ardilla';P.r=ARDILLA.r;P.h=ARDILLA.h;P.pistola=false;P.balas=0;
+  modeloArdilla.userData.brazos.forEach(b=>b.visible=true);modeloArdilla.userData.cola.visible=true;
+  P.pos.copy(lugarLibre(.6,2.3,P.pos,0));P.vel.set(0,0,0);P.estado=SUELO;$('rojo').style.opacity=0;
+  if(!pistolaSuelo)crearPistolaSuelo();actualizarVisibles();
+  avisar(soy?'¡ERES LA HUECA! Estás disfrazada. TRANSFORMAR para cazar':r.hueca?`Ronda ${r.n}: una de ustedes es la Hueca…`:`Sala ${salaCodigo}: esperando a más jugadores…`,3.5)}
+function morirOnline(dp){P.muerto=true;P.brazos=0;P.cola=false;modeloArdilla.userData.brazos.forEach(b=>b.visible=false);modeloArdilla.userData.cola.visible=false;
+  S.crujido(P.pos);S.chillidoHueca(dp,true);salpicar(P.pos.clone().setY(P.pos.y+.6),30);$('rojo').style.opacity=.9;P.sacudida=.8;
+  avisar('TE ATRAPÓ LA HUECA · espera la siguiente ronda',4)}
+function recibirTiro(){if(P.rol==='hueca'&&P.forma==='hueca'){P.aturO=4;S.chillidoHueca(P.pos,true);avisar('¡TE ATURDIERON!',1.5)}else{P.aturO=1;P.sacudida=.3;avisar('¡Te dispararon!',1)}}
+function atacarOnline(){if(ataqueT>0||P.aturO>0||P.muerto)return;ataqueT=.7;
+  let mejor=null,md=2.4;for(const R of remotos.values()){if(R.f!=='a'||R.mu)continue;const d=R.pos.distanceTo(P.pos);if(d<md){md=d;mejor=R}}
+  S.chillidoHueca(P.pos,true);if(!mejor){avisar('Fallaste',.6);return}
+  misGolpes[mejor.peer]=(misGolpes[mejor.peer]||0)+1;const c=mejor.pos.clone().setY(mejor.pos.y+.7);S.desgarro(c);salpicar(c,22);P.sacudida=.35}
+function actualizarOnline(dt){
+  ataqueT=Math.max(0,ataqueT-dt);P.aturO=Math.max(0,(P.aturO||0)-dt);
+  if(!sala||!miPeer){hudOnline='Sin conexión a la sala';return}
+  const otros=sala.peers().filter(p=>!p.sameTab&&p.kind==='viewer'&&p.presence&&p.presence.en===true);
+  const ids=[miPeer,...otros.map(p=>p.peer)].sort(),host=ids[0];
+  // --- ronda: la decide el anfitrión (el primero de la lista) ---
+  if(host===miPeer){
+    if(!rondaHost){const pr=otros.map(p=>p.presence.ronda).find(r=>r&&typeof r.n==='number');rondaHost=pr?{n:pr.n,hueca:typeof pr.hueca==='string'?pr.hueca:null,resta:num(pr.resta)||RONDA}:ronda}
+    let nueva=!rondaHost;
+    if(rondaHost){rondaHost.resta-=dt;
+      if(rondaHost.hueca&&!ids.includes(rondaHost.hueca))nueva=true;
+      if(!rondaHost.hueca&&ids.length>1)nueva=true;
+      if(rondaHost.hueca&&rondaHost.resta<=0)nueva=true;
+      if(rondaHost.hueca&&RONDA-rondaHost.resta>5){
+        const vivos=otros.filter(p=>p.peer!==rondaHost.hueca&&p.presence.rn===rondaHost.n&&!p.presence.mu).length+(rondaHost.hueca!==miPeer&&miRonda===rondaHost.n&&!P.muerto?1:0);
+        if(vivos===0){rondaHost.fin=(rondaHost.fin??4)-dt;if(rondaHost.fin<=0)nueva=true}}}
+    if(nueva)rondaHost={n:(rondaHost?rondaHost.n:0)+1,hueca:ids.length>1?ids[Math.floor(Math.random()*ids.length)]:null,resta:RONDA};
+    ronda=rondaHost}
+  else{rondaHost=null;const hp=otros.find(p=>p.peer===host),r=hp&&hp.presence.ronda;if(r&&typeof r.n==='number')ronda={n:r.n,hueca:typeof r.hueca==='string'?r.hueca:null,resta:num(r.resta)}}
+  if(ronda&&ronda.n!==miRonda)iniciarRondaLocal(ronda);
+  // --- golpes y tiros que me llegan; muertes que causé ---
+  const vistos=new Set();
+  for(const p of otros){const pr=p.presence;vistos.add(p.peer);
+    const g=pr.g;if(g&&g.r===miRonda&&g.v&&typeof g.v[miPeer]==='number'){const n=g.v[miPeer];if(n>(golpesVistos[p.peer]||0)){golpesVistos[p.peer]=n;
+      if(!P.muerto&&P.rol!=='hueca'&&p.peer===(ronda&&ronda.hueca)){const dp=new THREE.Vector3(num(pr.x),num(pr.y),num(pr.z));if(P.brazos>0||P.cola)arrancarBrazoJugador(dp);else morirOnline(dp)}}}
+    const d=pr.d;if(d&&d.r===miRonda&&d.v&&typeof d.v[miPeer]==='number'){const n=d.v[miPeer];if(n>(tirosVistos[p.peer]||0)){tirosVistos[p.peer]=n;recibirTiro()}}
+    const R=remotoDe(p);
+    if(P.rol==='hueca'&&pr.rn===miRonda&&pr.mu&&!R.muVisto){R.muVisto=true;kills++;monedas(20,'¡cazada!')}}
+  for(const k of[...remotos.keys()])if(!vistos.has(k))quitarRemoto(k);
+  // --- mover y animar a los demás ---
+  for(const R of remotos.values()){const antes=R.pos.clone();R.pos.lerp(R.obj,Math.min(1,12*dt));if(R.pos.distanceTo(R.obj)>8)R.pos.copy(R.obj);
+    const vh=Math.hypot(R.pos.x-antes.x,R.pos.z-antes.z)/Math.max(dt,1e-3);R.vh+=(vh-R.vh)*Math.min(1,8*dt);R.t+=dt;
+    let df=R.ryObj-R.ry;df=Math.atan2(Math.sin(df),Math.cos(df));R.ry+=df*Math.min(1,12*dt);
+    if(R.f==='h')animarHueca(R.m,R.pos,R.ry,R.vh,R.t);
+    else{R.m.position.copy(R.pos);R.m.rotation.set(0,R.ry,0);if(R.mu){R.m.rotateZ(1.5);R.m.position.y+=.3}else animarArdilla(R.m,R.vh,R.st===AIRE||R.st===PLANEANDO,dt,R.st)}}
+  // --- mi presencia en la sala ---
+  enviarT-=dt;if(enviarT<=0){enviarT=1/15;const pres={en:true,x:+P.pos.x.toFixed(2),y:+P.pos.y.toFixed(2),z:+P.pos.z.toFixed(2),ry:+(P.rotY||0).toFixed(2),
+      f:P.forma==='hueca'?'h':'a',st:P.estado,br:P.brazos,co:P.cola,mu:!!P.muerto,sa:perfil.skinA,sh:perfil.skinH,ac:perfil.acc,rn:miRonda,
+      g:{r:miRonda,v:misGolpes},d:{r:miRonda,v:misTiros},ronda:host===miPeer&&ronda?{n:ronda.n,hueca:ronda.hueca,resta:Math.round(ronda.resta)}:null};
+    sala.presence(pres).catch(()=>{})}
+  const vivas=otros.filter(p=>p.peer!==(ronda&&ronda.hueca)&&p.presence.rn===miRonda&&!p.presence.mu).length+(P.rol==='ardilla'&&!P.muerto?1:0);
+  hudOnline=`Sala ${salaCodigo}${salaPublica?' (pública)':''} · Ronda ${ronda?ronda.n:'-'} · ${P.rol==='hueca'?'ERES LA HUECA':P.muerto?'Muerta (espera)':'Ardilla'} · Jugadores: ${ids.length} · Vivas: ${vivas}`+
+    (ronda&&ronda.hueca?` · ${Math.max(0,Math.round(ronda.resta))} s`:'')+(P.rol==='ardilla'?` · ${P.pistola?`Balas: ${P.balas}/5`:'Pistola: búscala'}`:'')+(P.aturO>0?' · ATURDIDA':'')}
 
 // ================= LÓGICA DEL JUGADOR =================
 const est=$('est'),bar=$('bar').firstElementChild,obj=$('obj');let buhoT=8,swipe=0;
@@ -918,12 +1143,15 @@ function paso(dt){
   const F=P.forma==='hueca'?HUECA:ARDILLA;
   const br=P.forma==='ardilla'?P.brazos:2,sinCola=P.forma==='ardilla'&&!P.cola,lento=(br===2?1:br===1?.85:.6)*(sinCola?.85:1);
   P.invul=Math.max(0,P.invul-dt);P.retroceso=Math.max(0,P.retroceso-dt*5);
+  if(modo==='online')actualizarOnline(dt);
+  if(modo==='sandbox'&&kills>killsPrev){monedas(10*(kills-killsPrev),'atrapada');killsPrev=kills}
   let ex=(K.d?1:0)-(K.a?1:0)+T.x,ez=(K.s?1:0)-(K.w?1:0)+T.y;
+  if(modo==='online'&&(P.muerto||P.aturO>0)){ex=0;ez=0}
   const el=Math.hypot(ex,ez);if(el>1){ex/=el;ez/=el}
   const s=Math.sin(P.yaw),c=Math.cos(P.yaw);
   const dir=new THREE.Vector3(ex*c+ez*s,0,-ex*s+ez*c);if(dir.length()>1)dir.normalize();
   const salto=K.salto||T.salto,saltoAhora=I.saltoAhora;I.saltoAhora=false;
-  const agarrar=I.agarrarAhora;I.agarrarAhora=false;
+  let agarrar=I.agarrarAhora;I.agarrarAhora=false;if(modo==='online'){if(agarrar&&P.forma==='hueca')atacarOnline();agarrar=false}
   const correr=K.correr||T.correr,soltar=K.soltar||T.soltar;
   if(terminado){P.vel.x*=.9;P.vel.z*=.9}
   const sueloAntes=P.suelo;
@@ -986,7 +1214,7 @@ function paso(dt){
   if(M&&!terminado)actualizarMonstruo(dt);else if(M)animarHueca(M.m,M.pos,M.rotY,0,tiempo);
   revisarPistolaSuelo(dt);
   for(let i=nueces.length-1;i>=0;i--){const n=nueces[i];n.rotation.y+=dt*2;
-    if(n.position.distanceTo(P.pos.clone().setY(P.pos.y+.5))<1.1&&!terminado){scene.remove(n);nueces.splice(i,1);S.nuez();avisar(`🌰 ${8-nueces.length}/8`);if(!nueces.length)ganar()}}
+    if(n.position.distanceTo(P.pos.clone().setY(P.pos.y+.5))<1.1&&!terminado){scene.remove(n);nueces.splice(i,1);S.nuez();monedas(3);avisar(`🌰 ${8-nueces.length}/8`);if(!nueces.length){if(modo==='online'){monedas(25,'8 nueces');crearNueces(8)}else ganar()}}}
   actualizarPedazos(dt);
 
   // modelo del jugador
@@ -1013,7 +1241,7 @@ function paso(dt){
   sun.position.copy(P.pos).add(new THREE.Vector3(20,30,10));sun.target.position.copy(P.pos);
   if(G)actualizarAgarre(dt,K.jalar||T.jalar,K.apretar||T.apretar);
   if(ardilla){manosArdilla.visible=P.primera;animarManos(dt,vh)}else manosArdilla.visible=false;
-  modeloArdilla.userData.pistola.visible=modo==='escapa'&&P.pistola&&P.brazos>=1;
+  modeloArdilla.userData.pistola.visible=conPistola()&&P.pistola&&P.brazos>=1;
   // brazos en primera persona: la derecha va a tu mano, la izquierda sujeta al jalar
   const jal=G&&(K.jalar||T.jalar||(G.auto&&G.auto.tipo!=='azotar'));
   brazosFP.children.forEach((b,i)=>{
@@ -1030,7 +1258,7 @@ function paso(dt){
   // HUD
   est.textContent=(ardilla?NOMBRES[P.estado]:'Ardilla Hueca')+(P.primera?' · 1ª':' · 3ª');
   bar.style.width=P.energia+'%';$('bar').style.visibility=ardilla?'visible':'hidden';
-  obj.textContent=modo==='sandbox'?`Atrapadas: ${kills}`:`Nueces: ${8-nueces.length}/8 · ${P.pistola?`Balas: ${P.balas}/5`:'Pistola: búscala'} · Brazos: ${P.brazos}/2 · Cola: ${P.cola?'sí':'no'}`+(M&&M.aturdido>0?' · ATURDIDA':M&&M.caza?' · ¡TE ESTÁ CAZANDO!':'');
+  obj.textContent=modo==='online'?hudOnline:modo==='sandbox'?`Atrapadas: ${kills}`:`Nueces: ${8-nueces.length}/8 · ${P.pistola?`Balas: ${P.balas}/5`:'Pistola: búscala'} · Brazos: ${P.brazos}/2 · Cola: ${P.cola?'sí':'no'}`+(M&&M.aturdido>0?' · ATURDIDA':M&&M.caza?' · ¡TE ESTÁ CAZANDO!':'');
   avisoT-=dt;if(avisoT<=0)$('aviso').style.opacity=0;
 }
 
