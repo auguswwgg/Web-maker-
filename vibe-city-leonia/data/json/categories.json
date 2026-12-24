@@ -1,0 +1,260 @@
+[
+ {
+  "category": "Clothing stores",
+  "services": "Fitting, alterations, outfit saving",
+  "customers": "Browse 3 racks, try 1 item, 38 percent buy; Saturday peak 13:00",
+  "economy": "Restock Tuesday; heatwave lifts light clothing demand 15 percent"
+ },
+ {
+  "category": "Luxury fashion boutiques",
+  "services": "Personal shopping, made-to-measure, delivery",
+  "customers": "One host per guest, visits last 22 min, 21 percent buy",
+  "economy": "Prices follow D06 wealth; theft lifts prices 4 percent for 7 days"
+ },
+ {
+  "category": "Jewelry stores",
+  "services": "Appraisal, engraving, resizing",
+  "customers": "Couples 16:00-18:00; displays opened one tray at a time",
+  "economy": "Stock value shifts with the metals index each Monday"
+ },
+ {
+  "category": "Watches",
+  "services": "Servicing, valuation, trade-in",
+  "customers": "Collectors book ahead; tourists look at windows",
+  "economy": "Limited pieces gain 1-3 percent monthly"
+ },
+ {
+  "category": "Barber shops",
+  "services": "Cuts, beard, shave, gossip",
+  "customers": "Walk-ins wait on benches; Friday queue of 5",
+  "economy": "Sales depend on local employment; tips go to staff"
+ },
+ {
+  "category": "Hair salons",
+  "services": "Cut, colour, extensions, makeup",
+  "customers": "Appointments of 40-120 min; phones out",
+  "economy": "Events in the district add 25 percent demand"
+ },
+ {
+  "category": "Tattoo studios",
+  "services": "Tattoo, layering, removal, piercing",
+  "customers": "Consultation then chair; friends wait",
+  "economy": "Artist fame changes price by up to 40 percent"
+ },
+ {
+  "category": "Restaurants",
+  "services": "Table service, takeaway, private table",
+  "customers": "Groups of 2-6, stay 55-90 min, peaks 13:00 and 20:00",
+  "economy": "Food cost follows port and farm state"
+ },
+ {
+  "category": "Cafés",
+  "services": "Coffee, pastry, laptop seating",
+  "customers": "Queue 07:00-09:30, long stays after 11:00",
+  "economy": "Milk and bean price updates weekly"
+ },
+ {
+  "category": "Diners",
+  "services": "All-day breakfast, counter, booths",
+  "customers": "Shift workers at 05:00 and 23:00",
+  "economy": "Low margin; certificate grade changes traffic"
+ },
+ {
+  "category": "Fast-food restaurants",
+  "services": "Counter, drive-through",
+  "customers": "Visits of 11 min; car queue up to 9",
+  "economy": "Volume-led; student spending peaks Friday"
+ },
+ {
+  "category": "Cuban cafés",
+  "services": "Window coffee, plates, cigars where licensed",
+  "customers": "Ventanita regulars share cups 06:00-10:00",
+  "economy": "Loyalty protects sales during a slump"
+ },
+ {
+  "category": "Nightclubs",
+  "services": "Entry, tables, dancing, performance",
+  "customers": "18+; queue, search, bar, dance floor, exit wave 03:00",
+  "economy": "Door policy and headliner drive income"
+ },
+ {
+  "category": "Bars",
+  "services": "Drinks, games, music",
+  "customers": "18+; regular seats remembered; peak 22:00",
+  "economy": "Incidents reduce sales for 5 days"
+ },
+ {
+  "category": "Strip venues",
+  "services": "Stage shows, table drinks, paid consent-based booths",
+  "customers": "18+; host seating, stage viewing, tipping; cameras banned",
+  "economy": "Income split 60 performers, 40 house unless policy changes"
+ },
+ {
+  "category": "Hotels",
+  "services": "Rooms, laundry, concierge, parking",
+  "customers": "Arrivals 15:00, departures 11:00, lobby waits",
+  "economy": "Occupancy follows tourism and storms"
+ },
+ {
+  "category": "Motels",
+  "services": "Rooms by night, ice, parking",
+  "customers": "Late arrivals, short talk at desk",
+  "economy": "Low prices rise 60 percent in evacuation"
+ },
+ {
+  "category": "Gyms",
+  "services": "Training, classes, lockers",
+  "customers": "Peaks 06:00 and 18:00; members keep routines",
+  "economy": "Monthly memberships smooth income"
+ },
+ {
+  "category": "Supermarkets",
+  "services": "Groceries, pharmacy shelf, delivery",
+  "customers": "Lists of 4-18 items, trolley lanes, queue choice",
+  "economy": "Port closure raises prices 3-9 percent"
+ },
+ {
+  "category": "Convenience stores",
+  "services": "Snacks, drinks, phone credit, repairs kit",
+  "customers": "Visits of 3 min; school and shift peaks",
+  "economy": "Robbery changes opening hours for 6 days"
+ },
+ {
+  "category": "Electronics shops",
+  "services": "Phones, scanner, cameras, repair",
+  "customers": "Demo table use, 24 percent buy",
+  "economy": "New models every 60 game days"
+ },
+ {
+  "category": "Motorcycle dealerships",
+  "services": "Sales, test ride, service",
+  "customers": "Saturday browsers and club visits",
+  "economy": "Used stock mirrors stolen-bike market"
+ },
+ {
+  "category": "Car dealerships",
+  "services": "Sales, finance, trade-in, test drive",
+  "customers": "Two visits before purchase",
+  "economy": "Player race wins raise the maker's demand"
+ },
+ {
+  "category": "Boat dealerships",
+  "services": "Sales, rigging, sea trial",
+  "customers": "Weekend families, weekday captains",
+  "economy": "Hurricane season cuts prices 12 percent"
+ },
+ {
+  "category": "Repair garages",
+  "services": "Repair, tyres, tuning, tow",
+  "customers": "Bookings plus breakdowns",
+  "economy": "Bad roads and storms raise demand"
+ },
+ {
+  "category": "Gas stations",
+  "services": "Fuel, charging, air, wash, snacks",
+  "customers": "Four-minute stops, commuter peaks",
+  "economy": "Pump price updates 06:00 and after port events"
+ },
+ {
+  "category": "Pharmacies",
+  "services": "Medicine, first aid, advice",
+  "customers": "Older residents in morning, emergencies at night",
+  "economy": "Heat and storms deplete first aid"
+ },
+ {
+  "category": "Pawn shops",
+  "services": "Loans, resale, small fence if trusted",
+  "customers": "Payday repayments; collectors browse",
+  "economy": "Buys at 28-46 percent of value"
+ },
+ {
+  "category": "Banks",
+  "services": "Accounts, deposits, boxes, business service",
+  "customers": "Salary queue on day 1 and 15",
+  "economy": "Confidence falls after robbery; cash limits change"
+ },
+ {
+  "category": "ATMs",
+  "services": "Withdrawal, deposit, balance",
+  "customers": "Queues of 0-4 people; night use drops",
+  "economy": "Cash reserve refills on route; empty is possible"
+ },
+ {
+  "category": "Storage facilities",
+  "services": "Unit rental, truck loan",
+  "customers": "Weekend moves and rare midnight visits",
+  "economy": "Auction of unpaid units every 14 days"
+ },
+ {
+  "category": "Real estate offices",
+  "services": "Sales, rentals, viewings",
+  "customers": "Appointments and open houses",
+  "economy": "Commission tied to real district prices"
+ },
+ {
+  "category": "Travel agencies",
+  "services": "Tickets, cruises, visas for fiction regions",
+  "customers": "Families plan together; travellers dash in late",
+  "economy": "Weather warnings shift destinations"
+ },
+ {
+  "category": "Entertainment venues",
+  "services": "Tickets, food, games, private events",
+  "customers": "Arrivals in show waves",
+  "economy": "Empty seats lower next programme budget"
+ },
+ {
+  "category": "Tourist attractions",
+  "services": "Admission, guide, souvenir",
+  "customers": "Coach groups and wandering families",
+  "economy": "Reviews and weather decide visitors"
+ },
+ {
+  "category": "Sporting goods shops",
+  "services": "Equipment, fitting, repairs",
+  "customers": "Teams on weekends, runners at lunch",
+  "economy": "Local tournaments empty matching shelves"
+ },
+ {
+  "category": "Pet shops",
+  "services": "Food, grooming, adoption, vet booking",
+  "customers": "Pets influence owner's path",
+  "economy": "Adoption homes persist with named animals"
+ },
+ {
+  "category": "Fishing stores",
+  "services": "Bait, rods, licences, charters",
+  "customers": "Dawn crowd, long stories",
+  "economy": "Live bait depends on water health"
+ },
+ {
+  "category": "Outdoor equipment stores",
+  "services": "Packs, camping, rental, maps",
+  "customers": "Trip parties compare gear",
+  "economy": "Season and road closure change stock"
+ },
+ {
+  "category": "Music stores",
+  "services": "Instruments, records, lessons",
+  "customers": "Listening stations and jams",
+  "economy": "Player radio playlist influences records"
+ },
+ {
+  "category": "Furniture stores",
+  "services": "Furniture, design, delivery",
+  "customers": "Couples test 2-5 items",
+  "economy": "New property sales raise orders"
+ },
+ {
+  "category": "Home improvement stores",
+  "services": "Tools, shutters, paint, timber",
+  "customers": "Contractors at 06:00, homeowners weekends",
+  "economy": "Storm watch multiplies demand by 3"
+ },
+ {
+  "category": "Airports and transport hubs",
+  "services": "Tickets, waiting, baggage, freight",
+  "customers": "Timetable waves and delayed groups",
+  "economy": "Revenue follows completed trips"
+ }
+]

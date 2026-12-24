@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Vibe City: Leonia spec</title>
+<meta name="claude:search" content="Game design document for Vibe City: Leonia, an original open-world crime and lifestyle game. Browse 40 chapters covering missions, factions, districts, businesses, vehicles, wildlife, systems and QA, search the full text, and tap districts on a map of the state. Sea teal and coral reader, also known as a GDD or design bible.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@600&family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#082a30);--ink:light-dark(#0c2b30,#e9f6f3);--sea:light-dark(#0b7f8c,#06434c);--land:light-dark(#f8dfae,#c9a86a);--hot:light-dark(#d63a4a,#ff7f80);--line:light-dark(#c4dcdb,#22555c);--soft:light-dark(#e8f4f2,#0e3a41)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Oswald,"Arial Narrow",sans-serif;font-weight:600;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(34px,5.4vw,52px);margin:0 0 14px}h2{font-size:29px;margin:48px 0 12px}h3{font-size:21px;margin:34px 0 8px}
+a{color:var(--hot)}
+button,select,input{font:inherit;color:inherit;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:8px 12px}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:8px;padding:8px max(4vw,16px)}
+.bar a{font:600 19px/44px Oswald,sans-serif;color:var(--ink);text-decoration:none;flex:none}
+.bar select{flex:1 1 130px;max-width:340px}.bar input{flex:1 1 120px;margin-left:auto;max-width:300px;font-size:16px}
+.hero{background:var(--sea);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;padding:32px max(4vw,16px)}
+.hero p{max-width:54ch;margin:0 0 14px}.hero svg{width:100%;max-height:82vh;display:block}
+#card{border-top:1px solid #ffffff80;margin-top:22px;padding-top:16px;min-height:230px}#card h2{margin:0 0 8px}#card a{color:#fff;font-weight:700}
+.d{cursor:pointer}.d rect{fill:#0c2b30;fill-opacity:.12;stroke:#0c2b30;stroke-width:.05}.d text{font:600 .62px Figtree,sans-serif;fill:#0c2b30;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.d:hover rect,.d:focus rect{fill-opacity:.28}.d:focus{outline:none}.d.on rect{fill:#d63a4a;fill-opacity:1}.d.on text{fill:#fff}[data-id="D11"] text,[data-id="D12"] text,[data-id="D30"] text{fill:#fff}
+main{max-width:1240px;margin:auto;padding:28px max(4vw,16px) 80px}
+.vols{columns:3 300px;column-gap:40px}.vols section{break-inside:avoid;margin:0 0 26px}.vols h2{font-size:21px;margin:0 0 6px}.vols a{display:block;color:inherit;text-decoration:none;padding:7px 0;border-top:1px solid var(--line)}.vols a:hover{color:var(--hot)}
+article p,article ul,article ol,article blockquote{max-width:74ch}article ul,article ol{padding-left:22px}article li{margin:5px 0}
+blockquote{margin:14px 0;padding:0;font-size:18px;font-style:italic;color:var(--hot)}
+.scroll,pre{overflow-x:auto;margin:14px 0}table{border-collapse:collapse;font-size:14.5px;line-height:1.45;width:100%}th,td{text-align:left;vertical-align:top;padding:9px 14px 9px 0;border-bottom:1px solid var(--line);min-width:84px}th{font-weight:700;white-space:nowrap}td.long{min-width:210px}
+pre{font:13px/1.35 ui-monospace,monospace;background:var(--soft);padding:14px}code{background:var(--soft);padding:1px 4px;overflow-wrap:anywhere}
+.chk{list-style:none;margin-left:-22px}.next{display:flex;justify-content:space-between;gap:16px;margin-top:56px;border-top:1px solid var(--line);padding-top:18px}
+.hit{display:block;color:inherit;text-decoration:none;border-bottom:1px solid var(--line);padding:12px 0;max-width:80ch}.hit b{color:var(--hot)}mark{background:var(--land);color:#0c2b30}
+[hidden]{display:none!important}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.bar{flex-wrap:wrap}.bar input{flex-basis:45%;margin:0;max-width:none}.bar select{max-width:none;flex-basis:40%}.bar a{flex-basis:100%;line-height:26px}html{scroll-padding-top:112px}#card{min-height:0}}
+</style></head><body>
+<nav class="bar"><a href="#home">Vibe City: Leonia</a><select id="jump" aria-label="Go to section" hidden></select><input id="q" type="search" placeholder="Search the spec" aria-label="Search the spec"></nav>
+<header class="hero" id="hero"><div><h1>A coast sold twice: once as paradise, once as disaster relief</h1>
+<p>The master design and implementation specification. 67 missions, 33 districts, 188 businesses, 108 vehicles and 68 systems, written for the teams who would build it.</p>
+<p>This is a production plan, not a finished game. Performance figures and tests are targets, not results.</p><div id="card" aria-live="polite"></div></div>
+<svg id="map" viewBox="-.6 -.6 23.2 31.2" role="group" aria-label="Map of Leonia's 33 districts"></svg></header>
+<main id="main"><p>Loading the chapters…</p></main>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const slug=s=>s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60);
+const inl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/(^|\s)\*([^*]+)\*/g,'$1<em>$2</em>');
+let C=[],D=[];
+function md(src,n){const L=src.split('\n');let h='',i=0;
+ while(i<L.length){const l=L[i];let m;
+  if(!l.trim()){i++;continue}
+  if(l.startsWith('```')){let b=[];i++;while(i<L.length&&!L[i].startsWith('```'))b.push(L[i++]);i++;h+='<pre>'+esc(b.join('\n'))+'</pre>';continue}
+  if(m=l.match(/^(#{2,3}) (.+)/)){h+=`<h${m[1].length} id="c${n}-${slug(m[2])}">${inl(m[2])}</h${m[1].length}>`;i++;continue}
+  if(l[0]=='|'){let r=[];while(i<L.length&&L[i][0]=='|')r.push(L[i++].slice(1,-1).split('|').map(c=>c.trim()));
+   const row=(c,t)=>'<tr>'+c.map(x=>`<${t}${x.length>38?' class="long"':''}>${inl(x)}</${t}>`).join('')+'</tr>';
+   h+='<div class="scroll"><table><thead>'+row(r[0],'th')+'</thead><tbody>'+r.slice(2).map(x=>row(x,'td')).join('')+'</tbody></table></div>';continue}
+  if(l.startsWith('> ')){h+='<blockquote>'+inl(l.slice(2))+'</blockquote>';i++;continue}
+  if(/^(- |\d+\. )/.test(l)){const o=/^\d/.test(l),re=o?/^\d+\. /:/^- /,k=l.startsWith('- [ ]');h+=o?'<ol>':k?'<ul class="chk">':'<ul>';while(i<L.length&&re.test(L[i]))h+='<li>'+inl(L[i++].replace(re,'').replace('[ ]','☐'))+'</li>';h+=o?'</ol>':'</ul>';continue}
+  h+='<p>'+inl(l)+'</p>';i++}
+ return h}
+function home(){$('hero').hidden=false;$('jump').hidden=true;const v={};C.forEach(c=>(v[c.v]??=[]).push(c));
+ $('main').innerHTML='<div class="vols">'+Object.values(v).map(a=>`<section><h2>Volume ${a[0].v}: ${esc(a[0].vt)}</h2>${a.map(c=>`<a href="#c${c.n}">${c.n}. ${esc(c.t)}</a>`).join('')}</section>`).join('')+'</div>'}
+function chapter(n){const c=C[n-1];$('hero').hidden=true;
+ if($('main').dataset.c!=n){const p=C[n-2],x=C[n];$('main').innerHTML=`<article><h1>${c.n}. ${esc(c.t)}</h1>${md(c.md,n)}</article><div class="next">${p?`<a href="#c${n-1}">Back: ${esc(p.t)}</a>`:'<span></span>'}${x?`<a href="#c${n+1}">Next: ${esc(x.t)}</a>`:''}</div>`}
+ $('main').dataset.c=n;const hs=[...$('main').querySelectorAll('h2,h3')];$('jump').hidden=hs.length<2;
+ $('jump').innerHTML='<option value="">Go to section</option>'+hs.map(h=>`<option value="${h.id}">${h.tagName=='H3'?'– ':''}${esc(h.textContent)}</option>`).join('')}
+function route(){const h=location.hash.slice(1),m=h.match(/^c(\d+)(-.+)?$/);if(!C.length)return;
+ if(m&&C[m[1]-1]){chapter(+m[1]);const e=m[2]&&$(h);e?e.scrollIntoView():scrollTo(0,0)}else{$('main').dataset.c='';home();scrollTo(0,0)}}
+function find(){const q=$('q').value.trim().toLowerCase();if(q.length<2){route();return}
+ $('hero').hidden=true;$('jump').hidden=true;$('main').dataset.c='';let out=[],total=0;
+ for(const c of C){let sec=c.t,id='c'+c.n;for(const l of c.md.split('\n')){const m=l.match(/^#{2,3} (.+)/);if(m){sec=m[1];id=`c${c.n}-${slug(m[1])}`}
+  const p=l.toLowerCase().indexOf(q);if(p<0)continue;total++;if(out.length<80){const t=l.replace(/[*`#|]/g,' '),a=Math.max(0,p-70);out.push(`<a class="hit" href="#${id}"><b>${esc(sec)}</b><br>${esc(t.slice(a,p))}<mark>${esc(t.slice(p,p+q.length))}</mark>${esc(t.slice(p+q.length,p+q.length+110))}</a>`)}}}
+ $('main').innerHTML=`<h1>${total} ${total==1?'match':'matches'}</h1>${total>80?'<p>Showing the first 80. Add a word to narrow it.</p>':''}${out.join('')||'<p>Try a mission name, a character or an ID such as V017.</p>'}`}
+function pick(id){const d=D.find(x=>x.id==id);document.querySelectorAll('.d').forEach(e=>e.classList.toggle('on',e.dataset.id==id));
+ $('card').innerHTML=`<h2>${esc(d.name)}</h2><p>${esc(d.a)}.</p><p>${esc(d.n)}.</p><a href="#c17-${slug(d.id+'. '+d.name)}">Read the district profile</a>`}
+function curve(p){const n=p.length,P=i=>p[(i+n)%n];let s=`M${p[0][0]},${30-p[0][1]}`;for(let i=0;i<n;i++){const [a,b,c,d]=[P(i-1),P(i),P(i+1),P(i+2)];s+=`C${b[0]+(c[0]-a[0])/6},${30-(b[1]+(c[1]-a[1])/6)} ${c[0]-(d[0]-b[0])/6},${30-(c[1]-(d[1]-b[1])/6)} ${c[0]},${30-c[1]}`}return s+'Z'}
+function map(){const land=[[2.6,4],[6,3.4],[12,3.7],[17,3.5],[19.4,4.4],[19.3,8],[19.2,10],[19.2,13],[19.2,16.5],[19.6,18.4],[21.2,19.4],[21.3,22],[21.2,24.8],[18.6,25.6],[17.6,28.2],[15.2,30.2],[9,30.3],[4.4,29.5],[1.6,26.2],[.8,22],[.8,18],[2.4,14],[2.4,8]],bar=[[20,9.8],[21.1,10],[21.2,14],[21.1,18.4],[20.2,18.7],[19.9,14]];
+ $('map').innerHTML=`<path d="${curve(land)}" fill="var(--land)"/><path d="${curve(bar)}" fill="var(--land)"/>`+[[11,1.2],[13,1.9],[15,1.3],[17,1.8],[19,1.5]].map(p=>`<ellipse cx="${p[0]}" cy="${30-p[1]}" rx=".95" ry=".6" fill="var(--land)"/>`).join('')+`<ellipse cx="7.5" cy="9" rx="2.4" ry="1.4" fill="var(--sea)"/>`
+ +D.map(d=>{const[a,b,c,e]=d.b;return`<g class="d" data-id="${d.id}" tabindex="0" role="button" aria-label="${esc(d.name)}"><rect x="${a}" y="${30-e}" width="${b-a}" height="${e-c}" rx=".22"/><text x="${(a+b)/2}" y="${30-(c+e)/2}">${+d.id.slice(1)}</text></g>`}).join('');
+ pick('D01')}
+$('map').addEventListener('click',e=>{const g=e.target.closest('.d');g&&pick(g.dataset.id)});
+$('map').addEventListener('keydown',e=>{const g=e.target.closest('.d');if(g&&(e.key=='Enter'||e.key==' ')){e.preventDefault();pick(g.dataset.id)}});
+$('jump').addEventListener('change',e=>{if(e.target.value)location.hash=e.target.value});
+let t;$('q').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(find,180)});
+$('main').addEventListener('click',e=>{const a=e.target.closest('.hit');if(a){$('q').value='';if(a.hash==location.hash)route()}});
+addEventListener('hashchange',()=>{$('q').value='';route()});
+Promise.all(['chapters','districts'].map(f=>fetch(f+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}))).then(([c,d])=>{C=c;D=d;map();route()}).catch(()=>{$('main').textContent='The chapters did not load. Reload the page to try again.'});
+}
+</script></body></html>

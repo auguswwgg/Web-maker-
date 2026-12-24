@@ -1,0 +1,41 @@
+id|name|category|damage|range_m|rpm|magazine|recoil|accuracy|reload_s|price|identity|animation|sound|acquisition
+W01|Marlow P9|Concealable sidearms|24|45|320|15|18|72|1.5|650|Matte black, coral grip panels|One-hand draw from waistband|Dry snap|D16 licensed counter; clean record
+W02|Vesper Compact|Concealable sidearms|21|38|360|10|14|70|1.3|820|Slim nickel frame|Handbag or ankle draw|Light crack|Mission I04
+W03|Kestner Service|Concealable sidearms|27|50|300|17|21|76|1.6|980|Olive slide, lanyard loop|Two-hand drill stance|Flat report|Mission II07
+W04|Little Saint|Concealable sidearms|32|32|210|7|31|66|1.8|1250|Pearl grip with candle mark|Slow raise, heavy recoil arm|Deep pop|Covenant standing 40
+W05|Stroud .44 Widow|Revolvers|58|55|110|6|52|74|3.4|1900|Rust finish, engraved pelican|Single loading by hand|Booming clap|Iron Pelicans standing 30
+W06|Pocket Alibi|Revolvers|36|22|150|5|34|58|3.1|740|Hammerless, worn blue|Fires from coat pocket|Muffled bark|Pawn shops, random stock
+W07|Belmonte Heirloom|Revolvers|49|48|120|6|42|80|3.3|6400|Burgundy enamel, gold bell|Ceremonial spin outside combat|Bell-like ring|Mission III09
+W08|Osterberg Wasp|Compact firearms|19|58|820|30|26|61|2.1|2800|Printed grey shell, violet safety|Folds against chest|Fast buzz|Null Parade standing 50
+W09|Dockhand 32|Compact firearms|22|62|640|32|29|59|2.3|2400|Navy tape, chipped yellow stock|Wide hip stance|Rattle|Mission II10
+W10|Vieri Quietus|Compact firearms|20|54|700|25|20|68|2.2|5200|Black linen-wrapped handguard|Tight shoulder tuck|Soft clatter|Belmonte standing 60
+W11|Kin Double|Shotguns|96|24|80|2|68|42|2.7|900|Split walnut, copper wire|Break action|Rolling boom|Yoakum fish camp
+W12|Roost Pump 8|Shotguns|82|28|72|8|57|46|4.8|1750|Rust barrel shroud|Pump between steps|Boom and clack|Iron Pelicans contract 2
+W13|Tolland Breaker|Shotguns|70|26|190|6|49|44|2.9|4300|Charcoal, lime sights|Shoulder-forward brace|Chopped thump|Taken in IV10
+W14|Marsh Carbine|Rifles|34|180|460|20|30|79|2.4|3400|Camouflage tape, ochre cord|Sling lift|Sharp crack with marsh echo|Sawgrass Kin standing 40
+W15|Aegis Pattern 4|Rifles|31|210|690|30|33|77|2.3|5800|Charcoal rail, lime follower|Patrol-ready carry|Hard burst|Aegis armoured activity
+W16|Harrow M-Line|Rifles|37|240|640|30|36|82|2.2|8200|Sand receiver, graphite barrel|Fast tactical exchange|Suppressed heavy cough|Act V, F12 soldiers
+W17|Ridge Lever|Rifles|52|190|95|9|41|80|5.6|2600|Dark walnut, brass gate|Lever cycle at eye level|Long mountain crack|D18 ranger shop
+W18|Voss Longwatch|Precision weapons|118|650|42|5|72|94|3.6|11800|Pale stock, veil cloth|Breath settles sway|Delayed crack-thump|Hunting mentor rank 3
+W19|Longview Pair|Precision weapons|74|480|130|10|48|90|2.9|14200|Graphite, chewing-gum patch|Two quick relocations|Clipped crack|Mission V01
+W20|Tequa Air Rifle|Precision weapons|12|140|60|1|8|88|1.9|1600|Turquoise tank|Quiet pump|Air pop|Wildlife tagging activity
+W21|Harbour Flare Tube|Heavy weapons|60|110|20|1|58|50|3.2|2200|Orange, salt-bleached|Shoulder kneel|Hiss and whoosh|Coast guard surplus
+W22|Rook Hailstone|Heavy weapons|140|220|28|6|78|52|6.4|38000|Prop-shop yellow, hidden steel|Drum turned by hand|Hollow triple thump|Bastian Rook, after Act III
+W23|Quarry Mouth|Heavy weapons|480|300|12|1|95|61|5.1|72000|Sand tube with mountain mark|Reload assisted by partner|Backblast roar|Mission V02 loud branch
+W24|Tideline Cannon|Heavy weapons|88|90|40|1|64|70|3.0|18500|Blue tank, net launcher|Pump and brace|Water-hammer burst|D12 contract; nonlethal
+W25|Domino Cane|Melee equipment|28|2|70|0|0|100|0|300|Ebony with ivory-coloured dots|Hook, sweep, tap|Wood click|Domino club rank 2
+W26|Fish Billy|Melee equipment|34|1|85|0|0|100|0|45|Scarred ash|Short overhand|Dull knock|Bait shops
+W27|Tyre Iron|Melee equipment|38|1|62|0|0|100|0|30|Oily steel|Heavy side swing|Ringing hit|Any owned trunk
+W28|Teal Wraps|Melee equipment|18|1|140|0|0|100|0|120|Woven boxing wraps|Boxing combinations|Cloth and breath|Renata lesson 1
+W29|Kitchen Steel|Melee equipment|46|1|90|0|0|100|0|90|Restaurant knife, blue band|Close guard|Thin slice and cloth|Home goods stores
+W30|Oar Blade|Melee equipment|32|2|48|0|0|100|0|60|Painted paddle|Two-hand sweep|Flat crack|Any beach rental
+W31|Fog Tin|Throwables|0|30|20|1|0|60|1.0|110|Green can, thumb ring|Underarm or lob|Long hiss|Mina's boutique
+W32|Echo Moth|Throwables|0|35|20|1|0|75|1.0|180|Moth-shaped noise decoy|Fold and flick|Recorded footsteps|Felix workshop
+W33|Glare Pebble|Throwables|4|28|20|1|0|62|1.0|240|White ceramic ball|Roll or throw|Pop and ringing|Null Parade standing 30
+W34|Storm Jar|Throwables|65|26|20|1|0|58|1.1|320|Lamp glass and red wax seal|Lit overarm|Glass and rush of flame|Sawgrass Kin barter
+W35|Net Snare|Throwables|0|18|20|1|0|70|1.2|260|Yellow float net|Spinning side throw|Rope snap|D32 fishing store
+W36|Counsel Vest|Defensive equipment|0|0|0|0|0|0|0|1400|Slim black liner|Hidden under shirts|Fabric creak|Tailor, Act I
+W37|Pier Plate|Defensive equipment|0|0|0|0|0|0|0|4800|Two rigid panels, navy cover|Slower lean by 12 percent|Plate knock|Blue Manifest market
+W38|Riot Lid|Defensive equipment|0|0|0|0|0|0|0|2600|Scuffed transparent shield|One-hand cover|Hollow impacts|Aegis lockers
+W39|Smoke Hood|Defensive equipment|0|0|0|0|0|0|0|950|Foil hood with amber window|Eight-second fit|Filtered breath|Hardware stores
+W40|Tranquil Dart|Precision weapons|0|70|40|1|10|86|2.2|3200|White tube, vet markings|Seated steady hold|Soft puff|Dr. Wren or zoo rank 3

@@ -1,0 +1,212 @@
+[
+ {
+  "trigger": "Mission I08 loud branch",
+  "author": "@courthousecoffee",
+  "post": "Two people just walked out of Harcourt & Lisle like they were late for brunch. One held the door for me.",
+  "effect": "Duo description enters public news"
+ },
+ {
+  "trigger": "Mission I08 silent branch",
+  "author": "@harcourtlisle",
+  "post": "We are closed Monday for inventory. Please stop asking about inventory.",
+  "effect": "Rival thieves become curious"
+ },
+ {
+  "trigger": "Mission II05 houses saved",
+  "author": "@lyricpalmchoir",
+  "post": "Forty-one houses. Forty-one porch lights. Come sing.",
+  "effect": "Block party event in D10"
+ },
+ {
+  "trigger": "Mission II12",
+  "author": "@biscuitofficial",
+  "post": "Room 9 is gone. Walt is fine. I bit a fireman and I am sorry.",
+  "effect": "Donation activity opens"
+ },
+ {
+  "trigger": "Mission III07 clean win",
+  "author": "@oddsbylund",
+  "post": "I lost money tonight and I have never been happier.",
+  "effect": "Speedway attendance +8 percent"
+ },
+ {
+  "trigger": "Mission IV08 public proof",
+  "author": "@kikisolano",
+  "post": "ok so I am alive and the chat is a witness. all 2 million of you.",
+  "effect": "Aegis standing falls citywide"
+ },
+ {
+  "trigger": "Mission V09",
+  "author": "@barometerfalk",
+  "post": "The official map is wrong. Go NORTH and WEST. Tell someone without a phone.",
+  "effect": "Evacuation rate +6 percent"
+ },
+ {
+  "trigger": "Public drawbridge jump",
+  "author": "@dt_commuter",
+  "post": "Bridge up. Coffee down. A car went over my head.",
+  "effect": "Traffic police watch the bridge for 3 days"
+ },
+ {
+  "trigger": "Player wears a Marrow coat",
+  "author": "@ribsandhems",
+  "post": "Someone is wearing the bone coat to a petrol station and I respect it.",
+  "effect": "Outfit recognition +6 percent"
+ },
+ {
+  "trigger": "Player wears the same outfit to three crimes",
+  "author": "@vibewatch",
+  "post": "If you know who owns this jacket, call the desk.",
+  "effect": "Clothing fact confirmed"
+ },
+ {
+  "trigger": "Violent profile reached",
+  "author": "@nightshiftnurse",
+  "post": "Third one this week. Be kind out there, please.",
+  "effect": "Witness reporting rises"
+ },
+ {
+  "trigger": "Seven quiet days after crime",
+  "author": "@vibewatch",
+  "post": "No updates on the jacket case. Send dog pictures.",
+  "effect": "Interest falls"
+ },
+ {
+  "trigger": "Kiki encounter",
+  "author": "@kikisolano",
+  "post": "met a stranger who told me the truth and then parallel parked perfectly",
+  "effect": "Followers +2500"
+ },
+ {
+  "trigger": "Sol Whitaker beaten in race",
+  "author": "@daybreaksol",
+  "post": "The sun rises again. It was cloudy. The road was sticky. Shut up.",
+  "effect": "Rematch offered"
+ },
+ {
+  "trigger": "Club Perihelion status 60",
+  "author": "@guestlistghost",
+  "post": "The copper stairs have a new favourite pair of shoes.",
+  "effect": "VIP invitations begin"
+ },
+ {
+  "trigger": "Violating a camera ban",
+  "author": "@guestlistghost",
+  "post": "Somebody lost their phone privileges and their table in under ten seconds.",
+  "effect": "Venue status -10"
+ },
+ {
+  "trigger": "Tin Roof Table visit",
+  "author": "@mireillecooks",
+  "post": "A new regular finished the pikliz. The whole pikliz.",
+  "effect": "D08 loyalty +1"
+ },
+ {
+  "trigger": "First tropical storm",
+  "author": "@bandshellbev",
+  "post": "The orchestra has moved indoors. The tuba has moved itself.",
+  "effect": "Indoor event opens"
+ },
+ {
+  "trigger": "Heat above 38 C",
+  "author": "@icecartedgar",
+  "post": "I am not selling ice. I am selling hope, in cubes.",
+  "effect": "Ice delivery bonus"
+ },
+ {
+  "trigger": "King tide",
+  "author": "@brickellbasement",
+  "post": "My car is now a pond. The pond has a fish. The fish has better parking.",
+  "effect": "Flooded Classics starts"
+ },
+ {
+  "trigger": "Rocket launch",
+  "author": "@capekidsclub",
+  "post": "WE FELT IT IN OUR TEETH",
+  "effect": "Beach crowds at D32"
+ },
+ {
+  "trigger": "Launch scrub",
+  "author": "@capeshiftbus",
+  "post": "Turned around at gate two. Again. Same songs both ways.",
+  "effect": "Causeway clears"
+ },
+ {
+  "trigger": "Beach cleaned three times",
+  "author": "@sandcountsue",
+  "post": "Sixty items sorted. One was a wedding ring. DM me the inscription.",
+  "effect": "Ring return errand"
+ },
+ {
+  "trigger": "Turtle hatch success",
+  "author": "@shoalshatchery",
+  "post": "Eighty tiny commuters made the last train.",
+  "effect": "Hatchery visitors +20 percent"
+ },
+ {
+  "trigger": "Alligator in a pool",
+  "author": "@coralpineshoa",
+  "post": "Residents are reminded that the large visitor is not a member.",
+  "effect": "Relocation activity"
+ },
+ {
+  "trigger": "Python record",
+  "author": "@mudbankclem",
+  "post": "She was longer than my boat and twice as polite.",
+  "effect": "Python price +10 percent"
+ },
+ {
+  "trigger": "Dock strike",
+  "author": "@tarescale",
+  "post": "Tell the shops it isn't the ships. It's the wages.",
+  "effect": "Prices shift in D12"
+ },
+ {
+  "trigger": "Refinery strike won",
+  "author": "@almateague",
+  "post": "Same cane. Better envelope.",
+  "effect": "D17 spending rises"
+ },
+ {
+  "trigger": "Business certificate exposed",
+  "author": "@eatsafeleonia",
+  "post": "Eight diners, one inspector, zero fridges checked.",
+  "effect": "Certificates corrected"
+ },
+ {
+  "trigger": "Player buys Lyric Palm",
+  "author": "@tallyodom",
+  "post": "New keys, old stage. We kept the squeaky board.",
+  "effect": "Programme season opens"
+ },
+ {
+  "trigger": "Dog adopted",
+  "author": "@secondleash",
+  "post": "Gone home today: Pickle. He took the bow with him.",
+  "effect": "Named dog appears in D10"
+ },
+ {
+  "trigger": "Ending A",
+  "author": "@bylinemarchand",
+  "post": "Every page is up. Read it before breakfast, then tell me who you called first.",
+  "effect": "State trend for 14 days"
+ },
+ {
+  "trigger": "Ending B",
+  "author": "@guestlistghost",
+  "post": "Same party. New hosts. Nobody asked where the old ones went.",
+  "effect": "Luxury prices +6 percent"
+ },
+ {
+  "trigger": "Ending C",
+  "author": "@counselachebe",
+  "post": "A sentence can end. That is the whole point of a sentence.",
+  "effect": "Court visits open"
+ },
+ {
+  "trigger": "Ending D",
+  "author": "@seagrapewalt",
+  "post": "Leaving the porch light on. Don't write me about the bill.",
+  "effect": "Memorial visits open"
+ }
+]

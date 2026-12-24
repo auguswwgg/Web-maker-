@@ -1,0 +1,51 @@
+[
+ {
+  "role": "Dancer",
+  "none": "1. Finishes the phrase as rehearsed. 2. Nods to the room. 3. Moves to the next stage mark",
+  "small": "1. Makes eye contact. 2. Smiles or taps the rail. 3. Adds one spin, then continues",
+  "generous": "1. Thanks the guest by face. 2. Holds the nearby stage mark for 15 s. 3. Offers a joke or dance flourish. 4. Remembers the guest for 14 days",
+  "heavy": "1. Signals the floor host. 2. States that money changes no boundary. 3. Accepts into the pool, or returns it if pressured. 4. Security watches the guest for 10 minutes"
+ },
+ {
+  "role": "Bartender",
+  "none": "1. Serves the exact order. 2. Closes the tab. 3. Turns to the next guest",
+  "small": "1. Says thanks. 2. Slides over a napkin or water. 3. Answers one question about the night",
+  "generous": "1. Remembers the drink. 2. Serves the next order first. 3. Shares one public rumour. 4. Warns if the guest nears the intoxication limit",
+  "heavy": "1. Checks the note under light. 2. Asks what it is for. 3. Accepts for celebration, refuses for restricted information. 4. A refusal reaches the manager in 3 minutes"
+ },
+ {
+  "role": "Server",
+  "none": "1. Clears the table at normal pace. 2. Leaves the receipt. 3. Resets the seat",
+  "small": "1. Thanks the table. 2. Refills water. 3. Mentions a dish worth trying",
+  "generous": "1. Learns the guest's name. 2. Offers the better free table next time. 3. Checks on the group twice. 4. Shares the tip with the kitchen",
+  "heavy": "1. Pauses and calls the host. 2. Confirms the amount aloud. 3. Accepts with receipt or declines. 4. A demand for another guest's details is always refused"
+ },
+ {
+  "role": "Host",
+  "none": "1. Gives the honest wait time. 2. Keeps list order. 3. Seats by policy",
+  "small": "1. Smiles. 2. Repeats the wait time precisely. 3. Suggests where to stand",
+  "generous": "1. Seats the guest at the next suitable gap. 2. Introduces the section server. 3. Adds a preference note",
+  "heavy": "1. Weighs clothing, status and bans. 2. Status 40 or more may open a held table. 3. Below 40 the money is returned. 4. A banned guest is reported to the door"
+ },
+ {
+  "role": "Bouncer",
+  "none": "1. Completes the check. 2. States the rule. 3. Opens or refuses",
+  "small": "1. Gives a short nod. 2. Explains one dress problem. 3. Returns to position",
+  "generous": "1. Offers a calm recheck after a clothing fix. 2. Remembers good conduct. 3. Walks the guest to a taxi later if needed",
+  "heavy": "1. Looks at the camera first. 2. An honest guard refuses and radios. 3. A corruptible guard may ignore formality, never weapons or age. 4. An investigation starts if a second bribe is seen"
+ },
+ {
+  "role": "Manager",
+  "none": "1. Handles the matter by policy. 2. Notes the time. 3. Leaves",
+  "small": "1. Declines politely and points to the staff pool. 2. Thanks the guest. 3. Returns to work",
+  "generous": "1. Directs the money to staff. 2. Offers a business card. 3. Opens a reservation line for 14 days",
+  "heavy": "1. Moves the talk to the office. 2. Asks for a stated purpose. 3. Chooses contract, refusal or report by honesty trait. 4. The payment is recorded as evidence if improper"
+ },
+ {
+  "role": "VIP guest",
+  "none": "1. Continues the conversation unchanged. 2. Judges manners, not money. 3. May leave",
+  "small": "1. Looks amused. 2. Declines a direct tip. 3. Accepts a drink if comfortable",
+  "generous": "1. Accepts a round for the table. 2. Offers one introduction. 3. Raises status by 2",
+  "heavy": "1. Reads the gesture as need or threat. 2. Their guard steps closer. 3. A business guest may arrange a later meeting. 4. Others withdraw and status falls by 5"
+ }
+]

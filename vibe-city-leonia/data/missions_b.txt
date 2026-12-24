@@ -1,0 +1,943 @@
+## III01|Cold Rooms|Act III
+N With no address left, the pair turn an abandoned ice plant into a base.
+C Both
+G II12
+L D09 Polar Crown ice plant
+S Felix Osterberg, Jonah Stroud if `jonah_free`
+A Squatter boss Cal Merritt
+O Negotiate for the building; restore power; choose three rooms
+B 1. Meet the people sleeping there. 2. Restore the ammonia-free cooler through a valve puzzle. 3. Merritt demands rent for space he does not own. 4. Choose workshop, clinic, archive, dormitory or garage. 5. First night with no furniture.
+ST House the residents; `plant_community` gives lookouts and slower storage growth
+LO Expel Merritt by force; `plant_private` gives 40 percent more storage but no lookouts
+OP Repair the ice machine and hold a street giveaway
+F A resident is seriously hurt; electrical fire
+K After power; after negotiation
+H 0 or 1 star
+E Quiet address; safehouse trace begins at 5 percent
+P 0/0/0
+CC Recovery from exile outfit
+RC Bond +4
+DC Ice giveaway lowers heat illness events in D09 for 7 days
+U Ice Plant property; room upgrades
+R Not replayable
+D Jordan: "It's freezing." Luciana: "It's a freezer. Lower your standards."
+## III02|Front of House|Act III
+N Dirty cash cannot buy flour. The pair need a business with real customers.
+C Luciana
+G III01
+L D07 Café Medianoche
+S Marisol Varela, Omar Quist
+A Health inspector Bertram Coyle, who sells failed grades
+O Buy the café; survive opening night; answer Coyle
+B 1. Inspect accounts for a hidden debt. 2. Choose menu and prices. 3. Run a dinner service with five stations. 4. Coyle threatens closure. 5. Pay, expose or pass honestly. 6. Learn the capacity limit for blended revenue.
+ST Pass inspection honestly; `cafe_clean` lowers investigation growth by 25 percent
+LO Record and expose Coyle; `coyle_exposed` corrects expired certificates across eight diners but brings two unannounced audits
+OP Use Marisol's recipe
+F Three walkouts; fire; bankruptcy
+K Before service; after service
+H None
+E Business account opens with a financial trail
+P 1800/0/0
+CC Business Sense I
+RC Marisol +10
+DC Eight diners display corrected certificates after exposure
+U Front business system
+R Dinner service is a repeatable activity
+D Marisol: "If the money is dirty, wash your hands before you touch my dough."
+## III03|The Appraiser|Act III
+N Lucien Oyelaran sells one painting to four collectors, and the guild wants the real one.
+C Luciana
+G I08
+L D05 Oyelaran Gallery
+S Esteban Fonte, Coralie Banks
+A Lucien Oyelaran
+O Identify the authentic painting; replace it; gain leverage
+B 1. Compare craquelure, pigment and frame clues. 2. Attend the private viewing. 3. Disable a pressure hook by weight matching. 4. Coralie distracts the crowd with a false faint. 5. Lucien notices the exchange. 6. Offer partnership or theft.
+ST Leave the forgery and a note; `lucien_partner` opens the high-end fence at 78 percent
+LO Snatch it through the skylight; `lucien_robbed` gives the canvas but closes that fence for 14 days
+OP Return the painting to its original family
+F Wrong painting; canvas damage above 15 percent
+K After identification; after exchange
+H 0 stealth, 3 stars loud
+E Gallery camera and paint fibres
+P 0/0/48000
+CC Appraisal skill
+RC Esteban +6
+DC The gallery's reputation drops 20 points if the fraud becomes public
+U Art jobs; appraisal overlay when examining goods
+R Replayable with procedural authentication clues
+D Lucien: "It is only a forgery until everyone involved is happy."
+## III04|Ghost Ledger|Act III
+N Priya can enter the Compact's accountant network for nine minutes, but someone must stand beside the machine.
+C Both
+G II06
+L D05 Pell & Ransome accountancy, night
+S Priya Nandakumar, Kaya Whitlock
+A Night auditor Sybil Ransome
+O Connect the device; protect it; follow the ghost account
+B 1. Choose cleaner or tax-client cover. 2. Reach the server cupboard. 3. Three connection interruptions require physical fixes. 4. Sybil asks for help with a crossword. 5. The ghost account points to storm bonds. 6. Decide whether to drain it now.
+ST Copy only; `ghost_copied` preserves the trail for III12 and gives L5 context
+LO Drain the account; `ghost_drained` pays more but Meridian moves the auction and doubles its guards
+OP Finish Sybil's crossword
+F Connection below 100 percent at nine minutes; Sybil calls security
+K At connection; at 50 percent
+H 0 stealth, 2 stars loud
+E Financial trace +15 after draining
+P 0/6000/0 stealth; 0/42000/0 loud
+CC Digital Intrusion II
+RC Kaya and Percy become better coordinated: support delay -20 percent
+DC Pell & Ransome closes after public audit in Act V
+U Account tracing contracts
+R Not replayable
+D Sybil: "Seven letters. 'Taken by the tide.'" Luciana: "Salvage." Sybil: "...That does fit."
+## III05|Night Freight|Act III
+N Aegis moves seized cash by rail through Cypress Junction, assuming nobody robs trains any more.
+C Both
+G II04
+L D31 rail yard to D21 cut
+S Percy Ndiaye, Lourdes Pike
+A Gideon Marsh; Pelican rebels if hostile
+O Board; uncouple the correct wagon; unload; leave no passenger harmed
+B 1. Read the timetable to find the slow section. 2. Jordan matches train speed on a motorcycle. 3. Luciana crosses the roof under gantry warnings. 4. Identify the wagon by axle sound. 5. Uncouple during a bridge vibration. 6. Load a truck in three minutes.
+ST Swap seals; `rail_mystery` leaves Aegis blaming its own staff
+LO Stop the train; `rail_robbery` adds guards to all freight for the rest of Act III
+OP Persuade Gideon to walk away if they shared lunch in II07
+F Passenger death; fall; wrong wagon twice
+K On boarding; on uncoupling
+H 1 star stealth, 4 stars loud
+E Train cameras; motorcycle identification
+P 0/65000/18000
+CC Balance skill +5
+RC Lourdes +5; Bond +5
+DC Train service delayed for one or five days
+U Rail activities; mail wagon contracts
+R Replayable monthly with a new timetable; 30 percent payout
+D Percy: "You have forty-one seconds. I'd have said forty, but I'm feeling generous."
+## III06|Sugar Burn|Act III
+N The refinery owner burns fields to hide where convoy fuel is stored, and workers are on strike beside it.
+C Jordan
+G II02
+L D17 refinery and cane
+S Delmar and Juniper Yoakum, union chair Alma Teague
+A Foreman Royce Hadley
+O Find the tank; protect the picket; move or expose the fuel
+B 1. Cross a cane maze with changing wind. 2. Read tyre widths to identify tankers. 3. Juniper scouts. 4. Hadley orders an early burn. 5. Guide workers through a firebreak. 6. Decide about the fuel.
+ST Sabotage the ignition line; `strike_wins` raises wages and D17 spending by 12 percent
+LO Drive tankers through the gate; `fuel_seized` pays more but the strike collapses and the clinic closes
+OP Save the company horse Molasses
+F Three workers injured; tank detonates
+K At the tank; at the firebreak
+H 0 stealth, 3 stars loud
+E Smoke suppresses cameras; tanker plates persist
+P 0/16000/0 stealth; 0/52000/0 loud
+CC Heat exhaustion possible; Firebreak perk
+RC Juniper trust +10 or -10
+DC D17 wage state is permanently changed
+U Cane-field activities; fuel contracts
+R Not replayable
+D Alma: "They burn the field before harvest. This is the first year they didn't wait for us to leave it."
+## III07|Speed Trap|Act III
+N Race weekend fills the Speedway's count room, and Tomasin wants the rigged bookmaker gone.
+C Both
+G I03; one race win
+L D26
+S Tomasin Reyes-Holt, Kenji Arlo, Beatrix Lund
+A Speedway owner Clive Rutherford
+O Qualify; reach the count room; leave in the race itself
+B 1. Jordan qualifies in the top eight. 2. Luciana enters as timing staff. 3. Pit stops hide equipment transfers. 4. Switch between lap 6 and the count room. 5. The cash leaves inside tyre stacks. 6. Finish in any position without retiring.
+ST Finish the race normally; `speedway_untouched` lets the event continue every Sunday
+LO Exit through the grandstand tunnel; `speedway_shut` cancels racing for 15 days
+OP Win the race honestly
+F Car retired; spectator killed; tyre stack left behind
+K After qualifying; on lap 6; on lap 12
+H 0 stealth, 4 stars loud
+E Timing staff pass; car telemetry
+P 25000/88000/0
+CC Race driving II
+RC Tomasin +10; Bond +5
+DC Rutherford is replaced; betting odds become fair
+U Pro race series; race car ownership
+R Replayable each race weekend at 25 percent
+D Beatrix: "I had you at nine to one. I took the bet anyway. I like to lose beautifully."
+## III08|Safe Deposit|Act III
+N Banco Alameda, measured months ago, holds a safe box registered to the black car.
+C Both plus a chosen crew of two
+G I01 and III01
+L D07 Banco Alameda
+S Winston Achterberg, Coralie Banks, Dante Pruett or Renata Odom
+A Conrad Vail's response team
+O Reach the vault; open box 212; choose whether to take other boxes; escape
+B 1. Use old notes, corrected by one live check. 2. Assign crew. 3. Enter during a street party, by sewer or at opening. 4. Vault dial and time lock. 5. Box 212 contains the payment order that framed Luciana. 6. Aegis arrives before police. 7. Escape through the parade.
+ST Sewer entry; `alameda_silent` delays discovery until Monday
+LO Morning robbery; `alameda_siege` creates a hostage negotiation and national news
+OP Leave customers' personal boxes untouched
+F Hostage or crew death; box 212 destroyed
+K At the vault; after box 212; at the exit
+H 0 for 36 h then an investigation, or 5 stars loud
+E Old camera from `bank_alerted`; crew behaviour; duo identification
+P 0/140000/90000
+CC The conviction becomes contestable
+RC Esteban +8 if personal boxes are untouched, -15 otherwise
+DC D07 savings confidence -20 percent if personal boxes are robbed; three shops close
+U Ledger piece L4; crew hiring
+R Planning-board replay at another bank branch
+D Luciana: "Six years. There's a receipt for it."
+## III09|A Seat for Ottavia|Act III
+N Ottavia is dying, Rafe is impatient, and one dinner will decide the family.
+C Both
+G I10 and III02
+L D04 Belmonte's restaurant
+S Santo Vieri, Ottavia Belmonte
+A Raffaele Belmonte, Ines Carrow
+O Keep Ottavia alive through five courses; establish an heir
+B 1. Taste, serve and watch hands. 2. Identify the altered glass. 3. Follow Ines through the kitchen lift. 4. Three candidates make their case. 5. The player gives one decisive testimony. 6. Rafe accepts or resists.
+ST Expose the glass privately; `belmonte_santo` places Santo in charge and makes F03 cooperative
+LO Fight Rafe's men; `belmonte_broken` splits territory among D04, D07 and D28 and doubles robberies there
+OP Save Ines by letting Ottavia dismiss her from duty
+F Ottavia dies before the fourth course; accusation without proof
+K Between courses
+H 0 stealth, 2 stars loud
+E Diners are reluctant witnesses: report chance 20 percent
+P 0/20000/0
+CC Dining etiquette perk
+RC If `ottavia_curious`, Ottavia gives the pair a house key: Bond +5
+DC F03 control changes in three districts
+U Belmonte estate meetings; linen-van service
+R Not replayable
+D Ottavia: "A family is a table. My son has only ever seen a chair."
+## III10|Keys to the Keys|Act III
+N Krog hides among islands and pays every bridge tender between the pair and his launch.
+C Jordan
+G II12
+L D15
+S Yusra Haddam, Beatrice Okafor
+A Anselm Krog
+O Trace three false boats; cross a closing bridge; catch the pilot
+B 1. Read fuel purchase notes. 2. Dive to a towline. 3. Jump or bargain past the bridge. 4. Chase through shallows where draft matters. 5. Krog runs aground on the railway pier. 6. Arrest, ransom or abandon him.
+ST Attach a tracker and wait; `krog_followed` leads to the auction guest list for III12
+LO Destroy the launch; `krog_down` ends Blue Manifest control of D15 but loses the list
+OP Find the sealed baggage car
+F Hull below 0; Krog escapes past 900 m
+K After the tracker; after the bridge
+H 1 star marine, 3 stars loud
+E Boat hull colour
+P 0/30000/12000
+CC Diving II
+RC Yusra may captain F04 if Krog falls
+DC D15 bridge tolls end for 30 days after his fall
+U Speedboat dealership discount; Keys contracts
+R Chase replayable
+D Krog: "It was never personal, son. Personal is expensive."
+## III11|Dead Drop Radio|Act III
+N Teo Marchand's midnight show hides messages in requests, and tonight a request is for his murder.
+C Luciana
+G II03
+L D08 pirate studio
+S Teo Marchand, Odette Prosper
+A Two Aegis operatives
+O Decode the requests; move Teo's archive; keep the broadcast alive
+B 1. Order song titles by year to find an address. 2. Search the record shop. 3. Run the mixing desk while Teo hides tapes. 4. Listen for footsteps under music. 5. Escape across porches. 6. Agree what may be published.
+ST Broadcast a false location; `teo_hidden` lets him publish a strong first report in V11
+LO Fight in the shop; `teo_public` makes him famous but requires permanent guards
+OP Let a caller finish her dedication
+F Teo dies; dead air exceeds 20 s
+K After decoding; at the desk
+H 0 stealth, 1 star loud
+E Voice broadcast raises recognition +5 percent if Luciana speaks
+P 0/0/0
+CC Mixing desk interaction
+RC Teo +15
+DC D08 community watch begins
+U Journalist contact; tip-line quests
+R Radio shift replayable
+D Teo: "Dead air is how they know you're scared. Play anything. Play the weather."
+## III12|Underworld Cash|Act III
+N The city's criminals auction the future of the coast inside a drained theatre swimming pool.
+C Both
+G III04, III08, III10 and III11
+L D01 beneath the Marlow Hotel
+S Priya Nandakumar, Lucien Oyelaran if `lucien_partner`
+A Celeste Van Aubrey, Silas Harrow, Conrad Vail
+O Enter; identify four bidders; record the Halcyon Compact; leave alive
+B 1. Obtain a paddle through money, Lucien or theft. 2. Bid to provoke faces. 3. Jordan recognises Harrow's voice. 4. Learn that floodgates were opened to buy land cheaply. 5. The lights expose recorders. 6. Exit through the old speakeasy.
+ST Lose the auction politely; `compact_unaware` leaves Act IV security one tier lower
+LO Win with money that does not exist; `compact_alarmed` doubles guards but freezes one bidder's assets
+OP Identify the masked fifth guest as Senator Ashcombe
+F Recording lost; Celeste sees both faces before minute 3
+K After seating; at the reveal
+H 0 police; private hunters pursue for 10 minutes in the loud branch
+E Compact members retain faces unless masks stayed on
+P 0/75000/0
+CC Jordan's guilt condition begins: Tactical Focus duration -10 percent until a bond scene resolves it
+RC Bond +/-10 depending on whether Jordan admits he obeyed Harrow's order
+DC Storm-bond prices appear in the news
+U Ledger piece L5; Act IV; luxury clothing tier
+R Not replayable
+D Celeste: "Nobody stole the coast. We simply waited where the water would put it."
+## IV01|Guest List|Act IV
+N To reach Celeste, the pair must become the kind of people doormen remember fondly.
+C Luciana
+G III12
+L D04 Club Perihelion
+S Mina Solberg, Kiki Solano
+A Bianca Thorne
+O Enter the VIP terrace; build status 60; learn Celeste's calendar
+B 1. Use the staff list from `thorne_favor`, or steal an invitation. 2. Select outfits consistent with the invented fortune. 3. Read three guests' preferences. 4. Refuse or accept drinks without losing control. 5. Exchange favours. 6. Memorise the calendar in Bianca's reflection.
+ST Leave as a friend; `perihelion_regular` grants lasting VIP access
+LO Start a champagne dispute; `perihelion_barred` bans one outfit identity but Kiki's video gains 40000 followers
+OP Help a performer end an unwanted private-booth request by calling the manager
+F Status reaches 0; intoxication above 70; use of a camera
+K On entry; on the terrace
+H None; ejection by staff
+E Venue forbids cameras; memories only
+P 0/0/9000
+CC VIP Presence skill
+RC Bond +3 if Jordan attends as a driver
+DC Club Perihelion price level rises with player status
+U VIP tables; Kiki contact
+R Social score replay weekly
+D Kiki: "Rich isn't a dress. Rich is not checking whether the chair's there before you sit."
+## IV02|Penthouse Weather|Act IV
+N Every buyer in tower Solace receives a view, a concierge and a hidden microphone.
+C Both
+G IV01; $250000 total wealth or Kaya's false credentials
+L D06 Solace tower
+S Kaya Whitlock, Felix Osterberg
+A Sabine Marlowe, agent Rosalind Ames
+O View three penthouses; find the listening room; choose one address
+B 1. Pose as buyers with matching stories. 2. Separate on the tour. 3. Tap walls to locate empty volume. 4. Cross a window-washer rail in wind. 5. Replace recordings. 6. Buy or steal the apartment code.
+ST Feed false recordings; `solace_fooled` sends guards away during IV09
+LO Destroy the room; `solace_silent` protects all residents and gains Noor's trust
+OP Buy the penthouse legally
+F Story contradiction four times; fall
+K After the first apartment; before the rail
+H 0 stealth, 3 stars loud
+E Voice samples if recordings remain
+P 0/0/35000
+CC Heights stress falls for both
+RC Bond +8 if their invented story uses true memories
+DC Solace property price falls 18 percent if exposed
+U Penthouse purchase; property listening-device sweeps
+R Viewing remains; mission not replayable
+D Agent Ames: "And how did you two meet?" Both: "Work."
+## IV03|The Velvet Audit|Act IV
+N Celeste's lounge pays performers late and launders bond money through their wages.
+C Luciana
+G IV01 and III02
+L D05 Velvet Meridian adult lounge
+S Dancer representative Valentina Cruz, manager Joel Amsler
+A Floor manager Curtis Rein
+O Copy the pay records; protect staff from blame; alter ownership
+B 1. Meet Valentina outside work, as a paid consultation. 2. Compare wages with booth receipts. 3. Reach the office during a show. 4. Rein accuses a performer. 5. Produce the real ledger, bribe or fight. 6. Staff vote on the venue's future.
+ST Win the staff vote; `velvet_cooperative` creates a fair venue with stable income
+LO Force Rein to sign; `velvet_owned` gives the player ownership, higher revenue and lower staff loyalty
+OP Pay all late wages: $22000
+F A staff member is blamed or injured; ledger destroyed
+K After consultation; at the office
+H 0 stealth, 1 star loud
+E Paper trail +5
+P 0/18000/0
+CC Business Sense II
+RC Bond unchanged; the venue is work, not a date
+DC Staff protections spread to three venues if the cooperative wins
+U Venue management; performer scheduling
+R Management activity remains
+D Valentina: "Customers think they're buying us. The owners think they are too. Everyone's paying for a show."
+## IV04|Overbid|Act IV
+N The yacht Corvane Sovereign sells a stolen harbour survey twenty kilometres offshore.
+C Both
+G III12
+L Offshore east of D11
+S Yusra Haddam, Hugo Falkenrath
+A Celeste Van Aubrey, chief guard Anton Reiss
+O Board; find the survey; learn who commands the floodgates; escape before the engine fire
+B 1. Board with catering, underwater or by personal watercraft. 2. Use ship roll to move unseen. 3. Hugo can be softened with old naval songs. 4. Copy the survey in the chart room. 5. Celeste offers Luciana a job. 6. Abandon, steal or sink the yacht.
+ST Swap the survey; `survey_swapped` causes Harrow to guard the wrong gate in V10
+LO Take the yacht; `yacht_taken` provides an asset worth $900000 but alerts Harrow
+OP Rescue all crew in the loud branch
+F Survey lost; oxygen reaches 0; crew deaths exceed 0
+K On boarding; at the chart room
+H 0 stealth, 4 stars marine loud
+E Offshore evidence limited to crew statements
+P 0/60000/120000
+CC Boat Handling III
+RC Refusing Celeste's job with Jordan present: Bond +6
+DC Marina insurance +8 percent after yacht theft
+U Yacht class; offshore activities
+R Boarding replayable on charter yachts
+D Celeste: "You were the best thing in that van. We should have hired you instead of charging you."
+## IV05|Apex Predators|Act IV
+N Twelve hypercars run the length of Leonia, and the winner carries a key nobody may mention.
+C Jordan
+G III07; vehicle rating 850
+L D15 to D18
+S Tomasin Reyes-Holt, Lourdes Pike
+A Sol Whitaker, driver Magnus Thiele
+O Finish first or steal the key; survive 58 km of public road
+B 1. Tune for bridges or mountains. 2. Fuel planning. 3. Storm cells cross the route. 4. Pelicans may block police. 5. Magnus rams civilians; decide whether to stop him. 6. Final switchbacks without lights.
+ST Swap the key at the final fuel stop; `key_swapped` leaves the race honest and the Compact unaware
+LO Win and claim it; `race_champion` gives fame and doubles police vehicle recognition for 7 days
+OP No civilian contact
+F Car destroyed; finish below fourth without the swap
+K D13 ring; D31 interchange; D33 ridge
+H 2 to 4 stars from accumulated speed reports
+E Vehicle identity rises; repaint lowers it
+P 0/150000/0
+CC Race driving III
+RC Tomasin +10; Sol becomes friend or rival
+DC Cross-state speed cameras are added afterwards
+U Hypercar dealership; key to the Meridian vault
+R Replayable in both directions
+D Sol: "If I'm in your mirror, wave. If I'm not, don't bother looking."
+## IV06|Blind Eyes|Act IV
+N Aegis wants every camera in the city to speak one language: accusation.
+C Luciana, with Jordan as driver
+G II06 and II07
+L D05 camera exchange and 6 rooftop nodes
+S Priya Nandakumar, Noor Castellane, Cyrus Bell
+A Conrad Vail, agent Sixteen
+O Disable six nodes; identify the mole; decide the network's fate
+B 1. Plan the node order. 2. Use rooftop routes with Cyrus. 3. False orders reveal which message leaked. 4. Test three suspects by giving each a different location. 5. Confront Sixteen. 6. Erase, sell or publish the system.
+ST Publish the source records; `cameras_accountable` cuts facial recognition growth by 40 percent for everyone
+LO Sell control to Null Parade; `cameras_owned` gives 5 free loops weekly but raises F06 power and blackmail events
+OP Convince Sixteen to testify
+F Accuse the wrong person; four nodes restore
+K After nodes 2, 4 and 6
+H 1 star stealth, 3 stars loud
+E All camera categories pause for 24 h
+P 0/70000/0
+CC Digital Intrusion III
+RC Priya -10 if sold
+DC Camera density changes in all metro districts
+U City camera map; mole becomes contact or enemy
+R Not replayable
+D Priya: "I built a hole in the wall. Vail built the wall out of holes."
+## IV07|Runway|Act IV
+N Ashcombe's private jet will leave at 21:40 with the original bond contracts.
+C Both
+G IV04
+L D13 private aviation
+S Beatrice Okafor, Rotor instructor Paul Imada
+A Ashcombe's security, tower supervisor June Tillman
+O Board the jet; take the contract case; avoid an accident
+B 1. Enter through catering, baggage or perimeter. 2. Luciana searches the cabin while passengers queue. 3. Jordan follows on the apron. 4. Weather triggers a go-around by another aircraft. 5. Decide whether to delay the runway. 6. Leave by service road, taxi queue or parachute.
+ST Switch the case; `contracts_swapped` makes the gala proof stronger
+LO Block the jet with a fuel bowser; `airport_closed` grounds flights for 12 h and makes Tillman a witness
+OP Send a crying passenger's lost bag to the right gate
+F Aircraft collision; passenger death; jet leaves
+K On entering the apron; in the cabin
+H 1 star stealth, 5 stars loud
+E Airport identity records persist for 14 days
+P 0/40000/25000
+CC Pilot licence lessons unlock
+RC Beatrice +5
+DC Tourism -10 percent for 3 days after closure
+U Small aircraft; air freight jobs
+R Replay as a baggage contract
+D Tower: "Sovereign Four, go around. I say again, go around. There is a... bowser on my runway."
+## IV08|Kiki Goes Live|Act IV
+N Two million viewers watch Kiki accidentally film the murder of a Compact accountant.
+C Luciana
+G IV01
+L D09 LED warehouse party
+S Kiki Solano, Felix Osterberg
+A Agent Sixteen's contractors or Aegis cleaners
+O Protect Kiki; recover the recording; control the story
+B 1. Trace her stream by reflected signs. 2. Cross a crowd synchronised to music. 3. Hide Kiki among six lookalikes. 4. Choose edit, delete or continue live. 5. Escape while comments reveal the route.
+ST Continue with a delayed stream; `kiki_witness` creates public proof and safe misdirection
+LO End the stream by force; `kiki_offline` saves her but the public blames the player
+OP Dance a perfect 60 s sequence
+F Kiki incapacitated; recording lost
+K On finding her; at the lighting desk
+H 0 stealth, 3 stars loud
+E Video shows clothing; delayed video can show a decoy outfit
+P 0/15000/0
+CC Dance skill; feed followers change by +60000 or -20000
+RC Kiki +12 or -4
+DC Warehouse parties add exits after the event
+U Social feed influence actions
+R Not replayable
+D Kiki: "Chat, please stop voting on whether I live."
+## IV09|Gala Zero|Act IV
+N The Storm Recovery Gala celebrates six years of missing money under eleven thousand glass raindrops.
+C Both
+G IV02, IV03, IV05 and IV07
+L D11 Van Aubrey estate
+S Lucien Oyelaran, Noor Castellane, Hugo Falkenrath
+A Celeste Van Aubrey, Lyle Ashcombe, Silas Harrow
+O Enter with matching identities; open the Meridian vault; copy the donor book; leave before the toast ends
+B 1. Dress and choose a public relationship. 2. Dance, donate or debate to gain access. 3. Use the race key. 4. Vault puzzle follows storm dates. 5. Harrow speaks to Jordan alone. 6. Choose whether to shoot, listen or walk. 7. Exit by dry dock.
+ST Leave the book in place; `gala_copied` provides L6 without warning Celeste
+LO Steal it on stage; `gala_stolen` provides L6 and collapses bond prices but starts the citywide hunt
+OP Speak to every convoy survivor's family
+F Jordan attacks Harrow; toast ends inside; identities contradict
+K At the ballroom; at the vault; at the dry dock
+H 0 stealth, 5 stars loud
+E Faces hidden by masks; dance partners remember scent, voice and dress
+P 0/0/85000
+CC If Jordan listens, guilt condition resolves
+RC Bond +10 for a truthful public answer
+DC The Islands remain sealed for 5 days after the theft
+U Ledger piece L6; gala formalwear
+R Social section replayable at monthly galas
+D Harrow: "You held the bridge. Why does no one ask who told you which bridge?"
+## IV10|Skyline Exit|Act IV
+N Vail takes Noor into Aegis Tower and invites the pair to negotiate.
+C Both
+G IV06 and IV09
+L D06 Aegis Tower
+S Noor Castellane, Beatrice Okafor, Renata Odom
+A Conrad Vail, Adrienne Vail, Bryce Tolland
+O Reach level 34; free Noor; escape without a lift
+B 1. Enter by lobby badge, cradle or helicopter. 2. Lights reveal guards only by reflections. 3. Choose the drone room or server room first. 4. Adrienne attacks across the roof garden. 5. Vail offers a list of informants. 6. Descend by cradle, stairs or parachute.
+ST Noor walks out in uniform; `noor_safe` lets her testify
+LO Tower assault; `noor_wounded` limits testimony and destroys Aegis regional servers
+OP Convince Adrienne to stop
+F Noor dies; cradle falls; both incapacitated
+K Level 12; level 31; roof
+H 2 stars stealth, 5 stars loud
+E Tower cameras owned by Vail; he withholds them from police
+P 0/50000/30000
+CC Parachute mastery
+RC Bond +6 for a synchronised descent
+DC Aegis guards fall 30 percent in D05 and D06 after a loud attack
+U Tower roof activity; stealth descent kit
+R Descent replayable
+D Vail: "Privacy is what guilty people call absence."
+## IV11|Meridian Falls|Act IV
+N The Circle turns on itself, and each member offers the pair another member's throat.
+C Player choice
+G IV09
+L D11, D06 and D04
+S Bianca Thorne, Sabine Marlowe, Lucien Oyelaran
+A Anton Reiss and rival bodyguards
+O Broker, exploit or end the Circle; locate Celeste
+B 1. Visit three members in any order. 2. Verify each accusation. 3. Decide who receives protection. 4. A meeting at the opera collapses into escape. 5. Celeste leaves by helicopter. 6. One member hands over her mountain address.
+ST Peaceful dissolution; `circle_split` turns two members into witnesses
+LO Destroy the meeting; `circle_ashes` ends F05 income and creates a violent vacuum in D06
+OP Prevent the opera's understudy from missing her debut
+F All three informants die; false accusation accepted
+K After each member
+H 0 stealth, 4 stars loud
+E Opera audience offers 12 witness fragments
+P 0/90000/45000
+CC Negotiation III
+RC Agreement with partner on protection: Bond +5
+DC F05 territory transfers to the strongest allied faction
+U Mountain destination; private jeweller
+R Not replayable
+D Bianca: "I have seated these people for fifteen years. I know exactly who should not be next to whom."
+## IV12|Blackout|Act IV
+N Pruitt declares an emergency and cuts power to every district that could hide the pair.
+C Both, separated
+G IV10 and IV11
+L D05, D09, D10 and D31
+S All living allies, by district loyalty
+A Wade Pruitt, sheriff tactical units
+O Restore one district; rescue the archive; escape the metro
+B 1. Navigate by emergency lights. 2. Allies answer according to actual relationships. 3. Decide between hospital power and archive power. 4. Luciana moves through a silent crowd. 5. Jordan clears the toll plaza. 6. They leave in one of four vehicles saved by the player.
+ST Move with evacuees; `metro_quiet` lets allies remain hidden
+LO Break the roadblock; `metro_fire` damages the interchange but inspires three districts to resist
+OP Restart the hospital without using archive fuel
+F Hospital reserve reaches 0; archive destroyed; both captured
+K After the power choice; before the plaza
+H Fixed 5 stars, decays to 3 beyond D31
+E Power loss blocks cameras and most phone reports
+P 0/0/0
+CC Archive loss removes one minor proof, never a ledger piece
+RC Bond +8 if reunited before the toll plaza
+DC Two districts keep rolling blackouts until V10
+U Act V; mountain safehouse; ally summary
+R Not replayable
+D Pruitt, on every radio: "Go home, lock up, and let good men work in the dark."
+## V01|High Ground|Act V
+N Harrow owns the mountain, the road and the man watching it through a scope.
+C Jordan
+G IV12
+L D18
+S Harlan Voss, Magda Kessler by radio
+A Theo Maddox
+O Cross the ridge; neutralise the sniper network; reach the fire tower
+B 1. Prepare for cold. 2. Read bird flight and glints. 3. Move during cloud shadow. 4. Theo jokes on the radio while missing on purpose once. 5. Choose rockslide, duel or conversation. 6. See Harrow's convoy for the first time.
+ST Reach Theo unseen; `theo_spared` makes him silent in V12
+LO Destroy his nest; `theo_dead` removes him but closes the chairlift
+OP Leave the elk herd undisturbed
+F Exposure; hypothermia; three hits
+K Tree line; saddle; tower
+H None; private forces only
+E None beyond footprints lasting until snow or rain
+P 0/8000/5000
+CC Cold Survival
+RC Bond conversation at the tower: +4
+DC Trail closures persist in the loud branch
+U Mountain map; precision challenges
+R Replayable as a range challenge
+D Theo: "That one was a hello. I only have the one hello."
+## V02|Range Day|Act V
+N The convoy's real orders remain in a military archive, and the base opens for an airshow tomorrow.
+C Both
+G V01
+L D23 Fort Calder
+S Magda Kessler, Mina Solberg
+A Base security chief Major Ellen Rusk
+O Enter with the crowd; reach the records vault; leave before inspection
+B 1. Choose family visitor, contractor or parade identity. 2. Follow public paths until the flypast. 3. Jordan meets a clerk from his unit. 4. Order 77 confirms the diversion. 5. Magda arrives and lets five seconds pass.
+ST Photograph Order 77; `order_authentic` makes military testimony possible
+LO Escape in a prototype truck; `order_stolen` gives the original and a restricted vehicle
+OP Attend the memorial wall
+F Enter a red zone for 10 s; harm a soldier
+K After identity check; at the vault
+H 0 stealth, 6 stars loud
+E Biometric identity if a real card is used
+P 0/0/20000
+CC Jordan can reclaim his rank in dialogue
+RC Bond +4 when Luciana reads the names aloud
+DC Airshow cancelled next year after the loud branch
+U Kessler contact; restricted vehicle storage
+R Not replayable
+D Clerk: "They told us you deserted." Jordan: "They told me the shelters were empty."
+## V03|Craterlight|Act V
+N Survivors of the diverted convoy were paid to disappear into an observatory town.
+C Luciana
+G V02
+L D20
+S Ingrid Falk, survivor Elias Monk
+A Two Harrow collectors
+O Find Elias; persuade him; protect his recording
+B 1. Recognise false names in a visitor book. 2. Attend a red-light star party. 3. Elias tests trust through one personal question. 4. Collectors cut the road. 5. Cross the mine beneath the rim.
+ST Move Elias during the meteor shower; `elias_safe` provides testimony
+LO Collapse the mine entrance; `elias_recording` keeps only his recording and he disappears
+OP Name a meteor for him
+F Elias panics above 90; recording broken
+K After persuasion; in the mine
+H None
+E Tyre tracks and mine lamp serials
+P 0/0/3000
+CC Dark adaptation perk
+RC Phone call with Jordan: Bond +3
+DC Star party frequency rises if Elias is safe
+U Mine route; meteor collection
+R Star party activity remains
+D Elias: "You want what I heard, or what I've told myself I heard?"
+## V04|The Witness|Act V
+N The Compact offers Esteban's address in exchange for the ledger.
+C Luciana
+G II11 and V03
+L D07 domino club
+S Esteban Fonte, Imani Croft
+A Omar Quist or Raffaele Belmonte, whichever is hostile
+O Move Esteban; decide whether to trust Croft; end the attack
+B 1. The street behaves differently because of past choices. 2. Esteban refuses to leave without his coins. 3. Hide in a dance hall. 4. Croft arrives alone. 5. Trust increases protection but reveals a partial ledger. 6. A final sleight of hand decides who holds the bag.
+ST Esteban leaves in Croft's car; `esteban_alive` and Croft trust +1; cloned monitor charges are dropped
+LO Defend the club; Esteban survives only if D07 loyalty is 60 or more, otherwise `esteban_dead`
+OP Finish the domino game
+F Civilian deaths exceed 0; ledger captured
+K Before the dance hall; when Croft arrives
+H 0 with Croft, 3 stars loud
+E Croft receives truthful evidence and stops one case
+P 0/0/0
+CC Mentor's final skill in either outcome
+RC Bond +6
+DC Domino club becomes a school or a memorial
+U Croft trust path; copper coin charm
+R Not replayable
+D Esteban: "The trick was never the hand, niña. It's making them love the other one."
+## V05|Inside Man|Act V
+N Someone has sold Harrow every flight plan, and only Beatrice has flown them all.
+C Jordan
+G V02
+L D33 airstrip
+S Magda Kessler
+A Beatrice Okafor, under pressure
+O Find the leak; confront Beatrice; choose trust, use or exile
+B 1. Check fuel logs against her stories. 2. Fly together while instruments show another route. 3. She admits Harrow owns her medical debt. 4. Harrow's men await below. 5. Land, jump or feed them a lie.
+ST Turn her into a double agent; `bea_double` sends Harrow a false arrival time
+LO Break contact; `bea_gone` removes air support but destroys Harrow's Osprey
+OP Pay her $120000 debt
+F Aircraft crash; Beatrice killed by the player
+K Before take-off; after confession
+H None
+E Flight recorder stored
+P 0/0/0
+CC Pilot II
+RC Beatrice changes to 70 or 0; Bond +4 if Luciana is consulted
+DC Airstrip open or abandoned
+U Air support state for V11
+R Flight section replayable
+D Beatrice: "I kept hoping you'd ask. It's a terrible thing, being trusted on time."
+## V06|Prison Weather|Act V
+N Ruth's wing is being transferred to Harrow custody, and a riot begins before the buses arrive.
+C Luciana, then both
+G II09 and V04
+L D22
+S Ruth Amberly, Faye Donnelly if still held, Tess Marrow
+A Warden Hal Strickland; Officer Kemp or Holt
+O Enter; open the chapel passage; keep hostages safe; stop the transfer
+B 1. Enter as counsel, inmate or supply worker. 2. Navigate factions by candle signs. 3. Trade water for hostages. 4. Find the 1961 passage. 5. Jordan blocks the buses with irrigation flooding. 6. Ruth decides whether to leave.
+ST Negotiated surrender; `prison_inquiry` removes Strickland and reduces custody losses by half
+LO Open the wall; `prison_break` frees 23 prisoners who become a world population and raises D17 crime
+OP Save the prison library
+F Hostage deaths exceed 1; Ruth killed
+K Chapel; laundry; buses
+H 0 private negotiation, 6 stars loud
+E Custody record or tunnel traces
+P 0/0/0
+CC Luciana's anxiety condition ends
+RC Ruth's farewell; Bond +5
+DC Prison regime changes permanently
+U Covenant allies in V09
+R Not replayable
+D Ruth: "The door's open. That was never the hard part."
+## V07|Countdown|Act V
+N A launch will carry a communications package able to erase every copy of the Compact's records.
+C Both
+G IV06 and V03
+L D27
+S Priya Nandakumar, Felix Osterberg, launch director Hana Brooks
+A Compact technician Mark Delaine
+O Verify the package; reach the console; preserve the launch and remove the kill command
+B 1. Join a visitor tour. 2. Match countdown holds to access windows. 3. Jordan climbs service arms while hydraulic lines move. 4. Luciana convinces Hana with evidence. 5. Use a real scrub condition or an engineered delay. 6. Copy the final index.
+ST Clean patch; `launch_success` provides satellite broadcast in V11
+LO Emergency scrub; `launch_scrubbed` prevents deletion but costs the centre 400 jobs for 30 days
+OP Return a child's dropped mission badge at the visitor gate
+F Rocket damaged; access period ends; Hana arrested
+K Tour; arm level 9; console
+H 1 star stealth, 5 stars loud
+E Console identity assigned to Delaine if the patch is clean
+P 0/0/0
+CC Digital Intrusion mastery
+RC Watching the launch together: Bond +6
+DC D27 employment changes; launch calendar resumes
+U Ledger piece L7; rocket viewing activity
+R Launch viewing repeats
+D Hana: "I have scrubbed for wind, for birds and for a boat. I've never scrubbed for a conscience."
+## V08|Old Stones|Act V
+N Magda chooses the ancient ruins to decide whether she is a soldier or an employee.
+C Jordan
+G V02 and V05
+L D19
+S Magda Kessler, night guard Amos Leek
+A Ivo Brannigan's survey team
+O Meet Magda; remove charges; prevent damage to the site
+B 1. Follow the light alignment to the chamber. 2. Magda asks about the bridge. 3. Ivo's team tests charges for the floodgate. 4. Disarm by observing symbols, sound and timing in a fictional puzzle. 5. Magda chooses based on Jordan's record.
+ST Clear all six charges; `magda_ally` removes one platoon from V12
+LO Fight among the terraces; `ruins_scarred` destroys the observatory but captures Ivo's notes
+OP Return relics from the smugglers' crate
+F Two charges detonate; Magda killed
+K After the chamber; after charge 3
+H None
+E Heritage warden files a damage report
+P 0/0/14000
+CC Fictional Device Puzzle skill
+RC Jordan may forgive himself: Bond +4
+DC Damage to the ruins is permanent and lowers tours by half
+U Floodgate plans; alignment chamber
+R Not replayable
+D Magda: "I followed him because he was certain. Turns out that's not a virtue. It's a volume."
+## V09|Evacuation Order|Act V
+N Hurricane Perpetua approaches, and the evacuation map sends the poorest districts toward the floodgate.
+C Both
+G V06, V07 and V08
+L D01, D08, D10 and D29
+S Marcus Odom, Opal Jeantin, Odette Prosper, Walt Prosser
+A False orders from Pruitt; time
+O Correct the route; move four districts; choose where to spend limited buses
+B 1. Compare maps with Ingrid. 2. Broadcast through Teo. 3. Allocate 14 buses among four districts. 4. Drive one route in outer rain bands. 5. Retrieve those who will not leave. 6. Watch the last causeway close.
+ST Use trusted neighbours; `evacuation_trust` moves 12 percent more people for each district at loyalty 60
+LO Seize the emergency channel; `evacuation_forced` moves everyone quickly but lowers loyalty by 10
+OP Evacuate the zoo nursery
+F More than 25 percent remain in any selected district
+K After allocation; after each district
+H Police suspend minor pursuit
+E Emergency broadcast voiceprint
+P 0/0/0
+CC Exhaustion begins at 60
+RC Bond +5; Marisol joins if relationship is 50 or more
+DC Each district's survivors and shops are calculated individually and persist
+U Hurricane systems; shelter allies
+R Storm evacuation activity after the epilogue
+D Opal: "I'm not leaving." Luciana: "Then who's going to sing at us about it?"
+## V10|Floodgate|Act V
+N The same gate that ruined the coast six years ago is set to open at 03:17.
+C Both
+G V09
+L D14 and D30 water control
+S Delmar Yoakum, Juniper Yoakum, Ruthanne Yoakum
+A Ivo Brannigan
+O Reach the gate; stop the charges; balance water between farmland and city
+B 1. Cross the marsh in storm conditions. 2. Power pumps in the correct order. 3. Switch between control room and underwater grille. 4. Ivo floods the tunnel. 5. Decide how much water goes to D29, D17 or D14.
+ST Manual balancing; `gate_balanced` spreads minor damage across three districts
+LO Break one side channel; `gate_sacrificed` saves the metro and destroys the selected rural district's harvest
+OP Free animals trapped on the levee
+F Metro water exceeds 3 m; both drown
+K Pump house; tunnel; 03:10
+H None
+E `gate_log` proves deliberate intent if retained
+P 0/0/0
+CC Severe fatigue; one wound state
+RC Bond +8 through mutual rescue
+DC Flood damage and repair costs persist
+U Final approach; storm-water map
+R Not replayable
+D Delmar: "Water's got to go somewhere. So does blame."
+## V11|The Compact|Act V
+N In the eye of the storm, the Compact gathers at Halcyon House to agree on a story.
+C Both
+G V10
+L D04 Halcyon House
+S Teo Marchand, Imani Croft, Beatrice Okafor if `bea_double`, allied faction leaders
+A Celeste Van Aubrey, Lyle Ashcombe, Wade Pruitt, Conrad Vail
+O Enter during the eye; secure members; choose the ledger's destination
+B 1. Choose three allies by relationship. 2. Move while the eye lasts 14 minutes. 3. Each member bargains using the player's actual history. 4. Harrow flees with Celeste or without her. 5. Publish, trade, seize or surrender the ledger. 6. The rear eyewall arrives.
+ST Capture without lethal force; `compact_arrested` leaves institutions functioning
+LO Destroy the House; `compact_dead` ends the members but loses two testimonies
+OP Obtain Ashcombe's confession on air
+F Eye closes with no choice; both incapacitated
+K Entrance; dining room; decision
+H Depends on Croft trust: 1 star at 2 or more, 6 stars otherwise
+E All retained proof is audited; required count depends on the choice
+P 0/0/250000
+CC Final profile affects dialogue
+RC Partner accepts or rejects the decision; Bond +/-15
+DC Four districts change control
+U Ending route A, B, C or D; V12
+R Not replayable
+D Ashcombe: "You think people want the truth? They want the power back on."
+## V12|Peak|Act V
+N Harrow waits above the clouds, where the first illegal order was given.
+C Both, final control chosen by bond state
+G V11
+L D18 summit relay station
+S Magda Kessler if `magda_ally`; Theo Maddox silent if `theo_spared`
+A Silas Harrow
+O Climb; break the guard; confront Harrow; resolve Luciana and Jordan's future
+B 1. Ascend through three climates. 2. Allies remove or fail to remove obstacles. 3. Harrow collapses the bridge and separates the pair. 4. Play the same minute from both sides. 5. Decide arrest, death or abandonment. 6. Choose to climb toward the partner, accept rescue or leave.
+ST Harrow is taken alive; `harrow_trial` begins a public trial in the epilogue
+LO Harrow dies; `harrow_dead` closes the military case without testimony
+OP Reach the summit without firing
+F Partner bleeds out where the ending does not call for it; fall
+K Lodge; bridge; summit
+H Sheriff response absent; Croft arrives after 9 minutes on route C
+E Final body camera from Magda, if allied
+P 0/0/0
+CC Ending A: Open Water, exile together. Ending B: Crown of Salt, rule together. Ending C: Quiet Ledger, sentence reduced and one year apart. Ending D: What the Tide Takes, one protagonist is lost.
+RC Bond below 30 forces the option to leave; bond 60 or more opens the second climb
+DC Statewide ownership table is finalised
+U Epilogue
+R All ending scenes can be viewed; the save keeps one canonical result
+D Jordan: "You could still go." Luciana: "I did six years. I can do a hill."
+## E01|What Remains|Epilogue
+N Forty days after Perpetua, the ending decides who comes back to the ruined motel.
+C Surviving or available protagonist
+G V12
+L D01 Sea Grape Motel
+S Walt Prosser, Marisol Varela
+A Damage, insurance agent Clyde Barrow-Finch
+O Clear the site; choose what to rebuild; greet returning residents
+B 1. Read the district's actual losses. 2. Clear debris with hands and machines. 3. Choose motel, shelter or memorial garden. 4. Confront a dishonest insurance offer. 5. Place the saved possession from II12.
+ST Rebuild legally; `rebuild_public` unlocks grants and slow income
+LO Pay in cash; `rebuild_private` finishes in 5 days but attracts an audit
+OP Hire people displaced by the player's choices
+F Budget falls below 0; volunteers injured twice
+K Design choice; insurance meeting
+H None
+E Financial evidence in the cash branch
+P 20000/0/0
+CC Post-storm outfit
+RC Dialogue reflects endings A to D
+DC D01 receives its chosen landmark
+U Restoration projects in all damaged districts
+R Similar projects repeat with unique sites
+D Walt: "Room Nine first. The rest is just rooms."
+## E02|House on the Water|Epilogue
+N A house, a boat and an unpaid bill arrive from someone who expected not to survive.
+C Either; Beatrice or Yusra replaces an absent partner
+G E01
+L D15
+S Beatrice Okafor or Yusra Haddam
+A Rental broker Neville Strand
+O Trace the property; repair the boat; decide who lives there
+B 1. Read letters whose author depends on casualties. 2. Dive for the boat's missing part. 3. Challenge Strand's false claim. 4. Host one meal. 5. Keep, share or give away the key.
+ST Settle with documents; `house_shared` creates a friends' retreat
+LO Scare Strand away; `house_disputed` brings one later burglary
+OP Catch dinner instead of buying it
+F Boat lost; Strand seriously injured
+K After the dive; before dinner
+H 0 or 1 star
+E Property registry
+P 0/0/0
+CC Rest state restores 20 percent faster here
+RC Final friendship or bond scene +5
+DC The house light becomes visible across the bay
+U Keys house; sunset boat trips
+R Meals and trips repeat
+D Letter: "If you are reading this on the porch, sit in the bad chair. The good one was always mine."
+## E03|New Management|Epilogue
+N Territory remains, even when the people who fought for it do not.
+C Available protagonist
+G E01
+L Two districts with the least stable control
+S Highest-ranked surviving faction ally
+A Highest-ranked hostile survivor
+O Settle territory; choose the kind of power that follows
+B 1. Review a map generated from faction standing. 2. Meet two claimants. 3. Solve one local problem for each. 4. Sign, enforce or dissolve an agreement. 5. See the first new patrol or community group.
+ST Negotiate; `territory_treaty` lowers violence by 30 percent and tribute by 20 percent
+LO Defeat a claimant; `territory_conquest` gives full tribute and recurring attacks
+OP Give one district no owner
+F Both claimants die; residents' trust reaches 0
+K After each claimant
+H 0 to 3 stars according to method
+E Uses current investigation state
+P 0/60000/0
+CC Leadership title based on criminal profile
+RC Partner's approval affects one passive bonus
+DC New control and prices persist
+U Endgame territory events
+R Repeats every 30 game days if stability is below 40
+D Claimant: "You broke the old map. Seems fair you hold the pencil."
+## E04|Visiting Day|Epilogue
+N Someone important is now on the other side of a table that Luciana or Jordan knows well.
+C Available protagonist
+G E01
+L D22 visit hall, D07 cemetery or Croft's office by ending
+S Ruth Amberly, Simone Achebe, Imani Croft
+A Regret; prosecutor Dana Ellery in ending C
+O Speak honestly; deliver one object; decide what comes next
+B 1. Prepare clothes and an object. 2. Travel without fast travel. 3. A conversation uses choices from all acts. 4. Ask for forgiveness, offer it or remain silent. 5. Accept the changed schedule.
+ST Tell the full truth; `visit_truth` opens monthly scenes
+LO Protect them with a lie; `visit_lie` keeps peace but closes one memory scene
+OP Bring food from Marisol
+F No permanent failure; missing the time moves it by one week
+K Before travel
+H None; weapons must remain outside
+E Statement can close Croft's last case
+P 0/0/0
+CC Grief, relief or hope mood for 3 days
+RC Bond may rise above its previous cap in endings C and D as memory rather than presence
+DC The visited place becomes part of the daily routine
+U Visit calendar; letters
+R Monthly in ending C; yearly memorial in ending D
+D Across the table: "Don't tell me it's fine out there. Tell me what the rain sounds like."
+## E05|Last Light|Epilogue
+N The lighthouse needs a keeper for one night, and the whole coast is visible from it.
+C Available protagonist
+G E02, E03 and E04
+L D32 lighthouse
+S Ingrid Falk and selected surviving allies
+A None; weather only
+O Keep the lamp working; answer three calls; watch morning arrive
+B 1. Climb with a lamp part. 2. Repair the rotation by hand. 3. Guide one lost boat. 4. Take calls from people whose fates are true to the save. 5. Credits play over live districts, not a fixed montage. 6. Continue in the open world.
+ST Finish alone in silence; `last_light_solitude` gives a quiet version of the final scene
+LO Invite everyone; `last_light_gathering` fills the beach with all available allies
+OP Return the first copper coin to the sea
+F None after the lamp is repaired; the boat may be damaged if guidance is poor
+K After repair; before dawn
+H None
+E None
+P 0/0/0
+CC Final title and photograph
+RC All surviving relationships gain a final line
+DC The lighthouse remains lit every night
+U New Game Plus; full mission archive; lighthouse property
+R Lamp-keeping can be repeated in storms
+D Ingrid: "People think the light says 'come here.' It says 'I know where you are.'"

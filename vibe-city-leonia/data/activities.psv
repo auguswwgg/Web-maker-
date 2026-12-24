@@ -1,0 +1,113 @@
+id|name|kind|district|start|objective|scoring|reward|fail|replay
+A001|Neon Mile|Street races|D01|01:00-04:00, class C car|3 laps of the beach grid|Position and clean corners|$2500, Redline +2|Wrecked or 30 s behind|Nightly traffic seed
+A002|Drawbridge Dash|Street races|D05|Bridge timer visible|Cross before the second opening|Position; jump bonus 200|$6000|Missing the bridge twice|New bridge cycle
+A003|Canopy Run|Street races|D28|Night, sports car|7 km under banyans|Time and root impacts|$4800, amber fog lamps|Leaving canopy 10 s|Reverse direction
+A004|Interchange Ghost|Street races|D31|A001 won|Five cloverleaf levels in order|Time; near-miss multiplier|$7500|Wrong level twice|Level order changes
+A005|Causeway Crown|Street races|D11|Status 40|Sprint with gate checks|Position|$14000|Guard stop|Weekly rival
+A006|Cane Cutter|Off-road races|D17|Harvest season|12 rally gates through cane|Time minus crop damage|$3200|Stuck 45 s|Fields regrow into a new maze
+A007|Crater Rim Raid|Off-road races|D20|Off-road rating 300|Two rim circuits|Position|$5500, dust paint|Fall below rim|Day or meteor night
+A008|Dune Chain|Off-road races|D32|Low tide|Ride 8 dune crests|Airtime and landing|$2100|Turtle zone entered|Tide changes dunes
+A009|Logging Line|Off-road races|D18|Snow line below 900 m|Descend with timber trailer|Load percentage and time|$6900|Load below 40 percent|Weather variant
+A010|Pelican Hundred|Motorcycle races|D16|Any cruiser|100 km loop in pairs|Average speed, partner distance|$8000, patch|Partner lost 2 minutes|Partner rotates
+A011|Switchback Hymn|Motorcycle races|D33|Sport bike|22 mountain turns|Lean and time|$6200|Two falls|Rain mode
+A012|Pier Plank|Motorcycle races|D16|Dirt bike|Balance course on old pier|Time and board breakage|$1900|Fall into water|Broken boards persist a day
+A013|Postino Cup|Motorcycle races|D07|Scooter under $5000|Deliver 5 coffees while racing|Time and coffee left|$1300, enamel cup|Three spilled cups|Order changes
+A014|Inlet Slalom|Boat races|D03|Any speedboat|18 buoys in current|Time and buoy contacts|$3600|Hull at 0|Tide state
+A015|Seven Span|Boat races|D15|Fuel above half|Run beneath seven bridges|Position|$9200|Skipping a span|Wind direction
+A016|Marsh Mail|Boat races|D14|Airboat|Six mail drops through flooded trails|Time and dry parcels|$2700, ochre rudder|Three wet parcels|Water map changes
+A017|Regatta Runner|Boat races|D11|Sunday 14:00|Tactical sail around islands|Position and fair turns|$18000, status 6|Two penalties|Wind seed
+A018|Tower Thread|Air challenges|D06|Helicopter lessons 2|Fly 9 rooftop gates|Accuracy and noise|$7800|Below 8 m near people|Dusk or rain
+A019|Crop Letter|Air challenges|D29|Cropstar|Draw a requested smoke symbol|Shape score|$4400|Drift above 25 percent|Player-made symbol sharing
+A020|Lights Out Landing|Air challenges|D33|Pilot II|Land with six lamps|Centreline and descent|$6000|Hard landing over 5 m/s|Crosswind change
+A021|Cloud Needle|Air challenges|D18|Saetta aircraft|12 cloud rings|Style and time|$9500, white smoke|Stall below 150 m|Thermals vary
+A022|Skydive Constellation|Air challenges|D20|Parachute|Join glowing figures in air|Formation seconds|$2200|Collision over 12 m/s|New constellation
+A023|Milk Run|Time trials|D21|06:30|Return 14 empty bottles|Time and breakage|$700|Five broken|Seasonal route
+A024|Valet Blitz|Time trials|D04|21:00-23:00|Park 9 cars by owner preference|Time and paint|$2600, status 2|Any total loss|Guest car deck
+A025|Baggage Beast|Time trials|D13|Airport job shift|Connect 6 dollies and reach gates|On-time bags|$1800|Two missed flights|Flight wave
+A026|Forklift Waltz|Time trials|D12|Port pass|Stack 12 crates by balance|Time and symmetry|$2100|Three fallen crates|Weight labels vary
+A027|Sunday Postcard|Photography|D01|Camera|Photograph 7 requested contrasts|Composition, truth to caption|$900, followers 500|None; score below 40 pays nothing|Weekly brief
+A028|Wild Lens|Photography|D14|Camera and patience 20|Photograph behaviour of 5 species|Behaviour rarity and distance|$1900, long lens|Baiting animals|Season
+A029|Storm Chaser|Photography|D32|Thunderstorm|Capture 4 cloud structures|Timing and safety|$5400|Incapacitated|Every storm
+A030|Faces of the Block|Photography|D10|Resident consent|Portraits of 8 residents|Trust and light|$1100, exhibition|Photo without consent|New portraits yearly
+A031|Night Architecture|Photography|D05|Tripod|Six long exposures|Sharpness and traffic line|$1600|Tripod theft|Lighting calendar
+A032|Copper Coins|Collectibles|D07|Meet Esteban|Find 71 hidden standing coins|Count|Trick coin; $7100 total|None|Magician layout in New Game Plus
+A033|Paper Boats|Collectibles|D15|Any boat|Find 40 messages in bottles|Count and story order|Railway House letter set|None|Storms return bottles once
+A034|Odalys Bricks|Collectibles|D10|After II05|Recover 33 named theatre bricks|Count|Marquee restored|None|Not repeatable; wall remains
+A035|Night Tapes|Collectibles|D08|After III11|Find 24 lost broadcasts|Count|Archive channel|None|Mixtape order
+A036|Tequa Echoes|Collectibles|D19|Museum pass|Record 18 stone tones|Pitch match|Chamber guide|Touching fragile stone|New harmony puzzle
+A037|Tamsin's Bell|Treasure hunts|D30|Lake at drought level|Follow old street names underwater|Clues solved|Bell worth $26000|Air loss|One treasure; dive remains
+A038|The Pilot's Lie|Treasure hunts|D15|Three false charts|Find the honest error|Clue efficiency|$31000 cargo|Hull loss|Chart permutations
+A039|Mural Map|Treasure hunts|D09|Ultraviolet lamp|Match five murals to drains|Time|Guild cache $8800|Rain washes one clue; wait a day|Annual mural
+A040|Lost Convoy|Treasure hunts|D14|After V02|Recover 77 relief manifests|Manifests and families told|Memorial and truck key|None|One-time, persistent memorial
+A041|Bridge Tarpon|Fishing|D15|Heavy rod|Land and release a 60 kg tarpon|Weight and release health|$2400|Line break ends attempt|Moon phase
+A042|Bass at Reveille|Fishing|D30|05:00|Best five bass|Total kg|$5000, gold spinner|Boat number missing|Monthly tournament
+A043|Pier Social|Fishing|D32|Any rod|Catch while keeping three conversations|Catch and friendship|$350, recipe|Leaving mid-story|Regulars change topics
+A044|Lionfish Cull|Fishing|D15|Dive permit|Remove 12 invasive fish|Count and reef care|$2900|Coral damage over 10|Reef population
+A045|The Goliath|Fishing|D12|Three clue fish|Photograph and release a giant grouper|Fight smoothness|$4000, diver respect|Keeping it brings fine $5000|Yearly individual
+A046|Cold Stream|Fishing|D18|Fly rod|Catch five trout with matching insects|Presentation|$1200, hand-tied fly|Spooked pool|Season insects
+A047|Python Patrol|Hunting|D14|Licence|Remove tagged invasive pythons|Length and humane result|$200 per m|Protected snake harmed|Population-led
+A048|Hog Nights|Hunting|D17|Farm invitation|Remove 8 crop-raiding hogs|Accuracy and safety|$2300|Shot toward homes|Farm damage state
+A049|Track, Don't Take|Hunting|D18|Voss lesson|Follow an elk for 40 minutes|Sign reading|Hunting perk|Animal flees thrice|Season
+A050|Dart Duty|Hunting|D24|Dr. approval|Tag 5 roaming animals|Dose and stress|$2600|Wrong dose|Escape event
+A051|Bench Ladder|Gym challenges|D02|Fatigue below 50|Rhythm lift at five weights|Form and weight|Strength experience|Form below 25|Body condition
+A052|Renata's Rounds|Gym challenges|D10|After I02|Six boxing rounds|Hits, guard, breath|Melee moves|Knockdown thrice|Opponent styles
+A053|Rooftop Yoga|Gym challenges|D06|Dawn|Hold balance through wind|Stability and calm|Fatigue -15|Three falls|Sequence cards
+A054|Sand Triathlon|Gym challenges|D01|Endurance 30|Swim, cycle and run|Time|$3000, medal|Exhaustion|Monthly heat
+A055|Stair King|Gym challenges|D05|06:00-08:00|Climb 58 floors|Pulse zone and time|Stamina experience|Pulse red for 20 s|Weekly tower
+A056|Medianoche Rush|Business management|D07|Own café|Serve 32 guests|Accuracy, warmth and time|Revenue plus $600|Reputation below 20|Menu and guest set
+A057|Velvet Roster|Business management|D05|Own or partner in Velvet Meridian|Make a fair weekly roster|Safety, wage and demand|Venue bonus 8 percent|Two staff refuse work|Weekly
+A058|Berth Broker|Business management|D12|Own Berth Six|Match cargo to berth and truck|Throughput|$7000 clean|Three late ships|Tide and strike
+A059|Front Row|Business management|D10|Own Lyric Palm|Book a programme and sell seats|Audience and artist pay|$4200, district +3|Empty house|Artist pool
+A060|Harvest Books|Business management|D29|Own Packing House|Assign crews and cold rooms|Waste and pay|$3800|Food spoils above 30 percent|Season
+A061|Leaky Paradise|Property activities|D01|Any home there|Find five leaks by sound and stain|Damage prevented|Repair skill|Flooded room|After heavy rain
+A062|Viewing Day|Property activities|D21|Estate agent job|Match 3 families to homes|Needs discovered|$2200 commission|Two mismatches|New clients
+A063|Rooms with Stories|Property activities|D06|Own home|Furnish to a guest's memory|Story relevance|Relationship +5|Budget exceeded|Guest pool
+A064|Hurricane Shutters|Property activities|D32|Storm watch|Secure 6 houses|Order and vulnerable residents|$1500, trust|Storm arrives with two open|Each warning
+A065|Quiet Return|Criminal contracts|D11|Loose Change +10|Return an item without being noticed|Alert level 0|$9000|Any witness|Villa rotation
+A066|Bad Tenant|Criminal contracts|D21|Null Parade +15|Identify the thieves in a model home|Correct evidence|$6500|Wrong family accused|Suspects rotate
+A067|Armoured Appetite|Criminal contracts|D05|After II07|Intercept one Aegis truck|Method and harm|$18000-42000 loot|Truck reaches depot|Route calendar
+A068|Paper Tiger|Criminal contracts|D05|Tobias contact|Replace an incriminating file|Plausibility|$5200|Alarm twice|Office layout
+A069|Berth Fourteen|Criminal contracts|D12|Blue Manifest +20|Move a sealed crate through inspection|Risk meter below 60|$12000 dirty|Crate seized|Inspection cards
+A070|A Man Owes|Criminal contracts|D31|Covenant +10|Persuade or excuse a debtor|Debt, harm and truth|$1000-5000|Debtor dies|Debtor stories
+A071|Tide Table|Criminal contracts|D03|Moonless night|Collect a drifting cache before patrol|Light and noise|$8500 dirty|Patrol contact|Current simulation
+A072|Hot Plates|Delivery jobs|D08|Any vehicle|Deliver 5 meals by temperature|Heat and spills|$450|Three cold meals|Restaurant set
+A073|Night Prescription|Delivery jobs|D14|Clinic open|Bring cold medicine through marsh|Temperature and time|$1700, clinic trust|Box above 9 C|Patient calendar
+A074|Balloon Freight|Delivery jobs|D25|Van|Deliver a giant balloon|Pops and overhead clearance|$800, tiny balloon|Balloon lost|Shape
+A075|Ice Before Noon|Delivery jobs|D15|D09 ice plant|Carry melting ice south|Remaining kg|$2600|Below 25 percent|Traffic
+A076|Wedding Cake Physics|Delivery jobs|D04|Bakery contract|Deliver a five-tier cake|Tilt and decoration|$1900|Collapse|Cake design
+A077|Meter Running|Taxi activities|D13|Taxi licence $400|Complete 8 fares|Tip, route and mood|Fare + tips|Three complaints|Passenger stories
+A078|Quiet Passenger|Taxi activities|D06|Taxi rank 3|Infer destination from behaviour|Inference and discretion|$1400|Lost trust|Twelve passengers
+A079|Last Call Convoy|Taxi activities|D01|02:00-05:00|Return impaired guests safely|Safety and patience|$1100, venue status|Passenger ill twice|Nightlife state
+A080|Repo Honest|Vehicle recovery|D15|After P03|Recover 3 boats lawfully|Damage and calm owners|$2300 clean|Assault|Owner hardship choices
+A081|Chop Before Dawn|Vehicle recovery|D16|Pelicans +10|Find a stolen van among parts|Parts recovered|$4700|Crusher completes|Yard layout
+A082|Flooded Classics|Vehicle recovery|D05|After flood|Tow 4 classics from garage|Water damage|$9100, workshop discount|Water at 1.6 m|Flood event
+A083|Tracker Tennis|Vehicle recovery|D31|Scanner upgrade|Move a tracker to decoys|Distance from real car|$6000|Tracker reports home|Signal pattern
+A084|Morning Comb|Beach cleanup|D01|05:30-08:00|Sort 60 items by type|Correct sorting and nests|$240, beach health +2|Nest damaged|Tide deposits
+A085|Dog and Net|Beach cleanup|D32|Friendly dog|Clear fishing net with dog|Entanglement and teamwork|$300, dog trust|Dog distressed|Dog and tide
+A086|Oil Watch|Beach cleanup|D12|Fuel spill|Place 9 booms by current|Shore protected|$2800|Slick reaches mangroves|Leak events
+A087|Hatch Night|Wildlife observation|D32|Nesting season|Guide 80 hatchlings by dimming lights|Hatchlings reaching sea|Hatchery badge|White lamp for 5 s|Individual nests
+A088|Manatee Census|Wildlife observation|D30|Below 18 C|Count animals by scar patterns|Accuracy|$900, sanctuary map|Boat contact|Winter population
+A089|Owl Hour|Wildlife observation|D29|Sunset|Identify 6 owl calls|Correct calls|$500, headlamp|Three wrong|Night calls
+A090|Crane Dance|Wildlife observation|D30|Pair at dawn|Film dance from 30 m|Stillness|Followers 1500|Birds leave|Mating season
+A091|Domino Friday|Social activities|D07|Esteban introduction|Win best of five|Points and table manners|Pot $500, gossip|Cheating discovered|Regular rivals
+A092|Mini-Golf Odalys|Social activities|D02|$18 per player|18 storm-damaged holes|Strokes|Tiny trophy|Ball lost ten times|Weather moves obstacles
+A093|Sunday Table|Social activities|D07|Marisol 40|Cook a family dish by memory|Timing and stories|Buff and Marisol +4|Burned twice|Recipe grows
+A094|Cinema Heckle|Social activities|D21|Evening showing|Trade quiet comments with partner|Timing and audience tolerance|Bond +3|Usher warning twice|Three short films
+A095|Choir Substitute|Social activities|D10|Opal invitation|Sing harmony in one of four parts|Pitch and blend|District +2|Audience falls below 50 percent|Songbook
+A096|Four on the Floor|Nightlife challenges|D09|Rave open|Dance with changing rhythms|Timing and style|Dance outfit, $700|Exhaustion|DJ set
+A097|Doorway Doctrine|Nightlife challenges|D04|Work with a host|Judge 20 guests by policy|Fairness and safety|$1200, host respect|Unsafe guest admitted twice|Dress code and stories
+A098|Tiki Memory|Nightlife challenges|D15|Bar trial|Mix 10 nonstandard orders|Recipe and pace|$480, signature drink|Four wrong|Ingredient cards
+A099|Closing Time|Nightlife challenges|D16|03:30|Calm a bar without violence|Mood and breakage|$650, F02 +2|Three fights|Guest combinations
+A100|Rooftop Set|Nightlife challenges|D06|Music skill 2|Maintain a DJ crowd for 9 minutes|Energy, transition and requests|$3500, followers|Floor below 15 percent|Crowd taste
+A101|Eyes on Lyric Row|Faction missions|D10|F01 +15|Watch 4 routes and call patterns|Correct calls|$1600, F01 +3|Raid missed|Police pattern
+A102|Chrome Funeral|Faction missions|D16|F02 +20|Protect a memorial ride|Spacing and respect|F02 +6|Procession splits|Deceased member story
+A103|Linen Day|Faction missions|D28|F03 +15|Swap hidden notes in laundry route|Correct household|$4100, F03 +4|Wrong recipient|Note cipher
+A104|Moonless Berth|Faction missions|D03|F04 +20|Guide 3 boats without lights|Hull and radar level|$9800 dirty, F04 +4|Two boats seen|Weather
+A105|The Better Lie|Faction missions|D11|F05 +15|Create a rumour with true parts|Credibility|$11000, status 5|Source exposed|Guest set
+A106|Square Hunt|Faction missions|D09|F06 +10|Solve a city camera puzzle|Clues and privacy|$3900, F06 +4|Trace meter 100|Puzzle seeds
+A107|Badge Sale|Faction missions|D06|F07 known|Sting a data broker|Evidence and harm|$7700|Broker tipped off|Broker identities
+A108|Clean Hands Cup|Faction missions|D26|F08 +15|Three races with no collision|Clean points|F08 +8, tuning part|One pedestrian hit|New tracks
+A109|Low Water Oath|Faction missions|D14|F09 +20|Move families and stock before a flood|People first, then goods|F09 +8, hidden dock|Resident lost|Rainfall
+A110|Candle Mail|Faction missions|D22|F10 +15|Deliver 6 letters by coded marks|Correct and unread letters|F10 +6|Letter opened|Letters persist
+A111|Audition|Faction missions|D05|F11 +10|Take and return a museum pen|Undetected actions|F11 +6, lock tool|Object damaged|Object changes
+A112|False Column|Faction missions|D18|After V01|Mislead one Harrow convoy|Distance and no contact|$16000 supplies|Convoy contacts base|Three routes

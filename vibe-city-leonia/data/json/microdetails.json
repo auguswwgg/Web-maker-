@@ -1,0 +1,86 @@
+[
+ {
+  "detail": "Thermal shimmer on hot metal",
+  "trigger": "Surface above 48 C in direct sun",
+  "behavior": "Heat distortion to 1.2 m, stronger over dark bonnets; hands flinch on contact",
+  "system_link": "Vehicle temperature and weather"
+ },
+ {
+  "detail": "Expired diner certificates",
+  "trigger": "Authored on eight diners until exposed",
+  "behavior": "Readable date and grade; cautious customers turn away",
+  "system_link": "III02 `coyle_exposed` corrects them"
+ },
+ {
+  "detail": "Overfilled recycling bins",
+  "trigger": "Missed collection or strike",
+  "behavior": "Lids lift, gulls and raccoons spread items within 6 m",
+  "system_link": "District services and wildlife"
+ },
+ {
+  "detail": "Fuel and oil sheen on water",
+  "trigger": "Leaking boats, crashes, storms",
+  "behavior": "Rainbow film drifts with current and lasts 2-9 h",
+  "system_link": "Oil Watch activity and fish health"
+ },
+ {
+  "detail": "Fish kills",
+  "trigger": "Oxygen below threshold after heat or spill",
+  "behavior": "Dead fish strand, smell draws birds, beach closes",
+  "system_link": "Beaches, feed and fishing prices"
+ },
+ {
+  "detail": "Defective purple streetlights",
+  "trigger": "Ageing lamp coating; 3 percent of lamps",
+  "behavior": "Violet light changes colour reading of cars and clothes",
+  "system_link": "Witness colour confidence -10"
+ },
+ {
+  "detail": "Flexing antennas",
+  "trigger": "Speed, wind and potholes",
+  "behavior": "Whip motion with damped sway; snaps in low garages",
+  "system_link": "Radio reception weakens"
+ },
+ {
+  "detail": "Dynamic sunset lighting",
+  "trigger": "Sun below 8 degrees",
+  "behavior": "Colour depends on humidity, smoke and storm distance",
+  "system_link": "Photography score"
+ },
+ {
+  "detail": "Long nights",
+  "trigger": "20:00-06:00",
+  "behavior": "Street use changes in four phases: evening, club, empty, bakery",
+  "system_link": "NPC schedules"
+ },
+ {
+  "detail": "Tropical storm preparation",
+  "trigger": "Watch issued",
+  "behavior": "Shutters, tape, queues for water and fuel",
+  "system_link": "Prices and evacuation"
+ },
+ {
+  "detail": "Hurricane passage",
+  "trigger": "Seven authored phases",
+  "behavior": "Signs tear, transformers flash, rain moves sideways, the eye is silent",
+  "system_link": "Persistence and rescue"
+ },
+ {
+  "detail": "Flooding",
+  "trigger": "Drain capacity exceeded",
+  "behavior": "Water rises from low kerbs, lifts bins, stalls cars",
+  "system_link": "Vehicle and route systems"
+ },
+ {
+  "detail": "Water accumulation",
+  "trigger": "Rain above 12 mm/h",
+  "behavior": "Puddles follow actual road shape and drain by grate",
+  "system_link": "Grip and footprints"
+ },
+ {
+  "detail": "Damaged infrastructure",
+  "trigger": "Storm, crash or neglect",
+  "behavior": "Hanging signals, temporary lights, crews and detours",
+  "system_link": "Traffic and district mood"
+ }
+]

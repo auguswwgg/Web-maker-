@@ -1,0 +1,109 @@
+id|maker|model|class|price|accel_0_100_s|top_kmh|brake_100_0_m|handling|weight_kg|durability|energy|desirability|theft|custom|interior|sound
+V001|Pomelo|Bee|Compact cars|11800|11.4|162|41|62|980|48|38 L|18|1|Roof rack, two-tone paint, 3 wheel sets|Cloth seats, coin tray, sunburnt dash|Light three-cylinder thrum with a loose shelf rattle
+V002|Kestrel|Dart|Compact cars|15400|9.8|178|40|67|1090|52|42 L|24|1|Hatch spoiler, bumper kits|Grey fabric, phone cradle|Even four-cylinder hum
+V003|Voltra|Mote|Compact cars|21900|8.1|155|39|69|1310|50|44 kWh|31|1|Wrap finishes, solar roof|Recycled felt, single round screen|Soft two-tone whine
+V004|Ishikari|Pip GT|Compact cars|24700|6.9|214|37|78|1130|53|45 L|43|2|Turbo stages, wide arches|Red stitched bucket seats|Rasping turbo four with flutter
+V005|Kestrel|Meridian 4|Sedans|23800|9.1|196|40|64|1460|60|55 L|22|1|Taxi, rideshare and civilian trims|Wipe-clean vinyl|Muted four-cylinder
+V006|Brandt|Civis|Sedans|27600|8.4|208|39|66|1530|65|60 L|26|1|Bumper reinforcement, tint|Wide bench rear, brown plastic|Low V6 burble
+V007|Ishikari|Sora|Sedans|29500|7.7|221|38|72|1420|58|55 L|35|1|Lip kit, tuning stages 1-3|Blue-lit gauges|Smooth inline-four climb
+V008|Voltra|Hush|Sedans|41200|5.4|225|37|73|1880|61|78 kWh|46|2|Glass roof, performance unlock|Pale oak strip, floating screen|Near silence with synthetic chord
+V009|Aurelio|Regent|Luxury sedans|96000|5.6|250|37|70|2040|69|82 L|68|2|Curtains, armour level 1|Burgundy leather, crystal decanter|Velvet V8 murmur
+V010|Corvane|Chancellor|Luxury sedans|142000|5.1|255|36|69|2230|74|90 L|74|3|Partition, bespoke paint|Walnut, wool carpet, star ceiling|Distant twelve-cylinder breath
+V011|Voltra|Solemn|Luxury sedans|118000|3.9|248|36|74|2360|70|112 kWh|70|3|Rear lounge pack|White hide, privacy glass|Low orchestral motor tone
+V012|Brandt|Consul L|Luxury sedans|84000|6.2|240|38|66|2160|76|85 L|57|2|Flag mounts, armour level 2|Black leather, twin phones|Gruff V8 idle
+V013|Ishikari|Kaze R|Sports cars|68500|4.3|278|34|86|1390|57|58 L|72|2|Drift, circuit and night-race kits|Alcantara wheel, boost gauge|Twin-turbo six with metallic edge
+V014|Dravik|Volta S|Sports cars|74200|3.6|262|34|84|1710|60|84 kWh|69|2|Torque split, active wing|Carbon tub, lime ambient strip|Rising electric scream
+V015|Ombra|Falce|Sports cars|89000|4.0|289|33|87|1340|55|62 L|76|2|Targa panel, exhaust valves|Tan leather, exposed shifter|Flat-six howl
+V016|Kestrel|Talon|Sports cars|52600|4.9|264|35|82|1480|58|60 L|58|2|Rally pack, light pods|Rubber floor, half cage|Gravelly turbo four
+V017|Aurelio|Corsa V12|Supercars|318000|3.0|334|31|91|1520|54|85 L|92|3|Clear engine cover, three aero maps|Bare carbon, burgundy straps|Shrieking twelve
+V018|Dravik|Ion Zero|Supercars|402000|2.2|348|30|90|1890|58|105 kWh|94|3|Torque vector maps, light signature|Yoke wheel, moulded seats|Turbine-like whine and crack
+V019|Ombra|Notturna|Supercars|365000|2.8|341|31|92|1410|52|80 L|95|3|Scissor doors, carbon tints|Purple suede, toggle row|V10 wail with overrun pops
+V020|Corvane|Halberd|Supercars|890000|2.4|386|30|88|1620|56|95 L|99|3|Long-tail body, bespoke tyres|Machined titanium switches|Quad-turbo thunder and whistle
+V021|Ishikari|Tenrai|Supercars|276000|2.9|322|31|94|1360|55|74 L|90|3|Track aero, roof scoop|Woven carbon, digital tacho|Hybrid V6 with electric fill
+V022|Halvard|Bruiser 440|Muscle cars|46500|5.2|256|40|64|1760|72|75 L|61|2|Blower hood, drag slicks|Black vinyl, cue-ball shifter|Lumpy big-block V8
+V023|Halvard|Vandal|Muscle cars|58900|4.4|274|38|69|1810|70|72 L|66|2|Stripes, widebody|Digital dash behind retro hoods|Supercharger whine over V8
+V024|Brandt|Stallard|Muscle cars|39800|5.8|242|41|63|1720|74|70 L|54|1|T-top, side pipes|Orange plaid cloth|Hollow V8 bark
+V025|Kestrel|Outlaw 71|Muscle cars|71000|5.0|248|43|60|1690|69|76 L|73|2|Restomod suspension, tunnel ram|Bench seat, wood wheel|Cammed idle that shakes the mirror
+V026|Pomelo|Fiesta 57|Classic cars|64000|12.8|158|52|47|1640|71|68 L|65|1|Chrome packages, continental kit|Turquoise and white vinyl|Sleepy straight-six
+V027|Aurelio|Lido Spider 62|Classic cars|385000|7.9|212|46|68|960|44|60 L|91|3|Period racing kit|Thin red leather, map pocket|Triple-carburettor rasp
+V028|Halvard|Aristocrat 48|Classic cars|112000|15.9|148|56|42|1980|80|80 L|69|2|Whitewalls, visor|Mohair bench, bakelite radio|Soft flathead V8
+V029|Ombra|Vento 74|Classic cars|98000|6.8|235|43|72|1090|46|64 L|78|2|Louvres, fog lamps|Brown corduroy|Mid-engine four snarl
+V030|Brandt|Badlander|Off-road vehicles|48800|8.9|176|43|58|2140|84|80 L|48|1|Winch, snorkel, roof tent|Drain plugs, steel dash|Clattering V6
+V031|Gator|Bog Hopper|Off-road vehicles|37200|13.1|96|45|51|1890|88|65 L|29|1|Paddle tyres, spotlight bar|Mesh seats, rifle-rack shape used for rods|Diesel chug and chain noise
+V032|Kestrel|Dune Rat|Off-road vehicles|29600|6.4|148|38|76|740|55|40 L|45|1|Sail flag, long-travel shocks|Two harness seats|Air-cooled blare
+V033|Dravik|Terra|Off-road vehicles|92000|4.8|190|40|68|2710|86|135 kWh|62|3|Tank turn, camp power|Washable composite|Low hum and planetary gears
+V034|Kestrel|Homestead|SUVs|34800|8.8|196|41|58|1920|67|65 L|30|1|Third row, roof box|Crumbs, wipeable screens|Subdued V6
+V035|Aurelio|Altezza|SUVs|168000|4.1|282|37|74|2280|70|85 L|80|3|Forged wheels, sport exhaust|Burgundy quilted leather|Deep twin-turbo V8
+V036|Brandt|Warden|SUVs|78000|7.2|202|41|59|2790|86|100 L|52|2|Armour levels 1-3, light bar|Black rubber, radio stack|Heavy V8 grumble
+V037|Voltra|Haven|SUVs|59500|5.7|208|39|66|2390|68|98 kWh|44|2|Six or seven seats|Lounge chairs, table|Warm electric hum
+V038|Brandt|Mule|Pickup trucks|32600|9.6|174|44|55|2160|82|90 L|33|1|Bed cap, tow pack|Bench, dog hair, thermos holder|Agricultural V6
+V039|Halvard|Longhorn|Pickup trucks|61800|6.7|190|43|57|2680|87|125 L|50|2|Dual rear wheels, lift kits|Tooled leather, chrome|Diesel torque and turbo whistle
+V040|Kestrel|Ridgeback|Pickup trucks|44500|7.4|188|42|61|2230|80|85 L|42|1|Rack, bed lights|Canvas seat covers|Four-cylinder turbo growl
+V041|Dravik|Forge|Pickup trucks|83000|4.0|198|41|65|2980|89|142 kWh|59|3|Power tool ports, gear tunnel|Flat floor, steel trim|Clean whine under load
+V042|Brandt|Courier|Vans|28900|11.8|162|46|50|2090|73|75 L|21|1|Refrigeration, shelving, livery|Clipboard, cracked cup holder|Tired diesel
+V043|Kestrel|Wayfarer|Vans|46700|11.1|158|46|51|2480|70|80 L|37|1|Pop-top, stove, awning|Birch panels, two beds|Flat-four putter
+V044|Voltra|Parcel|Vans|38800|9.2|142|43|55|2360|66|76 kWh|24|2|Parcel racks, side screens|Jump seat, scanner dock|Whirr with reverse chime
+V045|Pomelo|Panelette|Vans|19700|13.2|138|45|54|1240|52|45 L|19|1|Coffee, flower and ice-cream bodies|One seat, folding table|Small engine buzz
+V046|Brandt|Stepwell 14|Delivery trucks|54200|14.8|126|52|41|4850|83|130 L|17|1|Box lengths, tail lift|Sliding door, fan|Flat diesel knock
+V047|Kestrel|Freshline|Delivery trucks|61500|15.6|120|53|39|5400|81|140 L|15|1|Refrigerated body, produce art|Cold-room gauges|Diesel with cooling unit
+V048|Voltra|Tote|Delivery trucks|72800|11.9|118|49|44|5200|77|160 kWh|20|2|Modular boxes|Central seat, camera mirrors|Quiet hum, pump clicks
+V049|Halvard|Barrelman|Delivery trucks|67500|16.4|114|55|37|6800|90|160 L|16|1|Beer, water and gas racks|Cracked vinyl, bell|Deep diesel rattle
+V050|Brandt|Hauler 9|Heavy trucks|138000|21.5|136|66|28|8900|96|720 L|35|2|Sleeper, bull bar, trailers|Bunk, curtain, small fan|Inline-six roar and air brakes
+V051|Halvard|Continental|Heavy trucks|176000|20.2|142|64|30|9100|97|850 L|41|2|Chrome stacks, light strings|Tufted roof, collector badges|Jake brake and long pull
+V052|Brandt|Quarry King|Heavy trucks|244000|29.0|82|72|22|24500|99|900 L|12|2|Dump body, wide tyres|Cage cab, warning horn|Ground-shaking V12 diesel
+V053|Kestrel|Crane Six|Heavy trucks|212000|26.4|94|69|21|19800|96|480 L|10|3|Counterweights, outriggers|Load computer, sun shade|Diesel and hydraulic pump
+V054|Kestrel|CityLink 40|Buses|186000|19.7|104|61|29|11800|91|310 L|8|2|Route liveries, bike rack|38 moulded seats|Air sigh and flat diesel
+V055|Voltra|CityLink E|Buses|298000|15.2|96|58|31|13200|90|350 kWh|11|3|Artist wraps|USB rows, ramp|Tram-like motor
+V056|Brandt|Vista Coach|Buses|264000|18.1|128|63|27|13600|92|600 L|13|2|Tour logos, luggage bays|51 recliners, toilet|Low rear-engine drone
+V057|Kestrel|Meridian Patrol|Police vehicles|62000|6.8|232|36|75|1620|76|68 L|44|3|Not sold; agency liveries|Partition, terminal, rifle safe|Tuned V6, siren family A
+V058|Brandt|Warden Pursuit|Police vehicles|88000|6.4|218|39|65|2890|90|105 L|47|3|Not sold; K9 and supervisor trims|Dog crate or command screen|V8 and air horn
+V059|Halvard|Interceptor|Police vehicles|97000|4.5|268|36|76|1880|79|80 L|66|3|Not sold; plain or marked|Seat harness, radar|Supercharged V8, siren family B
+V060|Vantor|Citadel|Police vehicles|385000|14.0|118|55|30|9800|100|260 L|25|3|Not sold; ram and shield|Two benches, gun ports closed in peace|Diesel and steel echo
+V061|Kestrel|Meridian Ambulance|Emergency vehicles|124000|11.3|166|46|49|4300|80|110 L|20|2|Service trims only|Stretcher, monitor, oxygen|Diesel, siren family C
+V062|Brandt|Pumper 5|Emergency vehicles|498000|18.8|122|58|28|16800|98|250 L|22|3|Ladder and foam bodies|Five air-pack seats|Siren family D, pump whine
+V063|Gator|Beach Ranger|Emergency vehicles|42000|10.5|108|42|62|1540|77|58 L|18|1|Rescue board rack|Sand trays, first-aid box|Buzzy diesel
+V064|Halvard|Drifter 88|Motorcycles|17800|4.9|194|40|70|246|42|18 L|39|1|Bars, pipes, saddlebags|Analogue single gauge|Parallel-twin thump
+V065|Kestrel|Postino|Motorcycles|4200|14.5|92|36|79|108|30|7 L|14|1|Top box, windshield|Speedometer and hook|Tiny single buzz
+V066|Voltra|Zip|Motorcycles|9800|6.2|118|34|83|134|33|6 kWh|27|1|Seat cowls, neon kit|Phone dock|Thin electric zing
+V067|Ishikari|Hayate 6|Sport bikes|18900|3.3|268|34|91|188|34|17 L|64|2|Fairings, quickshifter|Digital strip|Inline-four shriek
+V068|Ombra|Vespro RR|Sport bikes|38500|2.8|302|33|94|172|31|16 L|79|3|Carbon wheels, winglets|Track dash|V4 growl to scream
+V069|Dravik|Arc|Sport bikes|32400|2.6|254|34|89|221|36|21 kWh|68|2|Power maps|Curved display|Falcon-like whine
+V070|Halvard|Preacher|Cruisers|22600|5.8|182|43|58|322|51|20 L|49|1|High bars, trike kit|Tank clock|Uneven V-twin potato rhythm
+V071|Halvard|Grandmarshal|Cruisers|31400|5.6|188|41|60|388|57|23 L|53|2|Fairing speakers, trunk|Stereo, heated grips|Broad V-twin
+V072|Kestrel|Boulevardier|Cruisers|12900|6.9|166|42|62|248|45|15 L|34|1|Bobber cut, whitewalls|Chrome nacelle|Mellow twin
+V073|Ishikari|Goat 250|Dirt bikes|7400|5.1|138|38|86|112|41|8 L|32|1|Plates, knobbly tyres|Kill switch and hour meter|Two-stroke crackle
+V074|Kestrel|Scrambler 450|Dirt bikes|10800|4.2|156|37|85|121|44|9 L|36|1|Suspension, hand guards|Lap timer|Single-cylinder bark
+V075|Voltra|Hopper|Dirt bikes|12600|4.4|122|37|88|118|40|7 kWh|30|1|Torque map, silent chain|LED battery bar|Belt whisper
+V076|Gator|Mudlark 700|ATVs|11600|5.9|126|39|72|332|63|20 L|28|1|Racks, winch|Thumb throttle|Large single throb
+V077|Kestrel|Ranchhand|ATVs|8900|7.4|98|40|68|291|67|17 L|21|1|Seed spreader, plough|Tool clips|Slow single chug
+V078|Ishikari|Sandfox|ATVs|10900|4.7|134|37|79|198|47|11 L|33|1|Paddles, whip flag|Kill lanyard|Sharp single rasp
+V079|Seaforge|Skimmer 1|Jet skis|9800|3.9|104|58|82|312|38|60 L|30|1|Decals, ride plate|Handlebar display|Wet rasp and jet hiss
+V080|Ishikari|Marlin SX|Jet skis|18700|2.8|128|52|88|338|40|68 L|45|2|Supercharger, trim tabs|Colour display|Supercharged howl
+V081|Voltra|Eddy|Jet skis|21400|3.1|96|50|86|356|42|28 kWh|37|2|Quiet mode|Range ring|Electric pulse and splash
+V082|Seaforge|Lancer|Speedboats|148000|5.4|136|92|78|2650|58|420 L|67|2|Triple outboards, arch|Sprung seats, navigation screens|Triple outboard scream
+V083|Ombra|Laguna 24|Speedboats|264000|6.8|102|88|73|2180|50|300 L|81|3|Mahogany stains|Cream hide, chrome wheel|Twin V8 burble
+V084|Gator|Bayrunner|Speedboats|46500|7.6|88|80|76|1220|62|180 L|35|1|T-top, rod holders|Cooler seat|Single outboard growl
+V085|Seaforge|Pelagic 31|Fishing boats|186000|12.2|78|96|58|5900|74|1100 L|40|2|Tuna tower, outriggers|Bait well, bunk|Twin diesel throb
+V086|Gator|Skiff 16|Fishing boats|14200|9.8|54|66|80|410|60|45 L|12|1|Poling platform|Bench and bucket|Small outboard sputter
+V087|Brandt|Shrimper 48|Fishing boats|228000|26.0|28|110|32|31000|91|4200 L|15|2|Net arms, ice hold|Wheelhouse, coffee pot|Slow old diesel
+V088|Corvane|Sovereign|Yachts|6400000|38.0|36|180|24|284000|88|42000 L|98|3|Helipad, beach club, art|Five decks, eleven crew|Muted engine hall and generators
+V089|Aurelio|Riviera 68|Yachts|1850000|24.0|62|150|38|39000|76|5200 L|89|3|Hull colours, flybridge|Burgundy salon, three cabins|Twin diesel surge
+V090|Seaforge|Wander 44 Cat|Yachts|720000|30.0|32|130|40|14500|72|900 L|63|2|Solar, sail kit|White galley, four cabins|Rigging and soft diesel
+V091|Gator|Marsh Skimmer|Airboats|38900|6.1|74|120|64|690|66|110 L|26|1|Seats, lights, prop cage|Raised twin bench|Aircraft-engine roar
+V092|Gator|Night Heron|Airboats|67200|5.0|88|115|69|640|61|120 L|34|2|Muffled stacks, polymer hull|Single seat, thermal screen|Dampened propeller beat
+V093|Kestrel|Tourmaster|Airboats|58400|9.4|58|135|48|1420|78|190 L|16|1|Canopy, 12 seats|Ear-muff rack|Twin-engine drone
+V094|Rotary|H2 Finch|Helicopters|485000|0|196|0|81|680|42|110 L|60|2|Doors off, floats|Two seats, bubble canopy|Light rotor chop
+V095|Rotary|H4 Heron|Helicopters|1950000|0|248|0|74|1980|56|540 L|77|3|Medical, news, executive|Six seats, soundproofing|Turbine and four blades
+V096|Rotary|H7 Osprey|Helicopters|5600000|0|294|0|66|6200|82|1400 L|70|3|Restricted; winch and seats|Eleven canvas seats|Twin-turbine pressure wave
+V097|Rotary|H5 Sentinel|Helicopters|3100000|0|262|0|76|2300|64|620 L|58|3|Police only; searchlight|Observer console|Low rotor beat with searchlight relay
+V098|Kestrel|Air 172|Fixed-wing aircraft|385000|0|226|0|70|1110|44|212 L|46|1|Tundra tyres, floats|Four seats, paper charts|Flat-four drone
+V099|Kestrel|Air Cropstar|Fixed-wing aircraft|560000|0|248|0|73|2900|68|650 L|28|2|Smoke, water or seed hopper|Single raised cockpit|Turboprop buzz
+V100|Aurelio|Sovereign Jet|Fixed-wing aircraft|12800000|0|890|0|58|9400|60|5200 L|97|3|Livery, cabin plan|Eight club seats, bedroom|Turbofan whistle
+V101|Brandt|Air Mulehorse|Fixed-wing aircraft|4200000|0|520|0|43|21400|88|9600 L|32|3|Cargo rails, skydive ramp|Bare hold, web seats|Four turboprops
+V102|Ombra|Saetta|Fixed-wing aircraft|780000|0|412|0|92|640|38|160 L|64|2|Smoke colours, race wing|One reclined seat|Snapping flat-six
+V103|Aurelio|Seraph|Luxury sedans|465000|4.8|250|37|67|2640|78|100 L|96|3|Coach doors, monogram|Lambswool, black enamel|Barely audible V12
+V104|Vantor|Bastion|Off-road vehicles|540000|12.4|124|56|38|7400|100|300 L|38|3|Restricted; not sold|Six blast seats|Diesel roar and run-flat drumming
+V105|Kestrel|Pedicab|Motorcycles|1900|0|24|12|60|74|25|Pedal power|5|1|Canopies, bells, lights|Bench for two|Chain and bell
+V106|Halvard|Hearse 90|Vans|33800|10.6|178|45|49|2520|76|88 L|23|1|Curtains, chrome rails|Velvet, slide platform|Hushed old V8
+V107|Pomelo|Cabana|Compact cars|36500|10.2|154|41|60|1080|45|40 L|55|1|Fringe top, wicker, pastel paint|Wicker seats, no doors|Cheerful parallel twin
+V108|Ishikari|Drift Sprite 86|Classic cars|28400|8.2|196|40|85|970|49|50 L|71|1|Panda paint, coil-overs|Digital clock, boxy dash|Eager twin-cam

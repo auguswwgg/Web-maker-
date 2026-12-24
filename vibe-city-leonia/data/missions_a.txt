@@ -1,0 +1,599 @@
+# keys: N intro|C character|G gates|L location|S support|A antagonists|O objectives|B beats|ST stealth|LO loud|OP optional|F fail|K checkpoints|H heat|E evidence|P payout clean/dirty/loot|CC character|RC relationship|DC district|U unlock|R replay|D dialogue
+## P01|Landfall|Prologue
+N Six years before the main story, Hurricane Odalys strikes. Luciana's crew robs a bank courier van while Jordan escorts relief trucks two streets away.
+C Luciana, then Jordan (forced switch)
+G New game
+L D05, river underpass and Drawbridge Two
+S Desmond Calloway, Beatrice Okafor
+A Bank courier guards; Silas Harrow by radio
+O Stop the van; take the grey bag; as Jordan, hold the convoy; witness the diversion
+B 1. Luciana wades through a flooding underpass and learns movement. 2. Dez blocks the van with a tow truck. 3. The van lock opens with a three-pin tutorial. 4. Control passes to Jordan on the bridge. 5. Harrow orders four relief trucks away from the shelters. 6. Both see the same black car leading the trucks. 7. Dez drives off without Luciana and she is arrested.
+ST Luciana disarms both guards from behind; `courier_unhurt` makes her sentence shorter in dialogue and Brandt begins lenient
+LO A guard is injured; `courier_hurt` makes Brandt begin strict and adds one weekly check-in in Act I
+OP Free the trapped motorist in the underpass within 90 s
+F Luciana drowns; the van escapes beyond 250 m; Jordan leaves the bridge
+K After the van lock; after the switch
+H Scripted 3 stars; no escape is possible
+E Luciana's face and clothing are recorded; the profile starts at 15 points
+P 0/0/0
+CC Luciana receives a six-year sentence; Jordan receives a discharge without honours
+RC None yet; both store the shared memory `black_car`
+DC The bridge scar and high-water marks remain in D05
+U Main menu chapter replay; memory `black_car`
+R Replayable from the phone calendar with fixed equipment; no payout
+D Dez: "Thirty seconds, Lu. I can hold thirty seconds." He holds twenty.
+## P02|Gate Time|Prologue
+N Luciana leaves Leonia State Prison with forty dollars, a bus voucher and an ankle monitor.
+C Luciana
+G P01
+L D22 gatehouse, then a bus to D07
+S Nadia Brandt, Ruth Amberly, Esteban Fonte, Marisol Varela
+A Officer Kemp, a gate guard who sells released prisoners' addresses
+O Collect belongings; fit the monitor; reach Little Havana before curfew
+B 1. Choose what to say to Ruth at the last count. 2. Sign the property sheet, where one item is missing. 3. Brandt fits the monitor and explains green, amber and red boundaries. 4. Ride the bus and learn sitting, gaze and phone. 5. Find Marisol's shop closed to her. 6. Esteban offers coffee and a bed above the domino club.
+ST Lift the missing ring from Kemp's desk without a camera; `ring_recovered` opens an early reconciliation scene with Marisol
+LO Accuse Kemp publicly; Kemp is suspended, `kemp_grudge` creates a prison guard enemy in II09
+OP Give the bus voucher to another released woman and walk to the next stop
+F Leave the green boundary for 120 s; miss curfew
+K After the monitor is fitted; on arrival in D07
+H None unless the player assaults an officer, which returns the mission to its checkpoint
+E Monitor telemetry begins recording location once per minute
+P 40/0/120
+CC Luciana gains the monitor state GREEN and the skill Pocket Hands I
+RC Marisol relationship starts at 20 of 100, or 30 with the ring
+DC D07 residents begin to recognise Luciana as Marisol's daughter
+U Little Havana free roam; phone; contact Esteban
+R Not replayable for reward; scene viewer only
+D Brandt: "The line on the map is not a suggestion. It also is not a cage. Which one it becomes is mostly paperwork."
+## P03|Dry Dock|Prologue
+N Jordan repossesses boats in the Keys and is offered a job that is slightly less legal than usual.
+C Jordan
+G P02
+L D15, Dry Dock yard to Seven Span bridge
+S Beatrice Okafor, Yusra Haddam
+A Deputy Lyle Corbin, a patrol officer who fines repo crews for cash
+O Recover the pickup and boat trailer; cross the bridges; deliver to Yusra
+B 1. Inspect a storm-damaged marina on foot. 2. Break the steering lock on a Brandt Mule. 3. Reverse the trailer down a ramp with camera assistance. 4. Drive the bridge chain in crosswind. 5. Corbin signals a stop. 6. Pay, talk or run. 7. Yusra shows a crate stamped with the convoy number.
+ST Pay or persuade Corbin; `corbin_paid` makes him a purchasable contact for the Keys
+LO Outrun him; `corbin_burned` places a permanent speed trap at Seven Span until Act II ends
+OP Deliver the boat with less than 10 percent damage
+F Trailer lost in water; vehicle destroyed; arrest
+K After the ramp; before the traffic stop; after the pursuit
+H 0 stealth, 1 star loud
+E Vehicle and plate if Jordan runs
+P 300/900/0
+CC Jordan learns Vehicle Theft I
+RC Beatrice friendship starts at 50
+DC Keys patrol frequency plus 10 percent after the loud branch
+U Dry Dock garage slot; boat controls; Yusra's races
+R Replayable as a time trial with trailer damage scoring
+D Corbin: "Road's free, friend. Stopping's what costs."
+## P04|Two Keys|Prologue
+N Dez finds both strangers a simple collection job, sold separately to each of them as solo work.
+C Both; first manual switch
+G P02 and P03
+L D01, Marlow Hotel service level
+S Walt Prosser, Desmond Calloway
+A Desmond Calloway, two Casa Belmonte collectors
+O Enter the storage cage; take the case; survive the double-cross; find shelter
+B 1. Luciana enters through the laundry. 2. Jordan enters through the loading bay. 3. They meet at the same case holding two keys. 4. Short stand-off with three replies. 5. Dez locks the gate and calls the police. 6. Cooperative escape with one switch over a wall and one while driving. 7. Walt rents them Room 9 without asking why.
+ST Leave through the kitchen in uniforms; `belmonte_unaware` means the family does not know their faces until I06
+LO Fight the collectors; `belmonte_marked` puts one ambush in I03
+OP Take the hotel's guest ledger, which reveals Dez's alias
+F Either protagonist is incapacitated; police reach the loading bay after 180 s
+K At the case; at the gate; on entering the car
+H 1 star stealth, 2 stars loud
+E Stealth leaves uniform descriptions; loud leaves two faces on CCTV
+P 0/1500/800
+CC Both now have separate criminal profiles
+RC Bond starts at 25; the stand-off reply changes it by -5, 0 or +5
+DC D01 hotels add one guard for 7 days
+U Safehouse Sea Grape Motel Room 9; protagonist switching; partner phone contact
+R Replayable; payout reduced to 40 percent
+D Jordan: "He told me you'd be nobody." Luciana: "Funny. He told me you'd be late."
+## I01|Curfew Math|Act I
+N Esteban teaches that a good thief measures before touching anything.
+C Luciana
+G P04; monitor GREEN
+L D07, Banco Alameda street front
+S Esteban Fonte, Percy Ndiaye
+A Suspicious guard Arturo Pell
+O Record three guard cycles; photograph two cameras; return before 21:00
+B 1. Order coffee at the window facing the bank. 2. Time the guard with the watch interaction. 3. Follow the armoured car on foot for two blocks. 4. Photograph the alley camera. 5. Choose whether to enter the lobby. 6. Report findings on dominoes used as a floor plan.
+ST Stay unseen; `bank_plan_clean` adds a preparation bonus to III08
+LO Trigger Pell's suspicion; `bank_alerted` adds a camera to III08 but yields his key schedule
+OP Return the coffee cup to earn the owner's trust
+F Curfew broken; Pell photographs Luciana
+K After each recorded cycle
+H None
+E Loitering entry only in the loud branch
+P 0/400/0
+CC Observation I
+RC Esteban +5
+DC Bank camera count may rise by 1
+U Reconnaissance camera mode; Percy as contact
+R Replayable with new guard timings
+D Esteban: "Everyone looks at the door. Look at who holds it."
+## I02|Corner Prices|Act I
+N Renata Odom asks for a fake protection collector to be robbed of what he stole from local shops.
+C Jordan or Luciana
+G P04
+L D10, five shops along Lyric Row
+S Renata Odom, Dante Pruett
+A Collector Lyman Cross
+O Identify Cross; recover five envelopes; return or keep them
+B 1. Speak to shop owners with one missing piece of information each. 2. Tail Cross through the underpass. 3. Take the bag by lift, trick or fight. 4. Avoid his cousin's van. 5. Decide at the theatre who receives the money.
+ST Swap the bag; `cross_unaware` lets Cross lead the player to a second cache worth $1200
+LO Beat Cross in public; `cross_humiliated` ends the racket now but closes the cache
+OP Return all five envelopes personally
+F Cross dies before revealing the bag; the player hurts a shopkeeper
+K When Cross is identified; when the bag changes hands
+H 0 stealth, 1 star loud
+E Witness descriptions in the loud branch, weakened by local loyalty
+P 0/1100/0
+CC Returning the money lowers profile by 3 points
+RC Tidewater Nine +8 if returned, +2 if kept
+DC D10 shop prices -5 percent for 14 days if returned
+U Tidewater Nine lookout service; boxing gym
+R Replayable with different route
+D Renata: "I could do it. Then it's a war. You do it, it's weather."
+## I03|Borrowed Chrome|Act I
+N Tomasin wants a rigged race car removed from its owner's showroom before it kills someone.
+C Jordan
+G P04; one tier-1 theft completed
+L D02 showroom to D26 service gate
+S Tomasin Reyes-Holt, Kenji Arlo
+A Showroom owner Piers Halloran; Belmonte ambush if `belmonte_marked`
+O Steal the Ishikari Kaze R; deliver it below 25 percent damage
+B 1. Scan the car and read its alarm type. 2. Enter by test drive or skylight. 3. Defeat a tier-2 immobiliser puzzle. 4. Drive 6 km while the throttle sticks. 5. Kenji exposes the tampering. 6. Decide whether to return, rebirth or crush it.
+ST Complete a test drive under a false licence; `halloran_fooled` keeps the showroom open for discounts
+LO Drive through the glass; `halloran_ruined` closes the showroom for 10 days
+OP Reach 200 km/h with the faulty throttle
+F Car destroyed; delivery after 8 minutes
+K After theft; at the causeway
+H 1 star stealth if discovered, 2 stars loud
+E Vehicle and plate; glass-cut blood trace in the loud branch
+P 0/2600/0
+CC Vehicle Theft II becomes purchasable
+RC Tomasin +10; Partner bond +2 if Luciana supplies the licence
+DC Night race events begin in D02
+U Race calendar; Kenji's tuning stages 1 and 2
+R Replayable against the clock
+D Kenji: "Somebody tuned this to fail on turn three. That's not theft you did. That's first aid."
+## I04|The Concierge|Act I
+N A guild job requires a guest name, not a weapon: Room 1204 of the Halcyon Bay hotel.
+C Luciana
+G I01; extended curfew or a paid evening permit
+L D04, Halcyon Bay hotel
+S Mina Solberg, Kaya Whitlock
+A Bianca Thorne; house detective Orrin Tate
+O Obtain a uniform; learn the guest's name; copy the room card; photograph a contract
+B 1. Choose florist, inspector or guest disguise. 2. Build three facts that agree with each other. 3. Speak to reception, where a contradiction costs credibility. 4. Reach floor 12. 5. Photograph a storm-bond contract naming Meridian Circle. 6. Leave while Tate compares the guest list.
+ST Finish with credibility above 60; `thorne_favor` places Luciana on Bianca's staff list for IV01
+LO Pull the fire alarm; `thorne_enemy` blocks that list and requires a stolen invitation in IV01
+OP Fix a guest's ruined dress to gain a second identity
+F Credibility reaches 0; the contract is destroyed
+K On obtaining the uniform; at floor 12
+H 0 stealth, 2 stars loud
+E Clothing and voice record; the disguise separates it from Luciana unless facial confidence passes 55
+P 0/1800/1500
+CC Social Engineering II
+RC Kaya +5; Mina +5
+DC The hotel rotates its uniforms for 5 days
+U Impersonation dialogue; disguise shop
+R Replayable with another disguise
+D Bianca: "We've never met." Luciana: "That's what you said last quarter."
+## I05|Work Release|Act I
+N Brandt offers an honest extension of the boundary if Luciana holds a verified job for three days.
+C Luciana
+G P02; no active stars
+L D07 Marisol's shop and D05 supervision office
+S Nadia Brandt, Marisol Varela, Simone Achebe
+A Curfew, temptation and an anonymous complaint
+O Complete three shifts; answer the complaint; attend the review
+B 1. Tailoring shift with measuring and pressing interactions. 2. Delivery route planned within the amber line. 3. Dez's associate leaves stolen goods in the parcel. 4. Return, hide or expose the goods. 5. Hearing with three selected facts. 6. The new boundary appears.
+ST Report the parcel quietly; `brandt_trust` extends the boundary to all metro districts until 23:00
+LO Confront the associate and break curfew; `brandt_doubt` extends it only to D05 and D07 until 22:00
+OP Finish a wedding dress to Marisol's standard
+F Miss two shifts; test positive for intoxication
+K After each shift
+H None
+E Employment record that lowers patrol suspicion
+P 640/0/0
+CC Profile decays by 5 points; tailoring perk
+RC Marisol +15 for the dress; Brandt +10 or -5
+DC Marisol's shop gains two regular customers
+U Legitimate boundary extension; tailoring alterations
+R Shifts remain available as a side job
+D Marisol: "The seam doesn't care that you're sorry. Do it again."
+## I06|Sunday Best|Act I
+N Casa Belmonte needs waiters for a wedding, and Dez has been seen on the guest list.
+C Both
+G I04 or I05
+L D28 Belmonte estate
+S Santo Vieri, Desmond Calloway
+A Raffaele Belmonte, Ines Carrow
+O Serve without mistakes; find Dez; copy Rafe's debt book
+B 1. Luciana serves three tables under observation. 2. Jordan parks guests' cars and searches one. 3. Dez pretends not to know them. 4. Rafe publicly insults a servant and the player chooses a reaction. 5. Copy the debt book during the toast. 6. Ottavia speaks privately to one of them.
+ST Copy without absence longer than 90 s; `ottavia_curious` opens a peaceful route in III09
+LO Expose Dez during the toast; `wedding_ruined` turns Rafe hostile but makes Dez easier to corner in I10
+OP Win the kitchen staff's card game
+F Three service mistakes; weapon seen; Dez dies
+K Before the toast; after copying
+H 0 stealth; private guards only in the loud branch
+E Household guards share faces with F03, not police
+P 0/2200/900
+CC Formal Service disguise permanent
+RC Bond +4 when both reach the terrace for a dance
+DC D28 guard patrols double for 3 days in the loud branch
+U Belmonte contact; formalwear shop
+R Replayable from the calendar as "The Rehearsal Dinner" with different guests
+D Ottavia: "My son invites wolves to watch the sheep. You two at least carry the plates."
+## I07|Low Tide|Act I
+N A sunk Blue Manifest launch lies on a sandbar until the tide returns in eleven minutes.
+C Jordan
+G P03
+L D03 inlet
+S Yusra Haddam
+A Pavel Lindqvist's salvage crew
+O Reach the launch; free the engine crate; push the skiff off sand; escape before high tide
+B 1. Read tide direction from floats. 2. Wade while carrying a pry bar. 3. Open two hull panels under breath limits. 4. Physically push the beached skiff with timed effort. 5. Leave between swells while a rival boat approaches.
+ST Use the tide to hide the skiff's wake; `lindqvist_blind` keeps the launch loss blamed on the storm
+LO Ram the salvage boat; `lindqvist_grudge` strengthens the boss in II10
+OP Rescue a stranded dolphin with Yusra
+F Crate lost; tide passes 1.1 m before departure; drowning
+K On reaching the hull; on freeing the skiff
+H 0 stealth, 1 star marine unit loud
+E Boat registration in the loud branch
+P 0/3100/2400
+CC Swimming endurance +3
+RC Yusra +8
+DC Marine patrol passes double for 4 days after the loud branch
+U Physical push mechanic for all beached boats; personal skiff
+R Replayable at each spring tide
+D Yusra: "The sea gives you eleven minutes. She has never once given twelve."
+## I08|Double Booking|Act I
+N The first planned partnership job targets a jeweller who holds two sets of accounts.
+C Both, simultaneous roles
+G I02, I03 and I04
+L D05, Harcourt & Lisle jewellery exchange
+S Percy Ndiaye, Kaya Whitlock
+A Owner Gerard Lisle; Aegis Sable guards
+O Control the lobby; open the safe; take the watch tray and second ledger; leave by river or street
+B 1. Pick approach, vehicle, clothing and exit on Percy's board. 2. Luciana takes an appraisal appointment. 3. Jordan holds the alley. 4. Switch at the safe for a tactile dial puzzle. 5. The silent alarm starts a 140 s clock. 6. Escape through the arcade or by boat. 7. The ledger contains the black car's registration.
+ST Closing-time entry; `lisle_silent` means Lisle never reports the ledger and L1 remains secret
+LO Daytime robbery; `lisle_public` puts both on the news and raises Croft's file to active
+OP Take only insured goods, marked by blue tags
+F Hostage killed; clock reaches 0 with both inside; ledger left behind
+K After planning; at the safe; on exit
+H 1 star stealth, 3 stars loud
+E Stealth leaves tool marks; loud records duo identification and clothing
+P 0/14000/22000
+CC Each protagonist gains 1 skill point
+RC Bond +8 if nobody is hurt, +3 otherwise
+DC Jewellery stores citywide raise security tier by 1 for 10 days
+U Ledger piece L1; planning board; fence network
+R Replayable through the planning board with rotated safe and guards; 35 percent payout
+D Luciana: "Tell me that's a coincidence." Jordan: "I followed that car for two miles in the rain. That's not a coincidence. That's a plate."
+## I09|Croft's Table|Act I
+N Detective Croft invites whichever partner left more evidence for a conversation, not an arrest.
+C Determined by the higher evidence score
+G I08
+L D05 police headquarters
+S Simone Achebe
+A Imani Croft
+O Survive the interview; learn what Croft knows; choose whether to hint at the convoy
+B 1. The partner reviews outfits and alibis at home. 2. Croft lays out photographs that the player truly left behind. 3. Each answer must match world state. 4. Simone may interrupt twice. 5. Croft mentions Hurricane Odalys. 6. Leave with or without a card.
+ST Consistent answers; `croft_uncertain` erases one intelligence category
+LO Refuse and insult Commander Pruitt's name; `croft_focused` starts a persistent case but raises Croft trust by 1
+OP Notice the closed convoy file on the shelf
+F Contradict three facts, which leads to a night in custody and $1500 bail, not a reload
+K Before entering
+H None; stars cannot begin inside
+E Removes or adds one confirmed category
+P 0/0/0
+CC Speech checks unlock
+RC Partner outside waits: bond +2
+DC Police HQ becomes a visitable interior
+U Croft contact; case board in the phone
+R Not replayable because it reads live evidence
+D Croft: "I don't need you to confess. I need you to notice which question scares you."
+## I10|Paradise Tax|Act I
+N Rafe demands forty percent of the jewellery job, and Dez is how he learned of it.
+C Both
+G I06, I07 and I08
+L D04 Azure Room nightclub and jetty
+S Marcus Odom or Tomasin Reyes-Holt as chosen backup
+A Raffaele Belmonte, Desmond Calloway
+O Reach the back office; end the claim; decide Dez's fate
+B 1. Choose the backup faction. 2. Enter as guests or through the jetty. 3. Rafe's table offers a deal. 4. The lights fail and the club empties. 5. Chase Dez along pontoons. 6. Dez reveals who hired him six years ago. 7. Release, recruit, hand over or kill him.
+ST Turn Ottavia's accountant against Rafe; `rafe_disgraced` leaves F03 neutral
+LO Break Rafe's crew; `rafe_vendetta` starts Belmonte ambushes until III09
+OP Pay the bartender's tab, which later provides a witness
+F Dez dies before the reveal; civilians killed exceed 0
+K At the office; at the pontoon
+H 1 star stealth, 3 stars loud
+E Club policy forbids cameras, so only witness reports exist
+P 0/9000/4000
+CC Killing Dez adds 12 profile points; sparing him adds none
+RC Bond +6 if both agree on Dez, -6 if the player overrides the partner
+DC Azure Room closes for 6 days in the loud branch
+U Act II; `dez_alive` or `dez_dead`; Azure Room VIP desk
+R Replayable, with Dez replaced by a rival courier after the first completion
+D Dez: "They paid me to leave you, Lu. They paid me more than the van had in it."
+## II01|Salt in the Engine|Act II
+N Anselm Krog offers steady work if the pair can move one sealed container without asking its weight.
+C Jordan
+G I10
+L D12 to D31
+S Anselm Krog, Mirela Danso
+A Iron Pelicans road crew
+O Load; pass the weighbridge; reach the rail yard; notice the wrong weight
+B 1. Drive a Brandt Hauler 9 through tunnel traffic. 2. Mirela signals the weight is off by 900 kg. 3. Pelicans box the truck in. 4. Protect the coupling. 5. Hear knocking inside the container and choose to open it.
+ST Reroute through the port service road; `pelicans_unharmed` permits negotiation in II04
+LO Fight on the expressway; `pelicans_bloodied` makes II04 a hostile escort
+OP Open the container and free a stowaway family
+F Trailer detached for 60 s; cargo damage above 50 percent
+K After the weighbridge; after the ambush
+H 0 stealth, 2 stars loud
+E Truck livery and plate
+P 4000/5000/0
+CC Heavy-vehicle handling I
+RC Bond +3 if the family is freed and Luciana finds them a home
+DC The family appears later as staff at a D08 bakery
+U Port jobs; heavy truck class
+R Replayable with random cargo
+D Mirela: "Paper says sofas. Scale says sofas don't breathe."
+## II02|Wet Ground|Act II
+N Delmar Yoakum knows where the convoy trucks were driven and wants proof of character first.
+C Jordan
+G I10
+L D14
+S Delmar, Ruthanne and Juniper Yoakum, Clement Dufresne
+A Poacher Rusk Tolliver; the swamp
+O Learn the airboat; survive a night; recover the stolen brood eggs
+B 1. Clement teaches throttle and rudder. 2. The engine fails in saw grass. 3. Make shelter, purify water and avoid a python. 4. Track Tolliver by prop wash. 5. Recover the eggs. 6. See the drowned relief plane.
+ST Take the eggs while Tolliver sleeps; `kin_respect_quiet` grants the hidden dock
+LO Sink his boat; `kin_respect_loud` grants a swamp-tuned engine instead
+OP Return without killing any animal
+F Eggs lost; hypothermia; mauling
+K At shelter; at the poacher camp
+H None; rangers respond only to a flare
+E None retained in the marsh for more than 6 hours
+P 0/1200/600
+CC Wetland Survival I; infection risk if wounds stay untreated
+RC Delmar +10
+DC Alligator population rises 6 percent over the next season
+U Airboats; Yoakum fish camp safe bed
+R Survival night replayable
+D Delmar: "City folks ask how deep. Ask how it was yesterday."
+## II03|Chain of Custody|Act II
+N The original courier bag is still in a county evidence store and will be destroyed on Friday.
+C Luciana
+G I09
+L D05 evidence annex
+S Tobias Finch, Simone Achebe
+A Commander Wade Pruitt; clerk Dolores Finnegan
+O Enter legally or otherwise; find box 1189; leave a believable substitute
+B 1. Choose legal petition, cleaner disguise or roof route. 2. Learn the numbering logic. 3. Avoid motion shelves. 4. Find the box already opened. 5. Take the bond certificate missed by the first thief. 6. Pruitt arrives early.
+ST Substitute the certificate; `pruitt_ignorant` delays his raid in II12 by 60 s
+LO Burn the aisle to hide the theft; `annex_fire` also erases three open cases against the player and harms Croft trust by 1
+OP Place a missing-person file on Croft's desk, which raises Croft trust by 1
+F Finnegan is injured; certificate destroyed
+K At box row 11; on leaving
+H 0 stealth, 3 stars loud
+E Lock and dust traces; fire removes physical evidence but creates an arson investigation
+P 0/0/0
+CC Evidence Handling skill opens
+RC Simone +8 with the petition, -4 with fire
+DC Annex closes for 12 days after fire and 20 local cases collapse
+U Ledger piece L2; evidence tampering activity
+R Not replayable; later annex contracts use a new layout
+D Finnegan: "Thirty-one years. Nobody steals from Evidence. They just stop asking for it."
+## II04|Pelican Crossing|Act II
+N Greta Stroud will trade passage on the highway for one escort without bloodshed inside her club.
+C Both
+G II01
+L D16 to D31
+S Greta Stroud, Lourdes Pike, Jonah Stroud
+A Rebel members led by Bastian Rook, only if `pelicans_bloodied`; otherwise state patrol
+O Protect the club convoy; discover the informant; decide Jonah's future
+B 1. Ride in staggered formation. 2. Keep spacing to remain unnoticed. 3. A decoy stops for fuel. 4. Jonah confesses to calling the police. 5. Tell Greta, lie for him or let him leave.
+ST Convince Jonah to leave with Beatrice; `jonah_free` makes him a mechanic in III01
+LO Hand him to the vote; `jonah_punished` grants F02 +12 but removes a mechanic
+OP Win the unplanned sprint to the pier
+F Greta incapacitated; convoy loses 3 riders
+K At the fuel stop; at the bridge
+H 1 star stealth, 2 stars loud
+E Club colours identify the convoy, not the players if helmets are worn
+P 0/7500/0
+CC Motorcycle Handling II
+RC Bond +4 for sharing one motorcycle on the final leg
+DC D16 bar prices fall 10 percent for allies
+U Motorcycle club contracts; pier garage
+R Replayable with changed route
+D Greta: "I've buried better men for less. Don't make me good at it."
+## II05|Nobody's Ninth|Act II
+N Aegis Sable evicts a whole block in Overtown while Tidewater Nine prepares for a fight it cannot win.
+C Jordan and Luciana
+G I02
+L D10 Lyric Row
+S Marcus and Renata Odom, Opal Jeantin, Simone Achebe
+A Bryce Tolland
+O Delay the crew; find the forged deed; keep the residents safe
+B 1. Fill sandbags or build barricades with neighbours. 2. Luciana searches the site office for the deed. 3. Jordan holds three doors using nonlethal force. 4. Opal's choir occupies the street. 5. Present the deed or defeat Tolland.
+ST Serve an injunction; `block_saved_law` keeps the houses and brings a legal fund
+LO Beat Tolland; `block_saved_force` keeps the houses but doubles Aegis patrols for 10 days
+OP Protect the theatre piano
+F Any resident dies; two houses are demolished
+K After the deed; before Tolland
+H 0 with injunction, 2 stars loud
+E Tolland's body camera records faces unless disabled
+P 1500/0/0
+CC Profile -4 through the peaceful branch
+RC Tidewater Nine +15; Bond +4
+DC Failure of a house removes its residents permanently; success opens a community kitchen
+U Theatre venue; block defence world events
+R Not replayable; smaller eviction events recur
+D Opal: "They brought helmets. We brought altos."
+## II06|Glass House|Act II
+N A row of empty squares appears on Luciana's phone and asks her to steal her own prison photograph.
+C Luciana
+G I04
+L D09 Blank Canvas gallery and data centre
+S Priya Nandakumar, Felix Osterberg, Kaya Whitlock
+A Aegis Sable remote team, agent Sixteen
+O Solve the gallery puzzle; enter the server hall; remove the photograph; copy camera access
+B 1. Read ultraviolet marks across four paintings. 2. Align their timestamps. 3. Enter behind a delivery robot. 4. Move between cooling-fan noise cycles. 5. Choose which second person's record to delete. 6. Priya reveals the trial was real.
+ST Leave no session trace; `parade_member` grants camera loops at half price
+LO Overload the hall; `parade_client` grants normal prices and deletes facial records for 7 days
+OP Delete the record of Tess Marrow
+F Coolant alarm lasts 45 s; photograph remains
+K After the puzzle; at rack C
+H 0 stealth, 2 stars loud
+E Electronic trace only; physical trace if Luciana touches uncovered racks
+P 0/3500/0
+CC Digital Intrusion I as a puzzle skill
+RC Priya +10
+DC Cameras in D09 fail for 24 h after the loud branch
+U Camera service; vehicle scanner upgrade
+R Puzzle layouts rotate weekly
+D Priya: "Everyone wants to be invisible. I sell something rarer. I sell boring."
+## II07|The Long Shift|Act II
+N Jordan accepts a uniform from the company that evicted his friends.
+C Jordan
+G II05
+L D06 Aegis Tower
+S Noor Castellane, Gideon Marsh
+A Conrad Vail, Bryce Tolland if not hospitalised
+O Work one full shift; learn patrol language; reach the archive; decide about Noor
+B 1. Pass the interview using true facts. 2. Patrol and correct three deliberate faults. 3. Stop an actual intruder. 4. Archive entry during a drill. 5. Noor discovers Jordan. 6. Trust her, threaten her or leave.
+ST Keep the job; `aegis_badge` lets Jordan enter lobbies through Act III
+LO Escape by window cradle; `aegis_wanted` disables badges but grants the armoured route list
+OP Eat lunch with Gideon, unlocking his later surrender
+F Fail four checks; draw a weapon
+K After interview; after lunch; at the archive
+H None while employed; 2 stars loud
+E Payroll identity in the stealth branch, face capture in the loud branch
+P 480/0/0
+CC Jordan learns Guard Etiquette
+RC Noor becomes 0, 20 or 40 trust
+DC Aegis patrol timing becomes visible on the map in owned districts
+U Guard disguise; armoured car activity
+R Shift available as a paid job while `aegis_badge` lasts
+D Vail: "You notice exits before faces. Good. Faces lie."
+## II08|Flood Stage|Act II
+N A tropical storm raises Grassrivers and someone keeps the west gate closed.
+C Both
+G II02
+L D14 levee and Marsh Clinic
+S Ruthanne Yoakum, Ingrid Falk
+A Two Harrow contractors; rising water
+O Evacuate eleven patients; open the levee gate; secure proof of tampering
+B 1. Pilot rescue trips with weight limits. 2. Switch between boat and gate house. 3. Crank the gate by hand under current. 4. Stop contractors erasing the log. 5. Choose the last trip: patients or records.
+ST Take the log quietly and flood the control hut later; `gate_log` strengthens V10
+LO Hold the hut in a gunfight; `gate_broken` drains the marsh faster but weakens the levee for V10
+OP Rescue the clinic's dog
+F More than two patients lost; levee breaks
+K After four patients; after the gate
+H None; emergency services are overwhelmed
+E Storm destroys all external traces
+P 2500/0/0
+CC Swimming endurance +4; cold exposure injury possible
+RC Bond +8 through the shared shelter scene
+DC Clinic stays open only if nine or more patients survive
+U Clinic healing; storm rescue events
+R Rescue variant returns during tropical storms
+D Ingrid: "Water doesn't stop at a gate. Somebody tells it to."
+## II09|Visiting Hours|Act II
+N Luciana walks back into prison by the front entrance to ask Ruth who paid for her sentence.
+C Luciana
+G I09; clean record of 24 h
+L D22
+S Ruth Amberly, Faye Donnelly, Tess Marrow
+A Officer Kemp if `kemp_grudge`; guard Holt otherwise
+O Pass the search; speak to Ruth; carry a message; leave without contraband being found
+B 1. Choose three permitted items. 2. The visit room imposes a dialogue clock. 3. Ruth asks a favour in the laundry. 4. A lockdown begins. 5. Hide the message or eat it and remember it. 6. Ruth names Sabine Marlowe.
+ST Leave with the message; `covenant_debt_paid` gives an ally wing in V06
+LO Fight Kemp or Holt; `visit_ban` forces letters only, and V06 begins under full alert
+OP Bring Faye's photograph
+F Attack a visitor; contraband alarm twice
+K Before search; before lockdown
+H Custody response replaces stars
+E Visitor registration proves the meeting
+P 0/0/0
+CC Anxiety condition: -10 stamina for one day, eased by contact with Jordan or Marisol
+RC Ruth +10; Bond +5 if Jordan waits outside
+DC Prison events unlock
+U Covenant contracts; prison tattoo style
+R Weekly visits remain; mission itself does not
+D Ruth: "They took six years from you to save themselves an afternoon."
+## II10|Container Forty-Nine|Act II
+N Mirela says container forty-nine holds weights that belong to no ship, and paper that belongs to no country.
+C Both
+G II01 and II03
+L D12 north stack
+S Mirela Danso, Priya Nandakumar
+A Pavel Lindqvist
+O Find the stack; lower it; open it; copy the manifest; extract Mirela
+B 1. Climb a crane or read the yard plan. 2. Move two containers with load sway. 3. Cross the container garden. 4. Find empty weights and forged manifests. 5. Pavel swings loads at the partner. 6. Exit through rail, boat or gate.
+ST Copy and reseal; `manifest_secret` keeps Krog confident and exposes his route to II12
+LO Drop the stack; `manifest_public` halts the port but Krog prepares his betrayal earlier
+OP Save the plants from the container garden
+F Mirela dies; manifest burns
+K At the crane; in the garden; after Pavel
+H 1 star stealth, 4 stars loud
+E Crane log unless Priya loops it
+P 0/12000/16000
+CC Crane Operation; load physics tutorial
+RC Mirela either enters hiding with Teo or keeps working
+DC Port traffic -40 percent for 5 days after the loud branch; shop prices +4 percent
+U Ledger piece L3; port crane interaction
+R Replay as a timed crane contract
+D Pavel: "You know what a box weighs when it's empty? Same as when I drop it."
+## II11|Cut Line|Act II
+N Simone has found an error in Luciana's conviction, while Felix has found an error in the monitor.
+C Luciana
+G I05 and II03
+L D05 courthouse or D09 workshop
+S Simone Achebe, Nadia Brandt, Felix Osterberg
+A Sabine Marlowe
+O Resolve the monitor through court or through a cloned signal
+B 1. Hear both offers in one evening. 2. Court route: gather two affidavits and testify. 3. Clone route: keep the original signal steady during transfer. 4. Sabine offers a third choice: silence for freedom. 5. Commit; no route can be undone.
+ST Court clearance; `monitor_cleared` permanently removes boundaries and curfew
+LO Clone the signal; `monitor_cloned` permits travel but each police scan has an 8 percent discovery chance until V04 clears it
+OP Persuade Brandt to speak in court
+F Transfer gap above 6 s; testimony contradicted twice; the player may retry with a new hearing in 3 days
+K Before commitment
+H None for court; 1 star if the clone gap exceeds 4 s
+E Court record becomes public; clone leaves a device serial
+P 0/0/0
+CC Monitor model is removed, or remains visible with the clone
+RC Brandt +15 or -20; Bond +5 when Jordan attends
+DC Courthouse schedule opens public hearings
+U Unrestricted map for Luciana
+R Not replayable
+D Brandt: "I can say she was late four times. I can also say why I know that."
+## II12|Paradise Lost|Act II
+N A quiet birthday at Room 9 ends when Krog sells the address to every enemy at once.
+C Both, separated
+G II04 through II11 complete
+L D01 Sea Grape Motel, then D03 inlet
+S Walt Prosser, Yusra Haddam
+A Anselm Krog, Wade Pruitt, Pavel Lindqvist if alive
+O Get Walt and Biscuit out; save one evidence case; reunite at the inlet
+B 1. Decorate and give a chosen gift. 2. Biscuit growls and the lights stop. 3. Control alternates between rooms as fire spreads. 4. Choose photographs, cash or ledger case. 5. Separate escapes through flooded streets. 6. Yusra waits for four minutes. 7. The motel sign collapses.
+ST Evacuate all guests before resisting; `guests_saved` preserves D01 loyalty and Walt's new motel
+LO Fight in the courtyard; `courtyard_battle` wounds Krog but two guest rooms burn
+OP Save the birthday cake photograph
+F Walt dies; both miss the boat
+K Before the fire; after the evidence choice; at the inlet
+H 4 stars, cannot be avoided
+E Safehouse destroyed; both identities confirmed for 72 h
+P 0/0/-6000
+CC Smoke injury lasting 48 h; one saved possession becomes permanent
+RC Bond +10 if each waits for the other, -8 if one leaves early
+DC Sea Grape Motel stays burned until rebuilt in E01
+U Act III; exile outfit; hidden berth
+R Not replayable
+D Walt: "I've lost a motel before. I have not lost a tenant before."

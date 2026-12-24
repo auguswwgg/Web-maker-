@@ -1,0 +1,175 @@
+id|name|group|habitat|behavior|diet|active|reaction|sound|pop
+S001|Sanderling|Coastal wildlife|Wet sand, D01-D03|Runs with each wave edge|Sand crabs|Day|Flies 20 m when feet approach within 4 m|Thin twick|900
+S002|Ghost crab|Coastal wildlife|Dunes and dry sand|Digs, sprints sideways|Eggs, scraps|Night|Drops into burrow under light|Tiny scrape|2400
+S003|Fiddler crab|Coastal wildlife|Mudflats, D03 and D15|Males wave one claw|Algae|Low tide|Whole colony hides in 0.6 s|Click carpet|5200
+S004|Horseshoe crab|Coastal wildlife|Quiet beaches|Spawns at spring tide|Worms|Night|Curls if turned; can be righted|Dull shell tap|260
+S005|Loggerhead turtle|Coastal wildlife|D32 beach and reef|Nests in summer|Jellyfish, crabs|Night|Abandons nesting under white light|Heavy breath|140
+S006|Green turtle|Coastal wildlife|Seagrass, D15|Grazes and surfaces every 6 minutes|Seagrass|Day|Glides away from boats|Soft exhale|210
+S007|Hermit crab|Coastal wildlife|Keys mangrove edge|Changes shell in queues|Detritus|Dusk|Withdraws for 12 s|Shell knock|1900
+S008|Sea star|Coastal wildlife|Jetties|Crawls 6 cm per minute|Mussels|Tide-led|Dries and dies if left ashore|None|700
+S009|Moon jelly|Coastal wildlife|Bays in summer|Drifts in blooms|Plankton|All hours|Pulses away from propellers|Water hush|3100
+S010|Portuguese man-of-war|Coastal wildlife|Windward beaches|Stranded by east wind|Small fish|All hours|Sting causes 8 damage and pain blur|Bubble rub|380
+S011|Blue land crab|Coastal wildlife|Coastal roads, D28|Mass migration after rain|Leaves|Night|Raises claws toward cars|Dry leaf scuttle|1700
+S012|Coquina clam|Coastal wildlife|Surf zone|Rides swash and digs|Plankton|Tide-led|Burrows in 2 s|Fine gravel|8000
+S013|Tarpon|Ocean fish|Inlets and bridges|Rolls at surface|Mullet, crabs|Dawn|Jumps up to five times when hooked|Slap and gulp|520
+S014|Snook|Ocean fish|Mangrove roots|Ambushes from shade|Shrimp|Dusk|Breaks toward structure|Popped water|760
+S015|Mahi-mahi|Ocean fish|Offshore weed lines|Follows floating objects|Flying fish|Day|School follows a hooked fish|Fast splash|680
+S016|Sailfish|Ocean fish|Offshore D01-D15|Herds bait with raised fin|Sardines|Day|Reaches 95 km/h in bursts|Tearing water|190
+S017|Red snapper|Ocean fish|Wrecks|Holds near bottom|Squid|Dawn|Retreats into wreck|Low thump|830
+S018|Yellowtail snapper|Ocean fish|Reefs|Feeds in midwater|Plankton|Night|Scatters into two groups|Flutter|1400
+S019|Nassau grouper|Ocean fish|Reef caves|Territorial; visits cleaning shrimp|Fish|Dusk|Booms before retreat|Deep boom|240
+S020|Great barracuda|Ocean fish|Clear flats|Hovers and follows shine|Fish|Day|Inspects shiny jewellery|Sudden swish|430
+S021|Permit|Ocean fish|Sand flats|Tails while digging|Crabs|Tide-led|Flushes at boat shadow|Sand puff|310
+S022|Bonefish|Ocean fish|Keys flats|Moves in ghostly schools|Worms|Low tide|Runs 100 m|Reel scream|620
+S023|Mullet|Ocean fish|Canals|Jumps repeatedly|Algae|Dawn|School splits around paddles|Plop series|5200
+S024|Pompano|Ocean fish|Surf trough|Feeds in cloudy waves|Coquina|Day|Skips across surface|Skitter|740
+S025|Queen angelfish|Ocean fish|Reef|Pairs patrol sponges|Sponge|Day|Turns sideways to divers|Faint grunt|660
+S026|Parrotfish|Ocean fish|Reef|Scrapes coral, sleeps in mucus|Algae|Day|Keeps feeding unless approached within 2 m|Coral crunch|980
+S027|Lionfish|Ocean fish|Wrecks; invasive|Slow, corners prey|Small fish|Dusk|Holds ground; venom slows hands|None|540
+S028|Seahorse|Ocean fish|D15 seagrass|Anchors with tail|Plankton|Day|Turns away and stays anchored|Tiny click|170
+S029|Moray eel|Ocean fish|Jetty holes|Opens mouth to breathe|Octopus|Night|Bites a hand in its hole|Gulp|330
+S030|Wahoo|Ocean fish|Blue water|Single high-speed strikes|Fish|Dawn|Cuts line without leader|Hiss|220
+S031|Bull shark|Sharks|River mouths and port|Patrols murky water|Fish|Dusk|Investigates splashing within 60 m|Water pressure pulse|90
+S032|Tiger shark|Sharks|Offshore|Circles before testing|Turtles, fish|Night|Leaves after two strong strikes|Low swirl|35
+S033|Great hammerhead|Sharks|Bridges and reefs|Follows tarpon|Rays, tarpon|Dawn|Ignores still divers|Heavy sweep|42
+S034|Nurse shark|Sharks|Reef ledges|Rests in groups|Crustaceans|Night|Bites if tail is held|Suction pop|260
+S035|Lemon shark|Sharks|Mangrove nursery|Juveniles stay in shallows|Fish|Tide-led|Turns from groups|Sand brush|150
+S036|Blacktip shark|Sharks|Surf zone|Winter migration in hundreds|Mullet|Day|Leaps through schools|Breach slap|480
+S037|Mako shark|Sharks|Deep ocean|Fast solitary hunter|Tuna|Day|May bump a stopped boat|Rushing strike|22
+S038|Bottlenose dolphin|Dolphins|Bays and boat wakes|Hunts by circling fish|Mullet|Day|Rides wakes; avoids gunfire for a day|Clicks and whistles|320
+S039|Atlantic spotted dolphin|Dolphins|Clear offshore water|Playful pods|Squid|Day|Matches diver circles|High whistles|180
+S040|Rough-toothed dolphin|Dolphins|Deep water|Synchronised pairs|Fish|Dawn|Inspects floating objects|Rasping clicks|60
+S041|Risso's dolphin|Dolphins|Shelf edge|Scar-covered slow pods|Squid|Night|Dives from engines|Low creaks|48
+S042|West Indian manatee|Marine mammals|Warm canals and springs|Grazes and gathers in winter|Seagrass|Day|Surfaces beside quiet boats; striking one is a crime|Long exhale|230
+S043|North Atlantic right whale|Marine mammals|Winter offshore D27|Mother and calf travel|Plankton|Day|Boat exclusion of 460 m|Low moan|9
+S044|Humpback whale|Marine mammals|Deep offshore|Breaches in migration|Krill, fish|Day|Turns from sonar|Long song|14
+S045|Sperm whale|Marine mammals|Far shelf|Dives for 45 minutes|Squid|All hours|Vertical rest is easily disturbed|Clicks felt in chest|11
+S046|Pilot whale|Marine mammals|Shelf|Close family pods|Squid|Night|Pod remains near injured member|Whistle chorus|40
+S047|River otter|Marine mammals|D14 and D30 canals|Slides and shares food|Fish, crayfish|Dawn|Barks, then dives|Chirps|260
+S048|American alligator|Wetland reptiles|D14, D30, golf ponds|Basks, ambushes, guards nests|Fish, turtles, mammals|Dusk|Hisses at 6 m; lunges at 2.5 m|Deep bellow|1300
+S049|American crocodile|Wetland reptiles|D15 saline creeks|Shy, narrow basking areas|Fish, crabs|Night|Slides into water at 25 m|Water rush|85
+S050|Snapping turtle|Wetland reptiles|Muddy ponds|Waits under leaves|Carrion, fish|Night|Bites if lifted from front|Jaw clap|390
+S051|Red-bellied cooter|Wetland reptiles|Canal logs|Stacks in sunlight|Plants|Day|Drops into water one by one|Plop|1500
+S052|Florida softshell turtle|Wetland reptiles|Lakes|Buries in sand|Snails|Day|Sprints on land|Snort|720
+S053|Gopher tortoise|Wetland reptiles|Dry pine rises near D14|Digs shared burrows|Grass|Day|Withdraws; burrow is protected|Shell scrape|310
+S054|Green iguana|Wetland reptiles|Canals and suburbs; invasive|Basks in trees; falls stunned below 7 C|Flowers|Day|Tail whip at 1 m|Claw scratch|2600
+S055|Brown anole|Wetland reptiles|Walls and gardens|Displays orange throat|Insects|Day|Drops tail if grabbed|Tiny feet|9000
+S056|Nile monitor|Wetland reptiles|D21 canals; invasive|Raids nests|Eggs, birds|Day|Runs at 10 m|Hiss|75
+S057|Eastern newt|Wetland reptiles|D33 ponds (amphibian managed in this group)|Walks between ponds after rain|Insects|Night|Freezes and shows orange belly|None|900
+S058|Green tree frog|Wetland reptiles|Grassrivers windows (amphibian managed in this group)|Calls in rain|Insects|Night|Leaps to another leaf|Nasal quank|6200
+S059|Cane toad|Wetland reptiles|Suburbs (amphibian managed in this group); invasive|Gathers under lamps|Insects|Night|Toxic to dogs|Low trill|3100
+S060|Great blue heron|Birds|Canals|Stands and strikes|Fish|Day|Rises with a croak at 12 m|Harsh croak|420
+S061|Great egret|Birds|Marsh|Hunts by slow steps|Fish|Day|Flies in a wide arc|Rattle|880
+S062|Roseate spoonbill|Birds|D14 mudflats|Sweeps bill in rows|Shrimp|Dawn|Group lifts together|Grunt|350
+S063|Wood stork|Birds|Drying pools|Feeds by touch|Fish|Day|Leaves if water exceeds 40 cm|Bill clatter|240
+S064|White ibis|Birds|Parks and suburbs|Probes lawns in groups|Beetles, scraps|Day|Walks away but accepts dropped food|Honk|2200
+S065|Anhinga|Birds|Lakes|Spears fish; dries wings|Fish|Day|Drops underwater|Clicking rattle|460
+S066|Brown pelican|Birds|Piers and coast|Plunge-dives|Fish|Day|Steals unattended catch|Wing slap|1100
+S067|Magnificent frigatebird|Birds|Keys thermals|Steals fish in air|Fish|Day|Soars before storms|Clack|190
+S068|Osprey|Birds|Bridge poles|Hovers, then dives|Fish|Day|Defends nest within 15 m|Chirped whistle|280
+S069|Bald eagle|Birds|D30 pines|Soars; steals from osprey|Fish, carrion|Day|Nest protection is reported by rangers|Thin piping|70
+S070|Limpkin|Birds|D14 snail beds|Walks at edge|Apple snails|Night|Screams at boats|Human-like wail|330
+S071|Snail kite|Birds|Marsh|Low slow search flight|Apple snails|Day|Moves when water drops|Rasp|95
+S072|Barred owl|Birds|Swamp forest|Answers recorded calls|Rodents|Night|Turns head toward footsteps|Who-cooks rhythm|310
+S073|Burrowing owl|Birds|D29 fields and airport edge|Stands beside burrow|Insects|Day|Bobs, then enters burrow|Rattle|260
+S074|Sandhill crane|Birds|D30 meadows|Pairs dance|Seeds, frogs|Day|Attacks reflected image in shiny cars|Bugle|280
+S075|Wild turkey|Birds|D33 orchards|Forages in groups|Acorns|Day|Runs, then flies to tree|Gobble|340
+S076|Boat-tailed grackle|Birds|Car parks|Steals fries|Everything small|Day|Mocks alarms after repeated exposure|Metallic screech|3600
+S077|Laughing gull|Birds|Beaches|Steals food|Fish, scraps|Day|Mobs a player holding fries|Laughing call|3000
+S078|Turkey vulture|Birds|Roads|Finds carrion by smell|Carrion|Day|Circles bodies after 4 h|Hiss|620
+S079|Peacock|Birds|D28 and D11|Displays in roads|Seeds|Day|Pecks its reflection in dark paint|Loud ay-aww|180
+S080|Monk parakeet|Birds|Power poles|Builds shared nests|Seeds|Day|Leaves transformer during blackout|Chatter|1700
+S081|Northern mockingbird|Birds|Suburbs|Repeats ringtones and car alarms|Insects, fruit|Night|Dives at cats and faces|Copied melody|1300
+S082|Burmese python|Snakes|D14 levees; invasive|Waits by warm roads|Mammals, birds|Night|Constricts at 1.5 m if attacked|Low hiss|640
+S083|Eastern diamondback|Snakes|Pine islands|Coils under palmetto|Rodents|Dusk|Rattles at 5 m, strikes at 1.4 m|Dry rattle|290
+S084|Cottonmouth|Snakes|Dark ponds|Holds ground with open mouth|Frogs, fish|Night|Strikes when blocked|Leaf vibration|380
+S085|Coral snake|Snakes|Leaf litter, D28|Rarely seen, reclusive|Snakes, lizards|Dawn|Hides head; bite is delayed poison|None|130
+S086|Corn snake|Snakes|Farms|Climbs barns|Rodents|Night|Musks and escapes|Leaf slide|760
+S087|Eastern indigo snake|Snakes|Tortoise burrows|Patrols large areas|Snakes|Day|Flattens neck; protected|Heavy slide|55
+S088|Green water snake|Snakes|Canals|Swims at surface|Fish|Day|Dives from branches|Soft splash|680
+S089|Scarlet kingsnake|Snakes|Pine bark|Nocturnal climber|Lizards|Night|Coils in a tight ball|None|210
+S090|Reticulated escapee|Snakes|One hidden adult near D24|Moves through storm drains|Rodents|Night|Fourteen-stage tracking event|Drain-scale scrape|1
+S091|Mountain ridge rattler|Snakes|D18 rocks|Dens in winter|Mice|Day|Retreats uphill|Dull buzz|160
+S092|Florida panther|Mammals|D14 and D17|Avoids people, follows deer|Deer, hogs|Night|Stares for 3 s, then withdraws; attacks only if cornered|Chirp or scream|24
+S093|Black bear|Mammals|D18 and D33|Raids orchards and bins|Berries, honey|Dawn|Bluff-charges twice|Jaw pop|150
+S094|White-tailed deer|Mammals|Fields and forest|Raises white tail|Leaves|Dawn|Freezes in headlights for 1.5 s|Snort|1400
+S095|Key deer|Mammals|D15 pine islands|Walks close to houses|Leaves|Dusk|Feeding it is fined $250|Soft bleat|180
+S096|Feral hog|Mammals|D17 cane|Roots fields in family groups|Roots, carrion|Night|Boar charges at 8 m|Grunt and squeal|900
+S097|Raccoon|Mammals|All districts|Opens bins, washes food|Omnivore|Night|Carries stolen snack upstairs|Chitter|2100
+S098|Virginia opossum|Mammals|Suburbs|Climbs, eats ticks|Omnivore|Night|Plays dead for 40 s|Hiss|1200
+S099|Nine-banded armadillo|Mammals|Roadsides|Digs noisy holes|Insects|Night|Jumps upward when surprised|Leaf crash|980
+S100|Bobcat|Mammals|Edges of D21 and D14|Walks fence lines|Rabbits|Dusk|Runs when watched|Yowl|210
+S101|Coyote|Mammals|D29 and D33|Pairs use roads|Rodents, fruit|Night|Leads dogs away from pups|Group yips|360
+S102|Marsh rabbit|Mammals|D14 and D29|Swims from predators|Plants|Dusk|Zigzags into water|Thump|1500
+S103|Eastern grey squirrel|Mammals|Parks|Fakes burying nuts|Nuts|Day|Scolds from trunk|Chuck|4200
+S104|Fox squirrel|Mammals|D30 pines|Carries cones|Seeds|Day|Hides behind trunk|Slow bark|430
+S105|Grey fox|Mammals|D28 and D33|Climbs trees|Mice, fruit|Night|Vanishes into undergrowth|Hoarse bark|250
+S106|Mangrove bat colony|Mammals|Bridge joints|Leaves at sunset|Insects|Night|Exits 20 minutes early before storm|Ultrasonic shimmer|12000
+S107|Rhesus river troop|Mammals|D30 island; introduced|Alpha tests visitors|Fruit|Day|Steals phones; exchange for fruit|Coo and bark|70
+S108|Zoo lion|Mammals|D24|Sleeps 16 h; responds to keepers|Meat|Dusk|Paces after alarms|Roar heard 5 km|6
+S109|Zoo Asian elephant|Mammals|D24|Matriarch leads three|Hay, fruit|Day|Recognises kind visitors|Rumble|4
+S110|Zoo gibbon|Mammals|D24|Dawn duet|Fruit|Dawn|Follows musical notes|Rising song|8
+S111|Zoo giraffe|Mammals|D24|Feeds from platform|Leaves|Day|Moves indoors in lightning|Night hum|5
+S112|Monarch butterfly|Insects|D33 milkweed|Seasonal movement|Nectar|Day|Clusters below 13 C|None|6000
+S113|Zebra longwing|Insects|D28 hammock|Roosts in groups|Pollen|Day|Returns to same branch|None|2500
+S114|Dragonfly|Insects|Ponds|Holds territory|Mosquitoes|Day|Disappears before rain|Wing tick|15000
+S115|Mosquito|Insects|Standing water|Follows breath|Nectar, blood|Dusk|Swarm raises irritation; repellent works 2 h|Whine|90000
+S116|Lovebug|Insects|Highways in May and September|Paired slow flight|Nectar|Day|Covers windscreen until washed|Soft tapping|70000
+S117|Cicada|Insects|Oaks|Synchronised heat chorus|Sap|Day|Stops when walked beneath|Electric buzz|20000
+S118|Firefly|Insects|D33 meadows|Flashes in patterns|Larvae eat snails|Night|Dims near headlights|None|12000
+S119|Honeybee|Insects|Orchards|Waggle dance|Nectar|Day|Attacks within 3 m of struck hive|Hum|40000
+S120|Fire ant|Insects|Lawns|Forms rafts in floods|Omnivore|Day|Bites after standing 2 s on nest|None|200000
+S121|Golden orb-weaver|Insects|Trails (arachnid managed in this group)|Web between trees|Insects|All hours|Retreats up web|Silk snap|3300
+S122|Ghost orchid moth|Insects|D14 orchids|Visits one flower type|Nectar|Night|Attracted by ultraviolet lamp|Low flutter|90
+S123|Palmetto bug|Insects|Kitchens and drains|Flies at the worst moment|Scraps|Night|Runs from light; lowers hygiene rating|Dry scuttle|80000
+S124|Praying mantis|Insects|Gardens|Turns head toward player|Insects|Day|Rises on forelegs|None|2700
+S125|Blue dasher|Insects|D30 reeds|Perches with raised tail|Gnats|Day|Returns to same reed|Tick|8000
+S126|Mole cricket|Insects|Sports lawns|Tunnels in wet ground|Roots|Night|Stops singing underfoot|Churr|10000
+S127|Elk|Mountain wildlife|D18 meadow|Autumn rut|Grass|Dawn|Charges below 20 m in rut|Bugle|160
+S128|Mountain goat|Mountain wildlife|D18 cliffs|Walks impossible ledges|Grass, lichen|Day|Pushes hikers near kids|Hoof on stone|70
+S129|Marmot|Mountain wildlife|D18 rocks|Posts a sentry|Plants|Day|Whistles, revealing stealth|Sharp whistle|280
+S130|Pika|Mountain wildlife|Scree|Collects hay piles|Grass|Day|Ducks under stone|Eep|340
+S131|Golden eagle|Mountain wildlife|High thermals|Hunts marmots|Mammals|Day|Avoids helicopters for one day|Yelp|18
+S132|Peregrine falcon|Mountain wildlife|Cliffs and towers|High-speed dive|Birds|Day|Dives on drones|Kak-kak|34
+S133|Raven|Mountain wildlife|D18-D20|Solves simple locks|Omnivore|Day|Remembers a player who hurts it|Deep croak|420
+S134|Mountain lion|Mountain wildlife|D18 forest|Follows from above|Deer|Night|Leaves if faced and spoken to|Scream|20
+S135|Timber wolf|Mountain wildlife|D18 north|Pack of six|Elk, deer|Night|Tests fleeing targets|Howl|24
+S136|Snowshoe hare|Mountain wildlife|Snow line|Coat changes with season|Bark|Dawn|Freezes, then doubles back|Foot thump|460
+S137|Brook trout|Mountain wildlife|D18 streams|Faces current|Insects|Dawn|Hides from shadow|Riffle splash|1100
+S138|Timber beetle|Mountain wildlife|Weak pines|Tunnels under bark|Wood|Summer|Fire raises numbers|Tapping|30000
+S139|Mountain chickadee|Mountain wildlife|Pine canopy|Stores seeds|Seeds|Day|Lands on a still open hand|Chick-a-dee|1500
+S140|Spotted salamander|Mountain wildlife|D18 pools|Walks on first warm rain|Worms|Night|Can be carried across road|None|620
+S141|Labrador mix|Domestic animals|Homes and parks|Social, fetches|Dog food|Day|Approaches friendly voice|Bright bark|1300
+S142|German shepherd|Domestic animals|Police and homes|Guards and tracks|Dog food|All hours|Holds suspect by padded arm|Command bark|420
+S143|Beagle|Domestic animals|Airport and suburbs|Follows scent|Dog food|Day|Sits by scented luggage|Bay|360
+S144|Island potcake|Domestic animals|Beaches|Independent street dog|Scraps|Dusk|Trust grows over 3 meetings|Short woof|280
+S145|Chihuahua|Domestic animals|D01 and D07|Protects owner's bag|Dog food|Day|Barks at hats|Rapid yap|650
+S146|Greyhound rescue|Domestic animals|D02|Sleeps, sprints briefly|Dog food|Dawn|Afraid of loud exhausts|Whine|110
+S147|Mastiff|Domestic animals|Junkyards|Guards a 25 m area|Dog food|Night|Gives two warnings|Chest bark|150
+S148|Swamp cur|Domestic animals|D14 and D17|Trees hogs and wards snakes|Dog food|Dawn|Returns to whistle|Loud chop bark|210
+S149|Street cat|Domestic animals|D07 and D10|Holds routes and doorways|Mice, scraps|Night|Leaves gifts for regular feeders|Meow|2300
+S150|Siamese cat|Domestic animals|D11 and D06|Watches from windows|Cat food|Dusk|Complains until greeted|Long yowl|180
+S151|Horse|Domestic animals|D28 and D17|Grazes, bonds with rider|Hay|Day|Shies at horns|Neigh|260
+S152|Goat|Domestic animals|D29|Climbs parked cars|Plants|Day|Head-butts after teasing|Bleat|330
+S153|Rooster|Domestic animals|D07 and D15|Crows by streetlights|Seeds|Dawn|Chases below 1.5 m|Crow|900
+S154|Dairy cow|Domestic animals|D29|Queues for milking|Grass|Day|Blocks roads after storm|Moo|700
+S155|Pot-bellied pig|Domestic animals|D33|Opens gates|Vegetables|Day|Follows apple holder|Grunt|80
+S156|Parrot|Domestic animals|Homes and bars|Repeats overheard names|Seeds|Day|May leak a mission address|Speech|190
+S157|Koi|Domestic animals|Hotels and D11|Gathers at footsteps|Pellets|Day|Dies if pond power fails for 8 h|Lip splash|1100
+S158|Rabbit|Domestic animals|D21|Rests in hutches|Hay|Dawn|Hides from dogs|Soft thump|430
+S159|Reddish egret|Birds|D15 flats|Dances with open wings|Fish|Day|Moves to next flat|Guttural note|120
+S160|Black skimmer|Birds|D03 inlet|Skims lower bill|Fish|Dusk|Whole flock turns to face wind|Barking note|290
+S161|Belted kingfisher|Birds|D30 canals|Hovers over water|Fish|Day|Rattles at each boat|Rattle|240
+S162|Purple gallinule|Birds|D14 lilies|Walks on leaves|Seeds|Day|Hides under pads|Cackle|310
+S163|Swallow-tailed kite|Birds|D14 summer sky|Catches insects in flight|Insects|Day|Avoids airboats|Klee|130
+S164|Spotted eagle ray|Ocean fish|Keys channels|Jumps in pairs|Shellfish|Day|Banks away from divers|Heavy slap|260
+S165|Southern stingray|Ocean fish|Sand flats|Buries under sand|Clams|Night|Stings a direct step; shuffling avoids it|Sand burst|520
+S166|Goliath grouper|Ocean fish|D12 pylons and wrecks|Slow giant; takes hooked fish|Crabs, fish|Day|Booms at close diver|Chest boom|65
+S167|Largemouth bass|Ocean fish|D30 and D14 fresh water; managed with catchable fish|Ambushes near reeds|Frogs, fish|Dawn|Strikes repeated surface noise|Pop and swirl|2800
+S168|Peacock bass|Ocean fish|D21 canals; managed with catchable fish|Guards nest|Fish|Day|Becomes slow below 18 C|Sharp splash|1300
+S169|Alligator gar|Ocean fish|D14 rivers; managed with catchable fish|Gulps air|Fish|Night|Rolls when landed|Air gulp|170
+S170|Caribbean reef shark|Sharks|D15 reef|Patrols edge|Fish|Dusk|Humps back before warning pass|Soft swirl|110
+S171|Spinner dolphin|Dolphins|Offshore D32|Spins during travel|Fish|Dawn|Rests by day; crowding lowers local numbers|Whistle burst|140
+S172|Harbour seal stray|Marine mammals|One winter visitor, D32|Sleeps on ramp|Fish|Day|Rescue event if crowd exceeds 12|Grumble|1
+S173|Miniature donkey|Domestic animals|D33 market|Pulls cider cart|Hay|Day|Stops when scolded|Hee-haw|12
+S174|Hercules beetle|Insects|D18 lower forest|Wrestles at sap|Sap|Night|Grips finger harmlessly|Wing motor|800

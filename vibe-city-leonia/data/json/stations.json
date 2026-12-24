@@ -1,0 +1,86 @@
+[
+ {
+  "station": "Porchlight 88.1",
+  "genre": "Soul and slow funk",
+  "host": "Miss Opal Reed",
+  "identity": "Retired bus driver who dedicates songs to stops",
+  "schedule": "05:00 Commute Soul; 12:00 Kitchen Hour; 20:00 Low Lamp; 01:00 instrumentals"
+ },
+ {
+  "station": "Neon Tide 91.7",
+  "genre": "Synthwave and house",
+  "host": "DJ Osei Vale",
+  "identity": "Speaks like a lighthouse with a crush",
+  "schedule": "10:00 Pool Steps; 18:00 Convertible; 23:00 Perihelion live; 05:00 Fade"
+ },
+ {
+  "station": "Radio Medianoche 94.3",
+  "genre": "Son, bolero and tropical fusion",
+  "host": "Benito Paz",
+  "identity": "Tells one true story and one better one",
+  "schedule": "06:00 Cafecito; 13:00 Family Table; 21:00 Live from Contrabajo"
+ },
+ {
+  "station": "Mapou FM 96.9",
+  "genre": "Kompa and Caribbean jazz",
+  "host": "Odessa Prosper",
+  "identity": "Community news before every chart",
+  "schedule": "07:00 Market Prices; 15:00 School's Out; 19:00 Kompa Night; 22:00 Marchand After Dark"
+ },
+ {
+  "station": "Rust 101.5",
+  "genre": "Southern rock and garage",
+  "host": "Vic Orme",
+  "identity": "Former preacher, current mechanic",
+  "schedule": "09:00 Engine Block; 17:00 Highway Mass; 00:00 Dead Riders' Requests"
+ },
+ {
+  "station": "Overpass 103.3",
+  "genre": "Hip-hop",
+  "host": "Snap and Ledge",
+  "identity": "Two friends who disagree on every ranking",
+  "schedule": "11:00 Lunch Bars; 16:00 Freestyle Line; 21:00 New Concrete"
+ },
+ {
+  "station": "Square Wave 105.0",
+  "genre": "Experimental electronic",
+  "host": "No host; numbered voices",
+  "identity": "Puzzles hidden in the sequence",
+  "schedule": "00:00-24:00 blocks of 47 minutes; code at 03:12"
+ },
+ {
+  "station": "Sawgrass AM 740",
+  "genre": "Country and folk",
+  "host": "Mabel Yoakum",
+  "identity": "Weather, bait and heartbreak",
+  "schedule": "04:30 Trapline; 12:00 Swap Shop; 18:00 Porch Singers"
+ },
+ {
+  "station": "Peak Classical 98.2",
+  "genre": "Orchestral and piano",
+  "host": "Dr. Sol Avenda",
+  "identity": "Whispers during quiet passages by accident",
+  "schedule": "06:00 Mist; 14:00 Rehearsal Tapes; 20:00 Full Concert"
+ },
+ {
+  "station": "Leonia Talk 610",
+  "genre": "Talk radio",
+  "host": "Grant Mulvaney and Trish Cole",
+  "identity": "Outrage and the producer who corrects it",
+  "schedule": "07:00 Morning Verdict; 11:00 Ask a Lawyer; 16:00 Traffic Rage; 21:00 Repeats"
+ },
+ {
+  "station": "Coastline News 89.9",
+  "genre": "News, traffic and weather",
+  "host": "Hollis Grady",
+  "identity": "Never raises his voice, even in V09",
+  "schedule": "Bulletins at :00 and :30; traffic :10; weather :20 with Ingrid Falk"
+ },
+ {
+  "station": "Marvelwake Magic 107.9",
+  "genre": "Theme-park pop",
+  "host": "Captain Wink",
+  "identity": "Contractually cheerful, privately tired",
+  "schedule": "09:00 Gate Party; 15:00 Parade Mix; 22:00 Captain Wink Unscripted"
+ }
+]

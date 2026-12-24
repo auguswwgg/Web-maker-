@@ -1,0 +1,33 @@
+id|name|type|district|price|weekly|interior|storage|parking|security|privacy|comfort|customization|visits
+PR01|Sea Grape Motel Room 9|Motels|D01|0|70|One room, two beds, humming fridge, sea-grape curtain|40|1|1|35|25|Posters, lamp, bedspread|Walt with mail; Biscuit the dog
+PR02|Domino Club Loft|Apartments|D07|18000|60|Attic bed over the card room, copper mirror|55|0|2|60|38|Rugs, bed, record player|Esteban and Marisol
+PR03|Dry Dock Trailer|Garages|D15|22000|45|Aluminium trailer and boat rack|80|2|1|55|30|Awning, bunk, tools|Beatrice and Yusra
+PR04|Polar Crown Ice Plant|Underground facilities|D09|0|240|Cold vault, workshop, dormitory, planning floor|600|6|4|78|45|Room modules and murals|Crew and residents
+PR05|North Vibe 4C|Apartments|D02|84000|180|Terrazzo studio with band-shell view|90|1|2|45|55|Three palettes, fold bed|Plaza neighbours
+PR06|Lyric Row Walk-up|Apartments|D10|62000|120|Brick front room, porch, shared stair|85|0|2|50|52|Porch furniture, kitchen|Renata and Opal
+PR07|Solace Penthouse 58|Luxury apartments|D06|3200000|7800|Two floors, plunge pool, art wall|400|4|5|42|96|Six design themes, sound sweeps|Kiki and private chef
+PR08|Bayline 22B|Luxury apartments|D06|890000|2100|Glass living room, wine wall|240|2|4|48|82|Finishes, balcony garden|Noor and concierge
+PR09|Courthouse Lofts 7|Luxury apartments|D05|620000|1600|Former archive with iron shelves|300|2|4|64|75|Library, studio, office|Simone
+PR10|Pelican Porch|Beach houses|D32|410000|750|Wood cottage, outdoor shower, surf room|180|2|2|58|70|Hammock, boards, stove|Ingrid and surfers
+PR11|Railway House|Beach houses|D15|760000|980|Stilt house with a boat hoist|260|2|3|80|78|Dock, bridge telescope|Yusra
+PR12|Casa Marejada|Mansions|D04|5400000|12500|Nine rooms, indoor garden, jetty|700|8|5|55|98|Wings, pool, staff|Faction leaders
+PR13|Van Aubrey Estate|Mansions|D11|14800000|29000|Ballroom, gallery, hidden dry dock|1200|14|5|88|100|Public museum or private home after ending B|Curators or remaining Circle
+PR14|Mango House|Mansions|D28|2650000|5100|Coral-stone rooms, veranda, cistern|580|6|3|82|88|Orchard, stable, music room|Marisol and Ottavia's heir
+PR15|Yoakum Stilt Cabin|Rural houses|D14|68000|90|One room, screened sleeping porch, radio|130|1|1|92|42|Boat hook, stove, nets|June and Delmar
+PR16|Cane Company House 14|Rural houses|D17|47000|75|Four rooms, pump sink, swing|140|2|1|70|40|Paint, garden, workshop|Alma and shift workers
+PR17|Opal Ridge Cider House|Rural houses|D33|285000|320|Loft above presses and stone fireplace|320|3|2|76|73|Orchard press, tasting room|Growers and Magda
+PR18|Lake Tamsin Houseboat|Rural houses|D30|96000|140|Two cabins, painted deck|110|0|1|84|56|Mooring, roof garden|Water inspector
+PR19|Berth Six Warehouse|Industrial warehouses|D12|540000|1350|Freight bay, office, hoist|1500|10|3|46|28|Loading robots, walls|Mirela and dock workers
+PR20|Junction Shed 11|Industrial warehouses|D31|330000|720|Rail-side shed with sleeping office|1300|12|2|60|24|Dock doors, paint room|Percy and truckers
+PR21|Homeland Packing House|Industrial warehouses|D29|215000|410|Refrigerated bay and conveyor|1150|9|2|68|22|Cold storage, field office|Pickers' cooperative
+PR22|Pearl Garage Annex|Garages|D02|275000|480|Eight-car room, dyno and sofa|260|8|3|52|40|Lights, lifts, trophy wall|Tomasin and Kenji
+PR23|Pier Garage|Garages|D16|128000|210|Six bays below the closed carousel|210|6|2|66|35|Bike racks, carousel lights|Lourdes and Jonah
+PR24|Apron Hangar 5|Garages|D13|1450000|3300|Aircraft hall, bunk and office|900|12|4|63|48|Aircraft paint, office|Beatrice
+PR25|Inlet Boathouse|Boathouses|D03|360000|540|Two wet slips, loft, workshop|240|1|2|71|58|Boat lift, lamps|Yusra and rangers
+PR26|Tamsin Dyke Boathouse|Boathouses|D30|118000|160|One slip and dyke access|150|2|1|83|36|Bait room, bunk|Anglers
+PR27|Marlow Speakeasy|Underground facilities|D01|690000|1200|Drained pool, bar, secret stairs|310|0|4|90|74|Stage, bar, meeting room|Club performers and allies
+PR28|Rim Mine Shelter|Underground facilities|D20|240000|260|Ore room, observatory cable, bunk|720|4|3|97|33|Radio, garden, workshop|Elias if safe
+PR29|Café Medianoche|Commercial buildings|D07|165000|390|Café, kitchen and upstairs office|180|1|2|38|50|Menu, tiles, stage|Customers and Marisol
+PR30|Velvet Meridian|Commercial buildings|D05|1250000|4600|Three rooms, office, dressing rooms|280|3|4|34|68|Lighting, policy, staff room|Valentina and staff
+PR31|Lyric Palm Theatre|Commercial buildings|D10|480000|1100|Auditorium, rehearsal room, tunnel|350|2|2|44|62|Seats, marquee, programme|Marcus and choir
+PR32|Shoals Lighthouse|Rural houses|D32|540000|290|Four round rooms below the lamp|120|1|2|94|66|Lamp, bookcase, bed|Ingrid
