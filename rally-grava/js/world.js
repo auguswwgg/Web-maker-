@@ -36,9 +36,14 @@ const jumpName=J=>J[0]>10?'Salto inmenso':J[0]>7?'Salto gigante':J[0]>4?'Salto g
   pts:[[-180,-120],[0,-130],[180,-120],[265,-40],[190,50],[60,40],[-10,110],[70,185],[200,190],[260,265],[150,330],[-60,320],[-220,300],[-290,200],[-220,110],[-280,0]]},
  {...D,id:'parque',name:'Parque 4x4',desc:'Terreno abierto, rampas por todos lados y tres rutas',seed:640,scale:1,flat:.22,nf:1,seq:['L','M','XL'],density:.22,park:22,jump:1,
   alts:[{a:[0,-330],b:[-290,260],via:[[-60,-140],[-150,70]],J:'M'},{a:[300,-260],b:[0,330],via:[[160,-90],[60,130]],J:'M'}],
-  pts:[[-300,-250],[0,-330],[300,-260],[380,0],[280,270],[0,330],[-290,260],[-380,0]]});}
+  pts:[[-300,-250],[0,-330],[300,-260],[380,0],[280,270],[0,330],[-290,260],[-380,0]]},
+ {...D,id:'jupiter',name:'Júpiter',desc:'Pesas 60 % más: el coche se pega al suelo, y solo los chorros de gas te dejan volar',seed:795,scale:.9,amp:.8,mu:1,canyon:1,jup:1,g:1.6,nf:1,jump:1,seq:['L','M','XL','L'],density:0,grassN:0,haze:'#d9a878',
+  storm:{fog:'#a8643c',fogS:'#d8935c',den:.0062},alts:[{a:[170,170],b:[560,420],via:[[310,265],[440,350]],J:'L'}],
+  tex:[[4,['#b99a7c','#e8d8c0','#c9ad90']],[1,['#5a3826','#b98660','#8a5a3e']],[2,['#5e4234','#94705a','#7c6458']],[4,['#a88a70','#dcc8ae','#b89a80']]],
+  dust:'#e0b88e',water:['#3a2a4a','#b8a0c8'],mud:'#7a4c34',
+  pts:[[-520,-300],[-340,-460],[-120,-505],[120,-510],[340,-480],[470,-330],[430,-140],[270,-60],[90,-90],[-60,-10],[0,130],[170,170],[360,150],[530,240],[560,420],[400,540],[180,540],[-40,480],[-220,540],[-430,520],[-560,370],[-500,190],[-330,90],[-400,-60],[-560,-130]]});}
 /* rally original: los tres tramos clásicos, un solo camino y lomas en vez de rampas */
-const CLASICAS=['bosque','desierto','nieve'],clasica=s=>({...s,alts:[],jl:['O','O','O','O'],classic:1});
+const CLASICAS=['bosque','desierto','nieve','jupiter'],clasica=s=>({...s,alts:[],jl:['O','O','O','O'],classic:1});
 /* modo de terror: bosque cerrado, sin público ni señales */
 const TERROR={...STAGES[0],id:'terror',name:'Bosque del Susurro',seed:913,scale:1,flat:.35,nf:0,laps:1,alts:[],jl:[],lone:1,density:.62,snow:1,mu:.86,
  pts:[[-300,-260],[-150,-330],[0,-270],[110,-330],[260,-300],[340,-180],[270,-60],[330,60],[300,200],[170,250],[90,170],[-20,150],[-90,250],[-220,280],[-330,190],[-290,60],[-370,-60],[-380,-180]],
@@ -83,14 +88,15 @@ class World{
     prog(.4,'Generando texturas y normal maps');await tick();this.surfaces();this.terrain();
     prog(.6,'Llenando los lagos');await tick();this.water();
     prog(.7,'Plantando vegetación');await tick();this.trees();this.grass();this.scatter();this.rocks();
-    prog(.88,'Montando la etapa');await tick();this.props();this.rings();this.notes();
+    prog(.88,'Montando la etapa');await tick();this.props();this.rings();this.notes();if(this.st.jup)jupiterDeco(this);
     this.group.traverse(o=>{if(!o.userData.dyn){o.matrixAutoUpdate=false;o.updateMatrix()}});
   }
   natural(x,z){
     const n=this.noise,st=this.st,r=Math.max(Math.abs(x),Math.abs(z))/this.half,wx=x+n(x*.004,z*.004)*50,wz=z+n(x*.004+9,z*.004)*50;
     let h=9+n.fbm(wx*.0026,wz*.0026,3)*46*st.amp+n.fbm(x*.014,z*.014,3)*8;
     const e=smooth(.74,1,r);
-    if(st.canyon){const m=n.fbm(wx*.0042+40,wz*.0042,4)*1.6;const t=smooth(.12,.2,m)*16+smooth(.3,.37,m)*20+smooth(.48,.54,m)*18;h=h*.6+4+t+e*(50+45*smooth(.35,.6,n.ridge(x*.004,z*.004,4)))}
+    if(st.jup){const w=n.fbm(x*.003+8,z*.003,3)*60,b=(z+w)*.021;h=h*.62+6+Math.sin(b)*5+Math.pow(Math.abs(Math.sin(b*.5+n(x*.004,z*.004))),6)*13+e*(30+60*smooth(.3,.62,n.ridge(x*.0038,z*.0038,4)))}
+    else if(st.canyon){const m=n.fbm(wx*.0042+40,wz*.0042,4)*1.6;const t=smooth(.12,.2,m)*16+smooth(.3,.37,m)*20+smooth(.48,.54,m)*18;h=h*.6+4+t+e*(50+45*smooth(.35,.6,n.ridge(x*.004,z*.004,4)))}
     else{h+=n.ridge(wx*.005+5,wz*.005,4)*16*st.amp-7+e*(38+n.ridge(x*.0042,z*.0042,5)*110)}
     if(st.flat!==undefined)h=9+(h-9)*lerp(st.flat,1,smooth(.8,1,r))+(st.park?n.fbm(x*.02+3,z*.02,3)*5*(1-e):0);
     return h;
@@ -120,7 +126,7 @@ class World{
     for(const a of T.alts){const J=JUMP[a.J],h0=base[a.ia],h1=base[a.ib];a.J=J;
       // coloca el salto en el tramo más recto del camino alterno
       let bi=0,bs=9;for(let i=J[1]+20;i<a.m-J[3]-J[4]-25;i+=3){let s=0;for(let j=-J[1];j<J[3]+J[4]+15;j+=4)s=Math.max(s,Math.abs(T.k[a.at+i+j]||0));if(s<bs){bs=s;bi=i}}
-      a.j=bs<.013?bi:0;for(let i=0;i<a.m;i++)T.h[a.at+i]=lerp(h0,h1,smooth(0,a.m-1,i))+(a.j?jumpH(J,i-a.j):0)}
+      a.j=bs<.013?bi:0;const sl=i=>st.jup?(base[T.w(i+8)]-base[T.w(i-8)])/16:0,s0=sl(a.ia),s1=sl(a.ib);for(let i=0;i<a.m;i++)T.h[a.at+i]=lerp(h0,h1,smooth(0,a.m-1,i))+s0*i*Math.exp(-((i/45)**2))-s1*(a.m-1-i)*Math.exp(-(((a.m-1-i)/45)**2))+(a.j?jumpH(J,i-a.j):0)}
     const nb=(i,d)=>{if(i<n)return T.w(i+d);const a=T.alts.find(a=>i>=a.at&&i<a.at+a.m);return clamp(i+d,a.at,a.at+a.m-1)};
     const SL=new Float32Array(T.m);for(let i=0;i<T.m;i++){const a=nb(i,-1),b=nb(i,1);SL[i]=(T.h[b]-T.h[a])/Math.max(Math.hypot(T.x[b]-T.x[a],T.z[b]-T.z[a]),.5)}
     const R=30,cr=Math.ceil(R/c);
@@ -172,6 +178,7 @@ class World{
     const mat=this.tMat=patch(new THREE.MeshStandardMaterial({roughness:1,metalness:0}),{key:'terr'+st.id,uniforms:un,
       vertPars:'attribute vec2 aR;varying vec2 vR;varying vec3 vWP,vWN;',begin:'vR=aR;vWP=position;vWN=normal;',
       fragPars:`varying vec2 vR;varying vec3 vWP,vWN;uniform sampler2D tA0,tN0,tA1,tN1,tA2,tN2,tA3,tN3;
+        ${st.jup?`float jh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float jn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(jh(i),jh(i+vec2(1,0)),f.x),mix(jh(i+vec2(0,1)),jh(i+vec2(1,1)),f.x),f.y);}float jf(vec2 p){return jn(p)*.55+jn(p*2.1+3.)*.29+jn(p*4.3+7.)*.16;}`:''}
         vec3 nX(vec3 N,vec2 t,float s){return normalize(N+vec3(t.x,0.,t.y)*s);}`,
       map:`
       vec3 gN=normalize(vWN);vec2 uv=vWP.xz;float sl=1.-gN.y;float far=smoothstep(40.,220.,length(vViewPosition));
@@ -200,6 +207,10 @@ class World{
       float pud=smoothstep(.12,.3,rut*.34+mac*.9+mac2*.5-n2.b*.18)*uWet*br*step(gN.y,1.1)*smoothstep(.985,.997,gN.y);
       a.rgb*=mix(1.,.5,wet*.85);rg=mix(rg,.42,wet*.7);
       a.rgb=mix(a.rgb,a.rgb*.35,pud);rg=mix(rg,.04,pud);wN=normalize(mix(wN,vec3(0.,1.,0.),pud*.96));
+      ${st.jup?`{vec2 jp=uv*.0062;float jw=jf(jp*1.3)*1.5+jf(jp*5.)*.36,b=jp.y*2.1+jw;float k1=sin(b*3.1)*.5+.5,k2=sin(b*7.3+1.7)*.5+.5,k3=sin(b*17.+jw*3.)*.5+.5;
+        vec3 jc=mix(vec3(.8,.62,.42),vec3(.46,.19,.085),smoothstep(.45,.75,k1));jc=mix(jc,vec3(.93,.84,.7),smoothstep(.62,.9,k2)*.8);jc=mix(jc,vec3(.62,.32,.15),k3*.28);
+        float ro=length((uv-vec2(-150.,250.))*vec2(1.,1.5)+jw*14.);jc=mix(jc,mix(vec3(.62,.1,.04),vec3(.85,.42,.24),sin(ro*.16+jw*2.)*.5+.5),smoothstep(150.,115.,ro));
+        a.rgb=mix(a.rgb,jc*(.25+1.05*dot(a.rgb,vec3(.34))),mix(.86,.22,br));}`:''}
       diffuseColor.rgb*=a.rgb*mix(1.,ao,.6);`,
       rough:'roughnessFactor=rg;',
       normal:'normal=normalize((viewMatrix*vec4(wN,0.)).xyz);',
@@ -229,6 +240,9 @@ class World{
       const m=new THREE.Mesh(gs[3],mat);m.receiveShadow=true;m.castShadow=true;m.userData={gs,cx,cz};this.chunks.push(m);this.group.add(m);this.disp.push(...gs);
     }
   }
+  /* Júpiter: el gas sostiene al coche sobre los saltos (ahí la gravedad vuelve a ser la normal) */
+  jets(){const L=[],T=this.track,add=(x,z,dx,dz,J)=>L.push({x,z,dx,dz,J,E:J[3]+J[4]});for(const q of this.jumps)add(T.x[q.i],T.z[q.i],T.tx[q.i],T.tz[q.i],q.J);for(const a of T.alts)if(a.j){const i=a.at+a.j;add(T.x[i],T.z[i],T.tx[i],T.tz[i],a.J)}return L}
+  gAt(x,z){const g=this.st.g;if(!g)return 1;for(const q of this.jetL||(this.jetL=this.jets())){const a=x-q.x,b=z-q.z,al=a*q.dx+b*q.dz;if(al>-3&&al<q.E+14&&Math.abs(a*q.dz-b*q.dx)<13)return 1}return g}
   water(){
     const st=this.st,g=new THREE.PlaneGeometry(1536,1536);g.rotateX(-Math.PI/2);
     const m=this.wMat=new THREE.ShaderMaterial({transparent:true,uniforms:{...U,tR:{value:null},uRM:{value:new THREE.Matrix4()},tH:{value:this.hTex},tN:{value:this.S[st.ice?1:0].n},uDeep:{value:hex(st.water[0])},uShal:{value:hex(st.water[1])},uIce:{value:st.ice?1:0},uCarV:{value:0}},
@@ -444,6 +458,7 @@ class World{
     // público (articulado de forma simple; anima saltando al pasar el coche)
     const man=personGeo(this.q.grass>.5?1:0);
     const mm=patch(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85}),{key:'man',uniforms:{uCar:U.uCar},vertPars:'attribute float aK;uniform vec3 uCar;',begin:PERSON_GLSL+'{vec4 ip=instanceMatrix*vec4(0.,0.,0.,1.);float k=.12+.88*(1.-smoothstep(18.,46.,distance(ip.xyz,uCar)));float ph=ip.x*3.1+ip.z*5.7;transformed.y+=abs(sin(uTime*7.+ph))*.24*k;if(position.y>1.3&&abs(position.x)>.2)transformed.z+=sin(uTime*9.+ph)*.16*k;}'});
+    if(st.jup){const hg=new THREE.SphereGeometry(.21,16,12);hg.translate(0,1.62,0);add(hg,patch(new THREE.MeshStandardMaterial({color:0xf2e6d0,metalness:.9,roughness:.12}),{key:'casco',uniforms:{uCar:U.uCar},vertPars:'uniform vec3 uCar;',begin:'{vec4 ip=instanceMatrix*vec4(0.,0.,0.,1.);float k=.12+.88*(1.-smoothstep(18.,46.,distance(ip.xyz,uCar)));transformed.y+=abs(sin(uTime*7.+ip.x*3.1+ip.z*5.7))*.24*k;}'}),inst.man)}
     add(man,mm,inst.man,['#d9261c','#f4f4f0','#1d5fb8','#ffd21f','#23262b','#2f8f5b','#e8762c','#8fb4d8']);
     // banderines
     const fg=new THREE.PlaneGeometry(.85,2.4,6,10);fg.translate(.45,2.6,0);const fp=new THREE.CylinderGeometry(.03,.03,4,5);fp.translate(0,1.9,0);

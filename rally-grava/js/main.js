@@ -8,7 +8,7 @@ const QUAL={
  alta:{name:'Alta',tex:1024,sh:2048,taps:14,msaa:4,refl:.5,grass:1,trees:1,lod:1,ao:11,vol:20,mb:9,dpr:2,sky:3072,parts:600},
  ultra:{name:'Ultra',tex:1024,sh:4096,taps:16,msaa:4,refl:.8,grass:1.7,trees:1.15,lod:1.35,ao:16,vol:32,mb:14,dpr:2.5,sky:4096,parts:800}};
 /* oro / plata / bronce en segundos, calibrados con el piloto automático (ver README) */
-const GOLD={bosque:[143,158,182],desierto:[138,152,174],nieve:[182,200,228],rampas:[0,0,0],diablo:[0,0,0],estadio:[0,0,0],parque:[0,0,0]};
+const GOLD={bosque:[143,158,182],desierto:[138,152,174],nieve:[182,200,228],rampas:[0,0,0],diablo:[0,0,0],estadio:[0,0,0],parque:[0,0,0],jupiter:[150,166,190]};
 const JGOLD=[14000,8000,4000],JTIME=150,DIF=[['Fácil',.74],['Normal',.85],['Difícil',.96]],MODE={rally:'Rally original',carrera:'Carrera',power:'Power ups',arena:'Destrucción',bomba:'Pasar la bomba',terror:'Terror',crono:'Contrarreloj',saltos:'Saltos 4x4'};
 const PILOT=['Beto','Nayeli','Iker','Ximena','Rulo'];
 const mobile=matchMedia('(pointer:coarse)').matches,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;

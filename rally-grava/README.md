@@ -33,6 +33,7 @@ En pantalla táctil aparece un **volante** que se arrastra con el dedo y pedales
 | `js/audio.js` | Motor, efectos y música sintetizados, voz |
 | `js/shop.js` | Tienda y monedas |
 | `js/llave.js` | Imagen y sonido de la skin Llave parlante |
+| `js/jupiter.js` | Decoración de Júpiter: chorros de gas, cristales y medusas |
 | `js/arena.js` | Arenas (`ARENAS`): suelo, gradas, obstáculos y trampas |
 | `js/combat.js` | Armas (`GUNS`), habilidades, enemigos y reglas de Destrucción y Power ups |
 | `js/bomb.js` | Reglas y rivales de Pasar la bomba |
@@ -65,7 +66,7 @@ Los tiempos de medalla (`GOLD` en `main.js`) salen del piloto automático: el or
 - **Contrarreloj**: contra la mejor marca y su fantasma.
 - **Saltos 4x4**: dos minutos y medio para sumar puntos con rampas, aros y piruetas. En el aire, freno de mano más gas, freno o giro hace mortales y toneles.
 
-Hay siete pistas. Mega Rampas es solo de saltos, y varias tienen rutas alternas (en amarillo en el mapa). Las camionetas Nager Velocirráptor, Yip Rangler y Tumba Digger son diseños propios; los nombres de los coches son parodias.
+Hay ocho pistas. **Júpiter** está en todos los modos de pista: ahí se pesa 1.6 veces más (`g` en `STAGES`), salvo en el aire sobre los saltos, donde los chorros de gas sostienen al coche (`gAt` en `js/world.js`). Mega Rampas es solo de saltos, y varias tienen rutas alternas (en amarillo en el mapa). Las camionetas Nager Velocirráptor, Yip Rangler y Tumba Digger son diseños propios; los nombres de los coches son parodias.
 
 ## Tienda
 

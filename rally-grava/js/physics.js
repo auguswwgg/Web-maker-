@@ -1,6 +1,7 @@
 'use strict';
 /* Física: cuerpo rígido 6DOF, suspensión por raycast en cada rueda, neumático con elipse de fricción. Paso fijo de 120 Hz */
 const GRAV=10.6,DT=1/120;
+const on0=p=>p.onGround>0; // apoyado en el suelo pesa siempre completo; en el aire, los chorros lo aligeran
 const cgOf=S=>S.cg||.42+(S.lift||0)*.7;
 class CarPhysics{
   constructor(spec,world,env){
@@ -8,7 +9,7 @@ class CarPhysics{
     this.p=V3();this.q=new THREE.Quaternion();this.v=V3();this.w=V3();this.R=new THREE.Matrix3();this.m4=new THREE.Matrix4();
     const S=spec,m=S.mass;this.lift=S.lift||0;this.cg=cgOf(S);
     this.I=V3(m*(1.45**2+3.9**2)/12*1.05,m*(1.7**2+3.9**2)/12*1.05,m*(1.7**2+1.3**2)/12*1.5);
-    this.rest=S.travel||.34;const sl=this.sl=this.rest-.1;this.k=m*GRAV/4/.1;this.c=2*.42*Math.sqrt(this.k*m/4);
+    this.rest=S.travel||.34;const sl=this.sl=this.rest-.1;this.k=m*GRAV*(world.st.g||1)/4/.1;this.c=2*.42*Math.sqrt(this.k*m/4);
     this.wh=[[1,S.axF],[-1,S.axF],[1,S.axR],[-1,S.axR]].map(([x,z],i)=>({l:V3(x*S.tw,S.r+this.lift+sl-this.cg,z),front:i<2,len:sl,comp:0,on:false,spin:0,om:0,slip:0,lat:40,surf:0,pt:V3(),n:V3(0,1,0),load:0,depth:0}));
     this.steer=0;this.thr=0;this.brk=0;this.hb=0;this.gear=1;this.rpm=900;this.shift=0;this.speed=0;this.air=0;this.hits=[];this.flip=0;this.splash=0;this.slipA=0;
     this.hull=[];for(const x of[-.82,.82])for(const[y,z,k]of[[S.hy||.28,S.hz||1.85,1],[S.hy||.28,-(S.hz||1.85),1],[S.ht||1.25,.3,.75],[S.ht||1.25,-1,.75]])this.hull.push(V3(x*k,y+this.lift-this.cg,z));
@@ -34,7 +35,7 @@ class CarPhysics{
     let om=0;for(const w of this.wh)om=Math.max(om,Math.abs(w.om)*S.r);
     const rt=clamp(1100+6900*Math.max(av,om*.75)/top[this.gear],1100+thr*(this.locked?4200:700),8100);this.rpm+=(rt-this.rpm)*Math.min(1,dt*14);
     let drive=0;if(!this.locked){const P=S.power*1000*(.82+.18*Math.sin(clamp(this.rpm/8000,0,1)*2.6));drive=thr*Math.min(m*9.4,P/Math.max(av,4))*(this.shift>0?.35:1);if(rev)drive=-rev*m*4.2*clamp(1-(-vf)/9,0,1)}
-    t.F.set(0,-GRAV*m,0);t.T.set(0,0,0);
+    const G=this.G=GRAV*(W.st.g?(on0(this)?W.st.g:W.gAt(this.p.x,this.p.z)):1);t.F.set(0,-G*m,0);t.T.set(0,0,0);
     let on=0,dep=0;
     for(const w of this.wh){
       t.a.copy(w.l).applyQuaternion(this.q);const ax=this.p.x+t.a.x,ay=this.p.y+t.a.y,az=this.p.z+t.a.z;
@@ -48,7 +49,7 @@ class CarPhysics{
       if(comp>0){
         w.on=true;on++;const len=clamp(L-S.r,.02,this.rest);
         t.b.copy(this.w).cross(t.a.addScaledVector(t.up,-Math.min(L,max))).add(this.v); // velocidad en el contacto
-        const vn=t.b.dot(w.n);let N=this.k*comp-this.c*vn*(vn<0?1:1.25);if(comp>this.rest-.05)N+=(comp-this.rest+.05)*this.k*4;N=clamp(N,0,m*GRAV*(S.travel?4.6:3.6));w.load=N;
+        const vn=t.b.dot(w.n);let N=this.k*comp-this.c*vn*(vn<0?1:1.25);if(comp>this.rest-.05)N+=(comp-this.rest+.05)*this.k*4;N=clamp(N,0,m*GRAV*(W.st.g||1)*(S.travel?4.6:3.6));w.load=N;
         // dirección de la rueda sobre el plano del suelo
         const st=w.front?this.steer:0;t.f.copy(t.fw).multiplyScalar(Math.cos(st)).addScaledVector(t.lf,Math.sin(st));t.f.addScaledVector(w.n,-t.f.dot(w.n)).normalize();t.s.crossVectors(w.n,t.f);
         const wf=t.b.dot(t.f),ws=t.b.dot(t.s);
