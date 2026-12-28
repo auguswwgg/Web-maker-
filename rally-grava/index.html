@@ -20,6 +20,7 @@
   <div class="pane" id="p-car" role="tabpanel">
     <div class="pick"><button id="carPrev" aria-label="Coche anterior">‹</button><div><h2 id="carName"></h2><p id="carDesc"></p></div><button id="carNext" aria-label="Coche siguiente">›</button></div>
     <button id="carShop" class="sec">Más coches en la tienda</button>
+    <div id="skb" hidden><h3>Skin</h3><div class="chips" id="skin"></div></div>
     <div id="stats"></div>
     <h3>Color principal</h3><div class="sw" id="c1"></div>
     <h3>Color secundario</h3><div class="sw" id="c2"></div>
@@ -59,7 +60,7 @@
     <p id="rec"></p>
   </div>
   <div class="pane" id="p-shop" role="tabpanel" hidden>
-    <div id="sel"><div><p id="coins"></p><b id="seln"></b><span id="seld"></span><div class="acts"><button id="selb"></button><button id="selu" class="sec" hidden></button></div></div></div><div class="chips" id="scat"></div><div id="shop"></div><p class="hint">Las monedas se ganan jugando. No hay compras con dinero real.</p>
+    <div id="sel"><div><p id="coins"></p><b id="seln"></b><span id="seld"></span><div class="acts"><button id="selb"></button><button id="selu" class="sec" hidden></button></div><form id="codf" hidden><input id="cod" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" aria-label="Código de la Velocirráptor" placeholder="XXXX-XXXX-XXXX-XXXX"><button>Abrir</button><p id="code" role="status"></p></form></div></div><div class="chips" id="scat"></div><div id="shop"></div><p class="hint">Las monedas se ganan jugando. No hay compras con dinero real.</p>
   </div>
   <div class="pane" id="p-opt" role="tabpanel" hidden>
     <h3>Cómo conducir</h3><div class="chips" id="ctl"></div>
@@ -95,7 +96,7 @@
   <div id="spd"><b id="kmh">0</b><span>km/h</span><em id="gear">1</em><div class="rpm"><i id="rpm"></i></div></div>
   <div id="drift"></div><div id="trick"></div><div id="big"></div><div id="tip"></div>
   <button id="take">Conducir yo</button>
-  <div id="btns"><button id="bCam">Cámara</button><button id="bRes">Volver</button><button id="bPause">Pausa</button></div>
+  <div id="btns"><button id="bCam">Cámara</button><button id="bRes">Volver</button><button id="bPause">Pausa</button><button id="bHorn">Claxon</button></div>
   <button id="bNit" data-k="n">Nitro</button>
   <div id="touch"><div class="arrows"><button data-k="l" aria-label="Izquierda">‹</button><button data-k="r" aria-label="Derecha">›</button></div>
     <svg id="wheel" viewBox="-100 -100 200 200" role="img" aria-label="Volante"></svg>
@@ -110,6 +111,6 @@
 <script src="js/core.js"></script><script src="js/textures.js"></script><script src="js/sky.js"></script><script src="js/world.js"></script><script src="js/houses.js"></script>
 <script src="js/gear.js"></script><script src="js/pad.js"></script><script src="js/cars.js"></script><script src="js/physics.js"></script><script src="js/creature.js"></script><script src="js/shop.js"></script>
 <script src="js/arena.js"></script>
-<script src="js/combat.js"></script><script src="js/bomb.js"></script><script src="js/monsters.js"></script><script src="js/terror.js"></script><script src="js/afoot.js"></script><script src="js/maze.js"></script><script src="js/road.js"></script><script src="js/fx.js"></script><script src="js/audio.js"></script><script src="js/expo.js"></script><script src="js/main.js"></script>
+<script src="js/combat.js"></script><script src="js/bomb.js"></script><script src="js/monsters.js"></script><script src="js/terror.js"></script><script src="js/afoot.js"></script><script src="js/maze.js"></script><script src="js/road.js"></script><script src="js/fx.js"></script><script src="js/llave.js"></script><script src="js/audio.js"></script><script src="js/expo.js"></script><script src="js/main.js"></script>
 </body>
 </html>

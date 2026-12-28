@@ -33,7 +33,7 @@ const PAD=(()=>{
     if(sc){release();P.live={...o};o.steer=o.thr=o.brk=o.hb=0;menu(g,sc,now,down,d,dt);keep(now);return o}
     if(h.state()=='race'){
       if(h.terr())scare(g,now,down,dt);
-      else{release();touchZ.f=now.fire;touchZ.a=now.ab;if(down('fire'))touchZ.f1=1;if(down('ab'))touchZ.a1=1;P.nit=now.nit;if(down('res'))h.reset();if(down('photo'))h.photo()}
+      else{release();touchZ.f=now.fire;touchZ.a=now.ab;if(down('fire'))touchZ.f1=1;if(down('ab'))touchZ.a1=1;P.nit=now.nit;if(d[1]<0&&!P.up)h.horn();P.up=d[1]<0;if(down('res'))h.reset();if(down('photo'))h.photo()}
       if(down('cam')&&!(h.terr()&&h.tz().ph=='foot'))h.cam();if(down('pause'))h.pause()}
     keep(now);return o};
   const keep=n=>{act=n};

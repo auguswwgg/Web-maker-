@@ -6,7 +6,7 @@ Juego de rally 3D para el navegador (WebGL 2). Abre `index.html` con doble clic 
 
 - **Física** a 120 Hz: cuerpo rígido, suspensión por raycast en cada rueda, fricción por superficie (grava, hierba, nieve, hielo, agua, lluvia), freno de mano, caja de 6 marchas.
 - **Gráficos**: texturas y normal maps generados por ruido en la GPU, cielo HDR procedural que también ilumina la escena, sombras suaves de penumbra variable, oclusión ambiental (SSAO), reflejos planares en agua y hielo, luz volumétrica, partículas, motion blur, bloom y color grading por clima.
-- **Contenido**: 16 coches (7 de serie y 9 en la tienda), 12 colores en dos tonos, 6 vinilos, 4 acabados, número de puerta, 3 etapas y 5 climas.
+- **Contenido**: 17 coches (6 de serie, 10 en la tienda y 1 con código), 12 colores en dos tonos, 6 vinilos, 4 acabados, número de puerta, 3 etapas y 5 climas.
 - **Detalles**: barro que se acumula y se lava en los vados, copiloto con voz, fantasma de tu mejor vuelta, medallas, puntos de derrape, modo foto y modo exhibición.
 
 ## Controles
@@ -32,6 +32,7 @@ En pantalla táctil aparece un **volante** que se arrastra con el dedo y pedales
 | `js/fx.js` | Post-procesado, reflejos, partículas, clima |
 | `js/audio.js` | Motor, efectos y música sintetizados, voz |
 | `js/shop.js` | Tienda y monedas |
+| `js/llave.js` | Sonido de la skin Llave parlante |
 | `js/arena.js` | Arenas (`ARENAS`): suelo, gradas, obstáculos y trampas |
 | `js/combat.js` | Armas (`GUNS`), habilidades, enemigos y reglas de Destrucción y Power ups |
 | `js/bomb.js` | Reglas y rivales de Pasar la bomba |
@@ -68,7 +69,9 @@ Hay siete pistas. Mega Rampas es solo de saltos, y varias tienen rutas alternas 
 
 ## Tienda
 
-**Coches**: Nizán Tsurito, Bolsvagen Vocho, Susuki Jimmy, Fort Mustango, Mercebes Model G, Nizán Escailain, Porchi Novecientos, Tezla Cyberchoco y Lamborgocho Toraco (400 a 3500 monedas). Al tocar uno se ve en la vitrina con tus colores; comprado, aparece también en la pestaña Coche. Los rivales pueden traerlos aunque no los tengas.
+**Coches**: Nizán Tsurito, Bolsvagen Vocho, Susuki Jimmy, Toyoya 4Ronner, Fort Mustango, Mercebes Model G, Nizán Escailain, Porchi Novecientos, Tezla Cyberchoco y Lamborgocho Toraco (400 a 3500 monedas). Al tocar uno se ve en la vitrina con tus colores; comprado, aparece también en la pestaña Coche. Los rivales pueden traerlos aunque no los tengas.
+
+**Nager Velocirráptor**: el mejor coche; no se vende, se abre con un código. En `js/shop.js` solo está su huella (`CODE_H`), nunca el código. Al ser un juego sin servidor, es un candado de juego, no seguridad real. Con ella viene la skin **Llave parlante** (`EXTRA.llave` y `faces()` en `js/cars.js`): suena al arrancar, al caer de saltos y con el claxon (H, botón o cruceta arriba), y la boca sigue el volumen.
 
 Monedas del juego, sin dinero real (`SHOP` y `wallet` en `js/shop.js`): nitro, mejoras, calcomanías exclusivas, equipo para el terror y armería (blindaje, munición, segunda vida, explosiones y armas para empezar equipado). Se guardan en el navegador. Cada artículo tiene miniatura y modelo 3D: los objetos giran en un pedestal y las armas, calcomanías y explosiones se prueban sobre tu coche antes de comprar (`js/expo.js`).
 

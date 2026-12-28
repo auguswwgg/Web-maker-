@@ -116,3 +116,6 @@ html:not([data-state=race]) #hud{display:none}#hud button{pointer-events:auto}
 
 #carShop{width:100%;margin:0 0 10px}.th.co{background-size:cover!important}
 #scat{gap:5px}#scat button{padding-left:9px;padding-right:9px;font-size:17px}
+#codf{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#codf[hidden]{display:none}#cod{flex:1;min-width:0;height:46px;font:700 18px var(--f);text-transform:uppercase;letter-spacing:.04em;padding:0 10px;border:2px solid var(--k);background:#fff8d8;color:var(--k);border-radius:4px}#code{flex-basis:100%;margin:0;font-weight:700}#code:empty{display:none}
+#bHorn{display:none}.llave #bHorn{display:block}.demo #bHorn{display:none}
+@media(max-width:600px){#btns{position:absolute}.llave #bHorn{position:absolute;top:calc(100% + 92px);right:0}}

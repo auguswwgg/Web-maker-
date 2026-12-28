@@ -1,6 +1,7 @@
 'use strict';
 /* Tienda: monedas del juego (no hay dinero real) y artículos guardados en este navegador */
-const SHOP=[...CARS.filter(c=>c.shop).map(c=>({g:'Coches',id:'c-'+c.id,n:c.name,d:c.desc,p:[c.shop]})),
+const SHOP=[...CARS.filter(c=>c.shop||c.code).sort((a,b)=>(a.shop||0)-(b.shop||0)).map(c=>({g:'Coches',id:'c-'+c.id,n:c.name,d:c.desc,p:c.shop?[c.shop]:[],code:c.code})),
+ {g:'Coches',id:'k-llave',n:'Skin: Llave parlante',d:'Convierte a la Velocirráptor en una llave dorada con cara. Grita al arrancar, al caer de un salto y con el claxon (H).',p:[],need:'c-coyote'},
  {g:'Mejoras',id:'nitro',n:'Nitro',d:'Un empujón que se recarga solo. Botón Nitro o tecla Shift.',p:[300,900,1800]},
  {g:'Mejoras',id:'motor',n:'Motor de competencia',d:'5 % más potencia por nivel, en todos los coches.',p:[400,1000,2000]},
  {g:'Mejoras',id:'grip',n:'Llantas de competencia',d:'3 % más agarre por nivel, en todos los coches.',p:[350,900,1800]},
@@ -32,8 +33,11 @@ const SHOP=[...CARS.filter(c=>c.shop).map(c=>({g:'Coches',id:'c-'+c.id,n:c.name,
  {g:'Equipo para el terror',id:'caja',n:'Caja de herramientas',d:'Menos piezas que reparar en cada avería.',p:[600]},
  {g:'Equipo para el terror',id:'beng',n:'Bengala',d:'La aleja por un rato. Se gasta al usarla, llevas hasta 5.',p:[90],use:5}];
 /* los coches de serie son de todos; los demás se compran */
-const ownCar=i=>!!CARS[i]&&(!CARS[i].shop||wallet.lvl('c-'+CARS[i].id)>0),carOf=id=>CARS.findIndex(c=>'c-'+c.id==id);
+const ownCar=i=>!!CARS[i]&&(!CARS[i].shop&&!CARS[i].code||wallet.lvl('c-'+CARS[i].id)>0),carOf=id=>CARS.findIndex(c=>'c-'+c.id==id);
+/* el código no está aquí: solo su huella */
+const CODE_H='beabe7f4baf7302d',codeOk=t=>{let a=0x9e3779b9,b=0x6a09e667;const s=[...t.toUpperCase()].filter(c=>/[A-Z0-9]/.test(c)).map(c=>c.charCodeAt());if(s.length!=16)return false;for(let k=0;k<4000;k++)for(const c of s){a=Math.imul(a^c^k,2654435761);a^=a>>>15;b=Math.imul(b+a^c,1597334677);b^=b>>>13}const h=v=>(v>>>0).toString(16).padStart(8,'0');return h(a)+h(b)==CODE_H};
 const wallet={
+  has(i){return this.lvl(i.need||i.id)},
   s:(()=>{const s=store.get('shop',null)||{};return{coins:Number.isFinite(s.coins)?Math.max(0,s.coins):300,own:s.own&&typeof s.own=='object'?s.own:{}}})(),
   save(){store.set('shop',this.s)},
   lvl(id){return +this.s.own[id]||0},

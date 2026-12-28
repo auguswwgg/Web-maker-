@@ -18,7 +18,7 @@ const CARS=[
   axF:1.42,axR:-1.4,tw:.82,r:.41,arch:.52,lift:.14,
   sec:[[-2.2,.48,1.08,1.12,.92,.84],[-2.15,.4,1.12,1.16,.955,.86],[-1.9,.36,1.13,1.17,.965,.87],[-1.5,.33,1.12,1.17,.965,.86],[-1.1,.32,1.11,1.2,.965,.8],[-.86,.31,1.1,1.66,.965,.66],[-.3,.3,1.09,1.74,.965,.67],[.15,.3,1.08,1.7,.965,.66],[.42,.3,1.07,1.5,.965,.68],[.78,.3,1.06,1.16,.96,.76],[1.3,.32,1.03,1.09,.95,.78],[1.8,.36,.98,1.03,.93,.76],[2.06,.4,.94,.98,.91,.76],[2.15,.46,.86,.9,.86,.7]],
   ws:[.16,.8],rw:[-1.14,-.8],sg:[-.94,.46],bp:-.3,hl:[.54,.82,.72,.86],tl:[.74,.9,.76,1.02],wing:null,scoop:0,hood:1,pods:2,rack:1},
- {id:'coyote',name:'Nager Velocirráptor',desc:'Pickup del desierto con suspensión larga.',drive:'4x4',mass:2050,power:360,grip:1.06,steer:.98,split:.46,stat:[8,9,6],off:1.34,x4:1,
+ {id:'coyote',code:1,name:'Nager Velocirráptor',desc:'La reina del desierto: el mejor coche del juego. Solo se abre con el código secreto.',drive:'4x4',mass:1880,power:740,grip:1.2,steer:1.08,split:.44,stat:[10,10,10],off:1.34,x4:1,
   travel:.62,cg:.74,cam:.5,hy:.6,ht:1.75,hz:2.3,axF:1.62,axR:-1.6,tw:.9,r:.47,arch:.6,fl:5,bed:[-2.5,-1.12],
   sec:[[-2.62,.74,1.2,1.24,.95,.87],[-2.57,.64,1.27,1.31,.985,.91],[-2.2,.6,1.29,1.33,1,.92],[-1.25,.56,1.29,1.33,1,.92],[-1.02,.55,1.29,1.36,1,.9],[-.92,.55,1.29,1.84,1,.76],[-.5,.54,1.28,1.94,1,.76],[.15,.54,1.27,1.93,1,.76],[.46,.54,1.26,1.8,1,.76],[1.04,.54,1.25,1.35,1,.87],[1.4,.55,1.23,1.33,1,.89],[2.1,.6,1.19,1.27,.99,.88],[2.4,.66,1.12,1.2,.965,.86],[2.5,.74,1.0,1.08,.93,.82]],
   ws:[.3,1.02],rw:[-1.03,-.87],sg:[-.86,.6],bp:-.14,hl:[.6,.9,.94,1.09],tl:[.8,.96,.88,1.2],wing:null,scoop:0,hood:1,pods:2,bull:1,bar:1},
@@ -66,10 +66,30 @@ const CARS=[
  {id:'toraco',shop:3500,name:'Lamborgocho Toraco',desc:'Bajísimo, escandaloso y rapidísimo.',drive:'4x4',mass:1420,power:480,grip:1.15,steer:1.02,split:.34,stat:[10,9,8],st:[1,3,2],rc:[.17,.17,.18],
   axF:1.28,axR:-1.24,tw:.85,r:.335,arch:.4,
   sec:[[-2.15,.42,.82,.86,.9,.76],[-2.08,.3,.9,.94,.97,.8],[-1.7,.24,.92,.97,1.0,.76],[-1.2,.21,.91,1.05,1.0,.66],[-.7,.2,.87,1.13,.98,.57],[-.25,.19,.84,1.15,.96,.555],[.1,.19,.82,1.09,.95,.56],[.5,.19,.81,.93,.95,.64],[.9,.19,.81,.84,.955,.74],[1.3,.2,.79,.82,.96,.74],[1.65,.22,.71,.74,.94,.7],[2.0,.25,.55,.58,.89,.64],[2.18,.3,.42,.46,.82,.56]],
-  ws:[.03,.8],rw:[-1.5,-.72],sg:[-.74,.4],bp:-2,hl:[.44,.84,.51,.6],hr:.01,tl:[-.1,.88,.7,.75],wing:{y:1.24,z:-1.9,w:.86,h:.34,c:.36},scoop:0,pods:0}
+  ws:[.03,.8],rw:[-1.5,-.72],sg:[-.74,.4],bp:-2,hl:[.44,.84,.51,.6],hr:.01,tl:[-.1,.88,.7,.75],wing:{y:1.24,z:-1.9,w:.86,h:.34,c:.36},scoop:0,pods:0},
+ {id:'corredor',shop:1300,name:'Toyoya 4Ronner',desc:'Camioneta familiar que nunca se rinde. Cómoda en terracería.',drive:'4x4',mass:2000,power:335,grip:1.08,steer:1.02,split:.46,stat:[7,10,7],off:1.4,x4:1,st:[0,1,0],rc:[.17,.17,.18],
+  travel:.6,cg:.72,cam:.45,hy:.6,ht:1.75,hz:2.2,axF:1.5,axR:-1.42,tw:.88,r:.45,arch:.56,fl:4.6,hr:.03,
+  sec:[[-2.42,.7,1.2,1.24,.88,.78],[-2.37,.61,1.27,1.36,.93,.8],[-2.22,.57,1.28,1.76,.95,.76],[-2.05,.55,1.28,1.86,.955,.77],[-1.2,.54,1.27,1.92,.96,.78],[-.2,.53,1.25,1.92,.96,.78],[.22,.53,1.24,1.86,.96,.77],[.9,.53,1.22,1.3,.955,.82],[1.05,.54,1.21,1.28,.95,.83],[1.7,.57,1.18,1.26,.94,.83],[2.15,.62,1.13,1.21,.92,.8],[2.34,.68,1.04,1.11,.89,.76],[2.4,.76,.92,.98,.85,.7]],
+  ws:[.26,.86],rw:[-2.36,-2.1],sg:[-1.98,.5],bp:-.5,hl:[.52,.84,.94,1.07],tl:[.7,.88,.86,1.16],wing:null,scoop:0,hood:1,pods:0}
 ];
+/* relieve de la cara de la llave en un disco de radio 1: altura en (x,y) */
+const faceH=(x,y)=>{const a=Math.abs(x),g=(u,v,cx,cy,sx,sy)=>Math.exp(-(((u-cx)/sx)**2)-(((v-cy)/sy)**2)),q=x*x+y*y,lid=y-(.205-1.5*(a-.35)**2),bag=y-(.045+1.1*(a-.35)**2),w=smooth(.2,.13,Math.abs(a-.35)),t=clamp((-.12-y)/.34,0,1),fold=a-(.2+.2*t);
+  let h=.3*Math.sqrt(Math.max(0,1-q*.96))+.075*g(a,y-.13*a,.33,.31,.25,.065)-.085*g(a,y,.35,.17,.19,.1)+.085*g(a,y,.35,.14,.135,.085)+.1*g(a,y,0,.12,.065,.2)+.17*g(a,y,0,-.07,.115,.1)+.1*g(a,y,.135,-.1,.065,.065)-.08*g(a,y,.07,-.17,.04,.025)+.075*g(a,y,.58,-.1,.2,.2)+.07*g(a,y,0,-.74,.2,.1)+.06*g(a,y,0,-.4,.36,.17);
+  h-=.03*w*Math.exp(-((lid/.017)**2))+.022*w*Math.exp(-((bag/.016)**2))+.03*Math.exp(-((fold/.03)**2))*smooth(-.1,-.2,y)*smooth(-.56,-.42,y)+.018*Math.exp(-(((y-.5-.05*Math.cos(x*5))/.018)**2))*smooth(.4,.2,a);
+  return h*smooth(1,.93,Math.sqrt(q))+.06*smooth(.86,.93,Math.sqrt(q))*smooth(1.001,.985,Math.sqrt(q))};
+let faceG_=null;
+const faceGeo=()=>{if(faceG_)return faceG_;const A=96,N=52,P=[],K=[],I=[],e=.02;for(let j=0;j<=N;j++)for(let i=0;i<=A;i++){const q=(j/N)**.8,t=i/A*Math.PI*2,x=Math.cos(t)*q,y=Math.sin(t)*q,h=faceH(x,y),k=j<N-3?faceH(x+e,y)+faceH(x-e,y)+faceH(x,y+e)+faceH(x,y-e)-4*h:0,c=clamp(1-k*13,.16,1.15);P.push(x,y*1.05,h);K.push(c,c*(.88+.12*Math.min(c,1)),c*(.7+.3*Math.min(c,1)));if(j<N&&i<A){const u=j*(A+1)+i;I.push(u,u+A+1,u+1,u+1,u+A+1,u+A+2)}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(K,3));g.setIndex(I);g.computeVertexNormals();const n=g.attributes.normal;for(let j=0;j<=N;j++){const a=j*(A+1),b=a+A,x=n.getX(a)+n.getX(b),y=n.getY(a)+n.getY(b),z=n.getZ(a)+n.getZ(b),l=Math.hypot(x,y,z)||1;n.setXYZ(a,x/l,y/l,z/l);n.setXYZ(b,x/l,y/l,z/l)}return faceG_=g};
 /* detalles propios de cada carrocería */
 const EXTRA={
+ /* skin de la Velocirráptor: una llave dorada con cara al frente y en la caja */
+ llave({S,add,Bx,cy,blk,pnt,f,zF,zR}){const H=Math.PI/2;
+  // hoja con dientes sobre el techo y la caja
+  const s=new THREE.Shape(),L=[[-.36,.35],[-.36,-3.05],[-.14,-3.36],[.06,-3.12],[.38,-2.98],[.38,-2.74],[.1,-2.5],[.32,-2.28],[.32,-2.06],[.0,-1.82],[.38,-1.6],[.38,-1.36],[.14,-1.16],[.36,-1.0],[.36,.35]];L.forEach(([x,z],i)=>i?s.lineTo(x,z):s.moveTo(x,z));const g=new THREE.ExtrudeGeometry(s,{depth:.075,bevelEnabled:true,bevelSize:.02,bevelThickness:.02,bevelSegments:3});g.rotateX(H);const y=f(-.4,3)+.15;add(g,pnt,0,y,0);
+  for(const x of[-.22,-.1])add(Bx(.045,.02,2.9,.006),blk,x,y+.022,-1.35);add(Bx(1.16,.12,.26,.04),pnt,0,y-.03,.34);add(Bx(.92,.1,.16,.04),pnt,0,y-.03,.1);
+  for(const q of[-1,1]){add(cy(.045,.86),pnt,q*.2,1.68,-2.2,0,0,q*.18);add(cy(.045,.86),pnt,q*.2,1.68,-1.4,0,0,q*.18)}},
+ corredor({add,Bx,cy,blk,met,lum,f,zF,zR}){const H=Math.PI/2,y=f(-.8,3);for(const s of[-1,1]){add(cy(.028,2.0,0,H),blk,s*.66,y+.14,-.85);for(const z of[-1.75,-.85,.05])add(Bx(.04,.14,.07,.01),blk,s*.66,y+.07,z);add(Bx(.035,.13,1.75,.015),blk,s*(f(0,4)+.008),.66,.04);add(Bx(.2,.09,.04,.02),lum(hex('#ffb347'),.9),s*.68,.72,zF-.03,0,s*.3)}for(let i=0;i<6;i++)add(Bx(1.3,.025,.06,.008),blk,0,y+.13,-1.7+i*.34);
+  add(Bx(1.66,.2,.2,.05),blk,0,.7,zF-.02);add(Bx(1.76,.2,.2,.05),blk,0,.72,zR-.02);add(Bx(.94,.05,.03,.01),blk,0,1.04,zF-.02);const t=new THREE.TorusGeometry(.06,.011,8,26);t.scale(1.4,1,1);add(t,met,0,.93,zF+.03);add(Bx(1.3,.03,.22,.01),blk,0,f(-2.2,3)+.09,-2.24,.2)},
  tsurito({S,add,Bx,blk,met,f,zF,zR}){for(const s of[-1,1])add(Bx(.03,.055,2.0,.008),blk,s*(f(0,4)+.012),.62,.02);add(Bx(1.7,.13,.12,.03),blk,0,.42,zF+.03);add(Bx(1.7,.13,.12,.03),blk,0,.44,zR-.05);add(Bx(1.62,.018,.02,.004),met,0,.47,zF+.1)},
  vocho({add,Bx,cy,blk,met,pnt,f,zF,zR,lamp,red,glow}){const H=Math.PI/2;for(const s of[-1,1]){const b=new THREE.SphereGeometry(1,22,14);b.scale(.165,.2,.36);add(b,pnt,s*.65,.58,1.36);lamp(s*.66,.7,1.7,.105,-.22);const c=new THREE.SphereGeometry(1,22,14);c.scale(.165,.2,.34);add(c,pnt,s*.65,.6,-1.42);const t=new THREE.SphereGeometry(1,16,12);t.scale(.062,.1,.05);add(t,glow,s*.64,.64,-1.75);add(Bx(.2,.045,1.5,.015),blk,s*.76,.3,0);add(Bx(.02,.02,1.7,.005),met,s*(f(0,4)+.015),.8,-.1);
    for(const z of[zF+.12,zR-.12])add(cy(.024,.2),met,s*.3,.46,z+Math.sign(z)*.03)}
@@ -126,7 +146,7 @@ function bodyGeo(S,hi){
 
 class CarModel{
   constructor(spec,look,ghost){
-    this.spec=spec;this.group=new THREE.Group();this.group.userData.dyn=1;this.body=new THREE.Group();this.group.add(this.body);this.wheels=[];this.ghost=ghost;
+    this.sk=look.skin&&spec.id=='coyote'?1:0;if(this.sk)spec={...spec,bull:0,hood:0,pods:0,bar:0,rc:[.8,.55,.17]};this.spec=spec;this.group=new THREE.Group();this.group.userData.dyn=1;this.body=new THREE.Group();this.group.add(this.body);this.wheels=[];this.ghost=ghost;
     this.rim=look.rin||0;this.rival=look.rival;const S=spec,mask=ghost?'':'gl_FragColor.a=0.;';
     this.u={uC1:{value:C3()},uC2:{value:C3()},uLiv:{value:0},uDirt:{value:0},uDirtC:{value:C3(.3,.2,.12)},uBrake:{value:0},uHead:{value:0},uRev:{value:0},uNum:{value:null},uPearl:{value:0},uDec:{value:0},uLz:{value:C3()},uCab:{value:0},uInC:{value:C3(.012,.012,.012)},uImg:{value:null},uIm:{value:V3(0,.5,1)},
       uAx:{value:new THREE.Vector4(S.axF,S.axR,S.r+(S.lift||0),S.arch)},uWs:{value:new THREE.Vector4(S.ws[0],S.ws[1],S.rw[0],S.rw[1])},uSg:{value:V3(S.sg[0],S.sg[1],S.bp)},uHl:{value:new THREE.Vector4(...S.hl)},uTl:{value:new THREE.Vector4(...S.tl)},uZ:{value:new THREE.Vector2(S.sec[0][0],S.sec[S.sec.length-1][0])},uHr:{value:S.hr||.035},uSt:{value:V3(...(S.st||[0,2,0]))},uBed:{value:new THREE.Vector2(...(S.bed||[9,9]))}};
@@ -287,10 +307,10 @@ class CarModel{
     if(en==2){add(Bx(.46,.2,.5,.04),met,0,hood+.08,fz);for(const z of[-.17,-.06,.05,.16])add(Bx(.48,.03,.035,.01),blk,0,hood+.18,fz+z);add(Bx(.4,.17,.34,.03),part({color:hex('#c9221a'),roughness:.35},'c'),0,hood+.27,fz-.02);for(const x of[-.11,0,.11])add(cyl(.045,.04,0,HP),blk,x,hood+.28,fz+.16);add(cyl(.1,.05,0,HP),blk,0,hood+.08,fz+.27);for(const s of[-1,1])for(const z of[-.15,-.05,.05,.15])add(cyl(.026,.3,s*.7),met,s*.3,hood+.06,fz+z)}
     if(en==3){add(Bx(.56,.07,.44,.03),blk,0,hood+.025,fz);const g=new THREE.TorusGeometry(.13,.014,8,32);g.rotateX(HP);const m=lum(hex('#38b6ff'),4);add(g,m,0,hood+.065,fz);for(const s of[-1,1])add(Bx(.02,.012,.38,.004),m,s*.23,hood+.062,fz)}
     this.exPos.userEng=en;
-    if(EXTRA[S.id]){this.gls=part({color:0x050708,roughness:.05,metalness:.2},'g');const glow=this.tlMat=part({color:0x5a0505,emissive:hex('#ff1a10'),emissiveIntensity:.4,roughness:.2},'e'),hl=this.hlMat=part({color:0xcfd6da,emissive:hex('#fff0d0'),emissiveIntensity:.1,roughness:.08,metalness:.3},'e');
+    const xk=this.sk?'llave':S.id;if(EXTRA[xk]){this.gls=part({color:0x050708,roughness:.05,metalness:.2},'g');const glow=this.tlMat=part({color:0x5a0505,emissive:hex('#ff1a10'),emissiveIntensity:.4,roughness:.2},'e'),hl=this.hlMat=part({color:0xcfd6da,emissive:hex('#fff0d0'),emissiveIntensity:.1,roughness:.08,metalness:.3},'e');
       const lamp=(x,y,z,r,rx=0)=>{const g=new THREE.TorusGeometry(r,.016,10,32);add(g,met,x,y,z,rx);const l=new THREE.SphereGeometry(r,24,12,0,Math.PI*2,0,Math.PI/2);l.rotateX(HP);l.scale(1,1,.38);add(l,hl,x,y,z,rx);add(cyl(r*.98,.16,0,HP),pnt,x,y,z-.08,rx)};
-      EXTRA[S.id].call(this,{S,add,Bx,cy:(r,l,rz=0,rx=0)=>cyl(r,l,rz,rx),blk,met,pnt,part,lum,f,zF,zR,lamp,glow})}
-    this.merge();
+      EXTRA[xk].call(this,{S,add,Bx,cy:(r,l,rz=0,rx=0)=>cyl(r,l,rz,rx),blk,met,pnt,part,lum,f,zF,zR,lamp,glow})}
+    this.merge();if(this.sk)this.faces(part,zF,zR);
     if(ac('neo')){const W=S.tw*2+1.5,Lg=zF-zR+1.5;const m=this.neo=new THREE.ShaderMaterial({uniforms:{c:{value:lz},uTime:U.uTime},vertexShader:'varying vec2 v;void main(){v=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 v;uniform vec3 c;uniform float uTime;void main(){vec2 d=max(abs(v)-vec2(.42,.6),0.)/vec2(.58,.4);float a=pow(max(1.-length(d),0.),2.2);gl_FragColor=vec4(c*a*(1.05+.35*sin(uTime*3.+v.y*3.)),1.);}',transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor});
       const g=new THREE.PlaneGeometry(W,Lg);g.rotateX(-HP);const q=new THREE.Mesh(g,m);q.position.set(0,.1,(zF+zR)/2);this.group.add(q)}
     if(!look.rival)this.cabin(look,mask,Bx,cyl,f);
@@ -334,7 +354,7 @@ class CarModel{
     if(it('gua'))for(const s of[-1,1]){const g=new THREE.Group(),m=M('#1f2226',.75),n=M(LUCES[look.lz||0][1],.6);g.position.set(s*.178,.02,0);Q.add(g);put(g,Bx(.056,.1,.062,.022),m,0,0,-.006);for(let i=0;i<4;i++)put(g,Bx(.022,.02,.05,.008),m,-s*.012,-.036+i*.024,.022);put(g,Bx(.05,.022,.026,.009),m,-s*.03,.034,-.02,0,0,s*.35);put(g,Bx(.03,.06,.008,.003),n,s*.004,0,-.038);const c=put(g,cyl(.027,.13,0,H,.031),m,s*.012,-.024,-.1,-.3);put(g,cyl(.031,.022,0,H),n,s*.006,-.012,-.05,-.3)}
     // pedales
     const pd=look.ped||0;this.pdl=[];const py=E.y-.82,pz=E.z+.8;put(G,Bx(.56,.02,.5,.008),dk,E.x-.02,py-.05,pz-.02);[[-.135,-.02,-.02],[.0,.265,.03],[.13,.265,.03]].forEach(([x,y,z],k)=>{const g=new THREE.Group();g.position.set(E.x+x,py+y,pz+z);G.add(g);put(g,Gear.pedal(pd,k,L),gm,0,0,0);g.userData.k=k;this.pdl.push(g)});put(G,Gear.rest(pd),gm,E.x+.235,py+.06,pz+.03,.5)}
-  inside(on,night,dim=1){if(this.cab){this.cab.visible=on;this.under.visible=!on;for(const q of this.hid)q.visible=!on;if(on)for(const m of this.cabM)m.emissiveIntensity=(night?.55:.62)*dim}this.u.uCab.value=on?1:0}
+  inside(on,night,dim=1){if(this.cab){this.cab.visible=on;this.under.visible=!on;for(const q of this.hid)q.visible=!on;if(on)for(const m of this.cabM)m.emissiveIntensity=(night?.55:.62)*dim}this.u.uCab.value=on?1:0;this.inn=on}
   /* d: steer, thr, brk, rpm, spd, gear, hb y aceleraciones ax (lateral), ay, az (avance) */
   drive(d,dt){if(!this.cab?.visible)return;const N=k=>-2.3+4.6*clamp(k,0,1),q=this.sp_,n=Math.min(4,Math.ceil(dt/.01)),h=dt/n;this.sw.rotation.z=-d.steer*2.6;this.pdl[0].rotation.x=.42+d.thr*.3;this.pdl[1].rotation.x=-.12-d.brk*.24;this.pdl[2].rotation.x=-.12-(this.cl=Math.max(0,(this.cl||0)-dt*5))*.3;if(d.gear!==this.lg){this.lg=d.gear;this.cl=1}this.needle.rotation.z=N(d.rpm/8000);this.nS.rotation.z=N(d.spd/200);this.nX?.forEach((m,i)=>m.rotation.z=N([d.thr*.6+d.rpm/26000,.55+d.rpm/60000,.4+d.rpm/20000][i]));
     const k=.12;this.lvG.rotation.x+=((d.gear?(d.gear%2?.22:-.22):0)-this.lvG.rotation.x)*k;this.lvG.rotation.z+=((d.gear>4?-.2:d.gear>2?0:.2)-this.lvG.rotation.z)*k;this.lvH.rotation.x+=((d.hb?-.75:-.15)-this.lvH.rotation.x)*.25;
@@ -369,12 +389,19 @@ class CarModel{
     for(const[x,z]of[[1,S.axF],[-1,S.axF],[1,S.axR],[-1,S.axR]]){const p=new THREE.Group(),w=new THREE.Mesh(wg,wm);w.castShadow=!g;w.receiveShadow=!g;if(x<0)w.rotation.y=Math.PI;const sp=new THREE.Group();sp.add(w);p.add(sp);p.position.set(x*S.tw,S.r,z);if(!g&&!this.rival){const c=this.cal||(this.cal=(()=>{const K=[],b=rbox(.075,R*.34,R*.2,.012);b.translate(.012,0,R*.4);K.push(b);const e=rbox(.05,R*.1,R*.26,.01);e.translate(.012,0,R*.36);K.push(e);return new THREE.Mesh(THREE.mergeGeometries(K),this.hook)})()),k=c.clone();k.rotation.y=x<0?Math.PI:0;k.rotation.x=x<0?-.4:.4;if(x<0)k.scale.z=-1;p.add(k)}this.group.add(p);this.wheels.push({p,sp})}
   }
   look(l){
-    const u=this.u,c1=hex(PAINTS[l.c1][1]),c2=hex(PAINTS[l.c2][1]);u.uC1.value.copy(c1);u.uC2.value.copy(c2);u.uLiv.value=l.liv;u.uDec.value=l.dec||0;if(l.img){u.uImg.value=l.img.tex;u.uIm.value.set(l.img.mode,l.img.size,l.img.asp)}else u.uIm.value.x=0;u.uLz.value.copy(hex(LUCES[l.lz||0][1]));
+    const u=this.u,c1=hex(PAINTS[l.c1][1]),c2=hex(PAINTS[l.c2][1]);u.uC1.value.copy(c1);u.uC2.value.copy(c2);u.uLiv.value=l.liv;u.uDec.value=l.dec||0;if(this.sk){l={...l,liv:0,dec:0,fin:1};u.uLiv.value=u.uDec.value=0;c1.setRGB(.8,.52,.15);c2.setRGB(.5,.3,.08);u.uC1.value.copy(c1);u.uC2.value.copy(c2)}if(l.img){u.uImg.value=l.img.tex;u.uIm.value.set(l.img.mode,l.img.size,l.img.asp)}else u.uIm.value.x=0;u.uLz.value.copy(hex(LUCES[l.lz||0][1]));
     const f=FINISH[l.fin][1];this.bodyMat.metalness=f.m;this.bodyMat.roughness=f.r;this.bodyMat.clearcoat=f.c||.001;u.uPearl.value=f.p||0;
     u.uNum.value?.dispose();u.uNum.value=numberTex(l.num);if(this.pntMat){this.pntMat.color.copy(l.liv==2?c2:c1);this.pntMat.metalness=f.m;this.pntMat.roughness=Math.min(f.r+.02,.7)}
     if(this.flap)this.flap.color.copy(l.liv?c2:hex('#c41f16'));
   }
   lights(head,brake,night){this.u.uHead.value=head;this.u.uBrake.value=brake;if(this.podMat)this.podMat.emissiveIntensity=night?9:0;if(this.hlMat){this.hlMat.emissiveIntensity=.12+head*6;this.tlMat.emissiveIntensity=.35+head*.7+brake*5}}
+  /* caras de la llave: labios y ojos sueltos para que hablen y miren */
+  faces(part,zF,zR){const gd=part({color:0xffffff,metalness:.92,roughness:.27,vertexColors:true},'f'),lp=part({color:0xffffff,metalness:.92,roughness:.22},'c'),dk=part({color:0x0a0503,roughness:.35},'c'),ey=part({color:0x120a04,roughness:.06},'c');gd.color.setRGB(.86,.57,.17);lp.color.setRGB(.84,.54,.16);
+    const lip=(w,h,d,bow)=>{const g=new THREE.SphereGeometry(1,32,20),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),t=1-.55*Math.abs(x)**2.2;p.setXYZ(i,x*w,y*h*t+bow*(Math.exp(-((x/.16)**2))*-.022+.03*Math.exp(-(((Math.abs(x)-.3)/.2)**2)))-.045*x*x*(bow?1:-.4),z*d*t)}g.computeVertexNormals();return g};
+    this.face=[];for(const[z,y,R,s]of[[zF+.06,1.0,.6,1],[zR-.05,.98,.46,-1]]){const G=new THREE.Group();G.position.set(0,y,z);G.scale.setScalar(R);if(s<0)G.rotation.y=Math.PI;this.body.add(G);const M=(g,m,x,yy,zz)=>{const q=new THREE.Mesh(g,m);q.position.set(x,yy,zz);q.castShadow=q.receiveShadow=true;G.add(q);return q};M(faceGeo().clone(),gd,0,0,0);
+      {const L=[],A=(g,x,yy,zz,rz=0)=>{g=g.index?g.toNonIndexed():g;g.deleteAttribute('uv');g.rotateZ(rz);g.translate(x,yy,zz);L.push(g)},c=new THREE.CylinderGeometry(1,.97,.2,64);c.rotateX(Math.PI/2);c.scale(1,1.05,1);A(c,0,0,-.09);const t=new THREE.TorusGeometry(.985,.05,12,64);t.scale(1,1.05,1);A(t,0,0,0);A(new THREE.TorusGeometry(.2,.075,14,40),0,1.21,-.07);for(const q of[-1,1])A(new THREE.BoxGeometry(.27,.24,.18),q*.42,-1.0,-.09,q*-.35);M(THREE.mergeGeometries(L),this.pntMat,0,0,0)}
+      const up=M(lip(.27,.085,.13,1),lp,0,-.375,.33),lo=M(lip(.24,.1,.14,0),lp,0,-.515,.32),mo=new THREE.SphereGeometry(1,24,14);mo.scale(.2,.08,.1);const mt=M(mo,dk,0,-.445,.315),e=[-1,1].map(k=>{const g=new THREE.SphereGeometry(1,20,14);g.scale(.075,.052,.035);return M(g,ey,k*.35,.125,faceH(.35,.125)*1.0-.006)});this.face.push({G,up,lo,mt,e})}}
+  talk(v,st,t){if(!this.face)return;this.tv_=(this.tv_||0)+(v-(this.tv_||0))*.45;const k=this.tv_,b=(t%4.3)<.13?.12:1;for(const F of this.face){F.up.position.y=-.375+k*.045;F.lo.position.y=-.515-k*.12;F.mt.scale.y=1+k*1.5;F.mt.position.y=-.445-k*.035;F.up.scale.x=F.lo.scale.x=1-k*.16;for(const[i,e]of F.e.entries()){e.position.x=(i?.35:-.35)+st*.05;e.scale.y=b*(1+k*.35)}}}
   /* ruedas en reposo, para la vitrina */
   rest(){for(const w of this.wheels)w.p.position.y=this.spec.r+(this.spec.lift||0)}
   pose(p,q){this.group.position.copy(p);this.group.quaternion.copy(q)}
