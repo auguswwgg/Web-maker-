@@ -139,7 +139,7 @@ class World{
       }else h+=this.noise(x*.2,z*.2)*.25;
       H[k]=h;
     }
-    this.ramps=[];if(st.park)this.parkRamps(LAT);
+    this.ramps=[];if(st.park)this.parkRamps(LAT);this.sites();
     this.routes=[T.route(false),T.route(true)];for(const o of this.routes){const at=new Map(o.ids.map((v,i)=>[v,i]));o.jl=[];o.fl=[];for(const q of this.jumps)if(at.has(q.i))o.jl.push({i:at.get(q.i),v:q.v,J:q.J});for(const a of T.alts)if(a.j&&at.has(a.at+a.j))o.jl.push({i:at.get(a.at+a.j),v:jumpV(a.J),J:a.J});for(const f of this.fords)if(at.has(f))o.fl.push(at.get(f));o.to=i=>T.to[o.ids[i]]}
   }
   /* rampas sueltas del parque 4x4 */
@@ -311,7 +311,7 @@ class World{
     const gap=new Map(),apart=(x,z,r)=>{const a=Math.floor(x/12),b=Math.floor(z/12);for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const p of gap.get((a+i)*999+b+j)||[])if((p[0]-x)**2+(p[1]-z)**2<Math.max(r,p[2])**2)return false;const k=a*999+b;gap.has(k)||gap.set(k,[]);gap.get(k).push([x,z,r]);return true};
     for(let t=0,made=0;t<tot*5&&made<tot;t++){
       let x=(rnd()*2-1)*752,z=(rnd()*2-1)*752;if(st.lone&&rnd()<.8){const i=rnd()*T.n|0,l=(8.6+Math.pow(rnd(),1.7)*46)*(rnd()<.5?1:-1);x=T.x[i]+T.tz[i]*l;z=T.z[i]-T.tx[i]*l}const lat=Math.abs(this.latAt(x,z)),h=this.hAt(x,z);
-      if(lat<(st.lone?7.8:9.2)||h<.9)continue;const s=1-this.normalAt(x,z,V3()).y;if(s>.24)continue;
+      if(lat<(st.lone?7.8:9.2)||h<.9||this.atHome(x,z,8.5))continue;const s=1-this.normalAt(x,z,V3()).y;if(s>.24)continue;
       const f=this.forest(x,z),near=lat<34?1.7:1;if(st.lone){if(lat>95?rnd()<.86:lat>45&&rnd()<.35)continue}else if(rnd()>(st.canyon?.5:f)*near)continue;if(h>95&&rnd()<.7)continue;
       const k=st.trees[(this.noise(x*.011+30,z*.011)+rnd()*.5-.1)>.12?1:0],sc=st.lone?[.34+rnd()*.3,.75+rnd()*.5,1.4+rnd()*.95][(rnd()*3.2|0)%3]:k=='bush'?.8+rnd()*1.3:.72+rnd()*.75;if(st.lone&&!apart(x,z,6.5+sc*2.1))continue;
       const c=Math.floor((x+768)/cs)+nc*Math.floor((z+768)/cs),key=c+k;(buckets[key]||(buckets[key]={c,k,l:[]})).l.push([x,h-.12,z,sc,rnd()*6.28,rnd(),sc*(.88+rnd()*.24)]);made++;
@@ -379,7 +379,7 @@ class World{
     const L=[[],[],[]],m=new THREE.Matrix4(),e=new THREE.Euler(),q=new THREE.Quaternion(),tot=Math.round(520*(this.st.canyon?1.5:1));
     for(let t=0,k=0;t<9000&&k<tot;t++){const nr=rnd()<.62;let x,z;if(nr){const i=rnd()*this.track.n|0,s=(rnd()<.5?-1:1)*(7.4+rnd()*20);x=this.track.x[i]+this.track.tz[i]*s;z=this.track.z[i]-this.track.tx[i]*s}else{x=(rnd()*2-1)*740;z=(rnd()*2-1)*740}
       const la=Math.abs(this.latAt(x,z));let s=.18+Math.pow(rnd(),3)*(la>13?2.6:1);if(la<7+s*1.4)continue;const h=this.hAt(x,z);if(h<-1.5)continue;
-      L[rnd()*3|0].push(m.compose(V3(x,h+s*.12,z),q.setFromEuler(e.set(rnd()*.6,rnd()*6.28,rnd()*.6)),V3(s,s*(.8+rnd()*.5),s)).clone());k++;if(s>.42)this.collide(x,z,s*.92,h+s*.9,'roca')}
+      if(this.atHome(x,z,8))continue;L[rnd()*3|0].push(m.compose(V3(x,h+s*.12,z),q.setFromEuler(e.set(rnd()*.6,rnd()*6.28,rnd()*.6)),V3(s,s*(.8+rnd()*.5),s)).clone());k++;if(s>.42)this.collide(x,z,s*.92,h+s*.9,'roca')}
     L.forEach((l,i)=>{const im=new THREE.InstancedMesh(gs[i],mt,l.length);l.forEach((a,j)=>im.setMatrixAt(j,a));im.castShadow=im.receiveShadow=true;im.frustumCulled=false;this.group.add(im)});
   }
 
@@ -445,7 +445,7 @@ class World{
     const fg=new THREE.PlaneGeometry(.85,2.4,6,10);fg.translate(.45,2.6,0);const fp=new THREE.CylinderGeometry(.03,.03,4,5);fp.translate(0,1.9,0);
     add(fg,patch(new THREE.MeshStandardMaterial({side:THREE.DoubleSide,roughness:.7}),{key:'flag',begin:'{vec4 ip=instanceMatrix*vec4(0.,0.,0.,1.);transformed.z+=sin(uTime*6.+position.x*5.+position.y*1.5+ip.x)*.12*position.x;}'}),inst.flag,['#d9261c','#ffd21f','#1d5fb8','#f4f4f0']);
     add(fp,std({color:hex('#c9c9c4'),roughness:.5}),inst.flag);
-    this.cabins(at);
+    if(st.casas)this.casas(at);else this.cabins(at);
   }
   cabins(at){
     const st=this.st,rnd=this.rng,T=this.track,wood=canvasTex(256,256,(c,w,h)=>{const r=RNG(6),b=st.canyon?[190,140,98]:[112,78,52];for(let j=0;j<8;j++){const k=.75+r()*.4;c.fillStyle=`rgb(${b[0]*k|0},${b[1]*k|0},${b[2]*k|0})`;c.fillRect(0,j*32,w,32);for(let i=0;i<60;i++){c.fillStyle=`rgba(20,10,0,${r()*.16})`;c.fillRect(r()*w,j*32+r()*30,20+r()*70,1.4)}c.fillStyle='rgba(0,0,0,.5)';c.fillRect(0,j*32+29,w,3)}});

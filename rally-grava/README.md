@@ -32,6 +32,8 @@ En pantalla táctil aparece un **volante** que se arrastra con el dedo y pedales
 | `js/monsters.js` | Los otros cuatro monstruos y su conducta (`KINDS`) |
 | `js/afoot.js` | Caminar, averías (`JOBS`), objetos y acecho |
 | `js/maze.js` | Laberintos (`LUGARES`) |
+| `js/houses.js` | Mapas de manejar del terror (`TERRORES`) y casas con interior |
+| `js/road.js` | Encuentros al manejar, escopeta y coche fantasma |
 | `js/terror.js` | Guion, averías y sustos del modo de terror |
 | `js/main.js` | Menús, cámaras, HUD, reglas |
 
@@ -44,7 +46,7 @@ Los tiempos de medalla (`GOLD` en `main.js`) salen del piloto automático: el or
 ## Modos
 
 - **Rally original**: solo contra el reloj en los tres tramos clásicos, con un único camino, lomas, vados y copiloto.
-- **Terror**: cuatro lugares. En el bosque las averías salen al azar de una lista de ocho (motor, radiador, luces, llanta, batería, gasolina, empujar el coche y árbol caído) y casi siempre hay que bajarse a caminar. En Pasillos amarillos, Estacionamiento 9 y Las albercas (laberintos distintos cada vez) se buscan piezas para el coche. Cinco monstruos con conducta propia; se les ahuyenta con la linterna, la pistola de bengalas o el hacha.
+- **Terror**: siete lugares. Cuatro son para manejar (Bosque del Susurro, San Silencio, Carretera 13 y Pantano de las Ánimas): cada noche sortea encuentros (coche fantasma, maniquíes en el camino, persecuciones) y como mucho una avería. Se puede frenar, bajarse y entrar a las casas por escopeta, cartuchos y otros objetos; al coche fantasma se le dispara hasta volcarlo. En Pasillos amarillos, Estacionamiento 9 y Las albercas (laberintos distintos cada vez) se buscan piezas para el coche. Cinco monstruos con conducta propia; se les ahuyenta con la linterna, la pistola de bengalas o el hacha.
 - **Carrera**: contra 5 rivales (3 en calidad baja) con tres dificultades y choques entre coches.
 - **Contrarreloj**: contra la mejor marca y su fantasma.
 - **Saltos 4x4**: dos minutos y medio para sumar puntos con rampas, aros y piruetas. En el aire, freno de mano más gas, freno o giro hace mortales y toneles.
