@@ -11,9 +11,9 @@ Juego de rally 3D para el navegador (WebGL 2). Abre `index.html` con doble clic 
 
 ## Controles
 
-WASD o flechas para conducir, Espacio freno de mano, C cámara, R volver al camino, F foto, Esc pausa.
+WASD o flechas para conducir (en el aire, girar mueve el coche a los lados), Espacio freno de mano, C cámara, R volver al camino, F foto, Esc pausa.
 
-**Control de Xbox** (o cualquier control estándar): stick izquierdo gira, RT acelera, LT frena, A freno de mano, B volver al camino, X habilidad, Y cámara, LB nitro (también mueve el coche en el aire), RB disparar, stick derecho mirar, Menú pausa, Vista modo foto. En los menús: cruceta para moverse, A elige, B regresa, LB y RB cambian de pestaña. Vibra si el navegador lo permite.
+**Control de Xbox** (o cualquier control estándar): stick izquierdo gira, RT acelera, LT frena, A freno de mano, B volver al camino, X habilidad, Y cámara, LB claxon, RB disparar, stick derecho mirar, Menú pausa, Vista modo foto. En los menús: cruceta para moverse, A elige, B regresa, LB y RB cambian de pestaña. Vibra si el navegador lo permite.
 
 **Volante y pedales**: conéctalo por USB, pulsa un botón y abre Ajustes, «Configurar volante y pedales». El asistente aprende el giro, los pedales (también combinados o invertidos) y los botones, y lo recuerda por modelo. El navegador no permite fuerza en el volante (force feedback), solo vibración. Si el juego está dentro de otra página, el navegador puede bloquear los controles: ábrelo en su propia pestaña.
 
@@ -89,7 +89,7 @@ Hay doce pistas y hasta tres propias, hechas con **Crear mi pista** (puntos, ter
 
 **Nager Velocirráptor**: el mejor coche; no se vende, se abre con un código. En `js/shop.js` solo está su huella (`CODE_H`), nunca el código. Al ser un juego sin servidor, es un candado de juego, no seguridad real. Con ella viene la skin **Llave parlante** (`faces()` en `js/cars.js`, imagen y audio en `js/llave.js`): suena al arrancar, al caer de saltos y con el claxon (H, botón o cruceta arriba), y la llave salta con el volumen.
 
-Monedas del juego, sin dinero real (`SHOP` y `wallet` en `js/shop.js`): nitro, mejoras, calcomanías exclusivas, equipo para el terror y armería (blindaje, munición, segunda vida, explosiones y armas para empezar equipado). Se guardan en el navegador. Cada artículo tiene miniatura y modelo 3D: los objetos giran en un pedestal y las armas, calcomanías y explosiones se prueban sobre tu coche antes de comprar (`js/expo.js`).
+Monedas del juego, sin dinero real (`SHOP` y `wallet` en `js/shop.js`): mejoras, calcomanías exclusivas, equipo para el terror y armería (blindaje, munición, segunda vida, explosiones y armas para empezar equipado). Se guardan en el navegador. Cada artículo tiene miniatura y modelo 3D: los objetos giran en un pedestal y las armas, calcomanías y explosiones se prueban sobre tu coche antes de comprar (`js/expo.js`).
 
 ## Taller
 

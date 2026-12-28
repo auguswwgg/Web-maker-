@@ -3,7 +3,7 @@
 const PAD=(()=>{
   const $=i=>document.getElementById(i),root=document.documentElement;
   const DEF={hb:0,res:1,ab:2,cam:3,nit:4,fire:5,photo:8,pause:9,back:11},
-    ACT=[['hb','Freno de mano y aceptar en menús'],['res','Volver al camino y regresar en menús'],['fire','Disparar o usar objeto'],['ab','Usar habilidad'],['nit','Nitro'],['cam','Cambiar cámara'],['pause','Pausa']],
+    ACT=[['hb','Freno de mano y aceptar en menús'],['res','Volver al camino y regresar en menús'],['fire','Disparar o usar objeto'],['ab','Usar habilidad'],['nit','Claxon y pestaña anterior'],['cam','Cambiar cámara'],['pause','Pausa']],
     WH=/wheel|volante|racing|driving force|\bG2[579]\b|G92[03]|\bT(80|128|150|248|300|500|818)\b|TMX|TS-?PC|fanatec|moza|simagic|simucube|cammus|drivehub/i;
   const P={g:null,on:false,used:false,wheel:false,blocked:false,cfg:null,look:[0,0],out:{steer:0,thr:0,brk:0,hb:0},maps:store.get('pad',{})};
   let H=null,cur=-1,prev=new Map(),act={},rep={},rum=0,rumT=0,st=0,wiz=null,seen={},held={};
@@ -33,12 +33,12 @@ const PAD=(()=>{
     if(sc){release();P.live={...o};o.steer=o.thr=o.brk=o.hb=0;menu(g,sc,now,down,d,dt);keep(now);return o}
     if(h.state()=='race'){
       if(h.terr())scare(g,now,down,dt);
-      else{release();touchZ.f=now.fire;touchZ.a=now.ab;if(down('fire'))touchZ.f1=1;if(down('ab'))touchZ.a1=1;P.nit=now.nit;if(d[1]<0&&!P.up)h.horn();P.up=d[1]<0;if(down('res'))h.reset();if(down('photo'))h.photo()}
+      else{release();touchZ.f=now.fire;touchZ.a=now.ab;if(down('fire'))touchZ.f1=1;if(down('ab'))touchZ.a1=1;if(down('nit'))h.horn();if(d[1]<0&&!P.up)h.horn();P.up=d[1]<0;if(down('res'))h.reset();if(down('photo'))h.photo()}
       if(down('cam')&&!(h.terr()&&h.tz().ph=='foot'))h.cam();if(down('pause'))h.pause()}
     keep(now);return o};
   const keep=n=>{act=n};
   /* terror: el control se traduce a las mismas teclas del modo */
-  const key=(code,v)=>{if(!!held[code]==!!v)return;held[code]=v;dispatchEvent(new KeyboardEvent(v?'keydown':'keyup',{code,bubbles:true}))},release=()=>{for(const k in held)if(held[k])key(k,false);P.nit=false;if(P.jv){P.jv=0;const z=H.tz?.();if(z)z.jv=[0,0]}};
+  const key=(code,v)=>{if(!!held[code]==!!v)return;held[code]=v;dispatchEvent(new KeyboardEvent(v?'keydown':'keyup',{code,bubbles:true}))},release=()=>{for(const k in held)if(held[k])key(k,false);if(P.jv){P.jv=0;const z=H.tz?.();if(z)z.jv=[0,0]}};
   P.release=()=>H&&release();
   /* dos jugadores: lectura directa de un control concreto; old guarda su estado anterior */
   P.raw=(g,old,dt,c)=>{const m=map(g),std=g.mapping=='standard',tr=std||g.buttons.length>7,o={hb:btn(g,'hb')?1:0,down:[]};
@@ -47,7 +47,7 @@ const PAD=(()=>{
     for(const k of['res','cam','pause']){const v=btn(g,k);if(v&&old[k]===false)o.down.push(k);old[k]=v}return o};
   P.prime=()=>{for(const k in DEF)act[k]=true;for(const k in rep)delete rep[k]}; // al volver a los menús no cuenta lo que ya venía pulsado
   function scare(g,n,down,dt){const z=H.tz(),ph=z.ph,o=P.out;if(ph=='foot'){const f=z.f,x=dead(g.axes[0],.15,1.2),y=P.wheel?0:dead(g.axes[1],.15,1.2);if(P.wheel){z.jv=[-o.steer*.0,o.brk-o.thr];f.y+=o.steer*dt*2}else{z.jv=[x,y];f.y-=P.look[0]*dt*2.7;f.p=clamp(f.p-P.look[1]*dt*1.8,-1.1,.8)}P.jv=1}
-    const x=n.ab,rt=!P.wheel&&o.thr>.5&&ph=='foot';key('KeyE',ph=='foot'||ph=='fix1'?n.hb||x:ph=='drive'?x:0);key('KeyF',n.fire||rt);key('KeyN',n.nit);key('KeyB',ph!='drive'&&ph!='foot'&&n.res);if(ph=='fix1'){const t=n.cam&&!act.cam;if(z.done>=z.need&&n.hb&&!act.hb)z.enter();else if(t)z.turn();z.lx=clamp(z.lx+P.look[0]*dt*1.2,-.7,.7);z.ly=clamp(z.ly+P.look[1]*dt*.8,-.3,.35)}if(ph=='fix3'&&down('hb'))z.crank();if(ph=='fix2'){fuse(z,g,down)}else P.fz=-1;if(ph=='drive'&&down('res'))H.reset()}
+    const x=n.ab,rt=!P.wheel&&o.thr>.5&&ph=='foot';key('KeyE',ph=='foot'||ph=='fix1'?n.hb||x:ph=='drive'?x:0);key('KeyF',n.fire||rt);key('KeyB',ph!='drive'&&ph!='foot'&&n.res);if(ph=='fix1'){const t=n.cam&&!act.cam;if(z.done>=z.need&&n.hb&&!act.hb)z.enter();else if(t)z.turn();z.lx=clamp(z.lx+P.look[0]*dt*1.2,-.7,.7);z.ly=clamp(z.ly+P.look[1]*dt*.8,-.3,.35)}if(ph=='fix3'&&down('hb'))z.crank();if(ph=='fix2'){fuse(z,g,down)}else P.fz=-1;if(ph=='drive'&&down('res'))H.reset()}
   /* fusibles: se recorren con el stick o la cruceta y se cambian con A */
   function fuse(z,g,down){const n=z.fus.length;if(!(P.fz>=0))P.fz=0;const h=hat(g),x=(Math.abs(g.axes[0])>.5?Math.sign(g.axes[0]):0)||(val(g,15)>.5)-(val(g,14)>.5)||h[0];if(x&&!rep.f)P.fz=(P.fz+(x>0?1:-1)+n)%n;rep.f=!!x;const q=z.fus[P.fz].q;z.fus.forEach((f,i)=>f.q.scale.setScalar(i==P.fz?1.14:1));if(q&&down('hb'))z.tapFuse(P.fz)}
   /* ---------- menús ---------- */

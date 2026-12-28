@@ -22,9 +22,9 @@ JOBS.libre={pie:0,steps:[],door:'Vuelve al coche cuando quieras'};
   /* ---------- plan de la noche: averías seguras según el ajuste (1, 2 o 3) y separadas entre sí ---------- */
   newPlan(){const R=Math.random,pick=l=>l[R()*l.length|0],n=[1,2,3][this.G.cfg.ave??1],pie=this.shuffle(['llanta','empujar','gasolina','bateria']),no=this.shuffle(['motor','luces','radiador']),av=this.shuffle(n==1?[R()<.5?pie[0]:no[0]]:[pie[0],no[0],...(n>2?[pie[1]]:[])]),
     sl=pick([[[0],[1],[2]],[[0,2],[1,3],[0,3]],[[0,1,3],[0,2,3]]][n-1]),ot=this.shuffle(['fantasma',...this.shuffle(['persec','maniquies','maniquies','persec','tronco'])].slice(0,4-n)),rest=[0,1,2,3].map(i=>sl.includes(i)?av[sl.indexOf(i)]:ot.pop());
-    this.plan=[...rest,R()<.5?'fantasma':'cacería'];this.frac=[.2,.36,.52,.68].map(f=>f+(R()-.5)*.05).concat(.83);this.gun=this.axe=this.nos=this.pila=this.sh=this.kills=0;this.sg=false;
+    this.plan=[...rest,R()<.5?'fantasma':'cacería'];this.frac=[.2,.36,.52,.68].map(f=>f+(R()-.5)*.05).concat(.83);this.gun=this.axe=this.pila=this.sh=this.kills=0;this.sg=false;
     // qué hay en cada casa; la primera siempre tiene la escopeta
-    this.loot=new Map();for(const h of this.G.world.homes||[]){const l=[];if(h.n==0)l.push('escopeta');else for(let i=0;i<2;i++)if(R()<(h.lit?.95:.55))l.push(['cartuchos','cartuchos','monedas','pistola','nitro','pila','hacha'][R()*7|0]);const p=this.shuffle(h.pts);this.loot.set(h,l.map((k,i)=>({k,p:p[i]})))}},
+    this.loot=new Map();for(const h of this.G.world.homes||[]){const l=[];if(h.n==0)l.push('escopeta');else for(let i=0;i<2;i++)if(R()<(h.lit?.95:.55))l.push(['cartuchos','cartuchos','monedas','pistola','pila','hacha'][R()*6|0]);const p=this.shuffle(h.pts);this.loot.set(h,l.map((k,i)=>({k,p:p[i]})))}},
   /* encuentro n del plan */
   meet(n){const k=this.plan[n-1];this.cp=n;if(JOBS[k])return this.stall(n);if(this.act)this.hide();if(k=='fantasma')return this.ghStart();if(k=='maniquies')return this.crowd();this.swap();this.gap=k=='persec'?24:28;this.mini=k=='persec'?15:0;this.setPh('chase');this.scream(.6);this.flick(.7)},
   /* ---------- bajarse y entrar a las casas ---------- */

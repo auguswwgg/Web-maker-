@@ -2,7 +2,6 @@
 /* Tienda: monedas del juego (no hay dinero real) y artículos guardados en este navegador */
 const SHOP=[...CARS.filter(c=>c.shop||c.code).sort((a,b)=>(a.shop||0)-(b.shop||0)).map(c=>({g:'Coches',id:'c-'+c.id,n:c.name,d:c.desc,p:c.shop?[c.shop]:[],code:c.code})),
  {g:'Coches',id:'k-llave',n:'Skin: Llave parlante',d:'Convierte a la Velocirráptor en la llave dorada con cara. Grita al arrancar, al caer de un salto y con el claxon (H).',p:[],need:'c-coyote'},
- {g:'Mejoras',id:'nitro',n:'Nitro',d:'Un empujón que se recarga solo. Botón Nitro o tecla Shift.',p:[300,900,1800]},
  {g:'Mejoras',id:'motor',n:'Motor de competencia',d:'5 % más potencia por nivel, en todos los coches.',p:[400,1000,2000]},
  {g:'Mejoras',id:'grip',n:'Llantas de competencia',d:'3 % más agarre por nivel, en todos los coches.',p:[350,900,1800]},
  {g:'Calcomanías exclusivas',id:'d7',n:'Galaxia',d:'Estrellas y nebulosas que giran despacio.',p:[500]},
@@ -39,6 +38,8 @@ const CODE_H='beabe7f4baf7302d',codeOk=t=>{let a=0x9e3779b9,b=0x6a09e667;const s
 const wallet={
   has(i){return this.lvl(i.need||i.id)},
   s:(()=>{const s=store.get('shop',null)||{};return{coins:Number.isFinite(s.coins)?Math.max(0,s.coins):300,own:s.own&&typeof s.own=='object'?s.own:{}}})(),
+  /* el nitro ya no existe: devuelve lo pagado */
+  refund(){const n=+this.s.own.nitro||0;if(!n)return;delete this.s.own.nitro;this.earn([300,1200,3000][Math.min(n,3)-1])},
   save(){store.set('shop',this.s)},
   lvl(id){return +this.s.own[id]||0},
   earn(n){n=Math.round(n);this.s.coins+=n;this.save();return n},
@@ -46,3 +47,4 @@ const wallet={
   buy(i){const p=this.price(i);if(p==null||p>this.s.coins)return false;this.s.coins-=p;this.s.own[i.id]=this.lvl(i.id)+1;this.save();return true},
   use(id){if(!this.lvl(id))return false;this.s.own[id]--;this.save();return true}
 };
+wallet.refund();

@@ -97,7 +97,7 @@ const LUCES=[['Cian','#19e3ff'],['Magenta','#ff2bd0'],['Verde ácido','#6dff2e']
 const ENGINES=[{n:'De serie',d:'Equilibrado, sin cambios.',p:1,m:0,s:[0,0,0]},{n:'Turbo',d:'Más potencia arriba, silbido y llamas al soltar.',p:1.16,m:25,s:[1,0,0]},{n:'V8 con compresor',d:'Mucha fuerza y sonido grave. Pesa más.',p:1.34,m:110,s:[3,0,-1]},{n:'Eléctrico',d:'Empuje inmediato y casi en silencio. Es el más pesado.',p:1.42,m:220,s:[4,0,-2]}];
 const RIMS=['De serie','Estrella','Malla','Disco','Beadlock'];
 const ACCS=[['led','Barra LED'],['neo','Neón inferior'],['sno','Snorkel'],['par','Parrilla de techo'],['def','Tumbaburros'],['ale','Alerón gigante'],['esc','Escapes laterales'],['ban','Bandera']];
-const WHEELS=['Clásico','Rally','Yugo GT','Madera','Neón'],PEDALS=['Goma','Aluminio','Carreras','Neón'];
+const WHEELS=['Clásico','Rally','Yugo GT','Madera','Neón','Camionero','Avión','Cadena','Timón pirata','Dona','Diamantes'],PEDALS=['Goma','Aluminio','Carreras','Neón','Pie descalzo','Placa antiderrapante','Madera','Oro','Chocolate'];
 const TAPIZ=[['Negro','#1b1d21'],['Rojo','#86170f'],['Arena','#a88c62'],['Azul','#17407f'],['Hueso','#c9c6bd'],['Militar','#414d2d']];
 const CABIN=[['per','Perro cabezón'],['dad','Dados colgantes'],['pin','Pino aromático'],['gua','Guantes'],['rel','Relojes extra'],['jau','Jaula antivuelco'],['luz','Luz ambiental'],['ext','Extintor'],['fot','Foto en el tablero']];
 /* x hacia el centro, z hacia atrás, campo de visión */

@@ -81,6 +81,10 @@ class CarPhysics{
     if(on===0&&inp.hb>.1&&this.air>.12&&!this.locked){ // acrobacias en el aire
       const wx=this.w.dot(t.lf),wz=this.w.dot(t.fw),px=(inp.thr>.1?5.2:0)-(inp.brk>.1?5.2:0),pz=-inp.steer*5.6;t.T.addScaledVector(t.lf,(px-wx)*5*this.I.x);t.T.addScaledVector(t.fw,(pz-wz)*5*this.I.z);t.T.addScaledVector(t.up,-wy*2*this.I.y)}
     else if(on===0){const inv=t.up.y<0?Math.sign(t.lf.y||1)*2.4:0;t.T.addScaledVector(t.fw,-inv*this.I.z);t.T.addScaledVector(t.lf,(-this.w.dot(t.lf)*1.6+(t.fw.y-clamp(this.v.y/Math.max(sp,8),-.3,.25)*.6)*2.4)*this.I.x);t.T.addScaledVector(t.fw,(-this.w.dot(t.fw)*2-t.lf.y*3)*this.I.z);t.T.addScaledVector(t.up,-wy*1*this.I.y)}
+    // al volar, el volante empuja a los lados, gira un poco el rumbo y ladea la carrocería; al soltarlo se estabiliza
+    if(on===0&&this.fly&&!this.locked&&this.air>.08&&inp.hb<.1&&t.up.y>.3){const st=clamp(inp.steer,-1,1);if(Math.abs(st)>.05)this.fs=1;if(this.fs){let lx=t.fw.z,lz=-t.fw.x;const l=Math.hypot(lx,lz)||1;lx/=l;lz/=l;const vs=this.v.x*lx+this.v.z*lz,w=st*.4;
+      const a=(st*11-vs)*(Math.abs(st)>.05?1.5:1.1);t.F.x+=lx*a*m;t.F.z+=lz*a*m;t.T.addScaledVector(t.up,(w-wy)*6*this.I.y);t.T.addScaledVector(t.fw,-st*1.1*this.I.z);const c=w*sp;t.F.x+=lx*c*m;t.F.z+=lz*c*m}}
+    if(on>0)this.fs=0;
     // contacto de la carrocería con el terreno
     for(const h of this.hull){t.a.copy(h).applyQuaternion(this.q);const x=this.p.x+t.a.x,y=this.p.y+t.a.y,z=this.p.z+t.a.z,d=W.ground(x,z)-y;if(d>0){W.normalAt(x,z,t.n);t.b.copy(this.w).cross(t.a).add(this.v);const vn=t.b.dot(t.n);const N=clamp(d*m*110-vn*m*5,0,m*45);t.c.copy(t.b).addScaledVector(t.n,-vn);const l=t.c.length();if(l>5&&!(this.scr?.length>40))(this.scr||(this.scr=[])).push(x,y+d,z,l);t.c.multiplyScalar(l>.05?-N*.38/Math.max(l,1):0).addScaledVector(t.n,N);this.force(t.c,t.a);if(-vn>2.6)this.hits.push(['golpe',clamp(-vn/9,0,1),h.x,h.y+this.cg,h.z])}}
     // integrar
