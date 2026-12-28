@@ -160,3 +160,11 @@ html:not([data-state=race]) #hud{display:none}#hud button{pointer-events:auto}
 .bomba .dt [data-k=f]{display:none!important}.touch.duo:not(.lado) #map{left:auto;right:12px;top:calc(50% + 12px);transform:none}
 .touch.arena #bHorn{display:none}
 #dB .tb td{padding:3px 10px!important}#dlg .acts{position:sticky;bottom:-26px;margin:16px -26px -26px;padding:10px 26px 22px;background:var(--y)}
+/* minimapa arriba, junto al reloj: nada lo tapa */
+html:not(.duo) #hud #map{top:142px;bottom:auto;left:20px}html.touch:not(.duo) #hud #map{width:104px;height:104px}
+@media(max-width:760px){html:not(.duo) #hud #map{left:12px;top:162px}}
+@media(max-height:480px){html:not(.duo) #hud #map{left:205px;top:12px;width:84px;height:84px}.touch #bNit{bottom:172px}html:not(.duo) #hud #tip{top:102px}}
+@media(max-height:480px) and (max-width:760px){html:not(.duo) #hud #map{left:166px;top:50px}}
+#bNit.off{opacity:.45}
+.touch.arena #bNit{left:auto}
+@media(max-height:480px){html.arena:not(.duo) #hud #map{left:12px;top:132px;width:78px;height:78px}.touch.arena #bNit{left:176px;right:auto;bottom:24px}}

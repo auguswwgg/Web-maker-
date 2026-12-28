@@ -117,22 +117,22 @@ class Planar{
 class Particles{
   constructor(n){this.n=n;this.i=0;this.L=Array.from({length:n},()=>({l:0}));
     const g=this.g=new THREE.InstancedBufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([-1,-1,0,1,-1,0,-1,1,0,1,1,0],3));g.setIndex([0,1,2,2,1,3]);
-    this.A=new Float32Array(n*4);this.B=new Float32Array(n*4);this.C=new Float32Array(n*3);
-    for(const[k,a,s]of[['aP',this.A,4],['aC',this.B,4],['aS',this.C,3]]){const b=new THREE.InstancedBufferAttribute(a,s);b.setUsage(THREE.DynamicDrawUsage);g.setAttribute(k,b)}
+    this.A=new Float32Array(n*4);this.B=new Float32Array(n*4);this.C=new Float32Array(n*3);this.V=new Float32Array(n*3);this.cv=V3();
+    for(const[k,a,s]of[['aP',this.A,4],['aC',this.B,4],['aS',this.C,3],['aV',this.V,3]]){const b=new THREE.InstancedBufferAttribute(a,s);b.setUsage(THREE.DynamicDrawUsage);g.setAttribute(k,b)}
     const m=this.m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{...U},blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor,
-      vertexShader:'attribute vec4 aP,aC;attribute vec3 aS;varying vec2 q;varying vec4 c;varying vec3 s,w;varying float dz;void main(){float a=aS.x;vec4 v=viewMatrix*vec4(aP.xyz,1.);vec2 p=mat2(cos(a),sin(a),-sin(a),cos(a))*position.xy;v.xy+=p*aP.w;q=position.xy;c=aC;s=aS;dz=-v.z;w=(vec4(v.xyz,0.)*viewMatrix).xyz;gl_Position=projectionMatrix*v;}',
+      vertexShader:'attribute vec4 aP,aC;attribute vec3 aS,aV;varying vec2 q;varying vec4 c;varying vec3 s,w;varying float dz;void main(){float a=aS.x;vec4 v=viewMatrix*vec4(aP.xyz,1.);vec2 p=mat2(cos(a),sin(a),-sin(a),cos(a))*position.xy;if(aS.z>2.5){vec2 h=(viewMatrix*vec4(aV,0.)).xy;float L=length(h);h=L>.01?h/L:vec2(0.,1.);v.xy+=h*position.x*(aP.w+min(L,26.)*.017)+vec2(-h.y,h.x)*position.y*aP.w;}else v.xy+=p*aP.w;q=position.xy;c=aC;s=aS;dz=-v.z;w=(vec4(v.xyz,0.)*viewMatrix).xyz;gl_Position=projectionMatrix*v;}',
       fragmentShader:`varying vec2 q;varying vec4 c;varying vec3 s,w;varying float dz;uniform vec3 uSunCol,uAmb;${FOG_GLSL}${NOISE_GLSL}
-      void main(){float r=length(q);if(r>1.)discard;float a;vec3 l=uAmb*1.05+uSunCol*.2;
+      void main(){float r=length(q);if(r>1.&&s.z<2.5)discard;float a;vec3 l=uAmb*1.05+uSunCol*.2;
        if(s.z<.5){float n=vfbm(q*1.6+s.y*37.);a=smoothstep(1.,.15,r+(n-.5)*1.25);a*=a;
         vec3 rt=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),up=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);float d=dot(normalize(rt*q.x+up*q.y+.4*normalize(-w)),uSunDir);
         l=uAmb*.95+uSunCol*(.16+.17*max(d+n-.4,0.))+uSunCol*pow(max(dot(normalize(w),uSunDir),0.),4.)*.3*(1.-a*.6);}
-       else if(s.z<1.5){a=smoothstep(1.,.1,r);l=uAmb*.9+uSunCol*.2;}else a=step(r,.8);
-       a*=c.a*smoothstep(1.2,4.5,dz);if(a<.004)discard;gl_FragColor=vec4(applyFog(c.rgb*l,w),a);}`});
+       else if(s.z<1.5){a=smoothstep(1.,.1,r);l=uAmb*.9+uSunCol*.2;}else if(s.z<2.5)a=step(r,.8);else{a=smoothstep(1.,.1,abs(q.y))*smoothstep(1.,-.2,-q.x)*smoothstep(1.,.5,q.x);l=vec3(1.);}
+       a*=c.a*smoothstep(s.z>2.5?.4:1.2,s.z>2.5?1.6:4.5,dz);if(a<.004)discard;gl_FragColor=vec4(applyFog(c.rgb*l,w),a);}`});
     this.mesh=new THREE.Mesh(g,m);this.mesh.frustumCulled=false;this.mesh.renderOrder=8;this.mesh.userData.dyn=1}
   emit(x,y,z,vx,vy,vz,size,grow,life,col,a,kind=0,g=0,drag=1.2){const p=this.L[this.i];this.i=(this.i+1)%this.n;p.x=x;p.y=y;p.z=z;p.vx=vx;p.vy=vy;p.vz=vz;p.s=size;p.gr=grow;p.l=p.m=life;p.c=col;p.a=a;p.k=kind;p.g=g;p.d=drag;p.r=Math.random()*6.28;p.rv=(Math.random()-.5)*.9;p.sd=Math.random()}
-  update(dt,W){let k=0;const A=this.A,B=this.B,C=this.C;for(const p of this.L){if(p.l<=0)continue;p.l-=dt;if(p.l<=0)continue;const d=Math.exp(-p.d*dt);p.vx*=d;p.vz*=d;p.vy=p.vy*d-p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.s+=p.gr*dt;p.r+=p.rv*dt;if(p.g>0&&W&&p.y<W.ground(p.x,p.z)){p.l=0;continue}
-      const t=p.l/p.m,al=p.a*Math.min(1,(1-t)*9)*(p.k?Math.min(1,t*3):t*t);A[k*4]=p.x;A[k*4+1]=p.y;A[k*4+2]=p.z;A[k*4+3]=p.s;B[k*4]=p.c.r;B[k*4+1]=p.c.g;B[k*4+2]=p.c.b;B[k*4+3]=al;C[k*3]=p.r;C[k*3+1]=p.sd;C[k*3+2]=p.k;k++}
-    this.g.instanceCount=k;this.mesh.visible=k>0;for(const a of['aP','aC','aS'])this.g.attributes[a].needsUpdate=true}
+  update(dt,W){let k=0;const A=this.A,B=this.B,C=this.C;for(const p of this.L){if(p.l<=0)continue;p.l-=dt;if(p.l<=0)continue;const d=Math.exp(-p.d*dt);p.vx*=d;p.vz*=d;p.vy=p.vy*d-p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.s+=p.gr*dt;p.r+=p.rv*dt;if(p.g>0&&W){const h=W.ground(p.x,p.z);if(p.y<h){if(p.k<3||p.vy>-1.2){p.l=0;continue}p.y=h+.02;p.vy*=-.42;p.vx*=.7;p.vz*=.7}}
+      const t=p.l/p.m,al=p.a*Math.min(1,(1-t)*9)*(p.k?Math.min(1,t*3):t*t);A[k*4]=p.x;A[k*4+1]=p.y;A[k*4+2]=p.z;A[k*4+3]=p.s;B[k*4]=p.c.r;B[k*4+1]=p.c.g;B[k*4+2]=p.c.b;B[k*4+3]=al;C[k*3]=p.r;C[k*3+1]=p.sd;C[k*3+2]=p.k;if(p.k==3){const e=this.V,o=this.cv;e[k*3]=p.vx-o.x;e[k*3+1]=p.vy-o.y;e[k*3+2]=p.vz-o.z}k++}
+    this.g.instanceCount=k;this.mesh.visible=k>0;for(const a of['aP','aC','aS','aV'])this.g.attributes[a].needsUpdate=true}
 }
 /* Clima en GPU: 0 lluvia, 1 nieve, 2 arena, 3 motas al sol, 4 luciérnagas */
 class Weather{
