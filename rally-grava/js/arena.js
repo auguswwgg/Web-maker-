@@ -11,20 +11,20 @@ for(const k in ARENAS){const a=ARENAS[k];a.id=k;a.stg={...STAGES[a.base],mu:1.12
 const AF=12; // altura del suelo de las arenas
 Object.assign(World.prototype,{
   /* distancia con signo al borde: negativa adentro */
-  edge(x,z){const a=this.ar;return a.sq?Math.max(Math.abs(x),Math.abs(z))-a.R:Math.hypot(x,z)-a.R},
+  edge(x,z){const a=this.ar;return a.sq?Math.max(Math.abs(x)-a.R,Math.abs(z)-(a.Rz||a.R)):Math.hypot(x,z)-a.R},
   arenaGround(){const A=this.ar=Object.create(ARENAS[this.st.arena]),N=this.N,c=this.cell,hf=this.half,id=A.id,R=A.R;A.obs=[];A.haz=[];
     A.ramps=id=='chatarra'?[[0,0,0],[-26,22,2.2],[25,-20,-1]].map(([x,z,a])=>({x,z,dx:Math.sin(a),dz:Math.cos(a),L:13,W:3.4,h:3})):id=='ring'?[]:id=='domo'?[[-24,-24],[24,24],[-24,24],[24,-24]].map(([x,z])=>({x,z,dx:-Math.sign(x)*.7071,dz:-Math.sign(z)*.7071,L:9,W:3,h:1.9})):[];
     const hill=(x,z)=>{const r=Math.hypot(x,z);let h=0;if(id=='coliseo')h=2.3*(1-smooth(7,17,r));if(id=='volcan'){h=-1.5*(1-smooth(11.5,15,r))+1.1*smooth(13,16,r)*(1-smooth(17,26,r));for(const[a,q]of[[.6,38],[2.7,40],[4.7,37]])h+=2.4*(1-smooth(2,11,Math.hypot(x-Math.cos(a)*q,z-Math.sin(a)*q)))}
       for(const p of A.ramps){const X=x-p.x,Z=z-p.z,al=X*p.dx+Z*p.dz,la=Math.abs(X*p.dz-Z*p.dx);h=Math.max(h,p.h*Math.pow(clamp((al+p.L)/p.L,0,1),1.25)*(1-smooth(0,2.6,al))*(1-smooth(p.W,p.W+1.8,la)))}return h};
-    const M=R+(A.sq?R*.45:0)+125,g=Math.ceil(M/c),o=Math.round(hf/c);
+    const M=(A.Rz||R)+(A.sq?R*.45:0)+125,g=Math.ceil(M/c),o=Math.round(hf/c);
     for(let j=o-g;j<=o+g;j++)for(let i=o-g;i<=o+g;i++){const x=i*c-hf,z=j*c-hf,k=j*N+i,e=this.edge(x,z);if(e>120)continue;let f=AF+hill(x,z);
       if(id=='ring')f-=2.7*smooth(2.4,3.8,e);if(id=='volcan')f+=smooth(1.5,20,e)*27+this.noise(x*.09,z*.09)*7*smooth(1,9,e);
       const n0=id=='volcan'?48:44,w=smooth(n0,n0+66,e);this.H[k]=lerp(f,this.H[k],w);if(w<1){this.IDX[k]=-1;this.LAT[k]=id=='volcan'&&e>1?40:e<n0-8?3:lerp(3,40,smooth(n0-8,n0+4,e))}}},
   /* mantiene al coche adentro; devuelve la fuerza del golpe */
-  wall(ph){const A=this.ar,f=ph.t.fw;let hit=0;for(const o of[1.15,-1.15]){const x=ph.p.x+f.x*o,z=ph.p.z+f.z*o,N=[];if(A.sq){for(const[v,nx,nz]of[[x,-1,0],[-x,1,0],[z,0,-1],[-z,0,1]])if(v>A.R-.95)N.push([v-A.R+.95,nx,nz])}else{const r=Math.hypot(x,z);if(r>A.R-.95)N.push([r-A.R+.95,-x/r,-z/r])}
+  wall(ph){const A=this.ar,f=ph.t.fw;let hit=0;for(const o of[1.15,-1.15]){const x=ph.p.x+f.x*o,z=ph.p.z+f.z*o,N=[];if(A.sq){for(const[v,nx,nz]of[[x,-1,0],[-x,1,0],[z,0,-1],[-z,0,1]]){const r=nz&&A.Rz||A.R;if(v>r-.95)N.push([v-r+.95,nx,nz])}}else{const r=Math.hypot(x,z);if(r>A.R-.95)N.push([r-A.R+.95,-x/r,-z/r])}
       for(const[d,nx,nz]of N){ph.p.x+=nx*d;ph.p.z+=nz*d;const rx=f.x*o,rz=f.z*o,vn=(ph.v.x+ph.w.y*rz)*nx+(ph.v.z-ph.w.y*rx)*nz;if(vn>=0)continue;const m=ph.S.mass,rn=rz*nx-rx*nz,e=A.id=='ring'?1.05:.3,J=-(1+e)*vn/(1/m+rn*rn/ph.I.y);ph.v.x+=nx*J/m;ph.v.z+=nz*J/m;ph.w.y+=clamp(rn*J/ph.I.y,-2.4,2.4);hit=Math.max(hit,-vn);if(A.rope&&-vn>2)A.rope.value.set(x,z,U.uTime.value,Math.min(1,-vn/14))}}
     return hit},
-  camIn(p){const A=this.ar,m=A.R-.7;if(A.sq){p.x=clamp(p.x,-m,m);p.z=clamp(p.z,-m,m)}else{const r=Math.hypot(p.x,p.z);if(r>m){p.x*=m/r;p.z*=m/r}}},
+  camIn(p){const A=this.ar,m=A.R-.7;if(A.sq){const n=(A.Rz||A.R)-.7;p.x=clamp(p.x,-m,m);p.z=clamp(p.z,-n,n)}else{const r=Math.hypot(p.x,p.z);if(r>m){p.x*=m/r;p.z*=m/r}}},
   arenaMat(k,o,glsl,u){return patch(new THREE.MeshStandardMaterial({vertexColors:true,...o}),{key:'ar-'+k,uniforms:u,vertPars:'varying vec3 vWP,vWN;',begin:'vWP=position;vWN=normal;',fragPars:'varying vec3 vWP,vWN;float ah=0.;vec3 aem=vec3(0.);float aro=-1.;'+NOISE_GLSL,
     color:'{vec3 an=abs(vWN),c=diffuseColor.rgb;vec2 uv=an.y>.6?vWP.xz:an.x>an.z?vWP.zy:vWP.xy;'+glsl+'diffuseColor.rgb=c;}',rough:'if(aro>=0.)roughnessFactor=aro;',emissive:'totalEmissiveRadiance+=aem;',
     normal:'{vec3 p1=dFdx(-vViewPosition),p2=dFdy(-vViewPosition);float hx=dFdx(ah),hy=dFdy(ah);vec3 r1=cross(p2,normal),r2=cross(normal,p1);float dt=dot(p1,r1);normal=normalize(abs(dt)*normal-sign(dt)*(hx*r1+hy*r2));}'})},
@@ -94,12 +94,13 @@ Object.assign(World.prototype,{
       put('steel',cy(1.6,2.1,3.4,16),0,1.6,0);put('glow2',cy(1.63,1.63,.2,20),0,2.7,0);ob(0,0,2.1,5);
       mats.glow2=()=>patch(new THREE.MeshStandardMaterial({color:0,emissive:hex('#ff4a12'),emissiveIntensity:5}),{key:'std'});A.haz.push({t:'sierras',r:11.5,a:0});
     }
+    if(id=='cancha')canchaDeco(this,{put,Bx,cy,seat,mats,rnd,G});
     for(const k in by){const m=new THREE.Mesh(THREE.mergeGeometries(by[k]),mats[k]());by[k].forEach(g=>g.dispose());m.castShadow=k!='dark'&&!/glow/.test(k);m.receiveShadow=true;G.add(m)}
     // suelo de la arena, alineado a la malla del terreno
-    const c=this.cell,S=Math.ceil((R+(id=='ring'?2.6:1.2))/c),o=Math.round(this.half/c),V=[],I=[],ix=new Map(),vt=(i,j)=>{const k=i*4096+j;if(!ix.has(k)){ix.set(k,V.length/3);V.push((i-o)*c-this.half+o*c,this.H[j*this.N+i]+.02,(j-o)*c-this.half+o*c)}return ix.get(k)};
+    const c=this.cell,S=Math.ceil(((A.Rz||R)+(id=='ring'?2.6:1.2))/c),o=Math.round(this.half/c),V=[],I=[],ix=new Map(),vt=(i,j)=>{const k=i*4096+j;if(!ix.has(k)){ix.set(k,V.length/3);V.push((i-o)*c-this.half+o*c,this.H[j*this.N+i]+.02,(j-o)*c-this.half+o*c)}return ix.get(k)};
     for(let j=o-S;j<o+S;j++)for(let i=o-S;i<o+S;i++){if(this.edge((i+.5)*c-this.half,(j+.5)*c-this.half)>(id=='ring'?2:1))continue;const a=vt(i,j),b=vt(i+1,j),d=vt(i,j+1),e=vt(i+1,j+1);I.push(a,d,b,b,d,e)}
     const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.Float32BufferAttribute(V,3));fg.setAttribute('color',new THREE.Float32BufferAttribute(new Float32Array(V.length).fill(1),3));fg.setIndex(I);fg.computeVertexNormals();
-    const fl={coliseo:'float n=vfbm(uv*.35),g=vfbm(uv*3.1),k=vn(uv*42.);c=mix(vec3(.5,.34,.19),vec3(.74,.55,.34),n)*(.72+.42*g)*(.86+.24*k);float st=smoothstep(.62,.8,vfbm(uv*.13+3.));c=mix(c,c*vec3(.55,.4,.34),st*.7);float rr=length(uv);c=mix(c,vec3(.55,.5,.42)*(.7+.4*g),smoothstep(7.4,6.6,rr)*.8);ah=g*.05+k*.004+sin(uv.x*3.+n*14.+uv.y)*.006;aro=.95;',
+    const fl={cancha:CANCHA_GL,coliseo:'float n=vfbm(uv*.35),g=vfbm(uv*3.1),k=vn(uv*42.);c=mix(vec3(.5,.34,.19),vec3(.74,.55,.34),n)*(.72+.42*g)*(.86+.24*k);float st=smoothstep(.62,.8,vfbm(uv*.13+3.));c=mix(c,c*vec3(.55,.4,.34),st*.7);float rr=length(uv);c=mix(c,vec3(.55,.5,.42)*(.7+.4*g),smoothstep(7.4,6.6,rr)*.8);ah=g*.05+k*.004+sin(uv.x*3.+n*14.+uv.y)*.006;aro=.95;',
       ring:'vec2 w=uv*18.;float k=mix(.5+.25*(sin(w.x*6.283)+sin(w.y*6.283)),.5,smoothstep(.08,.3,max(fwidth(w.x),fwidth(w.y)))),g=vfbm(uv*.5),m=max(abs(uv.x),abs(uv.y));c=mix(vec3(.62,.66,.7),vec3(.8,.82,.83),g);c=mix(c,vec3(.03,.09,.27)*(.8+.5*g),smoothstep(33.9,34.,m));c=mix(c,vec3(.55,.03,.02),smoothstep(33.2,33.25,m)*smoothstep(34.,33.95,m));c*=.9+.12*k;c*=1.-.45*smoothstep(.55,.8,vfbm(uv*.8+5.));float sm=min(abs(fract(uv.x/10.)-.5),abs(fract(uv.y/10.)-.5));c*=mix(.72,1.,smoothstep(0.,.004,sm));ah=g*.02;aro=.78;',
       volcan:'float n=vfbm(uv*.5),g=vfbm(uv*2.6),w=vfbm(uv*.21+2.);c=mix(vec3(.07,.06,.056),vec3(.2,.17,.155),g)*(.6+.8*n);float q=abs(vfbm(uv*.17+n*.5)-.5),rr=length(uv),cr=smoothstep(.022,.004,q)*smoothstep(.42,.62,w+.25*smoothstep(34.,14.,rr)),gl=smoothstep(.07,.0,q)*smoothstep(.42,.62,w+.25*smoothstep(34.,14.,rr));aem=(vec3(5.,1.3,.12)*cr+vec3(.7,.06,.005)*gl)*(.75+.25*sin(uTime*1.1+uv.x*.3));aem+=vec3(1.1,.12,.01)*smoothstep(16.5,12.5,rr)*g;ah=g*.09-cr*.05;aro=.93;',
       chatarra:'float n=vfbm(uv*.3),g=vfbm(uv*2.4),k=vn(uv*30.);c=mix(vec3(.2,.15,.1),vec3(.36,.29,.21),n)*(.65+.55*g)*(.85+.3*k);float oil=smoothstep(.6,.68,vfbm(uv*.22+8.));c=mix(c,vec3(.02,.018,.016),oil*.85);vec2 f=abs(fract(uv/8.)-.5);aro=mix(.95,.22,oil*.9);ah=g*.05*(1.-oil)+k*.006;',

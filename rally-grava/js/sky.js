@@ -31,7 +31,8 @@ void main(){float ph=(vUv.x-.5)*6.2831853,th=(vUv.y-.5)*3.14159265;vec3 d=vec3(c
   if(den>.001){float a=0.;vec2 sd=normalize(uS.xz+1e-4)*(.05+.1*(1.-uS.y));for(int i=1;i<6;i++)a+=smoothstep(t,t+.3,cf(p+sd*float(i))+.1);
    float T=exp(-a*.42);vec3 cc=mix(uCs,uCl,T);cc*=.75+.5*(1.-den);cc+=uGlow*pow(mu,5.)*exp(-den*2.6)*1.6;
    c=mix(c,cc,den*smoothstep(.0,.16,d.y)*.95);}}
- if(uJup>.5&&d.y>-.02){float K=dot(uHor,vec3(.33)),y=d.y,w=vfbm(vec2(ph*2.2,y*5.)+uSeed)*.11+vfbm(vec2(ph*7.,y*22.))*.035,b=(y+w)*13.;b+=.35*sin(ph*3.+y*9.);
+ if(uJup>1.5&&d.y>-.05){vec3 td=normalize(vec3(-.55,.42,-.7));vec4 m=moon(d,td,.17,vec3(.05,.22,.75),vec3(.9,.95,1.),2.4);c=mix(c,m.rgb*1.5+vec3(.03,.06,.12)*m.a,m.a);float l=acos(clamp(dot(d,td),-1.,1.));c+=vec3(.12,.3,.75)*exp(-max(l-.17,0.)*38.)*step(.168,l)*.6;}
+ if(uJup>.5&&uJup<1.5&&d.y>-.02){float K=dot(uHor,vec3(.33)),y=d.y,w=vfbm(vec2(ph*2.2,y*5.)+uSeed)*.11+vfbm(vec2(ph*7.,y*22.))*.035,b=(y+w)*13.;b+=.35*sin(ph*3.+y*9.);
   vec3 jc=mix(vec3(1.,.74,.46),vec3(.42,.15,.06),smoothstep(-.25,.45,sin(b)));jc=mix(jc,vec3(1.5,1.3,1.05),smoothstep(.35,.95,sin(b*2.3+1.))*.8);jc*=.8+.4*vfbm(vec2(ph*9.,y*60.));
   vec2 q=vec2(mod(ph+2.2+3.14159,6.28318)-3.14159,(y-.34)*2.)/.5;float a=atan(q.y,q.x),l=length(q),s=sin(l*16.-a*2.+vfbm(q*4.)*5.)*.5+.5;jc=mix(jc,mix(vec3(.72,.15,.06),vec3(1.05,.5,.28),s*l),smoothstep(1.,.72,l));jc=mix(jc,vec3(1.1,.95,.78),smoothstep(.16,.0,abs(l-1.02))*.55);
   c=mix(c,jc*K*1.3+uGlow*pow(mu,6.)*.35,smoothstep(.0,.13,y)*(uNight>.5?.6:.95));
@@ -54,11 +55,11 @@ class Sky{
     this.mesh=new THREE.Mesh(new THREE.IcosahedronGeometry(10,3),this.mat);this.mesh.frustumCulled=false;this.mesh.renderOrder=5;
   }
   set(M,biome,size){
-    if(biome.jup)M=jupMood(M);
+    if(biome.jup)M=jupMood(M);if(biome.moon)size=Math.max(size,3072); // la Tierra necesita más detalle
     this.rt?.dispose();this.env?.dispose();
     const rt=this.rt=new THREE.WebGLRenderTarget(size,size/2,{type:THREE.HalfFloatType,depthBuffer:false,wrapS:THREE.RepeatWrapping});
     const s=U.uSunDir.value.set(Math.cos(M.el*deg)*Math.cos(M.az*deg),Math.sin(M.el*deg),Math.cos(M.el*deg)*Math.sin(M.az*deg));
-    const m=fsMat(SKY_FS,{uS:{value:s},uZen:{value:hex(M.zen)},uHor:{value:hex(M.hor)},uGlow:{value:hex(M.glow).multiplyScalar(M.glowI)},uGround:{value:hex(M.ground)},uCl:{value:hex(M.cl)},uCs:{value:hex(M.cs)},uCov:{value:M.cov},uNight:{value:M.night||0},uSeed:{value:biome.seed%17},uJup:{value:biome.jup?1:0}});
+    const m=fsMat(SKY_FS,{uS:{value:s},uZen:{value:hex(M.zen)},uHor:{value:hex(M.hor)},uGlow:{value:hex(M.glow).multiplyScalar(M.glowI)},uGround:{value:hex(M.ground)},uCl:{value:hex(M.cl)},uCs:{value:hex(M.cs)},uCov:{value:M.cov},uNight:{value:M.stars||M.night||0},uSeed:{value:biome.seed%17},uJup:{value:biome.jup?1:biome.moon||0}});
     pass(this.r,m,rt);m.dispose();
     rt.texture.mapping=THREE.EquirectangularReflectionMapping;
     this.env=this.pm.fromEquirectangular(rt.texture);

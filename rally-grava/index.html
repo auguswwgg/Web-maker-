@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Grava Rally</title>
-<meta name="claude:search" content="Juego de rally y saltos 3D para el navegador. Se corre un rally contra reloj, contra rivales, en un modo de terror en primera persona con cinco monstruos por un bosque nevado o por laberintos tipo backrooms (pasillos amarillos, estacionamiento, albercas), o en un modo de saltos con camionetas 4x4 que hacen piruetas, en siete pistas. Incluye combate en arenas y pasar la bomba. Se juega con teclado, pantalla táctil, control o volante. También: carreras off-road, monster truck, simulador de carreras, arcade.">
+<meta name="claude:search" content="Juego de rally y saltos 3D para el navegador. Se corre un rally contra reloj, contra rivales, en un modo de terror en primera persona con cinco monstruos por un bosque nevado o por laberintos tipo backrooms (pasillos amarillos, estacionamiento, albercas), o en un modo de saltos con camionetas 4x4 que hacen piruetas, en doce pistas y las que crees con el editor. Incluye ligas y copas, combate en arenas, pasar la bomba, fútbol con coches, avalancha, entrega de carga y seis modos para dos jugadores. Se juega con teclado, pantalla táctil, control o volante. También: carreras off-road, monster truck, simulador de carreras, arcade.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
@@ -16,8 +16,9 @@
 
 <main id="menu">
   <header><h1>Grava Rally</h1><button id="snd" class="sec">Sonido</button></header>
-  <div class="tabs" role="tablist"><button id="t-car" role="tab" aria-selected="true">Coche</button><button id="t-mod" role="tab" aria-selected="false">Taller</button><button id="t-cab" role="tab" aria-selected="false">Cabina</button><button id="t-stage" role="tab" aria-selected="false">Pista</button><button id="t-shop" role="tab" aria-selected="false">Tienda</button><button id="t-opt" role="tab" aria-selected="false">Ajustes</button></div>
-  <div class="pane" id="p-car" role="tabpanel">
+  <div id="hst"><span id="hco" class="pill"></span><button id="hlg" class="pill" aria-label="Tu liga"></button><button id="hrt" class="pill"></button></div>
+  <div class="tabs" role="tablist"><button id="t-stage" role="tab" aria-selected="true">Jugar</button><button id="t-car" role="tab" aria-selected="false">Coche</button><button id="t-mod" role="tab" aria-selected="false">Taller</button><button id="t-cab" role="tab" aria-selected="false">Cabina</button><button id="t-shop" role="tab" aria-selected="false">Tienda</button><button id="t-opt" role="tab" aria-selected="false">Ajustes</button></div>
+  <div class="pane" id="p-car" role="tabpanel" hidden>
     <div class="pick"><button id="carPrev" aria-label="Coche anterior">‹</button><div><h2 id="carName"></h2><p id="carDesc"></p></div><button id="carNext" aria-label="Coche siguiente">›</button></div>
     <button id="carShop" class="sec">Más coches en la tienda</button>
     <div id="skb" hidden><h3>Skin</h3><div class="chips" id="skin"></div></div>
@@ -49,17 +50,20 @@
     <h3>Pedales</h3><div class="tiles" id="ped"></div>
     <p class="hint">El color de luces del Taller pinta relojes, luz ambiental, jaula y guantes.</p>
   </div>
-  <div class="pane" id="p-stage" role="tabpanel" hidden>
-    <h3>Modo</h3><div class="chips" id="mode"></div><p id="modeh"></p>
+  <div class="pane" id="p-stage" role="tabpanel">
+    <div class="seg" id="grp"></div><div class="mods" id="mode"></div><div class="mods" id="duoT" hidden></div><p id="modeh"></p>
+    <div id="serb" hidden></div>
+    <div id="cpb" hidden><h3>Copa</h3><div class="list" id="copa"></div></div>
     <div id="difb"><h3>Rivales</h3><div class="chips" id="dif"></div></div>
-    <div id="duob" hidden><h3>Coche del Jugador 2</h3><div class="chips" id="p2car"></div><h3>Color del Jugador 2</h3><div class="sw" id="p2col"></div><h3>Pantalla</h3><div class="chips" id="lay"></div>
-    <p class="hint">Teclado: Jugador 1 con W A S D y Espacio; Jugador 2 con las flechas y Enter. Con un control conectado, lo usa el Jugador 2; con dos, uno para cada quien. En pantalla táctil, cada mitad tiene sus botones.</p></div>
-    <div id="arb"><div id="varb"><h3>Tipo de combate</h3><div class="chips" id="vari"></div><p id="varh"></p></div><h3>Arena</h3><div class="list" id="arena"></div><div id="eqb"></div>
+    <div id="duob" hidden><div id="p2b"><h3>Coche del Jugador 2</h3><div class="chips" id="p2car"></div><h3>Color del Jugador 2</h3><div class="sw" id="p2col"></div><h3>Pantalla</h3><div class="chips" id="lay"></div></div>
+    <p class="hint" id="duoh"></p></div>
+    <div id="arb"><div id="varb"><h3>Tipo de combate</h3><div class="chips" id="vari"></div><p id="varh"></p></div><div id="arlb"><h3>Arena</h3><div class="list" id="arena"></div></div><div id="eqb"></div>
     <label class="ck" id="afb"><input type="checkbox" id="afi"> Disparo automático al apuntar</label></div>
     <div id="lugb"><h3>Lugar</h3><div class="chips" id="lugar"></div><div id="aveb"><h3>Averías por noche</h3><div class="chips" id="ave"></div></div></div>
-    <h3>Pista</h3><div class="list" id="stage"></div>
+    <div id="stb"><h3>Pista</h3><div class="pistas" id="stage"></div><p id="stageh"></p><div class="imr"><button id="edn" class="sec">Crear mi pista</button><button id="ede" class="sec" hidden>Editar esta pista</button></div></div>
     <h3>Hora y clima</h3><div class="chips" id="mood"></div>
     <p id="rec"></p>
+    <h3 id="rth">Retos de hoy</h3><div id="retos"></div>
   </div>
   <div class="pane" id="p-shop" role="tabpanel" hidden>
     <div id="sel"><div><p id="coins"></p><b id="seln"></b><span id="seld"></span><div class="acts"><button id="selb"></button><button id="selu" class="sec" hidden></button></div><form id="codf" hidden><input id="cod" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" aria-label="Código de la Velocirráptor" placeholder="XXXX-XXXX-XXXX-XXXX"><button>Abrir</button><p id="code" role="status"></p></form></div></div><div class="chips" id="scat"></div><div id="shop"></div><p class="hint">Las monedas se ganan jugando. No hay compras con dinero real.</p>
@@ -81,6 +85,7 @@
     <label class="ck"><input type="checkbox" id="voz"> Copiloto con voz</label>
     <label class="ck"><input type="checkbox" id="mbl"> Motion blur</label>
     <label class="ck"><input type="checkbox" id="slo"> Cámara lenta en saltos grandes</label>
+    <label class="ck"><input type="checkbox" id="danc"> Daño visible en la carrocería</label>
     <label class="ck"><input type="checkbox" id="dyn"> Resolución dinámica (mantiene los FPS)</label>
     <label class="ck"><input type="checkbox" id="gho"> Correr contra mi fantasma</label>
     <h3>Controles</h3>
@@ -96,7 +101,7 @@
   <div id="fps"></div>
   <canvas id="map" width="300" height="300"></canvas>
   <div id="spd"><b id="kmh">0</b><span>km/h</span><em id="gear">1</em><div class="rpm"><i id="rpm"></i></div></div>
-  <div id="drift"></div><div id="trick"></div><div id="big"></div><div id="tip"></div>
+  <div id="dng"></div><div id="drift"></div><div id="trick"></div><div id="big"></div><div id="tip"></div>
   <button id="take">Conducir yo</button>
   <div id="btns"><button id="bCam">Cámara</button><button id="bRes">Volver</button><button id="bPause">Pausa</button><button id="bHorn">Claxon</button></div>
   <button id="bNit" data-k="n">Nitro</button>
@@ -104,17 +109,22 @@
     <svg id="wheel" viewBox="-100 -100 200 200" role="img" aria-label="Volante"></svg>
     <div class="pedals"><button data-k="h">Mano</button><button data-k="b">Freno</button><button data-k="t">Gas</button></div></div>
 </div>
-<div id="tz" hidden><p id="tzT" role="status"></p><div id="tzB" hidden><i id="tzZ"></i><i id="tzM"></i><span>Toca para girar la llave</span></div><div id="tzO" hidden><i></i><span></span></div><div id="tzP" hidden><i></i></div><div id="tzR" hidden></div><div id="tzJ"><i></i></div><div id="tzA"></div></div>
+<div id="tz" hidden><p id="tzT" role="status"></p><div id="tzB" hidden><i id="tzZ"></i><i id="tzM"></i><span>Toca para girar la llave</span></div><div id="tzO" hidden><i></i><span></span></div><div id="tzP" hidden><i></i></div><div id="tzR" hidden></div><div id="tzJ"><i></i></div><div id="coR" hidden></div><button id="coF" hidden>Disparar (Jugador 2)</button><div id="tzA"></div></div>
 <div id="cz" hidden><div id="czD"></div><div id="czB"></div><div id="czP"><div class="hp"><b id="czH">100</b><i><u id="czL"></u></i></div><div class="gn"><b id="czG"></b><em id="czM"></em></div><span id="czF"></span><span id="czA"></span></div><button id="bAb">Usar</button><button id="bFire">Disparar</button></div>
 <div id="duo" aria-hidden="true"></div>
 <div id="photo">Arrastra para girar, rueda para acercar. <button id="phX">Salir de foto</button></div>
+<div id="rep" hidden><div><b id="reT"></b><span id="reS"></span></div><em id="reN"></em><button id="reX">Saltar</button></div>
+<section id="ed" hidden aria-label="Editor de pistas"><canvas id="edC" width="900" height="900" aria-label="Mapa de la pista. Arrastra los puntos o toca un tramo para agregar uno."></canvas>
+<div id="edP"><h2>Editor de pistas</h2><p>Arrastra los puntos. Toca donde quieras para agregar uno.</p><p id="edM" role="status"></p><div class="imr"><button id="edD" class="sec">Quitar punto</button><button id="edU" class="sec">Otra plantilla</button></div>
+<label for="edN">Nombre</label><input id="edN" maxlength="24" autocomplete="off"><h3>Terreno</h3><div class="chips" id="edT"></div><h3>Saltos</h3><div class="chips" id="edJ"></div><h3>Vueltas en carrera</h3><div class="chips" id="edL"></div>
+<div class="acts"><button id="edS">Guardar y usar</button><button id="edX" class="sec">Cancelar</button><button id="edB" class="sec">Borrar pista</button></div></div></section>
 <div id="toast" role="status"></div>
 <section id="dlg" hidden><div><h2 id="dT"></h2><div id="dB"></div><div class="acts" id="dA"></div></div></section>
 <script src="vendor/three.js"></script>
 <script src="js/core.js"></script><script src="js/textures.js"></script><script src="js/sky.js"></script><script src="js/world.js"></script>
-<script src="js/jupiter.js"></script><script src="js/houses.js"></script>
-<script src="js/gear.js"></script><script src="js/pad.js"></script><script src="js/cars.js"></script><script src="js/physics.js"></script><script src="js/creature.js"></script><script src="js/shop.js"></script>
+<script src="js/jupiter.js"></script><script src="js/mapas.js"></script><script src="js/houses.js"></script>
+<script src="js/gear.js"></script><script src="js/pad.js"></script><script src="js/cars.js"></script><script src="js/flota.js"></script><script src="js/physics.js"></script><script src="js/creature.js"></script><script src="js/shop.js"></script>
 <script src="js/arena.js"></script>
-<script src="js/combat.js"></script><script src="js/bomb.js"></script><script src="js/monsters.js"></script><script src="js/terror.js"></script><script src="js/afoot.js"></script><script src="js/maze.js"></script><script src="js/road.js"></script><script src="js/fx.js"></script><script src="js/llave.js"></script><script src="js/audio.js"></script><script src="js/duo.js"></script><script src="js/expo.js"></script><script src="js/main.js"></script>
+<script src="js/combat.js"></script><script src="js/bomb.js"></script><script src="js/futbol.js"></script><script src="js/ligas.js"></script><script src="js/modos.js"></script><script src="js/extras.js"></script><script src="js/menu.js"></script><script src="js/monsters.js"></script><script src="js/terror.js"></script><script src="js/afoot.js"></script><script src="js/maze.js"></script><script src="js/road.js"></script><script src="js/noche.js"></script><script src="js/fx.js"></script><script src="js/llave.js"></script><script src="js/audio.js"></script><script src="js/duo.js"></script><script src="js/expo.js"></script><script src="js/main.js"></script>
 </body>
 </html>

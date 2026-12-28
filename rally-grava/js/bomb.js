@@ -9,18 +9,18 @@ Object.assign(Combat.prototype,{
   bAlive(){return this.all().filter(f=>!f.dead&&!f.out)},
   bGive(f,from){const b=this.bo,G=this.G;b.from.copy(from?from.ph.p:f.ph.p).y+=from?1.6:9;b.fly=0;b.last=from||null;b.f=f;b.cool=.9;f.tt=0;if(from)this.all_++;
     if(from){b.t=Math.max(b.t,3.2);if(from.me){this.pass++;this.score+=100;this.kills++;G.trick('¡Se la pasaste a '+f.name+'!','+100');PAD.kick(.8)}this.sfx('ram',f.ph.p)}
-    if(f.me){this.hurt=.7;G.trick('¡Tienes la bomba!','Choca con alguien para pasarla');G.shake(.5);this.sfx('aviso');PAD.kick(1)}else if(!from||!from.me)G.trick(f.name+' tiene la bomba','')},
+    if(f.me){this.hurt=.7;G.trick('¡Tienes la bomba!','Choca con alguien para pasarla');G.shake(.5);this.sfx('aviso');PAD.kick(1)}else if(f.p2)this.tell(f,'¡Tienes la bomba!','Choca con alguien');else if(!from||!from.me)G.trick(f.name+' tiene la bomba','')},
   /* contacto entre dos coches */
   bTouch(a,b){const B=this.bo;if(!B?.f||B.cool>0||B.fly<1||this.ended)return;const f=B.f===a?b:B.f===b?a:null;if(!f||f.dead||f.out)return;const g=B.f;if(f.sh>0){f.sh=0;B.cool=.8;g.ph.v.multiplyScalar(.5);this.sfx('emp',f.ph.p);if(f.me)this.G.trick('El escudo la rechazó','');return}
     f.st=.35;g.inv=1;this.bGive(f,g);this.spark(f.ph.p,16);g.ph.v.addScaledVector(g.ph.t.fw,2)},
   bRules(dt){const G=this.G,B=this.bo,me=this.me,L=this.bAlive(),R=Math.random;if(this.ended)return;
     if(!me.dead&&B.f&&B.f!==me){this.safe+=dt;this.score+=dt*5}
-    if(me.dead){if(me.dead>2.6)this.done(false);return}
-    if(L.length<2){this.score+=600;this.done(true);return}
+    if(this.p2&&(me.dead>2.4||this.p2.dead>2.4||this.p2.out)){const a=!me.dead,b=!this.p2.dead&&!this.p2.out;this.winF=a&&!b?me:b&&!a?this.p2:null;this.done(a);return}if(me.dead&&!this.p2){if(me.dead>2.6)this.done(false);return}
+    if(L.length<2){this.winF=L[0];this.score+=600;this.done(true);return}
     if(!B.f){if((B.wait-=dt)<=0){this.round++;const C=L.filter(f=>f!==this.lastB&&(this.round>1||!f.me));const f=C[R()*C.length|0]||L[0];this.lastB=f;B.mx=B.t=Math.max(13,25-this.round*2);this.bGive(f);G.snd.beep(660,.15)}return}
     B.cool-=dt;B.fly=Math.min(1,B.fly+dt*(B.last?4.5:1.6));if(B.fly<1)return;B.t-=dt;
     const f=B.f,p=f.ph.p,w=f.ph.t.fw;for(const o of L)if(o!==f){const dx=o.ph.p.x-p.x,dz=o.ph.p.z-p.z,a=Math.abs(dx*w.x+dz*w.z),s=Math.abs(dx*w.z-dz*w.x);if(a<4.55&&s<2.15&&Math.abs(o.ph.p.y-p.y)<1.7){this.bTouch(f,o);break}}
-    if((B.tick-=dt)<0){B.tick=clamp(B.t/B.mx*.95,.13,.8);const v=clamp(1.1-G.cam.position.distanceTo(p)/70,.12,1);G.snd.burst(B.t<4?2600:1700,.32*v,.045,'bandpass');if(f.me)PAD.kick(B.t<4?.55:.22)}
+    if((B.tick-=dt)<0){B.tick=clamp(B.t/B.mx*.95,.13,.8);const v=this.p2?.7:clamp(1.1-G.cam.position.distanceTo(p)/70,.12,1);G.snd.burst(B.t<4?2600:1700,.32*v,.045,'bandpass');if(f.me)PAD.kick(B.t<4?.55:.22)}
     if(R()<dt*60){const q=this.bTip();G.emit(q.x,q.y,q.z,(R()-.5)*3+f.ph.v.x*.8,1+R()*3,(R()-.5)*3+f.ph.v.z*.8,.03+R()*.03,0,.25+R()*.25,C3(10,5.5,1.4),1,2,8,.4)}
     if(B.t<=0){B.f=null;B.wait=2.6;this.bomb.visible=false;f.by=null;this.place_=L.length;this.kill(f);this.boom(p.clone(),11,0,null,2.4);if(f.me)this.place_=L.length;else{this.score+=150;G.big('¡Fuera '+f.name+'!')}}},
   bTip(){return this.bomb.localToWorld(V3(.24,.98,0))},

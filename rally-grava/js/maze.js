@@ -13,7 +13,7 @@ class Maze{
     for(let i=MC-1;i<=MC+1;i++)for(let j=MC-1;j<=MC+1;j++){if(i<MC+1)this.V[i+1][j]=0;if(j<MC+1)this.H[i][j+1]=0}for(let j=MC;j<n-1;j++)this.H[MC][j+1]=0;for(let j=MC+3;j<n;j++){this.V[MC][j]=R()<.75?1:0;this.V[MC+1][j]=R()<.75?1:0}
     // todo debe ser alcanzable: se abren muros hasta conectar cada celda
     for(;;){const d=this.flow(MC,MC);let hit=null;for(let i=0;i<n&&!hit;i++)for(let j=0;j<n&&!hit;j++)if(d[i*n+j]<0){for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=i+a,y=j+b;if(x<0||y<0||x>=n||y>=n||d[x*n+y]<0)continue;if(a)this.V[a>0?i+1:i][j]=2;else this.H[i][b>0?j+1:j]=2;hit=1;break}}if(!hit)break}
-    this.pil=[];for(let i=1;i<n;i++)for(let j=1;j<n;j++){if(Math.abs(i-MC-.5)<2&&Math.abs(j-MC-.5)<2||Math.abs(i-MC-.5)<1)continue;if(R()<(L.k==0?.12:.5)&&!(this.V[i][j]==1||this.V[i][j-1]==1||this.H[i][j]==1||this.H[i-1][j]==1))this.pil.push([this.x(i)-2,this.x(j)-2])}
+    this.ob=[];this.pil=[];for(let i=1;i<n;i++)for(let j=1;j<n;j++){if(Math.abs(i-MC-.5)<2&&Math.abs(j-MC-.5)<2||Math.abs(i-MC-.5)<1)continue;if(R()<(L.k==0?.12:.5)&&!(this.V[i][j]==1||this.V[i][j-1]==1||this.H[i][j]==1||this.H[i-1][j]==1))this.pil.push([this.x(i)-2,this.x(j)-2])}
     this.build()}
   x(i){return(i-MC)*MS}
   c(x){return Math.floor((x+MS/2)/MS)+MC}
@@ -25,7 +25,7 @@ class Maze{
   see(x,z,u,v){const d=Math.hypot(u-x,v-z),n=Math.ceil(d/.25);let i=this.c(x),j=this.c(z);for(let k=1;k<=n;k++){const a=this.c(x+(u-x)*k/n),b=this.c(z+(v-z)*k/n);if(a<0||b<0||a>=MZ||b>=MZ)return false;if(a!=i&&this.V[Math.max(a,i)][j]==1)return false;if(b!=j&&this.H[a][Math.max(b,j)]==1)return false;i=a;j=b}return true}
   /* empuja un círculo fuera de los muros */
   push(x,z,r){const i0=this.c(x),j0=this.c(z),R=r+.1,bx=(ax,az,hx,hz)=>{const dx=x-ax,dz=z-az,px=clamp(dx,-hx,hx),pz=clamp(dz,-hz,hz),ex=dx-px,ez=dz-pz,d=Math.hypot(ex,ez);if(d>=R)return;if(d>1e-4){x=ax+px+ex/d*R;z=az+pz+ez/d*R}else if(hx<hz)x=ax+(dx<0?-R:R);else z=az+(dz<0?-R:R)};
-    for(let i=i0-1;i<=i0+1;i++)for(let j=j0-1;j<=j0+1;j++){if(i<0||j<0||i>MZ||j>MZ)continue;if(j<MZ&&this.V[i][j]==1)bx(this.x(i)-2,this.x(j),0,2);if(i<MZ&&this.H[i][j]==1)bx(this.x(i),this.x(j)-2,2,0)}for(const p of this.pil){const dx=x-p[0],dz=z-p[1],d=Math.hypot(dx,dz);if(d<r+.32&&d>1e-4){x=p[0]+dx/d*(r+.32);z=p[1]+dz/d*(r+.32)}}return[x,z]}
+    for(let i=i0-1;i<=i0+1;i++)for(let j=j0-1;j<=j0+1;j++){if(i<0||j<0||i>MZ||j>MZ)continue;if(j<MZ&&this.V[i][j]==1)bx(this.x(i)-2,this.x(j),0,2);if(i<MZ&&this.H[i][j]==1)bx(this.x(i),this.x(j)-2,2,0)}for(const p of this.pil){const dx=x-p[0],dz=z-p[1],d=Math.hypot(dx,dz);if(d<r+.32&&d>1e-4){x=p[0]+dx/d*(r+.32);z=p[1]+dz/d*(r+.32)}}for(const p of this.ob){const dx=x-p[0],dz=z-p[1],d=Math.hypot(dx,dz);if(d<r+p[2]&&d>1e-4){x=p[0]+dx/d*(r+p[2]);z=p[1]+dz/d*(r+p[2])}}return[x,z]}
   /* celda al azar entre a y b pasos del coche */
   far(a,b,used=[]){const d=this.flow(MC,MC),l=[];for(let i=0;i<MZ;i++)for(let j=0;j<MZ;j++){const q=d[i*MZ+j];if(q>=a&&q<=b&&!(i==MC&&j>MC)&&!used.some(u=>Math.hypot(u.x-this.x(i),u.z-this.x(j))<9))l.push([i,j])}const p=l[Math.random()*l.length|0]||[MC-1,MC-1];return{x:this.x(p[0])+(Math.random()-.5)*1.6,z:this.x(p[1])+(Math.random()-.5)*1.6}}
   build(){const L=this.L,h=L.h,g=this.group=new THREE.Group(),S=MZ*MS;this.u={uOn:{value:1},uSd:{value:C3(Math.random()*50,Math.random()*50,0)}};
@@ -44,20 +44,24 @@ class Maze{
       else{c=mix(vec3(.24),vec3(.36,.355,.34),vfbm(q*1.7))*(.85+.2*fi);c*=1.-.35*ln(q.x*.5,.006)-.3*ln(q.y*.9,.008);if(q.y<1.05&&q.y>.62){float d=step(.5,fract((q.x+q.y)*1.6));c=mix(vec3(.05),vec3(.55,.42,.04),d)*(.55+.6*vfbm(q*5.));}c=mix(c,vec3(.09,.06,.035),smoothstep(.5,.75,vn(vec2(q.x*3.,q.y*.35)))*.6);}`,`
       vec2 t=(fl||ce?p.xz:q)/.16,tf=fract(t);float gt=max(smoothstep(.45,.485,abs(tf.x-.5)),smoothstep(.45,.485,abs(tf.y-.5)));vec3 bs=mix(vec3(.72,.8,.79),vec3(.8,.86,.84),h21(floor(t)));
       if(!fl&&!ce&&q.y<.95)bs=mix(vec3(.13,.42,.46),vec3(.2,.52,.55),h21(floor(t)+3.));c=mix(bs,vec3(.4,.44,.42),gt);ro=mix(.1,.7,gt);if(ce){lp=step(length(cp),.62);ro=.4;}c=mix(c,vec3(.3,.33,.2),smoothstep(.55,.8,vfbm(q*vec2(1.1,.5)+gr))*.35*(ce?.3:1.));
-      if(fl){float w=vn(p.xz*2.1+uTime*.5)+vn(p.zx*2.7-uTime*.42);c*=vec3(.42,.86,.9)*(.75+.8*pow(1.-abs(w-1.),7.));ro=.06;}`][L.k]+`
+      if(fl){float w=vn(p.xz*2.1+uTime*.5)+vn(p.zx*2.7-uTime*.42);c*=vec3(.42,.86,.9)*(.75+.8*pow(1.-abs(w-1.),7.));ro=.06;}`,`
+      if(fl){vec2 k=floor(p.xz/.5);float b=mod(k.x+k.y,2.);c=mix(vec3(.17,.23,.2),vec3(.36,.38,.31),b)*(.7+.5*vfbm(p.xz*1.9));vec2 e=abs(fract(p.xz/.5)-.5);c*=1.-.5*step(.485,max(e.x,e.y));c=mix(c,vec3(.075,.03,.018),smoothstep(.6,.72,vfbm(p.xz*.55+11.))*.85);ro=mix(.2,.7,vfbm(p.xz*1.4+3.));}
+      else if(ce){vec2 t=fract((p.xz+2.)/vec2(1.,.6667));c=vec3(.4,.41,.36)*(.8+.3*gr);c*=1.-.6*max(smoothstep(.03,.0,min(t.x,1.-t.x)),smoothstep(.045,.0,min(t.y,1.-t.y)));lp=step(abs(cp.x),.3)*step(abs(cp.y),.95);c=mix(c,vec3(.06,.05,.03),step(.9,h21(floor((p.xz+2.)/vec2(1.,.6667)))));}
+      else{vec3 up=mix(vec3(.42,.43,.36),vec3(.52,.53,.45),vfbm(q*1.6)),lo=vec3(.13,.27,.23)*(.8+.3*fi);c=mix(lo,up,smoothstep(1.24,1.25,q.y));c=mix(c,vec3(.05,.09,.08),smoothstep(.035,.03,abs(q.y-1.28)));float pe=smoothstep(.56,.6,vfbm(q*vec2(1.3,1.)+21.));c=mix(c,vec3(.23,.2,.16)*(.7+.6*fi),pe);c=mix(c,vec3(.07,.045,.025),smoothstep(.55,.8,vn(vec2(q.x*2.6,q.y*.3+4.)))*.6);if(q.y<.14){c=vec3(.05,.07,.065);ro=.4;}}`][L.k]+`
       c=c*mix(.55,1.,smoothstep(0.,.35,min(p.y+(fl?1.:0.),CH-p.y+(ce?1.:0.))));diffuseColor.rgb=c;float lt=lamps(p,n)*uOn,la=lampS(cl)*uOn;`,
       rough:'roughnessFactor=ro;',normal:L.k==2?'if(fl){vec2 w=vec2(vn(p.xz*3.+uTime*.8)-vn(p.xz*3.+vec2(.2,0.)+uTime*.8),vn(p.xz*3.-uTime*.6)-vn(p.xz*3.+vec2(0.,.2)-uTime*.6));normal=normalize((viewMatrix*vec4(w.x*.9,1.,w.y*.9,0.)).xyz);}':'normal=normalize(normal);',
-      emissive:`vec3 LC=vec3(${hex(L.col).toArray().map(v=>v.toFixed(3))});totalEmissiveRadiance+=diffuseColor.rgb*LC*(lt*${[3.4,3.1,3.6][L.k]}+${L.amb.toFixed(3)}*uOn+.003);totalEmissiveRadiance=mix(totalEmissiveRadiance,LC*(.05+3.2*la),lp);${L.k?'if(fl){vec3 V=normalize(cameraPosition-p),r=reflect(-V,normalize(vec3(vn(p.xz*5.+uTime*'+(L.k==2?'.7':'0.')+')-.5,'+(L.k==2?'9.':'60.')+',vn(p.zx*5.)-.5)));vec2 hp=p.xz+r.xz*(CH-p.y)/max(r.y,.08);vec2 hc=floor((hp+2.)/4.);vec2 hd=abs(hp-hc*4.);float on=lampS(hc)*uOn*'+(L.k==1?'step(hd.x,.12)*step(hd.y,.8)':'step(length(hd),.62)')+';totalEmissiveRadiance+=LC*on*(1.-smoothstep(.05,.5,ro))*(.08+.9*pow(1.-max(V.y,0.),4.))*2.2;}':''}`});
+      emissive:`vec3 LC=vec3(${hex(L.col).toArray().map(v=>v.toFixed(3))});totalEmissiveRadiance+=diffuseColor.rgb*LC*(lt*${[3.4,3.1,3.6,3.2][L.k]}+${L.amb.toFixed(3)}*uOn+.003);totalEmissiveRadiance=mix(totalEmissiveRadiance,LC*(.05+3.2*la),lp);${L.k?'if(fl){vec3 V=normalize(cameraPosition-p),r=reflect(-V,normalize(vec3(vn(p.xz*5.+uTime*'+(L.k==2?'.7':'0.')+')-.5,'+(L.k==2?'9.':'60.')+',vn(p.zx*5.)-.5)));vec2 hp=p.xz+r.xz*(CH-p.y)/max(r.y,.08);vec2 hc=floor((hp+2.)/4.);vec2 hd=abs(hp-hc*4.);float on=lampS(hc)*uOn*'+(L.k==1?'step(hd.x,.12)*step(hd.y,.8)':'step(length(hd),.62)')+';totalEmissiveRadiance+=LC*on*(1.-smoothstep(.05,.5,ro))*(.08+.9*pow(1.-max(V.y,0.),4.))*2.2;}':''}`});
     const G=[],b=(w,y,d,x,Y,z)=>{const q=new THREE.BoxGeometry(w,y,d);q.translate(x,Y,z);G.push(q)},t=.2;
     for(let i=0;i<=MZ;i++)for(let j=0;j<MZ;j++){const v=this.V[i][j],H=this.H[j][i];if(v==1)b(t,h,MS+t,this.x(i)-2,h/2,this.x(j));if(v==2)b(t,h-2.15,MS+t,this.x(i)-2,(h+2.15)/2,this.x(j));if(H==1&&!(j==MC&&i==MZ))b(MS+t,h,t,this.x(j),h/2,this.x(i)-2);if(H==2)b(MS+t,h-2.15,t,this.x(j),(h+2.15)/2,this.x(i)-2)}
     for(const p of this.pil)b(.52,h,.52,p[0],h/2,p[1]);
     const w=new THREE.Mesh(THREE.mergeGeometries(G),mt),f=new THREE.PlaneGeometry(S,S);f.rotateX(-Math.PI/2);const c=new THREE.PlaneGeometry(S,S);c.rotateX(Math.PI/2);c.translate(0,h,0);g.add(w,new THREE.Mesh(f,mt),new THREE.Mesh(c,mt));
+    if(L.k==3)hospitalDeco(this);
     // salida: una puerta de luz al final de la recta
     this.ez=this.x(MZ-1)+1.95;const ex=new THREE.Mesh(new THREE.PlaneGeometry(MS,h),new THREE.MeshBasicMaterial({color:C3(3.2,3.3,3.1)}));ex.rotation.y=Math.PI;ex.position.set(0,h/2,this.ez);g.add(ex);
     this.li=new THREE.HemisphereLight(hex(L.col),hex(L.col).multiplyScalar(.35),1);g.add(this.li);g.traverse(o=>{if(o.isMesh)o.receiveShadow=false})}
   dispose(){this.group.removeFromParent();this.group.traverse(o=>{o.geometry?.dispose();o.material?.dispose()})}
 }
-const mazeMood=id=>{const L=LUGARES[id],c=L.fog[0];return{...MOODT,sunI:0,glowI:0,zen:c,hor:c,ground:c,cl:c,cs:c,cov:0,fog:c,fogS:c,den:L.fog[1],k:.0001,vol:0,env:L.k==1?.05:.12,exp:L.exp,g:{lift:[0,0,0],gain:L.k==0?[1.03,1,.9]:L.k==2?[.96,1,1.02]:[.96,1,1.04],gam:1,sat:.92,con:1.08}}};
+const mazeMood=id=>{const L=LUGARES[id],c=L.fog[0];return{...MOODT,sunI:0,glowI:0,zen:c,hor:c,ground:c,cl:c,cs:c,cov:0,fog:c,fogS:c,den:L.fog[1],k:.0001,vol:0,env:L.k==1||L.k==3?.05:.12,exp:L.exp,g:{lift:[0,0,0],gain:L.k==0?[1.03,1,.9]:L.k==2?[.96,1,1.02]:[.96,1,1.04],gam:1,sat:.92,con:1.08}}};
 Object.assign(Terror.prototype,{
   /* ---------- laberinto ---------- */
   enterMaze(id){const G=this.G;this.mz?.dispose();this.mz=new Maze(id);G.scene.add(this.mz.group);this.hideW(true);this.black=0;this.bk=22+Math.random()*20;this.ds=9;this.dead=true;G.zero();this.au?.room(this.mz.L.k);
@@ -67,7 +71,7 @@ Object.assign(Terror.prototype,{
   mzStep(dt){const m=this.mz,L=m.L,ph=this.ph;this.mzCar();
     // apagones lentos: se va la luz del lugar unos segundos
     if((this.bk-=dt)<0&&ph=='foot'){this.black=this.black?0:1;this.bk=this.black?9+Math.random()*7:24+Math.random()*26;this.G.snd.burst(this.black?90:300,.7,.6);this.au?.bang();if(this.black&&!this.c2.on)this.c2.cool=Math.min(this.c2.cool,1.5)}
-    const u=m.u.uOn;u.value+=((this.black?0:1)-u.value)*(1-Math.exp(-dt*(this.black?3:1.6)));m.li.intensity=[.85,.28,1.1][L.k]*u.value+.01;if(this.au)this.au.hum=u.value},
+    const u=m.u.uOn;u.value+=((this.black?0:1)-u.value)*(1-Math.exp(-dt*(this.black?3:1.6)));m.li.intensity=[.85,.28,1.1,.5][L.k]*u.value+.01;if(this.au)this.au.hum=u.value},
   /* salir manejando por la recta mientras te persiguen */
   mzEscape(dt){const G=this.G,C=this.cr,k=this.pt;this.ev_=Math.min(26,(this.ev_||0)+dt*7.5);this.esc=(this.esc||0)+this.ev_*dt;this.mzCar();G.shake(.12);const s=Math.sin(k*2.2)*1.1,z=this.esc+lerp(9,1.2,Math.min(1,k/2.4));if(k<2.4){C.group.visible=true;C.place(s*.6+1.2,0,z+3.4,Math.PI);C.update(dt,'run',.9);C.lookAt(G.cam.position)}else if(!this.told.b){this.told.b=1;this.scream(.6);C.group.visible=false;G.shake(1.3)}this.fade=1-smooth(this.mz.ez-14,this.mz.ez-2,this.esc);if(this.esc>this.mz.ez-1.5){this.on=false;this.ph='end';G.win()}return 3}
 });

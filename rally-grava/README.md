@@ -6,8 +6,8 @@ Juego de rally 3D para el navegador (WebGL 2). Abre `index.html` con doble clic 
 
 - **Física** a 120 Hz: cuerpo rígido, suspensión por raycast en cada rueda, fricción por superficie (grava, hierba, nieve, hielo, agua, lluvia), freno de mano, caja de 6 marchas.
 - **Gráficos**: texturas y normal maps generados por ruido en la GPU, cielo HDR procedural que también ilumina la escena, sombras suaves de penumbra variable, oclusión ambiental (SSAO), reflejos planares en agua y hielo, luz volumétrica, partículas, motion blur, bloom y color grading por clima.
-- **Contenido**: 17 coches (6 de serie, 10 en la tienda y 1 con código), 12 colores en dos tonos, 6 vinilos, 4 acabados, número de puerta, 3 etapas y 5 climas.
-- **Detalles**: barro que se acumula y se lava en los vados, copiloto con voz, fantasma de tu mejor vuelta, medallas, puntos de derrape, modo foto y modo exhibición.
+- **Contenido**: 22 coches (6 de serie, 15 en la tienda y 1 con código), 12 colores en dos tonos, 6 vinilos, 4 acabados, número de puerta, 12 pistas, editor de pistas y 5 climas.
+- **Detalles**: barro que se acumula y se lava en los vados, copiloto con voz, fantasma de tu mejor vuelta, medallas, puntos de derrape, daño visible en la carrocería, repetición de los mejores saltos, retos diarios, modo foto y modo exhibición.
 
 ## Controles
 
@@ -38,6 +38,14 @@ En pantalla táctil aparece un **volante** que se arrastra con el dedo y pedales
 | `js/combat.js` | Armas (`GUNS`), habilidades, enemigos y reglas de Destrucción y Power ups |
 | `js/bomb.js` | Reglas y rivales de Pasar la bomba |
 | `js/gear.js` | Modelos 3D: volantes, pedales, objetos de la tienda y público |
+| `js/futbol.js` | Fútbol: cancha, balón, porterías y rivales |
+| `js/ligas.js` | Ligas (`LIGAS`), copas (`COPAS`) y retos diarios (`RETOS`) |
+| `js/modos.js` | Avalancha, Carga y Policía y ladrón |
+| `js/extras.js` | Repetición de saltos y editor de pistas |
+| `js/menu.js` | Grupos de modos, iconos y dibujo de cada pista |
+| `js/flota.js` | Coches grandes: monster truck, baja, taquero, tráiler y tanque |
+| `js/mapas.js` | Luna, volcán, ciudad neón y sala gigante |
+| `js/noche.js` | Hospital, túnel sin fin, pasajero de atrás y terror en equipo |
 | `js/duo.js` | Dos jugadores: segunda cámara, controles de cada quien, marcadores y motor del Jugador 2 |
 | `js/expo.js` | Vitrina de la tienda y miniaturas renderizadas |
 | `js/pad.js` | Control de Xbox, volantes, menús con control y vibración |
@@ -59,20 +67,25 @@ Los tiempos de medalla (`GOLD` en `main.js`) salen del piloto automático: el or
 ## Modos
 
 - **Rally original**: solo contra el reloj en los tres tramos clásicos, con un único camino, lomas, vados y copiloto.
-- **Terror**: siete lugares. Cuatro son para manejar (Bosque del Susurro, San Silencio, Carretera 13 y Pantano de las Ánimas): cada noche sortea encuentros (coche fantasma, maniquíes en el camino, persecuciones) y averías distintas entre sí: una, dos o tres por noche según *Averías por noche* (Pista). Se puede frenar, bajarse y entrar a las casas por escopeta, cartuchos y otros objetos; al coche fantasma se le dispara hasta volcarlo. En Pasillos amarillos, Estacionamiento 9 y Las albercas (laberintos distintos cada vez) se buscan piezas para el coche. Cinco monstruos con conducta propia; se les ahuyenta con la linterna, la pistola de bengalas o el hacha.
+- **Terror**: nueve lugares. Cinco son para manejar (Bosque del Susurro, San Silencio, Carretera 13, Pantano de las Ánimas y Túnel sin fin): cada noche sortea encuentros (coche fantasma, maniquíes en el camino, persecuciones) y averías distintas entre sí: una, dos o tres por noche según *Averías por noche* (Pista). Se puede frenar, bajarse y entrar a las casas por escopeta, cartuchos y otros objetos; al coche fantasma se le dispara hasta volcarlo. A veces alguien aparece en el asiento de atrás: se ve en el espejo, se va acercando y se le saca con tres frenazos fuertes. En Pasillos amarillos, Estacionamiento 9, Las albercas y Hospital San Judas (laberintos distintos cada vez) se buscan piezas para el coche. Cinco monstruos con conducta propia; se les ahuyenta con la linterna, la pistola de bengalas o el hacha.
 - **Carrera**: contra 5 rivales (3 en calidad baja) con tres dificultades y choques entre coches.
+- **Liga**: temporadas de cinco carreras contra nueve pilotos. Los tres primeros suben y los tres últimos bajan.
+- **Copas**: campeonatos de varias carreras con puntos y trofeo; la última se abre con tres trofeos.
+- **Fútbol**: azul contra naranja, tres minutos o cinco goles, con gol de oro.
+- **Avalancha**: llega a la meta antes de que te alcance.
+- **Carga**: entrega seis bultos sueltos en una charola; se caen con frenazos, volantazos y malas caídas.
 - **Power ups**: carrera contra rivales con cajas sorpresa. Turbo, escudo, misil, minas, aceite, rayo, onda de choque, súper salto y modo bestia. Los rivales también los usan; quien va atrás recibe mejores objetos.
 - **Destrucción**: combate en cinco arenas (coliseo romano, ring, cráter, deshuesadero y domo), cada una con su trampa. Seis armas, dos defensas y siete habilidades que se recogen; las armas y defensas quedan montadas en el coche. Tres variantes: Oleadas con jefe, Todos contra todos y Supervivencia. E dispara y Q usa la habilidad; en pantalla táctil hay botones y disparo automático.
 - **Pasar la bomba**: en cualquiera de las cinco arenas. Un coche trae una bomba con mecha; se pasa chocando a otro. A quien le explota queda fuera y gana el último en pie. Quien la trae corre un poco más, y cada ronda la mecha es más corta. Las cajas dan turbo, escudo (rechaza la bomba), salto, aceite, onda y pulso.
-- **Dos jugadores**: pantalla dividida (arriba y abajo o lado a lado) en cualquier pista de carrera. Jugador 1: W A S D, Espacio (freno de mano), R (volver), C (cámara). Jugador 2: flechas, Enter (freno de mano), punto (volver), coma (cámara). Un control conectado es del Jugador 2; con dos, uno para cada quien. En pantalla táctil cada mitad tiene giro y freno, y el gas es automático. Tras llegar el primero, el otro tiene 25 s. Cada cuadro se dibuja dos veces (`view` en `js/main.js`).
+- **Dos jugadores**: pantalla dividida (arriba y abajo o lado a lado) en cualquier pista de carrera. Jugador 1: W A S D, Espacio (freno de mano), R (volver), C (cámara). Jugador 2: flechas, Enter (freno de mano), punto (volver), coma (cámara). Un control conectado es del Jugador 2; con dos, uno para cada quien. En pantalla táctil cada mitad tiene giro y freno, y el gas es automático. Tras llegar el primero, el otro tiene 25 s. Seis juegos: Carrera, Combate, Pasar la bomba, Fútbol, Policía y ladrón y Terror en equipo (una sola pantalla: el 1 maneja y el 2 apunta con flechas y dispara con Enter, stick y RB, o el dedo). En combate, el Jugador 1 dispara con E y usa la habilidad con Q; el Jugador 2, con Shift y Ctrl derechos. Cada cuadro se dibuja dos veces (`view` en `js/main.js`).
 - **Contrarreloj**: contra la mejor marca y su fantasma.
 - **Saltos 4x4**: dos minutos y medio para sumar puntos con rampas, aros y piruetas. En el aire, freno de mano más gas, freno o giro hace mortales y toneles.
 
-Hay ocho pistas. **Júpiter** está en todos los modos de pista: ahí se pesa 1.6 veces más (`g` en `STAGES`), salvo en el aire sobre los saltos, donde los chorros de gas sostienen al coche (`gAt` en `js/world.js`). Mega Rampas es solo de saltos, y varias tienen rutas alternas (en amarillo en el mapa). Las camionetas Nager Velocirráptor, Yip Rangler y Tumba Digger son diseños propios; los nombres de los coches son parodias.
+Hay doce pistas y hasta tres propias, hechas con **Crear mi pista** (puntos, terreno, saltos y vueltas; se guardan en el navegador y sus medallas se miden solas). En **La Luna** se pesa menos de la mitad y unos propulsores pegan el coche al suelo. **Júpiter** está en todos los modos de pista: ahí se pesa 1.6 veces más (`g` en `STAGES`), salvo en el aire sobre los saltos, donde los chorros de gas sostienen al coche (`gAt` en `js/world.js`). Mega Rampas es solo de saltos, y varias tienen rutas alternas (en amarillo en el mapa). Las camionetas Nager Velocirráptor, Yip Rangler y Tumba Digger son diseños propios; los nombres de los coches son parodias.
 
 ## Tienda
 
-**Coches**: Nizán Tsurito, Bolsvagen Vocho, Susuki Jimmy, Toyoya 4Ronner, Fort Mustango, Mercebes Model G, Nizán Escailain, Porchi Novecientos, Tezla Cyberchoco y Lamborgocho Toraco (400 a 3500 monedas). Al tocar uno se ve en la vitrina con tus colores; comprado, aparece también en la pestaña Coche. Los rivales pueden traerlos aunque no los tengas.
+**Coches**: Nizán Tsurito, Bolsvagen Vocho, Susuki Jimmy, Toyoya 4Ronner, Fort Mustango, Mercebes Model G, Nizán Escailain, Porchi Novecientos, Tezla Cyberchoco, Lamborgocho Toraco, Bolsvagen Vocho Baja, Fort Taconeta, Big Fut Toro, Kenguor T-Mil y Panzón Tigre (400 a 5200 monedas). El tanque trae cañón sin límite en Destrucción. Al tocar uno se ve en la vitrina con tus colores; comprado, aparece también en la pestaña Coche. Los rivales pueden traerlos aunque no los tengas.
 
 **Nager Velocirráptor**: el mejor coche; no se vende, se abre con un código. En `js/shop.js` solo está su huella (`CODE_H`), nunca el código. Al ser un juego sin servidor, es un candado de juego, no seguridad real. Con ella viene la skin **Llave parlante** (`faces()` en `js/cars.js`, imagen y audio en `js/llave.js`): suena al arrancar, al caer de saltos y con el claxon (H, botón o cruceta arriba), y la llave salta con el volumen.
 
