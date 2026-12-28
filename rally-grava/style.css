@@ -113,3 +113,6 @@ html:not([data-state=race]) #hud{display:none}#hud button{pointer-events:auto}
 .bomba #czB i{visibility:hidden}.bomba #czB .bmb i{visibility:visible;height:9px}.bomba #czB .bmb b{color:#fff;background:var(--r);padding:1px 7px;font-size:18px}.bomba #czB .bmb u{background:var(--y)}
 @media(max-width:760px){#shop{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}#seld{min-height:0;font-size:16px}#sel b{font-size:26px}}
 .tiles [data-ped]{box-shadow:none!important}.tiles [aria-pressed=true]{background:#1b1e23;box-shadow:0 0 0 3px var(--y),0 0 0 6px var(--k)}.tiles{gap:9px;margin:4px}
+
+#carShop{width:100%;margin:0 0 10px}.th.co{background-size:cover!important}
+#scat{gap:5px}#scat button{padding-left:9px;padding-right:9px;font-size:17px}

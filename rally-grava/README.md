@@ -6,7 +6,7 @@ Juego de rally 3D para el navegador (WebGL 2). Abre `index.html` con doble clic 
 
 - **Física** a 120 Hz: cuerpo rígido, suspensión por raycast en cada rueda, fricción por superficie (grava, hierba, nieve, hielo, agua, lluvia), freno de mano, caja de 6 marchas.
 - **Gráficos**: texturas y normal maps generados por ruido en la GPU, cielo HDR procedural que también ilumina la escena, sombras suaves de penumbra variable, oclusión ambiental (SSAO), reflejos planares en agua y hielo, luz volumétrica, partículas, motion blur, bloom y color grading por clima.
-- **Contenido**: 7 coches, 12 colores en dos tonos, 6 vinilos, 4 acabados, número de puerta, 3 etapas y 5 climas.
+- **Contenido**: 16 coches (7 de serie y 9 en la tienda), 12 colores en dos tonos, 6 vinilos, 4 acabados, número de puerta, 3 etapas y 5 climas.
 - **Detalles**: barro que se acumula y se lava en los vados, copiloto con voz, fantasma de tu mejor vuelta, medallas, puntos de derrape, modo foto y modo exhibición.
 
 ## Controles
@@ -56,7 +56,7 @@ Los tiempos de medalla (`GOLD` en `main.js`) salen del piloto automático: el or
 ## Modos
 
 - **Rally original**: solo contra el reloj en los tres tramos clásicos, con un único camino, lomas, vados y copiloto.
-- **Terror**: siete lugares. Cuatro son para manejar (Bosque del Susurro, San Silencio, Carretera 13 y Pantano de las Ánimas): cada noche sortea encuentros (coche fantasma, maniquíes en el camino, persecuciones) y como mucho una avería. Se puede frenar, bajarse y entrar a las casas por escopeta, cartuchos y otros objetos; al coche fantasma se le dispara hasta volcarlo. En Pasillos amarillos, Estacionamiento 9 y Las albercas (laberintos distintos cada vez) se buscan piezas para el coche. Cinco monstruos con conducta propia; se les ahuyenta con la linterna, la pistola de bengalas o el hacha.
+- **Terror**: siete lugares. Cuatro son para manejar (Bosque del Susurro, San Silencio, Carretera 13 y Pantano de las Ánimas): cada noche sortea encuentros (coche fantasma, maniquíes en el camino, persecuciones) y averías distintas entre sí: una, dos o tres por noche según *Averías por noche* (Pista). Se puede frenar, bajarse y entrar a las casas por escopeta, cartuchos y otros objetos; al coche fantasma se le dispara hasta volcarlo. En Pasillos amarillos, Estacionamiento 9 y Las albercas (laberintos distintos cada vez) se buscan piezas para el coche. Cinco monstruos con conducta propia; se les ahuyenta con la linterna, la pistola de bengalas o el hacha.
 - **Carrera**: contra 5 rivales (3 en calidad baja) con tres dificultades y choques entre coches.
 - **Power ups**: carrera contra rivales con cajas sorpresa. Turbo, escudo, misil, minas, aceite, rayo, onda de choque, súper salto y modo bestia. Los rivales también los usan; quien va atrás recibe mejores objetos.
 - **Destrucción**: combate en cinco arenas (coliseo romano, ring, cráter, deshuesadero y domo), cada una con su trampa. Seis armas, dos defensas y siete habilidades que se recogen; las armas y defensas quedan montadas en el coche. Tres variantes: Oleadas con jefe, Todos contra todos y Supervivencia. E dispara y Q usa la habilidad; en pantalla táctil hay botones y disparo automático.
@@ -67,6 +67,8 @@ Los tiempos de medalla (`GOLD` en `main.js`) salen del piloto automático: el or
 Hay siete pistas. Mega Rampas es solo de saltos, y varias tienen rutas alternas (en amarillo en el mapa). Las camionetas Nager Velocirráptor, Yip Rangler y Tumba Digger son diseños propios; los nombres de los coches son parodias.
 
 ## Tienda
+
+**Coches**: Nizán Tsurito, Bolsvagen Vocho, Susuki Jimmy, Fort Mustango, Mercebes Model G, Nizán Escailain, Porchi Novecientos, Tezla Cyberchoco y Lamborgocho Toraco (400 a 3500 monedas). Al tocar uno se ve en la vitrina con tus colores; comprado, aparece también en la pestaña Coche. Los rivales pueden traerlos aunque no los tengas.
 
 Monedas del juego, sin dinero real (`SHOP` y `wallet` en `js/shop.js`): nitro, mejoras, calcomanías exclusivas, equipo para el terror y armería (blindaje, munición, segunda vida, explosiones y armas para empezar equipado). Se guardan en el navegador. Cada artículo tiene miniatura y modelo 3D: los objetos giran en un pedestal y las armas, calcomanías y explosiones se prueban sobre tu coche antes de comprar (`js/expo.js`).
 

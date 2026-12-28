@@ -19,9 +19,9 @@ JOBS.libre={pie:0,steps:[],door:'Vuelve al coche cuando quieras'};
     else if(gh.vis&&Math.random()<clamp(1.25-gh.d/60,.35,1))this.ghHit(gh.d<13?2:1);
     if(!this.sh&&ph!='drive')this.say('Sin cartuchos.',2);this.carry();this.buttons()},
   puff(x,y,z,c,n,s=1){for(let i=0;i<n;i++){const a=Math.random()*6.28,r=Math.random()*2.4*s;this.G.emit(x,y,z,Math.cos(a)*r,Math.random()*2.6*s,Math.sin(a)*r,.05+Math.random()*.1*s,.5,.5+Math.random()*.5,c,.8,0,-5,1.2)}},
-  /* ---------- plan de la noche: como mucho una avería ---------- */
-  newPlan(){const R=Math.random,pie=this.shuffle(Object.keys(JOBS).filter(k=>JOBS[k].pie&&k!='lab')),av=R()<.5?[R()<.6?pie[0]:this.shuffle(['motor','luces','radiador'])[0]]:[],pool=this.shuffle(['persec','maniquies','maniquies','persec']),rest=this.shuffle(['fantasma',...av,...pool.slice(0,3-av.length)]);
-    if(rest[0]=='fantasma'||rest[0]==av[0]){const j=rest.findIndex(k=>k!='fantasma'&&k!=av[0]);[rest[0],rest[j]]=[rest[j],rest[0]]}
+  /* ---------- plan de la noche: averías seguras según el ajuste (1, 2 o 3) y separadas entre sí ---------- */
+  newPlan(){const R=Math.random,pick=l=>l[R()*l.length|0],n=[1,2,3][this.G.cfg.ave??1],pie=this.shuffle(['llanta','empujar','gasolina','bateria']),no=this.shuffle(['motor','luces','radiador']),av=this.shuffle(n==1?[R()<.5?pie[0]:no[0]]:[pie[0],no[0],...(n>2?[pie[1]]:[])]),
+    sl=pick([[[0],[1],[2]],[[0,2],[1,3],[0,3]],[[0,1,3],[0,2,3]]][n-1]),ot=this.shuffle(['fantasma',...this.shuffle(['persec','maniquies','maniquies','persec','tronco'])].slice(0,4-n)),rest=[0,1,2,3].map(i=>sl.includes(i)?av[sl.indexOf(i)]:ot.pop());
     this.plan=[...rest,R()<.5?'fantasma':'cacería'];this.frac=[.2,.36,.52,.68].map(f=>f+(R()-.5)*.05).concat(.83);this.gun=this.axe=this.nos=this.pila=this.sh=this.kills=0;this.sg=false;
     // qué hay en cada casa; la primera siempre tiene la escopeta
     this.loot=new Map();for(const h of this.G.world.homes||[]){const l=[];if(h.n==0)l.push('escopeta');else for(let i=0;i<2;i++)if(R()<(h.lit?.95:.55))l.push(['cartuchos','cartuchos','monedas','pistola','nitro','pila','hacha'][R()*7|0]);const p=this.shuffle(h.pts);this.loot.set(h,l.map((k,i)=>({k,p:p[i]})))}},
