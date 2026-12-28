@@ -1,0 +1,34 @@
+# Grava Rally
+
+Juego de rally 3D para el navegador (WebGL 2). Abre `index.html` con doble clic o sube la carpeta tal cual a cualquier hosting estático. No necesita compilar nada.
+
+## Qué incluye
+
+- **Física** a 120 Hz: cuerpo rígido, suspensión por raycast en cada rueda, fricción por superficie (grava, hierba, nieve, hielo, agua, lluvia), freno de mano, caja de 6 marchas.
+- **Gráficos**: texturas y normal maps generados por ruido en la GPU, cielo HDR procedural que también ilumina la escena, sombras suaves de penumbra variable, oclusión ambiental (SSAO), reflejos planares en agua y hielo, luz volumétrica, partículas, motion blur, bloom y color grading por clima.
+- **Contenido**: 4 coches, 12 colores en dos tonos, 6 vinilos, 4 acabados, número de puerta, 3 etapas y 5 climas.
+- **Detalles**: barro que se acumula y se lava en los vados, copiloto con voz, fantasma de tu mejor vuelta, medallas, puntos de derrape, modo foto y modo exhibición.
+
+## Controles
+
+WASD o flechas para conducir, Espacio freno de mano, C cámara, R volver al camino, F foto, Esc pausa. También mando y botones táctiles.
+
+## Archivos
+
+| Archivo | Contenido |
+|---|---|
+| `js/core.js` | Ruido, niebla, sombras suaves y parches de shaders |
+| `js/textures.js` | Texturas PBR procedurales |
+| `js/sky.js` | Cielo HDR y climas (`MOODS`) |
+| `js/world.js` | Etapas (`STAGES`), relieve, agua, vegetación, público |
+| `js/cars.js` | Coches (`CARS`), pinturas (`PAINTS`), vinilos |
+| `js/physics.js` | Física y piloto automático |
+| `js/fx.js` | Post-procesado, reflejos, partículas, clima |
+| `js/audio.js` | Motor y efectos sintetizados, voz |
+| `js/main.js` | Menús, cámaras, HUD, reglas |
+
+Para añadir un color, agrega una línea a `PAINTS`. Para un coche, copia una entrada de `CARS` y cambia sus secciones.
+
+Los tiempos de medalla (`GOLD` en `main.js`) salen del piloto automático: el oro queda unos segundos por encima de su mejor vuelta. Si cambias la física o un trazado, recalcúlalos con `grava.sim(coche, 0.9)` en la consola.
+
+`vendor/three.js` es Three.js r180 (licencia MIT) empaquetado como script clásico.
