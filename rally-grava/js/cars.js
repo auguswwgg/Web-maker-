@@ -51,11 +51,11 @@ const CARS=[
   travel:.58,cg:.74,cam:.5,hy:.6,ht:1.82,hz:2.05,axF:1.44,axR:-1.4,tw:.87,r:.45,arch:.56,fl:4.4,hr:.118,
   sec:[[-2.22,.66,1.24,1.28,.89,.83],[-2.19,.6,1.26,1.86,.91,.83],[-2.11,.57,1.26,1.97,.92,.85],[-.8,.55,1.26,2.0,.925,.86],[.3,.55,1.25,1.98,.925,.86],[.46,.55,1.25,1.9,.925,.855],[.76,.55,1.24,1.37,.92,.84],[.88,.56,1.23,1.3,.915,.83],[1.6,.58,1.22,1.28,.91,.83],[2.06,.62,1.21,1.26,.9,.82],[2.15,.68,1.14,1.19,.88,.8],[2.2,.76,1.02,1.06,.86,.76]],
   ws:[.38,.81],rw:[-3,-2.9],sg:[-1.98,.58],bp:-.62,hl:[.5,.74,.86,1.1],tl:[.66,.82,.78,.94],wing:null,scoop:0,pods:0,bull:1,spare:2},
- {id:'godzi',shop:2200,name:'Nizán Escailain',desc:'Leyenda japonesa. Turbo, tracción total y alerón.',drive:'4x4',mass:1410,power:370,grip:1.12,steer:1.04,split:.36,stat:[9,10,8],st:[0,2,1],rc:[.72,.6,.3],
+ {id:'godzi',shop:2200,name:'Nizán Escailain',desc:'Leyenda de las calles. Turbo, tracción total y alerón.',drive:'4x4',mass:1410,power:370,grip:1.12,steer:1.04,split:.36,stat:[9,10,8],st:[0,2,1],rc:[.72,.6,.3],
   axF:1.36,axR:-1.3,tw:.8,r:.335,arch:.42,
   sec:[[-2.26,.38,.9,.94,.82,.64],[-2.2,.3,.97,1.01,.88,.7],[-1.85,.26,.99,1.03,.915,.71],[-1.5,.24,.98,1.07,.93,.66],[-1.08,.22,.95,1.29,.925,.59],[-.6,.21,.93,1.36,.915,.585],[-.1,.21,.92,1.355,.91,.58],[.2,.21,.92,1.24,.91,.59],[.55,.21,.91,1.02,.91,.68],[.88,.21,.9,.95,.915,.73],[1.35,.22,.87,.92,.92,.74],[1.8,.24,.82,.87,.9,.72],[2.12,.26,.73,.78,.87,.68],[2.24,.31,.62,.66,.8,.58]],
   ws:[.08,.7],rw:[-1.56,-1.02],sg:[-1.18,.36],bp:-2,hl:[.44,.78,.6,.71],hr:.03,tl:[.36,.78,.75,.9],wing:{y:1.36,z:-2.0,w:.78,h:.34,c:.32},scoop:0,hood:1,pods:0},
- {id:'porchi',shop:2600,name:'Porchi Novecientos',desc:'Motor atrás y faros redondos. Precisión alemana, más o menos.',drive:'Trasera',mass:1290,power:385,grip:1.13,steer:1.06,split:.08,stat:[9,9,9],st:[1,1,2],rc:[.18,.18,.19],
+ {id:'porchi',shop:2600,name:'Porchi Novecientos',desc:'Motor atrás y faros redondos. Precisión de relojero, más o menos.',drive:'Trasera',mass:1290,power:385,grip:1.13,steer:1.06,split:.08,stat:[9,9,9],st:[1,1,2],rc:[.18,.18,.19],
   axF:1.24,axR:-1.24,tw:.81,r:.335,arch:.415,
   sec:[[-2.1,.4,.72,.78,.78,.6],[-2.04,.32,.83,.89,.88,.65],[-1.75,.27,.91,1.0,.945,.62],[-1.35,.24,.94,1.15,.965,.58],[-.9,.22,.92,1.27,.94,.55],[-.4,.21,.9,1.31,.915,.55],[0,.21,.89,1.27,.91,.55],[.35,.21,.88,1.09,.905,.57],[.68,.21,.87,.92,.905,.64],[1.1,.22,.84,.87,.91,.62],[1.5,.23,.78,.81,.9,.58],[1.85,.26,.66,.69,.85,.52],[2.05,.3,.53,.56,.77,.46],[2.12,.34,.46,.5,.7,.42]],
   ws:[.1,.68],rw:[-1.6,-.84],sg:[-1.05,.38],bp:-2,hl:[.55,.79,.5,.72],hr:.108,tl:[-.1,.8,.74,.79],wing:{y:1.12,z:-1.9,w:.66,h:.16,c:.42},scoop:0,pods:0},
@@ -90,7 +90,7 @@ const EXTRA={
  tezla({add,Bx,blk,met,f,zF,zR}){for(let i=0;i<9;i++)add(Bx(1.42,.012,.1,.003),blk,0,f(-2.4+i*.16,3)+.045,-2.4+i*.16,.24);add(Bx(1.86,.16,.16,.02),blk,0,.66,zF+.02);add(Bx(1.86,.16,.16,.02),blk,0,.68,zR-.04)},
  toraco({add,Bx,cy,blk,met,pnt,f,zF,zR}){for(const s of[-1,1]){add(Bx(.05,.26,.5,.03),blk,s*(f(-.72,4)-.0),.62,-.68,0,s*-.07);add(Bx(.4,.12,.05,.02),blk,s*.56,.36,zF-.06,0,s*.32);add(Bx(.06,.09,1.55,.02),blk,s*(f(0,4)-.0),.21,0);add(cy(.07,.18,0,Math.PI/2),met,s*.14,.52,zR-.05)}for(let i=0;i<5;i++)add(Bx(1.0-i*.07,.03,.07,.008),blk,0,f(-1.62+i*.17,3)+.05,-1.62+i*.17,.2);add(Bx(1.5,.2,.04,.02),blk,0,.44,zR-.03)}
 };
-const PAINTS=[['Rojo cereza','#b3120e'],['Amarillo placa','#f2b705'],['Azul rally','#0b3f9e'],['Blanco hueso','#e9e7e0'],['Verde nopal','#1f6a3c'],['Naranja barro','#d9500f'],['Negro obsidiana','#101216'],['Turquesa','#0c8f95'],['Rosa mexicano','#d4126e'],['Plata','#9aa1a8'],['Violeta','#4a2391'],['Bronce','#7a4b22']];
+const PAINTS=[['Rojo cereza','#b3120e'],['Amarillo placa','#f2b705'],['Azul rally','#0b3f9e'],['Blanco hueso','#e9e7e0'],['Verde nopal','#1f6a3c'],['Naranja barro','#d9500f'],['Negro obsidiana','#101216'],['Turquesa','#0c8f95'],['Rosa intenso','#d4126e'],['Plata','#9aa1a8'],['Violeta','#4a2391'],['Bronce','#7a4b22']];
 /* Taller: piezas y calcomanías */
 const DECALS=['Ninguna','Fuego','Neón','Rayos','Circuito','Arcoíris','Píxeles','Galaxia','Lava','Ojos','Camuflaje','Plasma'];
 const LUCES=[['Cian','#19e3ff'],['Magenta','#ff2bd0'],['Verde ácido','#6dff2e'],['Naranja','#ff7a1a'],['Violeta','#8f4bff'],['Rojo','#ff2a22']];

@@ -1,6 +1,6 @@
 'use strict';
 /* Encuentros al manejar: coche fantasma, maniquíes, persecuciones, casas y escopeta */
-for(const[k,v]of Object.entries({bosque:LUGARES.bosque,pueblo:{n:'San Silencio',d:'Un pueblo vacío con treinta casas abiertas. No todas están vacías.'},carretera:{n:'Carretera 13',d:'Desierto con luna y rectas largas. El coche fantasma vive aquí.'},pantano:{n:'Pantano de las Ánimas',d:'Lluvia, lodo y vados. Apenas se ve el camino.'},amarillo:LUGARES.amarillo,garaje:LUGARES.garaje,albercas:LUGARES.albercas})){delete LUGARES[k];LUGARES[k]=v}
+for(const[k,v]of Object.entries({bosque:LUGARES.bosque,pueblo:{n:'Pueblo Silencio',d:'Un pueblo vacío con treinta casas abiertas. No todas están vacías.'},carretera:{n:'Carretera Perdida',d:'Desierto con luna y rectas largas. El coche fantasma vive aquí.'},pantano:{n:'Pantano de los Lamentos',d:'Lluvia, lodo y vados. Apenas se ve el camino.'},amarillo:LUGARES.amarillo,garaje:LUGARES.garaje,albercas:LUGARES.albercas})){delete LUGARES[k];LUGARES[k]=v}
 const LAB=id=>LUGARES[id].k!==undefined;
 LOOT.escopeta=['Tomar la escopeta','Escopeta con 8 cartuchos. También sirve desde el coche.'];LOOT.cartuchos=['Tomar los cartuchos','+6 cartuchos.'];
 JOBS.libre={pie:0,steps:[],door:'Vuelve al coche cuando quieras'};

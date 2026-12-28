@@ -2,7 +2,7 @@
 /* Arenas de combate: suelo propio, muros, gradas con público, obstáculos y trampas */
 const circ=(R,n=14)=>Array.from({length:n},(_,i)=>[Math.cos(i/n*6.2832)*R,Math.sin(i/n*6.2832)*R]);
 const ARENAS={
- coliseo:{n:'Coliseo romano',d:'Arena, gradas de piedra llenas y trampas de lanzas que salen del suelo.',R:58,base:1,st:{seed:801,dust:'#d8b888',mud:'#a88458'}},
+ coliseo:{n:'Gran coliseo',d:'Arena, gradas de piedra llenas y trampas de lanzas que salen del suelo.',R:58,base:1,st:{seed:801,dust:'#d8b888',mud:'#a88458'}},
  ring:{n:'Ring gigante',d:'Un ring de box del tamaño de una plaza. Las cuerdas te rebotan con fuerza.',R:40,sq:1,base:0,st:{seed:812,dust:'#cfd6de',mud:'#8a8f96'}},
  volcan:{n:'Cráter del volcán',d:'Lava en el centro y chorros que brotan donde menos esperas.',R:58,base:1,st:{seed:823,dust:'#6a5a52',mud:'#2c2522',tex:[[1,['#1a1614','#3a322e','#241e1c']],[1,['#171210','#40332c','#2a201b']],[2,['#2a2320','#4a3e38','#1c1715']],[2,['#241d1a','#3f352f','#302722']]],density:.05}},
  chatarra:{n:'El deshuesadero',d:'Contenedores, coches aplastados, rampas y barriles que explotan.',R:50,sq:1,base:1,st:{seed:834,dust:'#a58c6c',mud:'#5e4a36'}},

@@ -1,11 +1,11 @@
 'use strict';
 /* Lugares para manejar en el modo de terror y casas en las que se puede entrar */
 const TERRORES={bosque:{...TERROR,casas:7},
-  pueblo:{...STAGES[0],id:'t.pueblo',name:'San Silencio',seed:404,scale:1,flat:.18,nf:0,laps:1,alts:[],jl:[],lone:1,density:.4,casas:30,postes:1,mu:.96,grassN:.7,
+  pueblo:{...STAGES[0],id:'t.pueblo',name:'Pueblo Silencio',seed:404,scale:1,flat:.18,nf:0,laps:1,alts:[],jl:[],lone:1,density:.4,casas:30,postes:1,mu:.96,grassN:.7,
     pts:[[-320,-200],[-160,-240],[0,-240],[160,-240],[300,-200],[350,-60],[240,30],[80,40],[-60,20],[-180,90],[-160,220],[0,270],[160,250],[280,330],[180,430],[-40,440],[-260,400],[-380,260],[-400,60],[-390,-100]]},
-  carretera:{...STAGES[1],storm:null,id:'t.carretera',name:'Carretera 13',seed:131,scale:1,flat:.3,nf:0,laps:1,alts:[],jl:['O','O'],lone:1,density:.3,casas:7,mu:1,
+  carretera:{...STAGES[1],storm:null,id:'t.carretera',name:'Carretera Perdida',seed:131,scale:1,flat:.3,nf:0,laps:1,alts:[],jl:['O','O'],lone:1,density:.3,casas:7,mu:1,
     pts:[[-450,-300],[-200,-400],[80,-380],[330,-300],[460,-100],[380,90],[180,120],[60,240],[180,380],[120,520],[-120,500],[-240,350],[-200,160],[-330,60],[-480,-80]]},
-  pantano:{...STAGES[0],id:'t.pantano',name:'Pantano de las Ánimas',seed:666,scale:1,flat:.2,nf:4,laps:1,alts:[],jl:[],lone:1,density:.8,casas:8,mu:.9,trees:['leaf','leaf'],grass:['#39421c','#6b6a32'],grassN:1.2,mud:'#3e3020',dust:'#6f6048',
+  pantano:{...STAGES[0],id:'t.pantano',name:'Pantano de los Lamentos',seed:666,scale:1,flat:.2,nf:4,laps:1,alts:[],jl:[],lone:1,density:.8,casas:8,mu:.9,trees:['leaf','leaf'],grass:['#39421c','#6b6a32'],grassN:1.2,mud:'#3e3020',dust:'#6f6048',
     pts:[[-300,-320],[-120,-260],[40,-340],[220,-300],[300,-160],[180,-60],[240,80],[380,180],[330,330],[160,340],[60,230],[-80,280],[-160,420],[-330,400],[-400,250],[-290,130],[-350,-20],[-260,-150]]}};
 const roadMood=id=>id=='pueblo'?{...MOODT,fog:'#0c1012',fogS:'#151b1d',den:.017,hor:'#11171a',sun:'#8fa39c',sunI:.3,exp:1.75}:id=='carretera'?{...MOODT,cov:.18,sun:'#9fb6ea',sunI:.55,den:.0045,fog:'#070a12',fogS:'#101728',hor:'#101830',zen:'#040713',exp:1.35}:id=='pantano'?{...MOODT,rain:1,cov:.95,fog:'#070c09',fogS:'#0d1510',den:.014,hor:'#0b120d',sun:'#7c9a84',sunI:.3,exp:1.75}:MOODT;
 const CW=8.4,CD=6.6,CH_=2.7; // medidas de cada casa

@@ -1,6 +1,6 @@
 'use strict';
 /* Terror, segunda parte: hospital, túnel sin fin, el pasajero de atrás y el modo en equipo */
-LUGARES.hospital={n:'Hospital San Judas',d:'Un hospital cerrado hace años. Las camas no siempre están donde las dejaste.',k:3,h:3,on:.52,w:.38,fog:['#1a2422',.017],col:'#dff2e6',amb:.07,mon:['maniqui','reptante','alta','maniqui','enredo'],fl:'linóleo',exp:1.2};
+LUGARES.hospital={n:'Hospital Olvidado',d:'Un hospital cerrado hace años. Las camas no siempre están donde las dejaste.',k:3,h:3,on:.52,w:.38,fog:['#1a2422',.017],col:'#dff2e6',amb:.07,mon:['maniqui','reptante','alta','maniqui','enredo'],fl:'linóleo',exp:1.2};
 LUGARES.tunel={n:'Túnel sin fin',d:'La salida siempre está a 500 metros. No hay casas ni árboles donde esconderse.'};
 TERRORES.tunel={...STAGES[0],id:'t.tunel',name:'Túnel sin fin',seed:909,scale:1,flat:.03,amp:.1,nf:0,laps:1,alts:[],jl:[],seq:undefined,lone:1,bare:1,nopub:1,casas:0,density:0,grassN:0,mu:.98,urban:1,wetg:0,dust:'#6a6a66',mud:'#2a2a2a',water:['#111','#222'],
   pts:[[-420,-300],[-200,-390],[60,-360],[230,-250],[430,-230],[480,-40],[350,90],[160,60],[20,150],[90,330],[-60,440],[-260,380],[-300,200],[-440,60],[-500,-130]],
