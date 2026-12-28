@@ -52,6 +52,8 @@
   <div class="pane" id="p-stage" role="tabpanel" hidden>
     <h3>Modo</h3><div class="chips" id="mode"></div><p id="modeh"></p>
     <div id="difb"><h3>Rivales</h3><div class="chips" id="dif"></div></div>
+    <div id="duob" hidden><h3>Coche del Jugador 2</h3><div class="chips" id="p2car"></div><h3>Color del Jugador 2</h3><div class="sw" id="p2col"></div><h3>Pantalla</h3><div class="chips" id="lay"></div>
+    <p class="hint">Teclado: Jugador 1 con W A S D y Espacio; Jugador 2 con las flechas y Enter. Con un control conectado, lo usa el Jugador 2; con dos, uno para cada quien. En pantalla táctil, cada mitad tiene sus botones.</p></div>
     <div id="arb"><div id="varb"><h3>Tipo de combate</h3><div class="chips" id="vari"></div><p id="varh"></p></div><h3>Arena</h3><div class="list" id="arena"></div><div id="eqb"></div>
     <label class="ck" id="afb"><input type="checkbox" id="afi"> Disparo automático al apuntar</label></div>
     <div id="lugb"><h3>Lugar</h3><div class="chips" id="lugar"></div><div id="aveb"><h3>Averías por noche</h3><div class="chips" id="ave"></div></div></div>
@@ -104,6 +106,7 @@
 </div>
 <div id="tz" hidden><p id="tzT" role="status"></p><div id="tzB" hidden><i id="tzZ"></i><i id="tzM"></i><span>Toca para girar la llave</span></div><div id="tzO" hidden><i></i><span></span></div><div id="tzP" hidden><i></i></div><div id="tzR" hidden></div><div id="tzJ"><i></i></div><div id="tzA"></div></div>
 <div id="cz" hidden><div id="czD"></div><div id="czB"></div><div id="czP"><div class="hp"><b id="czH">100</b><i><u id="czL"></u></i></div><div class="gn"><b id="czG"></b><em id="czM"></em></div><span id="czF"></span><span id="czA"></span></div><button id="bAb">Usar</button><button id="bFire">Disparar</button></div>
+<div id="duo" aria-hidden="true"></div>
 <div id="photo">Arrastra para girar, rueda para acercar. <button id="phX">Salir de foto</button></div>
 <div id="toast" role="status"></div>
 <section id="dlg" hidden><div><h2 id="dT"></h2><div id="dB"></div><div class="acts" id="dA"></div></div></section>
@@ -112,6 +115,6 @@
 <script src="js/jupiter.js"></script><script src="js/houses.js"></script>
 <script src="js/gear.js"></script><script src="js/pad.js"></script><script src="js/cars.js"></script><script src="js/physics.js"></script><script src="js/creature.js"></script><script src="js/shop.js"></script>
 <script src="js/arena.js"></script>
-<script src="js/combat.js"></script><script src="js/bomb.js"></script><script src="js/monsters.js"></script><script src="js/terror.js"></script><script src="js/afoot.js"></script><script src="js/maze.js"></script><script src="js/road.js"></script><script src="js/fx.js"></script><script src="js/llave.js"></script><script src="js/audio.js"></script><script src="js/expo.js"></script><script src="js/main.js"></script>
+<script src="js/combat.js"></script><script src="js/bomb.js"></script><script src="js/monsters.js"></script><script src="js/terror.js"></script><script src="js/afoot.js"></script><script src="js/maze.js"></script><script src="js/road.js"></script><script src="js/fx.js"></script><script src="js/llave.js"></script><script src="js/audio.js"></script><script src="js/duo.js"></script><script src="js/expo.js"></script><script src="js/main.js"></script>
 </body>
 </html>

@@ -40,6 +40,12 @@ const PAD=(()=>{
   /* terror: el control se traduce a las mismas teclas del modo */
   const key=(code,v)=>{if(!!held[code]==!!v)return;held[code]=v;dispatchEvent(new KeyboardEvent(v?'keydown':'keyup',{code,bubbles:true}))},release=()=>{for(const k in held)if(held[k])key(k,false);P.nit=false;if(P.jv){P.jv=0;const z=H.tz?.();if(z)z.jv=[0,0]}};
   P.release=()=>H&&release();
+  /* dos jugadores: lectura directa de un control concreto; old guarda su estado anterior */
+  P.raw=(g,old,dt,c)=>{const m=map(g),std=g.mapping=='standard',tr=std||g.buttons.length>7,o={hb:btn(g,'hb')?1:0,down:[]};
+    if(P.isWheel(g)){const s=m?.st,x=s?2*(g.axes[s.i]-s.l)/(s.r-s.l||1)-1:g.axes[0]||0;o.steer=-clamp(dead(x,.004,1)*(c.wsn||2.2),-1,1);o.thr=m?.gas?pedal(g,m.gas):std?val(g,7):pedal(g,{i:2,r:1,f:-1});o.brk=m?.brk?pedal(g,m.brk):std?val(g,6):pedal(g,{i:g.axes.length>5?5:3,r:1,f:-1})}
+    else{o.steer=clamp(-dead(g.axes[0],.09,1.55)*(c.psn||1),-1,1);o.thr=tr?val(g,7):0;o.brk=tr?val(g,6):0}
+    for(const k of['res','cam','pause']){const v=btn(g,k);if(v&&old[k]===false)o.down.push(k);old[k]=v}return o};
+  P.prime=()=>{for(const k in DEF)act[k]=true;for(const k in rep)delete rep[k]}; // al volver a los menús no cuenta lo que ya venía pulsado
   function scare(g,n,down,dt){const z=H.tz(),ph=z.ph,o=P.out;if(ph=='foot'){const f=z.f,x=dead(g.axes[0],.15,1.2),y=P.wheel?0:dead(g.axes[1],.15,1.2);if(P.wheel){z.jv=[-o.steer*.0,o.brk-o.thr];f.y+=o.steer*dt*2}else{z.jv=[x,y];f.y-=P.look[0]*dt*2.7;f.p=clamp(f.p-P.look[1]*dt*1.8,-1.1,.8)}P.jv=1}
     const x=n.ab,rt=!P.wheel&&o.thr>.5&&ph=='foot';key('KeyE',ph=='foot'||ph=='fix1'?n.hb||x:ph=='drive'?x:0);key('KeyF',n.fire||rt);key('KeyN',n.nit);key('KeyB',ph!='drive'&&ph!='foot'&&n.res);if(ph=='fix1'){const t=n.cam&&!act.cam;if(z.done>=z.need&&n.hb&&!act.hb)z.enter();else if(t)z.turn();z.lx=clamp(z.lx+P.look[0]*dt*1.2,-.7,.7);z.ly=clamp(z.ly+P.look[1]*dt*.8,-.3,.35)}if(ph=='fix3'&&down('hb'))z.crank();if(ph=='fix2'){fuse(z,g,down)}else P.fz=-1;if(ph=='drive'&&down('res'))H.reset()}
   /* fusibles: se recorren con el stick o la cruceta y se cambian con A */

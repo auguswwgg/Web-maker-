@@ -77,7 +77,7 @@ class Post{
     this.comp=fsMat(COMP_FS,u({tC:null,tA:null,tD:null,uSunC:U.uSunCol.value,uHC:C3(1,.92,.78),uIVP:M(),uPVP:M(),uMB:0,uAO:q.ao?1:0,uDof:0,uCam:V3(),uPx:v2()}),{MB:q.mb});
     this.down=fsMat(DOWN_FS,u({tC:null,uPx:v2(),uFirst:0}));this.up=fsMat(UP_FS,u({tC:null,tB:null,uPx:v2(),uW:.85}));
     this.fin=fsMat(FINAL_FS,u({tC:null,tB:null,uLift:V3(),uGain:V3(1,1,1),uPx:v2(),uExp:1,uGam:1,uSat:1,uCon:1,uTime:0,uBl:.16,uSpeed:0,uFade:1,uWetL:0,uSun:V3()}));
-    this.aa=fsMat(AA_FS,u({tC:null,uPx:v2()}));this.prev=M();this.vpm=M();
+    this.aa=fsMat(AA_FS,u({tC:null,uPx:v2()}));this.prevs=[M(),M()];this.vpm=M();
   }
   size(w,h){this.free();this.w=w;this.h=h;const H={type:THREE.HalfFloatType,depthBuffer:false};
     this.main=new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType,samples:this.q.msaa,depthTexture:new THREE.DepthTexture(w,h,THREE.UnsignedIntType)});
@@ -85,16 +85,16 @@ class Post{
     this.ldr=new THREE.WebGLRenderTarget(w,h,{depthBuffer:false});this.mips=[];this.ups=[];for(let i=0,x=hw,y=hh;i<6&&Math.min(x,y)>8;i++,x>>=1,y>>=1){this.mips.push(new THREE.WebGLRenderTarget(x,y,H));this.ups.push(new THREE.WebGLRenderTarget(x,y,H))}}
   free(){if(!this.main)return;this.main.depthTexture.dispose();for(const t of[this.main,this.a,this.b,this.c,this.ldr,...this.mips,...this.ups])t.dispose()}
   grade(M){const f=this.fin.uniforms;f.uLift.value.set(...M.g.lift);f.uGain.value.set(...M.g.gain);f.uGam.value=M.g.gam;f.uSat.value=M.g.sat;f.uCon.value=M.g.con;f.uExp.value=M.exp;this.den=M.vol*.0052;this.k=M.k*1.4}
-  render(scene,cam,sun,o){const r=this.r;
+  render(scene,cam,sun,o){const r=this.r,prev=this.prevs[o.k||0];
     r.setRenderTarget(this.main);r.render(scene,cam);
     const V=this.vpm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse),a=this.ao.uniforms,c=this.comp.uniforms;
     a.uIVP.value.copy(V).invert();a.tD.value=this.main.depthTexture;a.tSh.value=sun.shadow.map.texture;a.uSM.value.copy(sun.shadow.matrix);a.uP.value.copy(cam.projectionMatrix);a.uIP.value.copy(cam.projectionMatrixInverse);
     a.uCam.value.setFromMatrixPosition(cam.matrixWorld);a.uTime.value=o.t;a.uDen.value=this.den;a.uK.value=this.k;a.uHI.value=o.head;a.uHP.value.copy(o.hp);a.uHD.value.copy(o.hd);a.uPx.value.set(1/this.w,1/this.h);pass(r,this.ao,this.a);
     const b=this.blur.uniforms;b.tA.value=this.a.texture;b.tD.value=this.main.depthTexture;b.uPx.value.set(1/this.a.width,1/this.a.height);b.uIP.value.copy(cam.projectionMatrixInverse);pass(r,this.blur,this.b);
-    c.tC.value=this.main.texture;c.tA.value=this.b.texture;c.tD.value=this.main.depthTexture;c.uIVP.value.copy(a.uIVP.value);c.uPVP.value.copy(o.cut?V:this.prev);c.uMB.value=o.mb;c.uDof.value=o.dof||0;c.uCam.value.copy(a.uCam.value);c.uPx.value.set(1/this.w,1/this.h);pass(r,this.comp,this.c);this.prev.copy(V);
+    c.tC.value=this.main.texture;c.tA.value=this.b.texture;c.tD.value=this.main.depthTexture;c.uIVP.value.copy(a.uIVP.value);c.uPVP.value.copy(o.cut?V:prev);c.uMB.value=o.mb;c.uDof.value=o.dof||0;c.uCam.value.copy(a.uCam.value);c.uPx.value.set(1/this.w,1/this.h);pass(r,this.comp,this.c);prev.copy(V);
     let src=this.c;const d=this.down.uniforms;this.mips.forEach((m,i)=>{d.tC.value=src.texture;d.uPx.value.set(1/src.width,1/src.height);d.uFirst.value=i?0:1;pass(r,this.down,m);src=m});
     const p=this.up.uniforms;for(let i=this.mips.length-2;i>=0;i--){p.tC.value=src.texture;p.tB.value=this.mips[i].texture;p.uPx.value.set(1/src.width,1/src.height);pass(r,this.up,this.ups[i]);src=this.ups[i]}
-    const f=this.fin.uniforms;f.tC.value=this.c.texture;f.tB.value=src.texture;f.uTime.value=o.t;f.uSpeed.value=o.speed;f.uPx.value.set(1/this.w,1/this.h);f.uWetL.value=o.wet;f.uFade.value=o.fade;{const v=V3().copy(U.uSunDir.value).transformDirection(cam.matrixWorldInverse),p=V3().copy(U.uSunDir.value).multiplyScalar(500).add(a.uCam.value).project(cam);f.uSun.value.set(p.x*.5+.5,p.y*.5+.5,v.z<0&&Math.abs(p.x)<1.02&&Math.abs(p.y)<1.02&&!o.night?o.flare??1:0)}pass(r,this.fin,this.ldr);const x=this.aa.uniforms;x.tC.value=this.ldr.texture;x.uPx.value.set(1/this.w,1/this.h);pass(r,this.aa,null);
+    const f=this.fin.uniforms;f.tC.value=this.c.texture;f.tB.value=src.texture;f.uTime.value=o.t;f.uSpeed.value=o.speed;f.uPx.value.set(1/this.w,1/this.h);f.uWetL.value=o.wet;f.uFade.value=o.fade;{const v=V3().copy(U.uSunDir.value).transformDirection(cam.matrixWorldInverse),p=V3().copy(U.uSunDir.value).multiplyScalar(500).add(a.uCam.value).project(cam);f.uSun.value.set(p.x*.5+.5,p.y*.5+.5,v.z<0&&Math.abs(p.x)<1.02&&Math.abs(p.y)<1.02&&!o.night?o.flare??1:0)}pass(r,this.fin,this.ldr);const x=this.aa.uniforms;x.tC.value=this.ldr.texture;x.uPx.value.set(1/this.w,1/this.h);if(o.vp)r.setViewport(...o.vp);pass(r,this.aa,null);if(o.vp)r.setViewport(0,0,innerWidth||1,innerHeight||1);
   }
 }
 

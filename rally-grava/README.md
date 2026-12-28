@@ -38,6 +38,7 @@ En pantalla táctil aparece un **volante** que se arrastra con el dedo y pedales
 | `js/combat.js` | Armas (`GUNS`), habilidades, enemigos y reglas de Destrucción y Power ups |
 | `js/bomb.js` | Reglas y rivales de Pasar la bomba |
 | `js/gear.js` | Modelos 3D: volantes, pedales, objetos de la tienda y público |
+| `js/duo.js` | Dos jugadores: segunda cámara, controles de cada quien, marcadores y motor del Jugador 2 |
 | `js/expo.js` | Vitrina de la tienda y miniaturas renderizadas |
 | `js/pad.js` | Control de Xbox, volantes, menús con control y vibración |
 | `js/creature.js` | Criatura: malla, huesos, piel y poses |
@@ -63,6 +64,7 @@ Los tiempos de medalla (`GOLD` en `main.js`) salen del piloto automático: el or
 - **Power ups**: carrera contra rivales con cajas sorpresa. Turbo, escudo, misil, minas, aceite, rayo, onda de choque, súper salto y modo bestia. Los rivales también los usan; quien va atrás recibe mejores objetos.
 - **Destrucción**: combate en cinco arenas (coliseo romano, ring, cráter, deshuesadero y domo), cada una con su trampa. Seis armas, dos defensas y siete habilidades que se recogen; las armas y defensas quedan montadas en el coche. Tres variantes: Oleadas con jefe, Todos contra todos y Supervivencia. E dispara y Q usa la habilidad; en pantalla táctil hay botones y disparo automático.
 - **Pasar la bomba**: en cualquiera de las cinco arenas. Un coche trae una bomba con mecha; se pasa chocando a otro. A quien le explota queda fuera y gana el último en pie. Quien la trae corre un poco más, y cada ronda la mecha es más corta. Las cajas dan turbo, escudo (rechaza la bomba), salto, aceite, onda y pulso.
+- **Dos jugadores**: pantalla dividida (arriba y abajo o lado a lado) en cualquier pista de carrera. Jugador 1: W A S D, Espacio (freno de mano), R (volver), C (cámara). Jugador 2: flechas, Enter (freno de mano), punto (volver), coma (cámara). Un control conectado es del Jugador 2; con dos, uno para cada quien. En pantalla táctil cada mitad tiene giro y freno, y el gas es automático. Tras llegar el primero, el otro tiene 25 s. Cada cuadro se dibuja dos veces (`view` en `js/main.js`).
 - **Contrarreloj**: contra la mejor marca y su fantasma.
 - **Saltos 4x4**: dos minutos y medio para sumar puntos con rampas, aros y piruetas. En el aire, freno de mano más gas, freno o giro hace mortales y toneles.
 
