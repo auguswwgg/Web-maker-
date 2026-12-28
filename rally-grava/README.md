@@ -11,7 +11,7 @@ Juego de rally 3D para el navegador (WebGL 2). Abre `index.html` con doble clic 
 
 ## Controles
 
-En pantalla táctil, el botón Sensibilidad (o la barra en Ajustes) cambia cuánto hay que girar el volante. WASD o flechas para conducir (en el aire, girar mueve el coche a los lados), Espacio freno de mano, C cámara, R volver al camino, F foto, Esc pausa.
+En pantalla táctil, Sensibilidad (en Pausa y en Ajustes) cambia cuánto hay que girar el volante. WASD o flechas para conducir (en el aire, girar mueve el coche a los lados), Espacio freno de mano, C cámara, R volver al camino, F foto, Esc pausa.
 
 **Control de Xbox** (o cualquier control estándar): stick izquierdo gira, RT acelera, LT frena, A freno de mano, B volver al camino, X habilidad, Y cámara, LB claxon, RB disparar, stick derecho mirar, Menú pausa, Vista modo foto. En los menús: cruceta para moverse, A elige, B regresa, LB y RB cambian de pestaña. Vibra si el navegador lo permite.
 
@@ -40,6 +40,9 @@ En pantalla táctil aparece un **volante** que se arrastra con el dedo y pedales
 | `js/gear.js` | Modelos 3D: volantes, pedales, objetos de la tienda y público |
 | `js/futbol.js` | Fútbol: cancha, balón, porterías y rivales |
 | `js/ligas.js` | Ligas (`LIGAS`), copas (`COPAS`) y retos diarios (`RETOS`) |
+| `js/quebrada.js` | Vía Quebrada: cruces de tren y puentes que se caen (`world.qb`) |
+| `js/caza.js` | Persecución del monstruo y espejo retrovisor |
+| `js/remoto.js` | Modo tele, acomodar controles y celular como control |
 | `js/modos.js` | Avalancha, Carga y Policía y ladrón |
 | `js/extras.js` | Repetición de saltos y editor de pistas |
 | `js/menu.js` | Grupos de modos, iconos y dibujo de cada pista |
@@ -72,6 +75,7 @@ Los tiempos de medalla (`GOLD` en `main.js`) salen del piloto automático: el or
 - **Liga**: temporadas de cinco carreras contra nueve pilotos. Los tres primeros suben y los tres últimos bajan.
 - **Copas**: campeonatos de varias carreras con puntos y trofeo; la última se abre con tres trofeos.
 - **Fútbol**: azul contra naranja, tres minutos o cinco goles, con gol de oro.
+- **El monstruo**: corre detrás de ti y se ve en el retrovisor; las bengalas lo ciegan y sus piedras caen donde está la marca roja.
 - **Avalancha**: llega a la meta antes de que te alcance.
 - **Carga**: entrega seis bultos sueltos en una charola; se caen con frenazos, volantazos y malas caídas.
 - **Power ups**: carrera contra rivales con cajas sorpresa. Turbo, escudo, misil, minas, aceite, rayo, onda de choque, súper salto y modo bestia. Los rivales también los usan; quien va atrás recibe mejores objetos.
@@ -82,6 +86,20 @@ Los tiempos de medalla (`GOLD` en `main.js`) salen del piloto automático: el or
 - **Saltos 4x4**: dos minutos y medio para sumar puntos con rampas, aros y piruetas. En el aire, freno de mano más gas, freno o giro hace mortales y toneles.
 
 Hay doce pistas y hasta tres propias, hechas con **Crear mi pista** (puntos, terreno, saltos y vueltas; se guardan en el navegador y sus medallas se miden solas). En **La Luna** se pesa menos de la mitad y unos propulsores pegan el coche al suelo. **Júpiter** está en todos los modos de pista: ahí se pesa 1.6 veces más (`g` en `STAGES`), salvo en el aire sobre los saltos, donde los chorros de gas sostienen al coche (`gAt` en `js/world.js`). Mega Rampas es solo de saltos, y varias tienen rutas alternas (en amarillo en el mapa). Las camionetas Nager Velocirráptor, Yip Rangler y Tumba Digger son diseños propios; los nombres de los coches son parodias.
+
+## Tele y celulares
+
+- **Dos aparatos**: en Ajustes, uno toca "Esta es la pantalla" y uno o dos celulares tocan "Este es el control". Usa la capacidad `room` del artefacto (`capabilities: {room: {}}`): cada celular manda su estado completo por `presence`, la pantalla valida cada número y, si pasan 2.2 s sin señal, el coche frena. Fuera del artefacto no hay sala y el juego lo avisa.
+- **Modo tele**: para AirPlay. Sin botones; pulgar izquierdo gira, derecho acelera, abajo frena, arriba dispara.
+- **Acomodar controles**: desde Pausa o Ajustes; se guarda aparte para vertical y horizontal.
+
+## Clima que cambia
+
+"Cambia a tormenta" mezcla mediodía y tormenta según el avance. Lo barato (sol, niebla, color) se mueve seguido y el cielo se vuelve a hornear cada 7 %. El agarre baja poco a poco hasta 0.86. Tiene récord aparte.
+
+## Vía Quebrada
+
+El cruce y los puentes se eligen solos en las rectas con espacio. El tren sale según tu velocidad para llegar casi al mismo tiempo que tú. El puente empieza a caerse cuando ya entraron todos los jugadores; quien se cae sigue del otro lado.
 
 ## Tienda
 

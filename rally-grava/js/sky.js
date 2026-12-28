@@ -13,6 +13,9 @@ const MOODS={
   noche:{name:'Noche',el:38,az:-70,sun:'#8fb0ff',sunI:1.1,zen:'#070d22',hor:'#1b2844',glow:'#7f9cff',glowI:.09,ground:'#090b10',cov:.4,cl:'#33415f',cs:'#0c1224',fog:'#141d31',fogS:'#2a3a5c',den:.0016,k:.02,vol:.3,env:2.1,exp:1.6,night:1,
     g:{lift:[-.002,.001,.014],gain:[.95,1,1.09],gam:1,sat:.95,con:1.08}}
 };
+/* sol que se vuelve tormenta: mezcla dos climas; k va de 0 a 1 durante la carrera (Clima, en main.js) */
+MOODS.cambia={...MOODS.dia,name:'Cambia a tormenta'};
+const mixMood=k=>{const a=MOODS.dia,b=MOODS.tormenta,m={name:MOODS.cambia.name,el:a.el,az:a.az};for(const i in a)if(!(i in m)&&i!='g')m[i]=typeof a[i]=='number'?lerp(a[i],b[i],k):'#'+hex(a[i]).lerp(hex(b[i]),k).getHexString();m.g={};for(const i in a.g)m.g[i]=Array.isArray(a.g[i])?a.g[i].map((v,j)=>lerp(v,b.g[i][j],k)):lerp(a.g[i],b.g[i],k);m.exp*=1+.28*Math.sin(Math.PI*k);m.rk=smooth(.5,.95,k);m.rain=k>.5?1:0;return m};
 const MOODT={name:'Terror',el:34,az:-70,sun:'#7f97c8',sunI:.2,zen:'#03050b',hor:'#080c14',glow:'#5f77b0',glowI:.05,ground:'#050608',cov:.72,cl:'#141a26',cs:'#05070c',fog:'#05080d',fogS:'#0a0f19',den:.011,k:.012,vol:.3,env:.8,exp:1.45,night:1,
   g:{lift:[-.004,.002,.008],gain:[.95,1,1.03],gam:1,sat:.74,con:1.12}};
 const SKY_FS=`precision highp float;varying vec2 vUv;uniform vec3 uS,uZen,uHor,uGlow,uGround,uCl,uCs;uniform float uCov,uNight,uSeed,uJup;
@@ -64,12 +67,14 @@ class Sky{
     rt.texture.mapping=THREE.EquirectangularReflectionMapping;
     this.env=this.pm.fromEquirectangular(rt.texture);
     this.mat.uniforms.tS.value=rt.texture;
-    this.mat.uniforms.uDisc.value=M.rain?C3(0,0,0):hex(M.sun).multiplyScalar(M.night?3:38);this.mat.uniforms.uDS.value=M.night?.9995:.99982;
+    this.tint(M,biome);this.r.setRenderTarget(null)}
+  /* lo barato: disco del sol, niebla y luz ambiental */
+  tint(M,biome){const rk=M.rk??(M.rain?1:0);
+    this.mat.uniforms.uDisc.value=hex(M.sun).multiplyScalar((M.night?3:38)*(1-rk));this.mat.uniforms.uDS.value=M.night?.9995:.99982;
     let fog=hex(M.fog),fs=hex(M.fogS),den=M.den;
-    if(M.rain&&biome.storm){fog=hex(biome.storm.fog);fs=hex(biome.storm.fogS);den=biome.storm.den}
-    else if(biome.haze&&!biome.jup&&!M.night)fog.lerp(hex(biome.haze),.35);
+    if(biome.haze&&!biome.jup&&!M.night&&!(rk==1&&biome.storm))fog.lerp(hex(biome.haze),.35);
+    if(rk&&biome.storm){fog.lerp(hex(biome.storm.fog),rk);fs.lerp(hex(biome.storm.fogS),rk);den=lerp(den,biome.storm.den,rk)}
     U.uFogCol.value.copy(fog);U.uFogSun.value.copy(fs);U.uFogDen.value=den;U.uFogK.value=M.k;
     U.uSunCol.value.copy(hex(M.sun)).multiplyScalar(M.sunI);U.uAmb.value.copy(hex(M.hor)).lerp(hex(M.zen),.4).multiplyScalar(M.env);
-    this.r.setRenderTarget(null);
   }
 }

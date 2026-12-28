@@ -15,11 +15,11 @@ class CarPhysics{
     this.hull=[];for(const x of[-.82,.82])for(const[y,z,k]of[[S.hy||.28,S.hz||1.85,1],[S.hy||.28,-(S.hz||1.85),1],[S.ht||1.25,.3,.75],[S.ht||1.25,-1,.75]])this.hull.push(V3(x*k,y+this.lift-this.cg,z));
     this.t={a:V3(),b:V3(),c:V3(),f:V3(),s:V3(),n:V3(),r:V3(),F:V3(),T:V3(),up:V3(),fw:V3(),lf:V3()};
   }
-  place(i,back=0,lat=0){const T=this.W.track;i=T.w(Math.round(i-back));const x=T.x[i]+T.tz[i]*lat,z=T.z[i]-T.tx[i]*lat;const n=this.W.normalAt(x,z,V3()),f=V3(T.tx[i],0,T.tz[i]);f.addScaledVector(n,-f.dot(n)).normalize();const l=V3().crossVectors(n,f);
+  place(i,back=0,lat=0){this.W.pie=1e9;const T=this.W.track;i=T.w(Math.round(i-back));const x=T.x[i]+T.tz[i]*lat,z=T.z[i]-T.tx[i]*lat;const n=this.W.normalAt(x,z,V3()),f=V3(T.tx[i],0,T.tz[i]);f.addScaledVector(n,-f.dot(n)).normalize();const l=V3().crossVectors(n,f);
     this.q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(l,n,f));this.p.set(x,this.W.ground(x,z)+this.cg+.06,z);this.v.set(0,0,0);this.w.set(0,0,0);this.steer=0;this.flip=0;this.gear=1;for(const w of this.wh){w.om=0;w.len=this.sl}}
-  placeAt(x,z,a){const n=this.W.normalAt(x,z,V3()),f=V3(Math.sin(a),0,Math.cos(a));f.addScaledVector(n,-f.dot(n)).normalize();this.q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V3().crossVectors(n,f),n,f));this.p.set(x,this.W.ground(x,z)+this.cg+.06,z);this.v.set(0,0,0);this.w.set(0,0,0);this.flip=0;for(const w of this.wh){w.om=0;w.len=this.sl}}
+  placeAt(x,z,a){this.W.pie=1e9;const n=this.W.normalAt(x,z,V3()),f=V3(Math.sin(a),0,Math.cos(a));f.addScaledVector(n,-f.dot(n)).normalize();this.q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V3().crossVectors(n,f),n,f));this.p.set(x,this.W.ground(x,z)+this.cg+.06,z);this.v.set(0,0,0);this.w.set(0,0,0);this.flip=0;for(const w of this.wh){w.om=0;w.len=this.sl}}
   force(F,at){this.t.F.add(F);this.t.T.add(this.t.r.copy(at).cross(F))}
-  step(inp){
+  step(inp){this.W.pie=this.p.y;
     const t=this.t,S=this.S,W=this.W,m=S.mass,dt=DT;
     this.m4.makeRotationFromQuaternion(this.q);const e=this.m4.elements;t.lf.set(e[0],e[1],e[2]);t.up.set(e[4],e[5],e[6]);t.fw.set(e[8],e[9],e[10]);
     const vf=this.v.dot(t.fw),vs=this.v.dot(t.lf),sp=this.speed=this.v.length();
@@ -108,6 +108,7 @@ function autopilot(ph,W,idx,skill=1,T=W.routes[0],lane=0){
   for(let d=0;d<(g0<1?230:120);d+=4){const k=Math.abs(T.k[T.w(idx+d)]),vm=Math.sqrt(mu/Math.max(k,.002));tv=Math.min(tv,Math.sqrt(vm*vm+2*6.2*g0*W.st.mu*d))}
   for(const j of T.jl){const d=T.w(j.i-idx);if(d<150/g0)tv=Math.min(tv,Math.sqrt(j.v*j.v*(g0<1?.9:1.06)+2*4.5*g0*Math.max(d-4,0)))}
   for(const j of T.fl){const d=T.w(j-10-idx);if(d<60&&!W.st.ice)tv=Math.min(tv,Math.sqrt(19*19+12*d))}
+  if(W.qb&&W.qb.freno(ph.p,sp))return{steer:clamp(ang*2.3,-1,1),thr:0,brk:sp>.6?1:0,hb:sp>.6?0:1};
   return{steer:clamp(ang*2.3,-1,1),thr:sp<tv?clamp((tv-sp)*.45,.12,1):0,brk:sp>tv+1.2?clamp((sp-tv)*.2,0,1):0,hb:0};
 }
 

@@ -1,6 +1,6 @@
 'use strict';
 /* Modos de reto sobre el camino: avalancha, carga y policía contra ladrón. main.js llama start, logic y end */
-const TINTA={bosque:['#6b5236','lodo'],desierto:['#c98f58','arena'],nieve:['#eef4fb','nieve'],luna:['#9c9a98','polvo'],volcan:['#3a2f2c','ceniza'],jupiter:['#c99a6a','gas'],rampas:['#c98f58','arena'],diablo:['#a8643c','roca']};
+const TINTA={bosque:['#6b5236','lodo'],desierto:['#c98f58','arena'],nieve:['#eef4fb','nieve'],luna:['#9c9a98','polvo'],volcan:['#3a2f2c','ceniza'],jupiter:['#c99a6a','gas'],rampas:['#c98f58','arena'],diablo:['#a8643c','roca'],quebrada:['#9c6a48','roca']};
 class Avalancha{
   constructor(G){this.G=G;const r=RNG(4);this.pf=Array.from({length:130},()=>{const l=(r()*2-1);return{l:Math.sign(l)*Math.pow(Math.abs(l),.8)*40,b:-r()*22,h:Math.pow(r(),1.4),s:5+r()*6,k:r()*9}});
     const g=new THREE.PlaneGeometry(1,1),A=new Float32Array(130);this.pf.forEach((p,i)=>A[i]=p.k);g.setAttribute('aK',new THREE.InstancedBufferAttribute(A,1));

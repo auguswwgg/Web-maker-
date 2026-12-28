@@ -10,14 +10,15 @@ class Duo{
   side(){return this.G.cfg.lay=='v'&&innerWidth>innerHeight}
   rect(i,W,H){return this.side()?[i*W/2,0,W/2,H]:[0,(1-i)*H/2,W,H/2]} // origen abajo a la izquierda, como WebGL
   start(v){this.v=v;this.fin=[0,0];this.endT=0;this.mode=0;this.shake=0;this.off=[0,0];this.old=[{},{}];this.t=[{},{}];this.st=[0,0];this.pose(1);this.snap();
-    const n=this.pads();for(const i of[0,1])this.msg(i,(this.G.goal?.(i)||'')+(this.G.touch()?'Acelera solo: tú giras y frenas':n[i]?'Control: gatillos y stick, A freno de mano, B volver':i?'Flechas para manejar, Enter freno de mano, punto (.) volver':'W A S D para manejar, Espacio freno de mano, R volver')+(this.G.armas?.()&&!this.G.touch()&&!n[i]?i?', Shift derecho dispara, Ctrl derecho habilidad':', E dispara, Q habilidad':''),11)}
+    const n=this.pads();for(const i of[0,1])this.msg(i,(this.G.goal?.(i)||'')+(Remoto.hay(i)?'Usa tu celular':this.G.touch()?'Acelera solo: tú giras y frenas':n[i]?'Control: gatillos y stick, A freno de mano, B volver':i?'Flechas para manejar, Enter freno de mano, punto (.) volver':'W A S D para manejar, Espacio freno de mano, R volver')+(this.G.armas?.()&&!this.G.touch()&&!n[i]?i?', Shift derecho dispara, Ctrl derecho habilidad':', E dispara, Q habilidad':''),11)}
   msg(i,t,s=2.5){const u=this.ui[i];u.msg.textContent=t;u.msg.className='on';u.mT=s}
   /* un control: es del Jugador 2. Dos controles: uno para cada quien */
   pads(){let L=[];try{L=[...navigator.getGamepads?.()||[]].filter(g=>g&&g.connected)}catch(e){}return L.length>1?[L[0],L[1]]:[null,L[0]||null]}
   read(i,dt,keys){const k=(...a)=>a.some(x=>keys[x]),t=this.t[i],tc=this.G.touch(),K=i?[k('ArrowLeft'),k('ArrowRight'),k('ArrowUp'),k('ArrowDown'),k('Enter','Numpad0','NumpadEnter')]:[k('KeyA'),k('KeyD'),k('KeyW'),k('KeyS'),k('Space')];
     const s=(K[0]||t.l?1:0)-(K[1]||t.r?1:0),r=dt*(s?4.2:7);this.st[i]+=clamp(s-this.st[i],-r,r);const o={steer:this.st[i],thr:K[2]?1:0,brk:K[3]||t.b?1:0,hb:K[4]?1:0},g=this.pads()[i];
     if(g){const p=PAD.raw(g,this.old[i],dt,this.G.cfg);if(p.steer)o.steer=p.steer;o.thr=Math.max(o.thr,p.thr);o.brk=Math.max(o.brk,p.brk);o.hb=Math.max(o.hb,p.hb);for(const a of p.down)a=='res'?this.G.reset(i):a=='cam'?this.G.nextCam(i):a=='pause'?this.G.pause():0}
-    this.fz[i]=i?{f:k('ShiftRight','Numpad1')||t.f||g&&g.buttons[5]?.pressed,a:k('ControlRight','Numpad2')||t.a||g&&g.buttons[2]?.pressed}:{f:t.f||g&&g.buttons[5]?.pressed,a:t.a||g&&g.buttons[2]?.pressed};if(tc&&!o.brk&&!g)o.thr=1;return this.fin[i]?{steer:o.steer*.6,thr:0,brk:(i?this.v.ph:this.G.ph()).speed>3?.6:0,hb:(i?this.v.ph:this.G.ph()).speed>3?0:1}:o}
+    const m=Remoto.read(i);if(m){if(Math.abs(m.steer)>.01)o.steer=m.steer;o.thr=Math.max(o.thr,m.thr);o.brk=Math.max(o.brk,m.brk);o.hb=Math.max(o.hb,m.hb)}
+    this.fz[i]=i?{f:k('ShiftRight','Numpad1')||t.f||g&&g.buttons[5]?.pressed,a:k('ControlRight','Numpad2')||t.a||g&&g.buttons[2]?.pressed}:{f:t.f||g&&g.buttons[5]?.pressed,a:t.a||g&&g.buttons[2]?.pressed};if(m){this.fz[i].f=this.fz[i].f||m.f;this.fz[i].a=this.fz[i].a||m.a}if(tc&&!o.brk&&!g&&!m)o.thr=1;return this.fin[i]?{steer:o.steer*.6,thr:0,brk:(i?this.v.ph:this.G.ph()).speed>3?.6:0,hb:(i?this.v.ph:this.G.ph()).speed>3?0:1}:o}
   pose(a){const v=this.v;this.p.lerpVectors(v.p0,v.ph.p,a);this.q.slerpQuaternions(v.q0,v.ph.q,a)}
   snap(){const f=this.cD.set(0,0,1).applyQuaternion(this.v.ph.q);f.y=0;f.normalize();this.cP.copy(this.v.ph.p).addScaledVector(f,-6.1).add(V3(0,2.3,0));this.G.cut()}
   /* misma cámara de persecución del juego, para el Jugador 2 */

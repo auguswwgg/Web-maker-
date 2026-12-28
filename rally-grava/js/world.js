@@ -88,7 +88,7 @@ class World{
     prog(.4,'Generando texturas y normal maps');await tick();this.surfaces();this.terrain();
     prog(.6,'Llenando los lagos');await tick();this.water();
     prog(.7,'Plantando vegetación');await tick();this.trees();this.grass();this.scatter();this.rocks();
-    prog(.88,'Montando la etapa');await tick();this.props();this.rings();this.notes();if(this.st.jup)jupiterDeco(this);this.st.deco?.(this);
+    prog(.88,'Montando la etapa');await tick();this.props();this.rings();this.notes();if(this.st.jup)jupiterDeco(this);this.st.deco?.(this);this.qb?.build();
     this.group.traverse(o=>{if(!o.userData.dyn){o.matrixAutoUpdate=false;o.updateMatrix()}});
   }
   natural(x,z){
@@ -112,6 +112,7 @@ class World{
     // busca rectas para saltos y vados
     const oc=new Uint8Array(n),mark=(a,b)=>{for(let i=a;i<=b;i++)oc[T.w(i)]=1},ok=(a,b,k)=>{for(let i=a;i<=b;i++){const j=T.w(i);if(oc[j]||Math.abs(T.k[j])>k)return false}return true};
     mark(-45,95);for(const a of T.alts){mark(a.ia-25,a.ia+45);mark(a.ib-35,a.ib+25)}
+    if(st.qb){this.qb=new Quebrada(this);this.qb.marca(ok,mark)}
     this.jumps=[];this.fords=[];
     const score=[];for(let i=0;i<n;i+=6){let s=0;for(let j=-30;j<=60;j+=5)s=Math.max(s,Math.abs(T.k[T.w(i+j)]));score.push([s,i])}score.sort((a,b)=>a[0]-b[0]);
     for(const[,i]of score)if(this.fords.length<(st.nf??2)&&T.h[i]<17&&ok(i-70,i+70,.02)){this.fords.push(i);mark(i-90,i+90)}
@@ -120,7 +121,7 @@ class World{
     else for(const z of st.jl||['L','M','M','S','S'])for(const[s,i]of score)if(s<.0115&&fits(i,z,.0115)){put(i,z);break}
     const fh=st.ice?-.05:-.28;
     for(const f of this.fords)for(let j=-420;j<=420;j++){const i=T.w(f+j);T.h[i]=Math.min(T.h[i],fh+Math.max(0,Math.abs(j)-24)*.105)}
-    T.smooth(9,2);
+    T.smooth(9,2);this.qb?.nivela();
     const base=T.h.slice(0,n);
     for(const q of this.jumps)for(let j=-q.J[1];j<=q.J[3]+q.J[4];j++)T.h[T.w(q.i+j)]+=jumpH(q.J,j);
     for(const a of T.alts){const J=JUMP[a.J],h0=base[a.ia],h1=base[a.ib];a.J=J;
@@ -145,6 +146,7 @@ class World{
       }else h+=this.noise(x*.2,z*.2)*.25;
       H[k]=h;
     }
+    this.qb?.talla();
     this.ramps=[];if(st.park)this.parkRamps(LAT);this.sites();
     this.routes=[T.route(false),T.route(true)];for(const o of this.routes){const at=new Map(o.ids.map((v,i)=>[v,i]));o.jl=[];o.fl=[];for(const q of this.jumps)if(at.has(q.i))o.jl.push({i:at.get(q.i),v:q.v,J:q.J});for(const a of T.alts)if(a.j&&at.has(a.at+a.j))o.jl.push({i:at.get(a.at+a.j),v:jumpV(a.J),J:a.J});for(const f of this.fords)if(at.has(f))o.fl.push(at.get(f));o.to=i=>T.to[o.ids[i]]}
   }
@@ -165,7 +167,7 @@ class World{
   setRings(){const m=new THREE.Matrix4(),q=new THREE.Quaternion();this.ringL.forEach((r,i)=>this.ringMesh.setMatrixAt(i,m.compose(V3(r.x,r.y,r.z),q.setFromAxisAngle(V3(0,1,0),r.a),V3(1,1,1).multiplyScalar(r.on?1:.0001))));this.ringMesh.instanceMatrix.needsUpdate=true}
   mainIdx(x,z,from){const N=this.N,k=this.IDX[clamp(Math.round((z+this.half)/this.cell),0,N-1)*N+clamp(Math.round((x+this.half)/this.cell),0,N-1)],T=this.track;if(k>=T.n){const i=Math.round(T.to[k]),d=Math.abs(i-from);if(Math.min(d,T.n-d)<260)return i}return T.nearest(x,z,from,24)}
   hAt(x,z){const N=this.N;let u=clamp((x+this.half)/this.cell,0,N-1.001),v=clamp((z+this.half)/this.cell,0,N-1.001);const i=u|0,j=v|0;u-=i;v-=j;const k=j*N+i,H=this.H;return(H[k]*(1-u)+H[k+1]*u)*(1-v)+(H[k+N]*(1-u)+H[k+N+1]*u)*v}
-  ground(x,z){const h=this.hAt(x,z);return this.st.ice&&h<0?0:h}
+  ground(x,z){const h=this.hAt(x,z);if(this.qb){const d=this.qb.deck(x,z);if(d!==null)return Math.max(d,h)}return this.st.ice&&h<0?0:h}
   latAt(x,z){const N=this.N,i=clamp(Math.round((x+this.half)/this.cell),0,N-1),j=clamp(Math.round((z+this.half)/this.cell),0,N-1),k=this.IDX[j*N+i];if(k<0)return this.LAT[j*N+i];const T=this.track;return(x-T.x[k])*T.tz[k]-(z-T.z[k])*T.tx[k]}
   normalAt(x,z,o){const e=.8;return o.set(this.ground(x-e,z)-this.ground(x+e,z),2*e,this.ground(x,z-e)-this.ground(x,z+e)).normalize()}
   collide(x,z,r,h,kind){const k=(Math.floor(x/8)+500)*1000+Math.floor(z/8)+500;let a=this.colliders.get(k);if(!a)this.colliders.set(k,a=[]);a.push({x,z,r,h,kind})}
@@ -325,7 +327,7 @@ class World{
     const gap=new Map(),apart=(x,z,r)=>{const a=Math.floor(x/12),b=Math.floor(z/12);for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const p of gap.get((a+i)*999+b+j)||[])if((p[0]-x)**2+(p[1]-z)**2<Math.max(r,p[2])**2)return false;const k=a*999+b;gap.has(k)||gap.set(k,[]);gap.get(k).push([x,z,r]);return true};
     for(let t=0,made=0;t<tot*5&&made<tot;t++){
       let x=(rnd()*2-1)*752,z=(rnd()*2-1)*752;if(st.lone&&rnd()<.8){const i=rnd()*T.n|0,l=(8.6+Math.pow(rnd(),1.7)*46)*(rnd()<.5?1:-1);x=T.x[i]+T.tz[i]*l;z=T.z[i]-T.tx[i]*l}const lat=Math.abs(this.latAt(x,z)),h=this.hAt(x,z);
-      if(lat<(st.lone?7.8:9.2)||h<.9||this.atHome(x,z,8.5))continue;const s=1-this.normalAt(x,z,V3()).y;if(s>.24)continue;
+      if(lat<(st.lone?7.8:9.2)||h<.9||this.atHome(x,z,8.5)||this.qb&&!this.qb.libre(x,z))continue;const s=1-this.normalAt(x,z,V3()).y;if(s>.24)continue;
       const f=this.forest(x,z),near=lat<34?1.7:1;if(st.lone){if(lat>95?rnd()<.86:lat>45&&rnd()<.35)continue}else if(rnd()>(st.canyon?.5:f)*near)continue;if(h>95&&rnd()<.7)continue;
       const k=st.trees[(this.noise(x*.011+30,z*.011)+rnd()*.5-.1)>.12?1:0],sc=st.lone?[.34+rnd()*.3,.75+rnd()*.5,1.4+rnd()*.95][(rnd()*3.2|0)%3]:k=='bush'?.8+rnd()*1.3:.72+rnd()*.75;if(st.lone&&!apart(x,z,6.5+sc*2.1))continue;
       const c=Math.floor((x+768)/cs)+nc*Math.floor((z+768)/cs),key=c+k;(buckets[key]||(buckets[key]={c,k,l:[]})).l.push([x,h-.12,z,sc,rnd()*6.28,rnd(),sc*(.88+rnd()*.24)]);made++;
@@ -400,7 +402,7 @@ class World{
       g.computeVertexNormals();this.disp.push(g);return g});
     const L=[[],[],[]],m=new THREE.Matrix4(),e=new THREE.Euler(),q=new THREE.Quaternion(),tot=Math.round(520*(this.st.canyon?1.5:1));
     for(let t=0,k=0;t<9000&&k<tot;t++){const nr=rnd()<.62;let x,z;if(nr){const i=rnd()*this.track.n|0,s=(rnd()<.5?-1:1)*(7.4+rnd()*20);x=this.track.x[i]+this.track.tz[i]*s;z=this.track.z[i]-this.track.tx[i]*s}else{x=(rnd()*2-1)*740;z=(rnd()*2-1)*740}
-      const la=Math.abs(this.latAt(x,z));let s=.18+Math.pow(rnd(),3)*(la>13?2.6:1);if(la<7+s*1.4)continue;const h=this.hAt(x,z);if(h<-1.5)continue;
+      const la=Math.abs(this.latAt(x,z));let s=.18+Math.pow(rnd(),3)*(la>13?2.6:1);if(la<7+s*1.4||this.qb&&!this.qb.libre(x,z))continue;const h=this.hAt(x,z);if(h<-1.5)continue;
       if(this.atHome(x,z,8))continue;L[rnd()*3|0].push(m.compose(V3(x,h+s*.12,z),q.setFromEuler(e.set(rnd()*.6,rnd()*6.28,rnd()*.6)),V3(s,s*(.8+rnd()*.5),s)).clone());k++;if(s>.42)this.collide(x,z,s*.92,h+s*.9,'roca')}
     L.forEach((l,i)=>{const im=new THREE.InstancedMesh(gs[i],mt,l.length);l.forEach((a,j)=>im.setMatrixAt(j,a));im.castShadow=im.receiveShadow=true;im.frustumCulled=false;this.group.add(im)});
   }
