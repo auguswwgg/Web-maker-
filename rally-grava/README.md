@@ -41,7 +41,7 @@ Los tiempos de medalla (`GOLD` en `main.js`) salen del piloto automático: el or
 ## Modos
 
 - **Rally original**: solo contra el reloj en los tres tramos clásicos, con un único camino, lomas, vados y copiloto.
-- **Terror**: primera persona por un bosque de noche. Una criatura te acecha y hay tres averías que reparar (motor, fusibles, arranque) antes de la persecución final. Tiene opción de sustos suaves.
+- **Terror**: primera persona por un bosque nevado de noche. Una criatura te acecha y hay tres averías que reparar (motor, fusibles, arranque) antes de la persecución final. Tiene opción de sustos suaves.
 - **Carrera**: contra 5 rivales (3 en calidad baja) con tres dificultades y choques entre coches.
 - **Contrarreloj**: contra la mejor marca y su fantasma.
 - **Saltos 4x4**: dos minutos y medio para sumar puntos con rampas, aros y piruetas. En el aire, freno de mano más gas, freno o giro hace mortales y toneles.

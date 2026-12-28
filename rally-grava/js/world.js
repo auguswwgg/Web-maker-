@@ -40,10 +40,9 @@ const jumpName=J=>J[0]>10?'Salto inmenso':J[0]>7?'Salto gigante':J[0]>4?'Salto g
 /* rally original: los tres tramos clásicos, un solo camino y lomas en vez de rampas */
 const CLASICAS=['bosque','desierto','nieve'],clasica=s=>({...s,alts:[],jl:['O','O','O','O'],classic:1});
 /* modo de terror: bosque cerrado, sin público ni señales */
-const TERROR={...STAGES[0],id:'terror',name:'Bosque del Susurro',seed:913,scale:1,flat:.35,nf:0,laps:1,alts:[],jl:[],lone:1,density:1.8,
+const TERROR={...STAGES[0],id:'terror',name:'Bosque del Susurro',seed:913,scale:1,flat:.35,nf:0,laps:1,alts:[],jl:[],lone:1,density:.62,snow:1,mu:.86,
  pts:[[-300,-260],[-150,-330],[0,-270],[110,-330],[260,-300],[340,-180],[270,-60],[330,60],[300,200],[170,250],[90,170],[-20,150],[-90,250],[-220,280],[-330,190],[-290,60],[-370,-60],[-380,-180]],
- tex:[[0,['#1f2712','#3c4421','#4a4426']],[1,['#33312e','#5e5a53','#4a483a']],[2,['#3d3228','#5f5142','#57524c']],[3,['#1f1810','#38291b','#4e3520']]],
- dust:'#6b6055',trees:['pine','pine'],grass:['#2c3514','#5f6233'],mud:'#3d3022'};
+ tex:STAGES[2].tex,dust:'#dfe6ee',trees:['pine','pine'],grass:['#6a6549','#97906f'],grassN:.2,mud:'#aab4c0'};
 const RW=5.2; // media anchura del camino
 
 class Track{
@@ -309,11 +308,12 @@ class World{
     // siembra
     const cs=128,cells=this.cells=[],nc=12,buckets={};
     const T=this.track,tot=Math.round(5200*st.density*this.q.trees),m=new THREE.Matrix4(),qn=new THREE.Quaternion(),Y=V3(0,1,0);
+    const gap=new Map(),apart=(x,z,r)=>{const a=Math.floor(x/12),b=Math.floor(z/12);for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const p of gap.get((a+i)*999+b+j)||[])if((p[0]-x)**2+(p[1]-z)**2<Math.max(r,p[2])**2)return false;const k=a*999+b;gap.has(k)||gap.set(k,[]);gap.get(k).push([x,z,r]);return true};
     for(let t=0,made=0;t<tot*5&&made<tot;t++){
       let x=(rnd()*2-1)*752,z=(rnd()*2-1)*752;if(st.lone&&rnd()<.8){const i=rnd()*T.n|0,l=(8.6+Math.pow(rnd(),1.7)*46)*(rnd()<.5?1:-1);x=T.x[i]+T.tz[i]*l;z=T.z[i]-T.tx[i]*l}const lat=Math.abs(this.latAt(x,z)),h=this.hAt(x,z);
       if(lat<(st.lone?7.8:9.2)||h<.9)continue;const s=1-this.normalAt(x,z,V3()).y;if(s>.24)continue;
       const f=this.forest(x,z),near=lat<34?1.7:1;if(st.lone){if(lat>95?rnd()<.86:lat>45&&rnd()<.35)continue}else if(rnd()>(st.canyon?.5:f)*near)continue;if(h>95&&rnd()<.7)continue;
-      const k=st.trees[(this.noise(x*.011+30,z*.011)+rnd()*.5-.1)>.12?1:0],sc=(k=='bush'?.8+rnd()*1.3:.72+rnd()*.75);
+      const k=st.trees[(this.noise(x*.011+30,z*.011)+rnd()*.5-.1)>.12?1:0],sc=st.lone?[.34+rnd()*.3,.75+rnd()*.5,1.4+rnd()*.95][(rnd()*3.2|0)%3]:k=='bush'?.8+rnd()*1.3:.72+rnd()*.75;if(st.lone&&!apart(x,z,6.5+sc*2.1))continue;
       const c=Math.floor((x+768)/cs)+nc*Math.floor((z+768)/cs),key=c+k;(buckets[key]||(buckets[key]={c,k,l:[]})).l.push([x,h-.12,z,sc,rnd()*6.28,rnd(),sc*(.88+rnd()*.24)]);made++;
       if(k!='bush')this.collide(x,z,(k=='cactus'?.38:.26)*sc,h+4,'árbol');
     }

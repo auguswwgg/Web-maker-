@@ -13,7 +13,7 @@ const MOODS={
   noche:{name:'Noche',el:38,az:-70,sun:'#8fb0ff',sunI:1.1,zen:'#070d22',hor:'#1b2844',glow:'#7f9cff',glowI:.09,ground:'#090b10',cov:.4,cl:'#33415f',cs:'#0c1224',fog:'#141d31',fogS:'#2a3a5c',den:.0016,k:.02,vol:.3,env:2.1,exp:1.6,night:1,
     g:{lift:[-.002,.001,.014],gain:[.95,1,1.09],gam:1,sat:.95,con:1.08}}
 };
-const MOODT={name:'Terror',el:34,az:-70,sun:'#7f97c8',sunI:.6,zen:'#060a15',hor:'#121a28',glow:'#5f77b0',glowI:.05,ground:'#050608',cov:.72,cl:'#141a26',cs:'#05070c',fog:'#0a0f18',fogS:'#131b2b',den:.0085,k:.012,vol:.35,env:2.1,exp:1.7,night:1,
+const MOODT={name:'Terror',el:34,az:-70,sun:'#7f97c8',sunI:.2,zen:'#03050b',hor:'#080c14',glow:'#5f77b0',glowI:.05,ground:'#050608',cov:.72,cl:'#141a26',cs:'#05070c',fog:'#05080d',fogS:'#0a0f19',den:.011,k:.012,vol:.3,env:.8,exp:1.45,night:1,
   g:{lift:[-.004,.002,.008],gain:[.95,1,1.03],gam:1,sat:.74,con:1.12}};
 const SKY_FS=`precision highp float;varying vec2 vUv;uniform vec3 uS,uZen,uHor,uGlow,uGround,uCl,uCs;uniform float uCov,uNight,uSeed;
 ${NOISE_GLSL}

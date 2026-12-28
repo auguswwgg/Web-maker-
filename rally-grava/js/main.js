@@ -56,7 +56,7 @@ async function loadStage(){
   return was;
 }
 function setMood(){const M=mood(),st=world.st;sky.set(M,st,q.sky);scene.environment=sky.env.texture;scene.environmentIntensity=M.env;sun.color.copy(hex(M.sun));sun.intensity=M.sunI;post.grade(M);if(st.snow&&!M.night)post.fin.uniforms.uExp.value*=.8;
-  U.uWet.value=M.rain&&!st.snow&&!st.canyon?1:0;U.uWind.value=M.rain?2.4:1;wx.set(M.rain?(st.snow?1:st.canyon?2:0):M.night?(st.snow?1:4):st.snow?1:3);if(st.snow&&!M.rain)wx.g.instanceCount=700;
+  U.uWet.value=M.rain&&!st.snow&&!st.canyon?1:0;U.uWind.value=M.rain?2.4:1;wx.set(M.rain?(st.snow?1:st.canyon?2:0):M.night?(st.snow?1:4):st.snow?1:3);if(st.snow&&!M.rain)wx.g.instanceCount=st.lone?2600:700;
   skids.m.uniforms.uC.value.copy(hex(st.mud)).multiplyScalar((st.snow?.34:.3)*(M.night?.07:M.rain?.45:1));cut=true}
 const env=()=>({rain:!!mood().rain&&!world.st.snow&&!world.st.canyon});
 const look=()=>({c1:cfg.c1,c2:cfg.c2,liv:cfg.liv,fin:cfg.fin,num:cfg.num||'0',dec:cfg.dec,lz:cfg.lz,eng:cfg.eng,rin:cfg.rin,vln:cfg.vln,ped:cfg.ped,acc:cfg.acc,cit:cfg.cit,cin:cfg.cin,pic,img:img&&{...img,mode:cfg.imp+1,size:cfg.ims}});
@@ -261,7 +261,7 @@ function frame(now){
   lensUpdate(dt);hud();
   const ic=inCab(),rd=road();if(rd)car.group.visible=false;else if(roadOn&&!(tn&&tn.ph=='fix1'))car.group.visible=true;roadOn=rd;root.classList.toggle('cabin',ic&&state=='race');car.inside(ic,M.night,tn?.16+.6*tn.L:1);if(ic){const A=V3().copy(phys.v).sub(pV).multiplyScalar(1/dt),mn=state=='menu',sway=calm?0:1,cl=v=>clamp(v,-14,14);car.drive(mn?{steer:Math.sin(time*.8)*.22*sway,thr:0,brk:0,rpm:1100+Math.sin(time*9)*30,spd:0,gear:0,hb:1,ax:Math.sin(time*1.7)*2.2*sway,ay:Math.sin(time*5)*4*sway,az:Math.sin(time*1.1)*sway}:{steer:cfg.ctl=='volante'&&!demo?-wheelA/WMAX:phys.steer/.55,thr:phys.thr,brk:phys.brk,rpm:phys.rpm,spd:Math.abs(phys.vf||0)*3.6,gear:phys.gear,hb:phys.hb>.1,ax:cl(A.dot(phys.t.lf)),ay:cl(A.y),az:cl(A.dot(phys.t.fw))},dt);if(time-scrT>.09||time<scrT){scrT=time;cabScreen()}}pV.copy(phys.v);
   car.u.uDirt.value=state=='menu'?0:dirt;const hl=M.night?(tn?tn.L:1):M.rain||cfg.mood=='amanecer'?.75:.12;car.lights(hl,phys.brk>.05||phys.hb>.1?1:0,M.night&&state!='menu'||M.night);
-  const fw=V3(0,0,1).applyQuaternion(rQ),hp=V3(0,(spec().x4?spec().hl[2]+.08-phys.cg:.35+(spec().lift||0)),spec().hz||1.85).applyQuaternion(rQ).add(rP);spot.position.copy(hp).addScaledVector(fw,.1);spot.target.position.copy(hp).addScaledVector(fw,20).add(V3(0,-.85,0));spot.intensity=M.night?620:M.rain?60:0;const tl=tn?tn.light(spot,cam):null;if(!tn){spot.angle=.7;spot.penumbra=.7}
+  const fw=V3(0,0,1).applyQuaternion(rQ),hp=V3(0,(spec().x4?spec().hl[2]+.08-phys.cg:.35+(spec().lift||0)),spec().hz||1.85).applyQuaternion(rQ).add(rP);spot.position.copy(hp).addScaledVector(fw,.1);spot.target.position.copy(hp).addScaledVector(fw,20).add(V3(0,-.85,0));spot.intensity=M.night?620:M.rain?60:0;wx.m.uniforms.uHL.value=tn&&tn.ph!='fix2'?2.4*tn.L:0;const tl=tn?tn.light(spot,cam):null;if(!tn){spot.angle=.7;spot.penumbra=.7;spot.decay=1.15}
   U.uCar.value.copy(rP);world.wMat.uniforms.uCarV.value=clamp(phys.speed/6,0,1);wx.m.uniforms.uCarV.value.copy(state=='race'?phys.v:V3());
   world.update(cam);
   // sombra centrada delante de la cámara y ajustada a téxeles

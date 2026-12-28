@@ -130,14 +130,14 @@ class Particles{
 /* Clima en GPU: 0 lluvia, 1 nieve, 2 arena, 3 motas al sol, 4 luciérnagas */
 class Weather{
   constructor(){const N=this.N=3200,g=this.g=new THREE.InstancedBufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([-1,-1,0,1,-1,0,-1,1,0,1,1,0],3));g.setIndex([0,1,2,2,1,3]);const a=new Float32Array(N*4);for(let i=0;i<N*4;i++)a[i]=Math.random();g.setAttribute('aR',new THREE.InstancedBufferAttribute(a,4));
-    const m=this.m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{...U,uK:{value:3},uVel:{value:V3()},uCarV:{value:V3()}},blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor,
-      vertexShader:`attribute vec4 aR;uniform float uTime,uK;uniform vec3 uVel,uCarV;varying vec2 q;varying vec3 w;varying float f,r;void main(){vec3 S=uK>2.5?vec3(50.,12.,50.):uK<.5?vec3(34.,18.,34.):vec3(44.,18.,44.);
+    const m=this.m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{...U,uK:{value:3},uVel:{value:V3()},uHL:{value:0},uCarV:{value:V3()}},blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor,
+      vertexShader:`attribute vec4 aR;uniform float uTime,uK,uHL;uniform vec3 uVel,uCarV;varying vec2 q;varying vec3 w;varying float f,r;void main(){vec3 S=uK>2.5?vec3(50.,12.,50.):uK<.5?vec3(34.,18.,34.):vec3(44.,18.,44.);
        vec3 o=aR.xyz*S+uVel*uTime*(.8+.4*aR.w);if(uK>.5)o+=vec3(sin(uTime*(.6+aR.w)+aR.x*40.),sin(uTime*.7+aR.y*50.)*.5,cos(uTime*(.5+aR.y)+aR.z*40.))*(uK>2.5?1.1:.6);
        vec3 p=cameraPosition+mod(o-cameraPosition,S)-S*.5;vec4 v=viewMatrix*vec4(p,1.);vec3 rv=(viewMatrix*vec4(uVel-uCarV,0.)).xyz;vec2 dr=normalize(rv.xy+vec2(1e-4)),nd=vec2(-dr.y,dr.x);
-       float wd=uK<.5?.007:uK<1.5?.022+.022*aR.w:uK<2.5?.014:uK<3.5?.012+.01*aR.w:.03,ln=uK<.5?.42:uK<2.5?clamp(length(rv)*.012,wd,.5):wd;v.xy+=nd*position.x*wd+dr*position.y*ln;
-       q=position.xy;r=aR.w;w=p-cameraPosition;f=smoothstep(.6,2.,-v.z)*smoothstep(S.x*.5,S.x*.3,length(w.xz));gl_Position=projectionMatrix*v;}`,
-      fragmentShader:`varying vec2 q;varying vec3 w;varying float f,r;uniform float uK,uTime;uniform vec3 uSunCol,uAmb;${FOG_GLSL}void main(){float l=length(q);float a=smoothstep(1.,.3,l)*f;vec3 c=uAmb*1.4+uSunCol*.25;
-       float s=pow(max(dot(normalize(w),uSunDir),0.),5.);if(uK<.5){a=(1.-abs(q.x))*(1.-q.y*q.y)*f*.5;}else if(uK<1.5)a*=.9;else if(uK<2.5){c*=vec3(1.,.66,.4);a*=.45;}else if(uK<3.5){c=uSunCol*(.12+s*1.6);a*=.12+s*.8;}else{c=vec3(1.4,2.2,.35)*3.;a*=smoothstep(.35,1.,sin(uTime*(1.+r*1.6)+r*60.));}
+       float wd=uK<.5?.007:uK<1.5?.022+.022*aR.w:uK<2.5?.014:uK<3.5?.012+.01*aR.w:.03,ln=uK<.5?.42:uK<1.5?clamp(length(rv)*.0035,wd,.11):uK<2.5?clamp(length(rv)*.012,wd,.5):wd;v.xy+=nd*position.x*wd+dr*position.y*ln;
+       q=position.xy;r=aR.w;w=p-cameraPosition;f=smoothstep(uHL>0.?2.4:.6,uHL>0.?4.:2.,-v.z)*smoothstep(S.x*.5,S.x*.3,length(w.xz));gl_Position=projectionMatrix*v;}`,
+      fragmentShader:`varying vec2 q;varying vec3 w;varying float f,r;uniform float uK,uTime,uHL;uniform vec3 uSunCol,uAmb;${FOG_GLSL}void main(){float l=length(q);float a=smoothstep(1.,.3,l)*f;vec3 c=uAmb*1.4+uSunCol*.25;
+       float s=pow(max(dot(normalize(w),uSunDir),0.),5.);if(uK<.5){a=(1.-abs(q.x))*(1.-q.y*q.y)*f*.5;}else if(uK<1.5){a*=.9;float L=length(w);c+=vec3(1.,.93,.8)*uHL*pow(max(-(viewMatrix*vec4(w,0.)).z/L,0.),4.)/(1.+L*L*.012);}else if(uK<2.5){c*=vec3(1.,.66,.4);a*=.45;}else if(uK<3.5){c=uSunCol*(.12+s*1.6);a*=.12+s*.8;}else{c=vec3(1.4,2.2,.35)*3.;a*=smoothstep(.35,1.,sin(uTime*(1.+r*1.6)+r*60.));}
        if(a<.004)discard;gl_FragColor=vec4(c,a);}`});
     this.mesh=new THREE.Mesh(g,m);this.mesh.frustumCulled=false;this.mesh.renderOrder=9;this.mesh.userData.dyn=1}
   set(k){this.m.uniforms.uK.value=k;this.m.uniforms.uVel.value.set(...[[3,-17,1.5],[1.6,-1.7,.8],[13,-.6,5],[.25,-.04,.15],[.1,.02,.1]][k]);this.g.instanceCount=[2600,3000,2000,420,130][k]}
