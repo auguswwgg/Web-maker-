@@ -6,7 +6,7 @@ const MOODS={
     g:{lift:[-.004,.002,.014],gain:[1.05,.99,.95],gam:1,sat:1.08,con:1.07}},
   dia:{name:'Mediodía',el:47,az:-40,sun:'#fff2dc',sunI:5.2,zen:'#2461b4',hor:'#a9cdea',glow:'#fff0d0',glowI:.8,ground:'#4b4a42',cov:.42,cl:'#ffffff',cs:'#8c9bb2',fog:'#a8c2d8',fogS:'#e8e2cf',den:.0008,k:.014,vol:.45,env:.85,exp:.82,
     g:{lift:[0,.002,.006],gain:[1.02,1,.97],gam:1,sat:1.12,con:1.09}},
-  tarde:{name:'Atardecer',el:13,az:-118,sun:'#ffc48e',sunI:6.2,zen:'#3a6cb4',hor:'#e9c6a2',glow:'#ffa45c',glowI:1.5,ground:'#4a4238',cov:.4,cl:'#ffe0c0',cs:'#8283a0',fog:'#a9b0c0',fogS:'#ffc896',den:.0011,k:.022,vol:.95,env:1.05,exp:.98,
+  tarde:{name:'Atardecer',el:13,az:-118,sun:'#ffc48e',sunI:6.2,zen:'#3a6cb4',hor:'#e9c6a2',glow:'#ffa45c',glowI:1.5,ground:'#4a4238',cov:.4,cl:'#ffe0c0',cs:'#8283a0',fog:'#a9b0c0',fogS:'#ffc896',den:.0011,k:.022,vol:.95,env:1.38,exp:.98,
     g:{lift:[-.004,0,.016],gain:[1.04,1,.94],gam:1.03,sat:1.1,con:1.08}},
   tormenta:{name:'Tormenta',el:32,az:30,sun:'#c9d4e0',sunI:1.1,zen:'#5c6a78',hor:'#97a3ac',glow:'#c8d0d8',glowI:.25,ground:'#34383a',cov:.95,cl:'#a4afb8',cs:'#4d5864',fog:'#8b979f',fogS:'#a3adb3',den:.0036,k:.012,vol:.35,env:1.9,exp:1.25,wet:1,rain:1,
     g:{lift:[-.004,0,.008],gain:[.96,1,1.04],gam:1,sat:.86,con:1.1}},

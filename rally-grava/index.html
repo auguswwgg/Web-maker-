@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Grava Rally</title>
-<meta name="claude:search" content="Juego de rally y saltos 3D para el navegador. Se corre un rally contra reloj, contra rivales, en un modo de terror en primera persona con cinco monstruos por un bosque nevado o por laberintos tipo backrooms (pasillos amarillos, estacionamiento, albercas), o en un modo de saltos con camionetas 4x4 que hacen piruetas, en siete pistas con rampas gigantes y rutas alternas. Coches, colores y clima a elegir, con volante en pantalla. También: carreras off-road, monster truck, simulador de carreras, arcade.">
+<meta name="claude:search" content="Juego de rally y saltos 3D para el navegador. Se corre un rally contra reloj, contra rivales, en un modo de terror en primera persona con cinco monstruos por un bosque nevado o por laberintos tipo backrooms (pasillos amarillos, estacionamiento, albercas), o en un modo de saltos con camionetas 4x4 que hacen piruetas, en siete pistas. Incluye combate en arenas y pasar la bomba. Se juega con teclado, pantalla táctil, control o volante. También: carreras off-road, monster truck, simulador de carreras, arcade.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
@@ -50,20 +50,25 @@
   <div class="pane" id="p-stage" role="tabpanel" hidden>
     <h3>Modo</h3><div class="chips" id="mode"></div><p id="modeh"></p>
     <div id="difb"><h3>Rivales</h3><div class="chips" id="dif"></div></div>
-    <div id="arb"><h3>Tipo de combate</h3><div class="chips" id="vari"></div><p id="varh"></p><h3>Arena</h3><div class="list" id="arena"></div><div id="eqb"></div>
-    <label class="ck"><input type="checkbox" id="afi"> Disparo automático al apuntar</label></div>
+    <div id="arb"><div id="varb"><h3>Tipo de combate</h3><div class="chips" id="vari"></div><p id="varh"></p></div><h3>Arena</h3><div class="list" id="arena"></div><div id="eqb"></div>
+    <label class="ck" id="afb"><input type="checkbox" id="afi"> Disparo automático al apuntar</label></div>
     <div id="lugb"><h3>Lugar</h3><div class="chips" id="lugar"></div></div>
     <h3>Pista</h3><div class="list" id="stage"></div>
     <h3>Hora y clima</h3><div class="chips" id="mood"></div>
     <p id="rec"></p>
   </div>
   <div class="pane" id="p-shop" role="tabpanel" hidden>
-    <p id="coins"></p><p class="hint">Las monedas se ganan jugando: carreras, tiempos, saltos y saliendo vivo del bosque.</p>
-    <div id="shop"></div>
+    <div id="sel"><div><p id="coins"></p><b id="seln"></b><span id="seld"></span><div class="acts"><button id="selb"></button><button id="selu" class="sec" hidden></button></div></div></div><div class="chips" id="scat"></div><div id="shop"></div><p class="hint">Las monedas se ganan jugando. No hay compras con dinero real.</p>
   </div>
   <div class="pane" id="p-opt" role="tabpanel" hidden>
     <h3>Cómo conducir</h3><div class="chips" id="ctl"></div>
     <label class="ck"><input type="checkbox" id="aut"> Acelerador automático (solo giras y frenas)</label>
+    <h3>Control o volante conectado</h3><p id="pst" role="status"></p>
+    <div id="plive" aria-hidden="true"><div class="ps"><i id="pvs"></i></div><div class="pp"><span>Gas</span><i id="pvg"></i></div><div class="pp"><span>Freno</span><i id="pvb"></i></div></div>
+    <div class="imr"><button id="pcal">Configurar volante y pedales</button><button id="prst" class="sec" hidden>Olvidar ajustes</button></div>
+    <div class="row" id="wsr" hidden><label for="wsn">Sensibilidad del volante</label><input type="range" id="wsn" min="1" max="6" step=".2"></div>
+    <div class="row" id="psr"><label for="psn">Sensibilidad del stick</label><input type="range" id="psn" min=".6" max="1.6" step=".05"></div>
+    <label class="ck"><input type="checkbox" id="vib"> Vibración del control</label>
     <h3>Cámara</h3><div class="chips" id="cam0"></div>
     <h3>Calidad gráfica</h3><div class="chips" id="qual"></div>
     <p class="hint" id="qhint"></p>
@@ -75,10 +80,10 @@
     <label class="ck"><input type="checkbox" id="dyn"> Resolución dinámica (mantiene los FPS)</label>
     <label class="ck"><input type="checkbox" id="gho"> Correr contra mi fantasma</label>
     <h3>Controles</h3>
-    <dl id="keys"><dt>W A S D / flechas</dt><dd>Conducir</dd><dt>Espacio</dt><dd>Freno de mano</dd><dt>En el aire</dt><dd>Espacio + gas, freno o giro hace piruetas</dd><dt>Shift</dt><dd>Nitro (se compra en la Tienda)</dd><dt>E</dt><dd>Disparar o usar el objeto de la carrera</dd><dt>Q</dt><dd>Usar habilidad</dd><dt>C</dt><dd>Cambiar cámara</dd><dt>R</dt><dd>Volver al camino</dd><dt>F</dt><dd>Modo foto</dd><dt>Esc</dt><dd>Pausa</dd><dt>Volante en pantalla</dt><dd>Arrástralo con dedo o ratón</dd><dt>Mando</dt><dd>Gatillos, stick y botón A. RB dispara, X usa la habilidad</dd></dl>
+    <dl id="keys"><dt>W A S D / flechas</dt><dd>Conducir</dd><dt>Espacio</dt><dd>Freno de mano</dd><dt>En el aire</dt><dd>Espacio + gas, freno o giro hace piruetas</dd><dt>Shift</dt><dd>Nitro (se compra en la Tienda)</dd><dt>E</dt><dd>Disparar o usar el objeto de la carrera</dd><dt>Q</dt><dd>Usar habilidad</dd><dt>C</dt><dd>Cambiar cámara</dd><dt>R</dt><dd>Volver al camino</dd><dt>F</dt><dd>Modo foto</dd><dt>Esc</dt><dd>Pausa</dd><dt>Volante en pantalla</dt><dd>Arrástralo con dedo o ratón</dd></dl><h3>Control de Xbox</h3><dl><dt>RT / LT</dt><dd>Acelerar / frenar</dd><dt>Stick izquierdo</dt><dd>Girar</dd><dt>Stick derecho</dt><dd>Mirar. Presiónalo para ver atrás</dd><dt>A</dt><dd>Freno de mano. En menús, elegir</dd><dt>RB / X</dt><dd>Disparar / usar habilidad</dd><dt>LB</dt><dd>Nitro</dd><dt>Y / B</dt><dd>Cámara / volver al camino</dd><dt>Menú</dt><dd>Pausa</dd><dt>En terror</dt><dd>X baja del coche, A repara y recoge, RB dispara, Y voltea</dd></dl>
     <h3>Demostración</h3><button id="demo" class="sec">Ver al piloto automático</button>
   </div>
-  <footer><button id="go">Jugar</button></footer>
+  <footer><p id="padh"></p><button id="go">Jugar</button></footer>
 </main>
 
 <div id="hud" aria-hidden="true">
@@ -98,11 +103,12 @@
 <div id="tz" hidden><p id="tzT" role="status"></p><div id="tzB" hidden><i id="tzZ"></i><i id="tzM"></i><span>Toca para girar la llave</span></div><div id="tzO" hidden><i></i><span></span></div><div id="tzP" hidden><i></i></div><div id="tzR" hidden></div><div id="tzJ"><i></i></div><div id="tzA"></div></div>
 <div id="cz" hidden><div id="czD"></div><div id="czB"></div><div id="czP"><div class="hp"><b id="czH">100</b><i><u id="czL"></u></i></div><div class="gn"><b id="czG"></b><em id="czM"></em></div><span id="czF"></span><span id="czA"></span></div><button id="bAb">Usar</button><button id="bFire">Disparar</button></div>
 <div id="photo">Arrastra para girar, rueda para acercar. <button id="phX">Salir de foto</button></div>
+<div id="toast" role="status"></div>
 <section id="dlg" hidden><div><h2 id="dT"></h2><div id="dB"></div><div class="acts" id="dA"></div></div></section>
 <script src="vendor/three.js"></script>
 <script src="js/core.js"></script><script src="js/textures.js"></script><script src="js/sky.js"></script><script src="js/world.js"></script><script src="js/houses.js"></script>
-<script src="js/cars.js"></script><script src="js/physics.js"></script><script src="js/creature.js"></script><script src="js/shop.js"></script>
+<script src="js/gear.js"></script><script src="js/pad.js"></script><script src="js/cars.js"></script><script src="js/physics.js"></script><script src="js/creature.js"></script><script src="js/shop.js"></script>
 <script src="js/arena.js"></script>
-<script src="js/combat.js"></script><script src="js/monsters.js"></script><script src="js/terror.js"></script><script src="js/afoot.js"></script><script src="js/maze.js"></script><script src="js/road.js"></script><script src="js/fx.js"></script><script src="js/audio.js"></script><script src="js/main.js"></script>
+<script src="js/combat.js"></script><script src="js/bomb.js"></script><script src="js/monsters.js"></script><script src="js/terror.js"></script><script src="js/afoot.js"></script><script src="js/maze.js"></script><script src="js/road.js"></script><script src="js/fx.js"></script><script src="js/audio.js"></script><script src="js/expo.js"></script><script src="js/main.js"></script>
 </body>
 </html>

@@ -6,12 +6,16 @@ Juego de rally 3D para el navegador (WebGL 2). Abre `index.html` con doble clic 
 
 - **Física** a 120 Hz: cuerpo rígido, suspensión por raycast en cada rueda, fricción por superficie (grava, hierba, nieve, hielo, agua, lluvia), freno de mano, caja de 6 marchas.
 - **Gráficos**: texturas y normal maps generados por ruido en la GPU, cielo HDR procedural que también ilumina la escena, sombras suaves de penumbra variable, oclusión ambiental (SSAO), reflejos planares en agua y hielo, luz volumétrica, partículas, motion blur, bloom y color grading por clima.
-- **Contenido**: 4 coches, 12 colores en dos tonos, 6 vinilos, 4 acabados, número de puerta, 3 etapas y 5 climas.
+- **Contenido**: 7 coches, 12 colores en dos tonos, 6 vinilos, 4 acabados, número de puerta, 3 etapas y 5 climas.
 - **Detalles**: barro que se acumula y se lava en los vados, copiloto con voz, fantasma de tu mejor vuelta, medallas, puntos de derrape, modo foto y modo exhibición.
 
 ## Controles
 
-WASD o flechas para conducir, Espacio freno de mano, C cámara, R volver al camino, F foto, Esc pausa. También mando.
+WASD o flechas para conducir, Espacio freno de mano, C cámara, R volver al camino, F foto, Esc pausa.
+
+**Control de Xbox** (o cualquier control estándar): stick izquierdo gira, RT acelera, LT frena, A freno de mano, B volver al camino, X habilidad, Y cámara, LB nitro, RB disparar, stick derecho mirar, Menú pausa, Vista modo foto. En los menús: cruceta para moverse, A elige, B regresa, LB y RB cambian de pestaña. Vibra si el navegador lo permite.
+
+**Volante y pedales**: conéctalo por USB, pulsa un botón y abre Ajustes, «Configurar volante y pedales». El asistente aprende el giro, los pedales (también combinados o invertidos) y los botones, y lo recuerda por modelo. El navegador no permite fuerza en el volante (force feedback), solo vibración. Si el juego está dentro de otra página, el navegador puede bloquear los controles: ábrelo en su propia pestaña.
 
 En pantalla táctil aparece un **volante** que se arrastra con el dedo y pedales de Gas, Freno y Mano. En Ajustes, «Cómo conducir» permite elegir volante, botones o teclado, y activar el acelerador automático.
 
@@ -30,6 +34,10 @@ En pantalla táctil aparece un **volante** que se arrastra con el dedo y pedales
 | `js/shop.js` | Tienda y monedas |
 | `js/arena.js` | Arenas (`ARENAS`): suelo, gradas, obstáculos y trampas |
 | `js/combat.js` | Armas (`GUNS`), habilidades, enemigos y reglas de Destrucción y Power ups |
+| `js/bomb.js` | Reglas y rivales de Pasar la bomba |
+| `js/gear.js` | Modelos 3D: volantes, pedales, objetos de la tienda y público |
+| `js/expo.js` | Vitrina de la tienda y miniaturas renderizadas |
+| `js/pad.js` | Control de Xbox, volantes, menús con control y vibración |
 | `js/creature.js` | Criatura: malla, huesos, piel y poses |
 | `js/monsters.js` | Los otros cuatro monstruos y su conducta (`KINDS`) |
 | `js/afoot.js` | Caminar, averías (`JOBS`), objetos y acecho |
@@ -52,6 +60,7 @@ Los tiempos de medalla (`GOLD` en `main.js`) salen del piloto automático: el or
 - **Carrera**: contra 5 rivales (3 en calidad baja) con tres dificultades y choques entre coches.
 - **Power ups**: carrera contra rivales con cajas sorpresa. Turbo, escudo, misil, minas, aceite, rayo, onda de choque, súper salto y modo bestia. Los rivales también los usan; quien va atrás recibe mejores objetos.
 - **Destrucción**: combate en cinco arenas (coliseo romano, ring, cráter, deshuesadero y domo), cada una con su trampa. Seis armas, dos defensas y siete habilidades que se recogen; las armas y defensas quedan montadas en el coche. Tres variantes: Oleadas con jefe, Todos contra todos y Supervivencia. E dispara y Q usa la habilidad; en pantalla táctil hay botones y disparo automático.
+- **Pasar la bomba**: en cualquiera de las cinco arenas. Un coche trae una bomba con mecha; se pasa chocando a otro. A quien le explota queda fuera y gana el último en pie. Quien la trae corre un poco más, y cada ronda la mecha es más corta. Las cajas dan turbo, escudo (rechaza la bomba), salto, aceite, onda y pulso.
 - **Contrarreloj**: contra la mejor marca y su fantasma.
 - **Saltos 4x4**: dos minutos y medio para sumar puntos con rampas, aros y piruetas. En el aire, freno de mano más gas, freno o giro hace mortales y toneles.
 
@@ -59,7 +68,7 @@ Hay siete pistas. Mega Rampas es solo de saltos, y varias tienen rutas alternas 
 
 ## Tienda
 
-Monedas del juego, sin dinero real (`SHOP` y `wallet` en `js/shop.js`): nitro, mejoras, calcomanías exclusivas, equipo para el terror y armería (blindaje, munición, segunda vida, explosiones y armas para empezar equipado). Se guardan en el navegador.
+Monedas del juego, sin dinero real (`SHOP` y `wallet` en `js/shop.js`): nitro, mejoras, calcomanías exclusivas, equipo para el terror y armería (blindaje, munición, segunda vida, explosiones y armas para empezar equipado). Se guardan en el navegador. Cada artículo tiene miniatura y modelo 3D: los objetos giran en un pedestal y las armas, calcomanías y explosiones se prueban sobre tu coche antes de comprar (`js/expo.js`).
 
 ## Taller
 

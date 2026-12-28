@@ -9,6 +9,9 @@ float gn(vec2 p,float P){vec2 i=floor(p),f=fract(p),u=f*f*f*(f*(f*6.-15.)+10.);
 float fb(vec2 u,float P,int o){float s=0.,a=.5;for(int i=0;i<8;i++){if(i>=o)break;s+=a*gn(u*P,P);P*=2.;a*=.5;}return s;}
 float rid(vec2 u,float P,int o){float s=0.,a=.5;for(int i=0;i<8;i++){if(i>=o)break;s+=a*(1.-abs(gn(u*P,P))*2.);P*=2.;a*=.5;}return s;}
 vec4 vor(vec2 u,float P){vec2 p=u*P,i=floor(p),f=fract(p);float d1=9.,d2=9.;vec2 id;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 g=vec2(x,y),o=hh(i+g,P);float d=length(g+o*.85-f);if(d<d1){d2=d1;d1=d;id=o;}else if(d<d2)d2=d;}return vec4(d1,d2,id);}
+// piedra angulosa: polígono convexo con caras inclinadas → altura, borde, tono, id
+vec4 stn(vec2 u,float P,float dens,float sz){vec2 p=u*P,i=floor(p),f=fract(p);vec4 b=vec4(0.);for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 g=vec2(x,y),o=hh(i+g,P),q=hh(i+g+37.,P);if(q.x>dens)continue;vec2 d=f-g-(.15+o*.7);float rr=sz*(.45+.75*q.y*q.y),a0=o.x*6.283;d=mat2(cos(a0),sin(a0),-sin(a0),cos(a0))*d;d.y*=1.+q.y*.6;float m=0.;for(int k=0;k<6;k++){float a=float(k)*1.0472+(fract(q.x*float(k*7+3))-.5)*.75;m=max(m,dot(d,vec2(cos(a),sin(a)))*(.88+.3*fract(o.y*float(k*5+2))));}
+  float e=1.-m/rr;if(e<=0.)continue;float tl=.62+dot(d/rr,vec2(cos(o.y*40.),sin(o.y*40.)))*.34;float h=min(smoothstep(0.,.3,e)*tl,tl)*(.55+.45*q.y);if(h>b.x)b=vec4(h,smoothstep(0.,.16,e),o.y,q.y);}return b;}
 vec4 surf(vec2 u){ // rgb albedo lineal, a altura
  vec3 c;float h;
  if(uType==0){ // hierba
@@ -20,10 +23,11 @@ vec4 surf(vec2 u){ // rgb albedo lineal, a altura
   float r=rid(w,5.,7),st=fb(vec2(u.x*.25+w.x*.75,w.y),10.,6);vec4 v=vor(w,7.);float cr=smoothstep(0.,.09,v.y-v.x);
   h=r*.55+st*.3+v.z*.22;h*=mix(.55,1.,cr);c=mix(uA,uB,smoothstep(.2,.85,h));c=mix(c,uC,smoothstep(.05,.35,fb(u+.2,6.,5))*.5);c*=mix(.45,1.,cr)*(.7+.5*fb(u,32.,4)+.2*h);
  }else if(uType==2){ // grava
-  float b=fb(u,6.,7);vec4 v1=vor(u,22.),v2=vor(u+.31,54.),v3=vor(u+.62,110.);
-  float p1=smoothstep(.42,.05,v1.x)*step(.55,v1.w),p2=smoothstep(.45,.05,v2.x)*step(.35,v2.w),p3=smoothstep(.5,.1,v3.x);
-  h=.3+b*.35+max(p1*.55,max(p2*.32,p3*.14));
-  c=mix(uA,uB,.5+b*1.1);c=mix(c,mix(uA,uC,v3.z),p3*.4);c=mix(c,mix(uB,uC,v2.z)*(.7+.6*v2.w),p2*.8);c=mix(c,mix(uA,uC,v1.z)*(.7+.5*v1.w),p1);c*=.72+.5*h;
+  float b=fb(u,6.,7),fi=fb(u,90.,4);vec2 w=u+.0035*vec2(fb(u+.2,40.,4),fb(u+.6,40.,4));vec4 v1=stn(w,15.,.34,.42),v2=stn(w+.31,38.,.5,.46),v3=stn(w+.62,88.,.72,.5);
+  h=.24+b*.42+fi*.1+max(v1.x*.5,max(v2.x*.26,v3.x*.12));
+  c=mix(uA,uB,clamp(.5+b*1.3+fi*.35,0.,1.));c*=.86+fi*.5;
+  c=mix(c,mix(uA,uC,v3.z)*(.75+.5*v3.w),v3.y*.6);c=mix(c,mix(uB,uC,v2.z)*(.62+.6*v2.w+fi*.5),v2.y*.85);c=mix(c,mix(uA*1.1,uC,v1.z)*(.6+.6*v1.w+fi*.7),v1.y);
+  float gap=max(v1.y,v2.y);c*=.7+.55*clamp(h,0.,1.)+.08*gap;
  }else if(uType==3){ // hojarasca
   float b=fb(u,8.,7);vec4 v=vor(u+.05*vec2(b),30.),v2=vor(u+.4,70.);
   h=.4+b*.5+(1.-v.x)*.25*v.z;c=mix(uA,uB,.5+b);c=mix(c,uC*(.5+v.w),smoothstep(.5,.15,v.x)*step(.45,v.z)*.8);c=mix(c,uB*(.4+v2.w),smoothstep(.45,.1,v2.x)*.4);c*=.5+.7*h;
