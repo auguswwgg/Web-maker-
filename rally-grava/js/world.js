@@ -16,6 +16,27 @@ const STAGES=[
   tex:[[5,['#c2d0e2','#f4f8fc','#a8bcd6']],[1,['#3c4148','#7d828a','#5a5f68']],[5,['#9fb0c4','#dfe8f0','#8a99ad']],[5,['#b4c4d8','#eaf1f8','#9db0c8']]],
   dust:'#eef4fa',water:['#0d2c3c','#4a7f94'],trees:['pine','pine'],density:.85,grass:['#8c8458','#c9bd94'],grassN:.25,mud:'#cfd9e4'}
 ];
+/* Saltos: [altura, largo de rampa, exponente, mesa, recepción] en metros */
+const JUMP={S:[2.6,22,1.5,12,28],M:[5,28,1.6,24,40],L:[8,36,1.7,38,56],XL:[11,44,1.75,52,76]};
+const jumpH=(J,j)=>{const[H,L,p,G,D]=J;return j<-L||j>G+D?0:j<=0?H*Math.pow((j+L)/L,p):j<G?H*(1-.26*smooth(0,4,j)):H*.74*(1-smooth(G,G+D,j))};
+const jumpAng=J=>Math.atan(J[0]*J[2]/J[1]);
+const jumpV=J=>{const a=jumpAng(J),x=J[3]+J[4]*.32;return Math.sqrt(GRAV*x*x/(2*Math.cos(a)**2*(x*Math.tan(a)+J[0]*.35)))}; // velocidad ideal en el borde
+const jumpName=J=>J[0]>10?'Salto inmenso':J[0]>7?'Salto gigante':J[0]>4?'Salto grande':'Salto';
+{const D=STAGES[1],F=STAGES[0];
+ F.alts=[{a:[440,90],b:[460,520],via:[[385,245],[385,395]],J:'M'}];
+ D.alts=[{a:[400,330],b:[20,520],via:[[330,430],[180,480]],J:'L'}];
+ STAGES[2].alts=[{a:[480,260],b:[180,480],via:[[395,335],[300,400]],J:'M'}];
+ STAGES.push(
+ {...D,id:'rampas',name:'Mega Rampas',desc:'Una pista solo de saltos, uno tras otro',seed:210,scale:1,flat:.1,nf:0,alts:[],seq:['M','L','S','XL','L'],density:.16,jump:1,
+  pts:[[-400,-400],[-200,-400],[0,-400],[200,-400],[400,-400],[520,-268],[400,-135],[200,-135],[0,-135],[-200,-135],[-400,-120],[-480,0],[-400,120],[-200,135],[0,135],[200,135],[400,135],[520,268],[400,400],[200,400],[0,400],[-200,400],[-400,400],[-560,390],[-640,260],[-645,100],[-645,-100],[-640,-260],[-560,-385]]},
+ {...D,id:'diablo',name:'Garganta del Diablo',desc:'Dos rutas por el cañón con saltos inmensos',seed:301,scale:.92,amp:1.5,nf:1,seq:['L','XL','M','L'],density:.3,
+  alts:[{a:[-180,-520],b:[340,-520],via:[[-50,-405],[80,-385],[210,-405]],J:'XL'},{a:[500,560],b:[-240,580],via:[[330,470],[130,450],[-70,465]],J:'XL'}],
+  pts:[[-560,-300],[-420,-480],[-180,-520],[80,-500],[340,-520],[540,-420],[590,-200],[480,-20],[300,60],[120,20],[-60,60],[-120,220],[0,320],[220,320],[420,300],[570,400],[500,560],[280,590],[20,580],[-240,580],[-460,520],[-580,360],[-500,180],[-380,60],[-480,-100]]},
+ {...F,id:'estadio',name:'Estadio de Lodo',desc:'Circuito corto a dos vueltas, codo a codo',seed:512,scale:.86,flat:.12,nf:0,laps:2,alts:[],seq:['M','S'],density:.7,tex:[F.tex[0],F.tex[1],[2,['#4a3626','#80603f','#77695a']],F.tex[3]],dust:'#8f7452',
+  pts:[[-180,-120],[0,-130],[180,-120],[265,-40],[190,50],[60,40],[-10,110],[70,185],[200,190],[260,265],[150,330],[-60,320],[-220,300],[-290,200],[-220,110],[-280,0]]},
+ {...D,id:'parque',name:'Parque 4x4',desc:'Terreno abierto, rampas por todos lados y tres rutas',seed:640,scale:1,flat:.22,nf:1,seq:['L','M','XL'],density:.22,park:22,jump:1,
+  alts:[{a:[0,-330],b:[-290,260],via:[[-60,-140],[-150,70]],J:'M'},{a:[300,-260],b:[0,330],via:[[160,-90],[60,130]],J:'M'}],
+  pts:[[-300,-250],[0,-330],[300,-260],[380,0],[280,270],[0,330],[-290,260],[-380,0]]});}
 const RW=5.2; // media anchura del camino
 
 class Track{
@@ -25,10 +46,21 @@ class Track{
     this.x=new Float32Array(n);this.z=new Float32Array(n);this.tx=new Float32Array(n);this.tz=new Float32Array(n);this.k=new Float32Array(n);this.h=new Float32Array(n);
     const P=cv.getSpacedPoints(n);for(let i=0;i<n;i++){this.x[i]=P[i].x;this.z[i]=P[i].z}
     for(let i=0;i<n;i++){const a=this.w(i-1),b=this.w(i+1),dx=this.x[b]-this.x[a],dz=this.z[b]-this.z[a],l=Math.hypot(dx,dz);this.tx[i]=dx/l;this.tz[i]=dz/l}
-    const k=new Float32Array(n);
-    for(let i=0;i<n;i++){const a=this.w(i-4),b=this.w(i+4);k[i]=Math.asin(clamp(this.tz[a]*this.tx[b]-this.tx[a]*this.tz[b],-1,1))/(8*this.ds)} // + = izquierda
-    for(let i=0;i<n;i++){let s=0;for(let j=-5;j<=5;j++)s+=k[this.w(i+j)];this.k[i]=s/11}
+    Track.curv(this);this.alts=[];this.m=n;this.to=Float32Array.from({length:n},(_,i)=>i);
+    // caminos alternos: sus muestras van después de las del principal
+    for(const d of st.alts||[]){const s=st.scale,ia=this.nearestAll(d.a[0]*s,d.a[1]*s),ib=this.nearestAll(d.b[0]*s,d.b[1]*s),P=i=>V3(this.x[i],0,this.z[i]),t=i=>V3(this.tx[i],0,this.tz[i]);
+      const c=new THREE.CatmullRomCurve3([P(ia),P(ia).addScaledVector(t(ia),16),...d.via.map(p=>V3(p[0]*s,0,p[1]*s)),P(ib).addScaledVector(t(ib),-16),P(ib)],false,'centripetal');c.arcLengthDivisions=800;
+      const m=Math.round(c.getLength()),Q=c.getSpacedPoints(m-1),o={n:m,ds:1,w:i=>clamp(i,0,m-1)};for(const f of['x','z','tx','tz','k'])o[f]=new Float32Array(m);
+      Q.forEach((p,i)=>{o.x[i]=p.x;o.z[i]=p.z});for(let i=0;i<m;i++){const a=o.w(i-1),b=o.w(i+1),dx=o.x[b]-o.x[a],dz=o.z[b]-o.z[a],l=Math.hypot(dx,dz);o.tx[i]=dx/l;o.tz[i]=dz/l}Track.curv(o);o.k[0]=o.k[m-1]=0;
+      const at=this.m;for(const f of['x','z','tx','tz','k','h'])this[f]=Float32Array.from([...this[f],...(o[f]||new Float32Array(m))]);this.to=Float32Array.from([...this.to,...Q.map((_,i)=>ia+(ib-ia)*i/(m-1))]);
+      const mid=o.w(m/2|0),mi=Math.round(this.to[at+mid]);this.alts.push({ia,ib,at,m,J:d.J,sg:Math.sign((o.x[mid]-this.x[mi])*this.tz[mi]-(o.z[mid]-this.z[mi])*this.tx[mi])});this.m+=m}
   }
+  static curv(o){const n=o.n,k=new Float32Array(n);
+    for(let i=0;i<n;i++){const a=o.w(i-4),b=o.w(i+4);k[i]=Math.asin(clamp(o.tz[a]*o.tx[b]-o.tx[a]*o.tz[b],-1,1))/(8*o.ds)} // + = izquierda
+    for(let i=0;i<n;i++){let s=0;for(let j=-5;j<=5;j++)s+=k[o.w(i+j)];o.k[i]=s/11}}
+  /* recorrido completo tomando (o no) los caminos alternos */
+  route(alt){const ids=[];for(let i=0;i<this.n;){const a=alt&&this.alts.find(a=>a.ia==i);if(a){for(let j=0;j<a.m;j++)ids.push(a.at+j);i=a.ib+1}else ids.push(i++)}
+    const n=ids.length,o={n,ds:1,ids,w:i=>((i%n)+n)%n,nearest:Track.prototype.nearest};for(const f of['x','z','tx','tz','k'])o[f]=Float32Array.from(ids,i=>this[f][i]);Track.curv(o);return o}
   w(i){const n=this.n;return((i%n)+n)%n}
   nearest(x,z,from,win=60){let b=from,bd=1e9;for(let j=-win;j<=win;j++){const i=this.w(from+j),d=(this.x[i]-x)**2+(this.z[i]-z)**2;if(d<bd){bd=d;b=i}}return b}
   nearestAll(x,z){let b=0,bd=1e9;for(let i=0;i<this.n;i++){const d=(this.x[i]-x)**2+(this.z[i]-z)**2;if(d<bd){bd=d;b=i}}return b}
@@ -45,7 +77,7 @@ class World{
     prog(.4,'Generando texturas y normal maps');await tick();this.surfaces();this.terrain();
     prog(.6,'Llenando los lagos');await tick();this.water();
     prog(.7,'Plantando vegetación');await tick();this.trees();this.grass();this.rocks();
-    prog(.88,'Montando la etapa');await tick();this.props();this.notes();
+    prog(.88,'Montando la etapa');await tick();this.props();this.rings();this.notes();
     this.group.traverse(o=>{if(!o.userData.dyn){o.matrixAutoUpdate=false;o.updateMatrix()}});
   }
   natural(x,z){
@@ -54,35 +86,46 @@ class World{
     const e=smooth(.74,1,r);
     if(st.canyon){const m=n.fbm(wx*.0042+40,wz*.0042,4)*1.6;const t=smooth(.12,.2,m)*16+smooth(.3,.37,m)*20+smooth(.48,.54,m)*18;h=h*.6+4+t+e*(50+45*smooth(.35,.6,n.ridge(x*.004,z*.004,4)))}
     else{h+=n.ridge(wx*.005+5,wz*.005,4)*16*st.amp-7+e*(38+n.ridge(x*.0042,z*.0042,5)*110)}
+    if(st.flat!==undefined)h=9+(h-9)*lerp(st.flat,1,smooth(.8,1,r))+(st.park?n.fbm(x*.02+3,z*.02,3)*5*(1-e):0);
     return h;
   }
   heights(){
-    const N=this.N,c=this.cell,hf=this.half,T=this.track,n=T.n,H=this.H=new Float32Array(N*N),LAT=this.LAT=new Float32Array(N*N).fill(40),D=new Float32Array(N*N).fill(1e9),I=this.IDX=new Int32Array(N*N).fill(-1);
+    const N=this.N,c=this.cell,hf=this.half,T=this.track,n=T.n,st=this.st,H=this.H=new Float32Array(N*N),LAT=this.LAT=new Float32Array(N*N).fill(40),D=new Float32Array(N*N).fill(1e9),I=this.IDX=new Int32Array(N*N).fill(-1);
     for(let i=0;i<n;i++)T.h[i]=this.natural(T.x[i],T.z[i]);
     T.smooth(28,3);
     for(let i=0;i<n;i++)T.h[i]=Math.max(T.h[i],1.7);
     for(let p=0;p<6;p++){for(let i=0;i<n*2;i++){const a=T.w(i),b=T.w(i+1);T.h[b]=clamp(T.h[b],T.h[a]-.11,T.h[a]+.11)}}
     T.smooth(20,2);
+    if(st.flat!==undefined)T.smooth(60,2);
     // busca rectas para saltos y vados
-    const used=[[0,110]],free=(i,g)=>used.every(([u,w])=>Math.min(T.w(i-u),T.w(u-i))>g+w);
-    const score=[];for(let i=0;i<n;i+=6){let s=0;for(let j=-25;j<=95;j+=5)s=Math.max(s,Math.abs(T.k[T.w(i+j)]));score.push([s,i])}
-    score.sort((a,b)=>a[0]-b[0]);this.jumps=[];this.fords=[];
-    for(const[,i]of score)if(this.fords.length<2&&T.h[i]<17&&free(i,130)){this.fords.push(i);used.push([i,60])}
-    for(const[s,i]of score)if(this.jumps.length<4&&s<.012&&free(i,90)){this.jumps.push(i);used.push([i,60])}
-    const fh=this.st.ice?-.05:-.28;
+    const oc=new Uint8Array(n),mark=(a,b)=>{for(let i=a;i<=b;i++)oc[T.w(i)]=1},ok=(a,b,k)=>{for(let i=a;i<=b;i++){const j=T.w(i);if(oc[j]||Math.abs(T.k[j])>k)return false}return true};
+    mark(-45,95);for(const a of T.alts){mark(a.ia-25,a.ia+45);mark(a.ib-35,a.ib+25)}
+    this.jumps=[];this.fords=[];
+    const score=[];for(let i=0;i<n;i+=6){let s=0;for(let j=-30;j<=60;j+=5)s=Math.max(s,Math.abs(T.k[T.w(i+j)]));score.push([s,i])}score.sort((a,b)=>a[0]-b[0]);
+    for(const[,i]of score)if(this.fords.length<(st.nf??2)&&T.h[i]<17&&ok(i-70,i+70,.02)){this.fords.push(i);mark(i-90,i+90)}
+    const put=(i,z)=>{const J=JUMP[z];this.jumps.push({i,J,v:jumpV(J)});mark(i-J[1]-22,i+J[3]+J[4]+22)},fits=(i,z,k)=>{const J=JUMP[z];return ok(i-J[1]-14,i+J[3]+J[4]+(J[0]>4?26:18),k)};
+    if(st.seq){let c=0;for(let i=140;i<n-150;i+=3){const z=st.seq[c%st.seq.length];if(fits(i,z,.0075)){put(i,z);c++;i+=JUMP[z][3]+JUMP[z][4]}else if(z!='S'&&z!='M'&&fits(i,'M',.0065)&&!fits(i+30,z,.0075)&&!fits(i+60,z,.0075)){put(i,'M');c++}}}
+    else for(const z of['L','M','M','S','S'])for(const[s,i]of score)if(s<.0115&&fits(i,z,.0115)){put(i,z);break}
+    const fh=st.ice?-.05:-.28;
     for(const f of this.fords)for(let j=-420;j<=420;j++){const i=T.w(f+j);T.h[i]=Math.min(T.h[i],fh+Math.max(0,Math.abs(j)-24)*.105)}
     T.smooth(9,2);
-    for(const f of this.jumps)for(let j=-26;j<=16;j++){const i=T.w(f+j);T.h[i]+=1.55*(j<0?smooth(-26,0,j)**1.25:1-smooth(0,16,j))}
-    T.smooth(1,1);
+    const base=T.h.slice(0,n);
+    for(const q of this.jumps)for(let j=-q.J[1];j<=q.J[3]+q.J[4];j++)T.h[T.w(q.i+j)]+=jumpH(q.J,j);
+    for(const a of T.alts){const J=JUMP[a.J],h0=base[a.ia],h1=base[a.ib];a.J=J;
+      // coloca el salto en el tramo más recto del camino alterno
+      let bi=0,bs=9;for(let i=J[1]+20;i<a.m-J[3]-J[4]-25;i+=3){let s=0;for(let j=-J[1];j<J[3]+J[4]+15;j+=4)s=Math.max(s,Math.abs(T.k[a.at+i+j]||0));if(s<bs){bs=s;bi=i}}
+      a.j=bs<.013?bi:0;for(let i=0;i<a.m;i++)T.h[a.at+i]=lerp(h0,h1,smooth(0,a.m-1,i))+(a.j?jumpH(J,i-a.j):0)}
+    const nb=(i,d)=>{if(i<n)return T.w(i+d);const a=T.alts.find(a=>i>=a.at&&i<a.at+a.m);return clamp(i+d,a.at,a.at+a.m-1)};
+    const SL=new Float32Array(T.m);for(let i=0;i<T.m;i++){const a=nb(i,-1),b=nb(i,1);SL[i]=(T.h[b]-T.h[a])/Math.max(Math.hypot(T.x[b]-T.x[a],T.z[b]-T.z[a]),.5)}
     const R=30,cr=Math.ceil(R/c);
-    for(let i=0;i<n;i++){const cx=Math.round((T.x[i]+hf)/c),cz=Math.round((T.z[i]+hf)/c);
+    for(let i=0;i<T.m;i++){const cx=Math.round((T.x[i]+hf)/c),cz=Math.round((T.z[i]+hf)/c);
       for(let a=-cr;a<=cr;a++)for(let b=-cr;b<=cr;b++){const gx=cx+b,gz=cz+a;if(gx<0||gz<0||gx>=N||gz>=N)continue;const dx=gx*c-hf-T.x[i],dz=gz*c-hf-T.z[i],d=dx*dx+dz*dz,k=gz*N+gx;if(d<D[k]&&d<R*R){D[k]=d;I[k]=i}}}
     const lakes=this.lakes=this.fords.map(f=>[T.x[f],T.z[f],T.tx[f],T.tz[f]]);
     for(let gz=0;gz<N;gz++)for(let gx=0;gx<N;gx++){
       const x=gx*c-hf,z=gz*c-hf,k=gz*N+gx;let h=this.natural(x,z);
       for(const l of lakes){const dx=x-l[0],dz=z-l[1],al=dx*l[2]+dz*l[3],la=dx*l[3]-dz*l[2],d=Math.sqrt((al/46)**2+(la/88)**2)+this.noise(x*.03,z*.03)*.12;h=lerp(-3.4,h,smooth(.45,1.7,d))}
       const i=I[k];
-      if(i>=0){const dx=x-T.x[i],dz=z-T.z[i],al=dx*T.tx[i]+dz*T.tz[i],la=dx*T.tz[i]-dz*T.tx[i],sl=(T.h[T.w(i+1)]-T.h[T.w(i-1)])/(2*T.ds);
+      if(i>=0){const dx=x-T.x[i],dz=z-T.z[i],al=dx*T.tx[i]+dz*T.tz[i],la=dx*T.tz[i]-dz*T.tx[i],sl=SL[i];
         LAT[k]=la;const a=Math.abs(la),bank=clamp(T.k[i]*18,-.07,.07)*-la;
         const rh=T.h[i]+sl*al+bank-Math.pow(clamp(a/RW,0,1),2)*.1-smooth(RW,RW+1.6,a)*.22;
         const j=(T.h[i]<.6)?6:0;h=lerp(rh,h,smooth(RW+1.5,R-2-j,Math.sqrt(D[k])));
@@ -90,10 +133,28 @@ class World{
       }else h+=this.noise(x*.2,z*.2)*.25;
       H[k]=h;
     }
+    this.ramps=[];if(st.park)this.parkRamps(LAT);
+    this.routes=[T.route(false),T.route(true)];for(const o of this.routes){const at=new Map(o.ids.map((v,i)=>[v,i]));o.jl=[];o.fl=[];for(const q of this.jumps)if(at.has(q.i))o.jl.push({i:at.get(q.i),v:q.v,J:q.J});for(const a of T.alts)if(a.j&&at.has(a.at+a.j))o.jl.push({i:at.get(a.at+a.j),v:jumpV(a.J),J:a.J});for(const f of this.fords)if(at.has(f))o.fl.push(at.get(f));o.to=i=>T.to[o.ids[i]]}
   }
+  /* rampas sueltas del parque 4x4 */
+  parkRamps(LAT){const rnd=RNG(this.st.seed),N=this.N,c=this.cell,hf=this.half,pat=['XL','L','M','L','M'];
+    for(let t=0;t<6000&&this.ramps.length<this.st.park;t++){const J=JUMP[pat[this.ramps.length%5]],a=rnd()*6.283,x=(rnd()*2-1)*540,z=(rnd()*2-1)*540,dx=Math.sin(a),dz=Math.cos(a);let good=true;
+      for(let s=-J[1]-30;s<=J[3]+J[4]+30&&good;s+=8){const px=x+dx*s,pz=z+dz*s;if(Math.max(Math.abs(px),Math.abs(pz))>600||Math.abs(this.latAt(px,pz))<19||this.hAt(px,pz)<1.2)good=false;for(const r of this.ramps)for(const q of[-.8,0,.5,1])if((px-r.x-r.dx*q*(q<0?r.J[1]:r.J[3]+r.J[4]))**2+(pz-r.z-r.dz*q*(q<0?r.J[1]:r.J[3]+r.J[4]))**2<900)good=false}
+      if(good)this.ramps.push({x,z,dx,dz,J,a})}
+    for(const r of this.ramps){const J=r.J,E=J[3]+J[4],W=6.5,h0=this.hAt(r.x-r.dx*J[1],r.z-r.dz*J[1]),h1=this.hAt(r.x+r.dx*E,r.z+r.dz*E),R=Math.ceil((E+20)/c),cx=Math.round((r.x+hf)/c),cz=Math.round((r.z+hf)/c);r.h=lerp(h0,h1,J[1]/(J[1]+E));
+      for(let b=-R;b<=R;b++)for(let a=-R;a<=R;a++){const gx=cx+a,gz=cz+b;if(gx<1||gz<1||gx>=N-1||gz>=N-1)continue;const x=gx*c-hf-r.x,z=gz*c-hf-r.z,al=x*r.dx+z*r.dz,la=Math.abs(x*r.dz-z*r.dx);if(la>W+7||al<-J[1]-14||al>E+14)continue;
+        const m=(1-smooth(W,W+6,la))*smooth(-J[1]-14,-J[1],al)*(1-smooth(E,E+14,al)),k=gz*N+gx;this.H[k]=lerp(this.H[k],lerp(h0,h1,clamp((al+J[1])/(J[1]+E),0,1))+jumpH(J,al),m);LAT[k]=Math.min(Math.abs(LAT[k]),lerp(40,la*.8,m))}}
+  }
+  /* aros flotantes en el punto más alto de cada salto */
+  rings(){const L=this.ringL=[],T=this.track,add=(x,y,z,dx,dz,J)=>{const a=jumpAng(J),v=jumpV(J),t=v*Math.sin(a)/GRAV,d=v*Math.cos(a)*t;L.push({x:x+dx*d,y:y+J[0]+v*Math.sin(a)*t/2+.9,z:z+dz*d,a:Math.atan2(dx,dz),r:3.4,on:true})};
+    for(const r of this.ramps)add(r.x,r.h,r.z,r.dx,r.dz,r.J);for(const q of this.jumps)if(q.J[0]>4)add(T.x[q.i],T.h[q.i]-q.J[0],T.z[q.i],T.tx[q.i],T.tz[q.i],q.J);for(const a of T.alts)if(a.j){const i=a.at+a.j;add(T.x[i],T.h[i]-a.J[0],T.z[i],T.tx[i],T.tz[i],a.J)}
+    const g=new THREE.TorusGeometry(3.4,.16,10,48),m=patch(new THREE.MeshStandardMaterial({color:hex('#ffb000'),emissive:hex('#ff9d00'),emissiveIntensity:2.6,roughness:.4}),{key:'std'});
+    const im=this.ringMesh=new THREE.InstancedMesh(g,m,Math.max(1,L.length));im.count=L.length;im.frustumCulled=false;im.castShadow=true;im.visible=false;this.disp.push(g);this.group.add(im);this.setRings()}
+  setRings(){const m=new THREE.Matrix4(),q=new THREE.Quaternion();this.ringL.forEach((r,i)=>this.ringMesh.setMatrixAt(i,m.compose(V3(r.x,r.y,r.z),q.setFromAxisAngle(V3(0,1,0),r.a),V3(1,1,1).multiplyScalar(r.on?1:.0001))));this.ringMesh.instanceMatrix.needsUpdate=true}
+  mainIdx(x,z,from){const N=this.N,k=this.IDX[clamp(Math.round((z+this.half)/this.cell),0,N-1)*N+clamp(Math.round((x+this.half)/this.cell),0,N-1)],T=this.track;if(k>=T.n){const i=Math.round(T.to[k]),d=Math.abs(i-from);if(Math.min(d,T.n-d)<260)return i}return T.nearest(x,z,from,24)}
   hAt(x,z){const N=this.N;let u=clamp((x+this.half)/this.cell,0,N-1.001),v=clamp((z+this.half)/this.cell,0,N-1.001);const i=u|0,j=v|0;u-=i;v-=j;const k=j*N+i,H=this.H;return(H[k]*(1-u)+H[k+1]*u)*(1-v)+(H[k+N]*(1-u)+H[k+N+1]*u)*v}
   ground(x,z){const h=this.hAt(x,z);return this.st.ice&&h<0?0:h}
-  latAt(x,z){const N=this.N,i=clamp(Math.round((x+this.half)/this.cell),0,N-1),j=clamp(Math.round((z+this.half)/this.cell),0,N-1),k=this.IDX[j*N+i];if(k<0)return 40;const T=this.track;return(x-T.x[k])*T.tz[k]-(z-T.z[k])*T.tx[k]}
+  latAt(x,z){const N=this.N,i=clamp(Math.round((x+this.half)/this.cell),0,N-1),j=clamp(Math.round((z+this.half)/this.cell),0,N-1),k=this.IDX[j*N+i];if(k<0)return this.LAT[j*N+i];const T=this.track;return(x-T.x[k])*T.tz[k]-(z-T.z[k])*T.tx[k]}
   normalAt(x,z,o){const e=.8;return o.set(this.ground(x-e,z)-this.ground(x+e,z),2*e,this.ground(x,z-e)-this.ground(x,z+e)).normalize()}
   collide(x,z,r,h,kind){const k=(Math.floor(x/8)+500)*1000+Math.floor(z/8)+500;let a=this.colliders.get(k);if(!a)this.colliders.set(k,a=[]);a.push({x,z,r,h,kind})}
   near(x,z,f){const a=Math.floor(x/8)+500,b=Math.floor(z/8)+500;for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const l=this.colliders.get((a+i)*1000+b+j);if(l)for(const c of l)f(c)}}
@@ -153,7 +214,7 @@ class World{
       const P=new Float32Array(vc*3),Nn=new Float32Array(vc*3),A=new Float32Array(vc*2);let mn=1e9,mx=-1e9;
       const put=(v,i,j,dy)=>{const gi=ci*C+i,gj=cj*C+j,h=hh(gi,gj),x=gi*c-hf,z=gj*c-hf;if(h<mn)mn=h;if(h>mx)mx=h;
         P[v*3]=x;P[v*3+1]=h-dy;P[v*3+2]=z;const a=hh(gi-1,gj)-hh(gi+1,gj),b=hh(gi,gj-1)-hh(gi,gj+1),l=Math.hypot(a,2*c,b);Nn[v*3]=a/l;Nn[v*3+1]=2*c/l;Nn[v*3+2]=b/l;
-        A[v*2]=this.LAT[gj*N+gi];A[v*2+1]=forest(x,z)*smooth(8,14,Math.abs(this.LAT[gj*N+gi]))};
+        A[v*2]=Math.abs(this.LAT[gj*N+gi]);A[v*2+1]=forest(x,z)*smooth(8,14,Math.abs(this.LAT[gj*N+gi]))};
       for(let j=0;j<W;j++)for(let i=0;i<W;i++)put(j*W+i,i,j,0);
       for(let i=0;i<W;i++){put(W*W+i,i,0,2.5);put(W*W+W+i,i,C,2.5);put(W*W+2*W+i,0,i,2.5);put(W*W+3*W+i,C,i,2.5)}
       const at={position:new THREE.BufferAttribute(P,3),normal:new THREE.BufferAttribute(Nn,3),aR:new THREE.BufferAttribute(A,2)};
@@ -346,7 +407,9 @@ class World{
       for(let d=-10;d<=10;d+=5){const p=at(c.ap+d,sd*8.6);if(p.y>0){inst.sign.push(M(p,p.a+Math.PI+(c.sg>0?0:0),1));inst.sign[inst.sign.length-1].flip=c.sg;this.collide(p.x,p.z,.18,p.y+1.2,'señal')}}
       if(c.k>.027){for(let d=-13;d<=13;d+=1.75){const p=at(Math.round(c.ap+d),sd*7.5);if(p.y>0){inst.bale.push(M(p,p.a+(rnd()-.5)*.16,1,.02));this.collide(p.x,p.z,.75,p.y+.9,'paca')}}
         if(cr<9){crowd(c.ap-14,c.ap+14,sd);cr++}}}
-    for(const j of this.jumps)crowd(j+4,j+26,rnd()<.5?1:-1);
+    for(const j of this.jumps){const e=j.J[3]+j.J[4]|0;crowd(j.i+2,j.i+Math.min(e,40),rnd()<.5?1:-1);for(const s of[-1,1])for(const d of[-6,0])inst.flag.push(M(at(j.i+d,s*6.4),rnd()*6))}
+    for(const r of this.ramps)for(const s of[-1,1]){const x=r.x+r.dz*s*7,z=r.z-r.dx*s*7;inst.flag.push(M({x,z,y:this.hAt(x,z)},rnd()*6))}
+    for(const a of T.alts)for(const s of[-1,1])for(const d of[18,24,30]){const i=a.at+d,x=T.x[i]+T.tz[i]*s*6.6,z=T.z[i]-T.tx[i]*s*6.6;if(Math.abs(this.latAt(x,z))>5.8)inst.flag.push(M({x,z,y:this.hAt(x,z)},rnd()*6))}
     const add=(geo,mt,l,cols)=>{if(!l.length)return;const im=new THREE.InstancedMesh(geo,mt,l.length),c=C3();l.forEach((m,i)=>{im.setMatrixAt(i,m);if(cols)im.setColorAt(i,c.set(cols[rnd()*cols.length|0]))});im.castShadow=im.receiveShadow=true;im.frustumCulled=false;g.add(im);this.disp.push(geo);return im};
     // paca de paja
     const straw=canvasTex(256,256,(c,w,h)=>{c.fillStyle='#a8873f';c.fillRect(0,0,w,h);const r=RNG(2);for(let i=0;i<2600;i++){c.strokeStyle=`hsl(${42+r()*10} ${38+r()*22}% ${35+r()*38}%)`;c.lineWidth=1+r();const x=r()*w,y=r()*h,a=(r()-.5)*.9;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*26,y+Math.sin(a)*26);c.stroke()}c.strokeStyle='#c8431f';c.lineWidth=4;for(const x of[70,186]){c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke()}});
@@ -393,7 +456,7 @@ class World{
   notes(){
     const T=this.track,N=this.pace=[];
     for(const c of this.corners){const R=1/c.k,g=R<19?1:R<30?2:R<44?3:R<64?4:R<95?5:6;N.push({i:c.i,type:'c',g,sg:c.sg,long:c.len*c.k>1.9||c.len>75})}
-    for(const j of this.jumps)N.push({i:T.w(j-10),type:'salto'});for(const f of this.fords)N.push({i:T.w(f-14),type:this.st.ice?'hielo':'vado'});
+    for(const j of this.jumps)N.push({i:T.w(j.i-j.J[1]),type:'salto',J:j.J,v:j.v});for(const a of T.alts)N.push({i:T.w(a.ia-6),type:'ruta',sg:a.sg});for(const f of this.fords)N.push({i:T.w(f-14),type:this.st.ice?'hielo':'vado'});
     N.sort((a,b)=>a.i-b.i);N.forEach(n=>n.d=T.w(n.i-this.startIdx));N.sort((a,b)=>a.d-b.d);
     this.gold=0;
   }

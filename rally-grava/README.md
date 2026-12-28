@@ -34,3 +34,15 @@ Para añadir un color, agrega una línea a `PAINTS`. Para un coche, copia una en
 Los tiempos de medalla (`GOLD` en `main.js`) salen del piloto automático: el oro queda unos segundos por encima de su mejor vuelta. Si cambias la física o un trazado, recalcúlalos con `grava.sim(coche, 0.9)` en la consola.
 
 `vendor/three.js` es Three.js r180 (licencia MIT) empaquetado como script clásico.
+
+## Modos
+
+- **Carrera**: contra 5 rivales (3 en calidad baja) con tres dificultades y choques entre coches.
+- **Contrarreloj**: contra la mejor marca y su fantasma.
+- **Saltos 4x4**: dos minutos y medio para sumar puntos con rampas, aros y piruetas. En el aire, freno de mano más gas, freno o giro hace mortales y toneles.
+
+Hay siete pistas. Mega Rampas es solo de saltos, y varias tienen rutas alternas (en amarillo en el mapa). Las camionetas Coyote RX, Tejón Trail y Titán Monstruo son diseños propios, sin marcas reales.
+
+## Taller
+
+Calcomanías animadas, imagen propia (se guarda solo en el navegador), color de luces, accesorios, motores, rines, volantes y pedales. El motor cambia potencia, peso y sonido. La cámara Cabina muestra el volante y los pedales.
