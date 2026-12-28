@@ -29,6 +29,9 @@ En pantalla táctil aparece un **volante** que se arrastra con el dedo y pedales
 | `js/audio.js` | Motor, efectos y música sintetizados, voz |
 | `js/shop.js` | Tienda y monedas |
 | `js/creature.js` | Criatura: malla, huesos, piel y poses |
+| `js/monsters.js` | Los otros cuatro monstruos y su conducta (`KINDS`) |
+| `js/afoot.js` | Caminar, averías (`JOBS`), objetos y acecho |
+| `js/maze.js` | Laberintos (`LUGARES`) |
 | `js/terror.js` | Guion, averías y sustos del modo de terror |
 | `js/main.js` | Menús, cámaras, HUD, reglas |
 
@@ -41,7 +44,7 @@ Los tiempos de medalla (`GOLD` en `main.js`) salen del piloto automático: el or
 ## Modos
 
 - **Rally original**: solo contra el reloj en los tres tramos clásicos, con un único camino, lomas, vados y copiloto.
-- **Terror**: primera persona por un bosque nevado de noche. Una criatura te acecha y hay tres averías que reparar (motor, fusibles, arranque) antes de la persecución final. Tiene opción de sustos suaves.
+- **Terror**: cuatro lugares. En el bosque las averías salen al azar de una lista de ocho (motor, radiador, luces, llanta, batería, gasolina, empujar el coche y árbol caído) y casi siempre hay que bajarse a caminar. En Pasillos amarillos, Estacionamiento 9 y Las albercas (laberintos distintos cada vez) se buscan piezas para el coche. Cinco monstruos con conducta propia; se les ahuyenta con la linterna, la pistola de bengalas o el hacha.
 - **Carrera**: contra 5 rivales (3 en calidad baja) con tres dificultades y choques entre coches.
 - **Contrarreloj**: contra la mejor marca y su fantasma.
 - **Saltos 4x4**: dos minutos y medio para sumar puntos con rampas, aros y piruetas. En el aire, freno de mano más gas, freno o giro hace mortales y toneles.

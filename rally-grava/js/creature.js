@@ -43,8 +43,8 @@ class Creature{
     for(const s of[-1,1])F.push(el(h(s*.033,.012,.094),[.025,.021,.036],.014,1),el(h(s*.057,-.052,.05),[.016,.044,.03],.03,1),el(h(s*.0065,-.018,.108),[.0045,.011,.014],.004,1));F.push(el(h(0,-.082,.09),[.037,.024,.075],.012,1),el(h(0,-.085,.03),[.03,.03,.05],.01,1));
     const hb=ix('head'),jb=ix('jaw'),nb=ix('neck');emit((x,y,z)=>D(F,x,y,z),[-.12,2.74,-.13],[.12,3.17,.2],.0052,(x,y,z)=>{const ly=y-hy,lz=z-hz,n=(1-smooth(-.17,-.08,ly))*(1-smooth(-.05,0,lz)),j=smooth(-.066,-.096,ly-Math.max(0,.03-lz)*.5)*smooth(-.03,.03,lz);return[[nb,n],[jb,(1-n)*j+1e-5],[hb,(1-n)*(1-j)+1e-5]]});
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('aA',new THREE.Float32BufferAttribute(ao,1));g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(si,4));g.setAttribute('skinWeight',new THREE.Float32BufferAttribute(sw,4));g.setIndex(idx);
-    this.u={uFl:{value:0}};
-    const mat=patch(new THREE.MeshStandardMaterial({roughness:.5}),{key:'skin',uniforms:this.u,vertPars:'attribute float aA;varying float vA;varying vec3 vP;',begin:'vA=aA;vP=position;',fragPars:'varying float vA;varying vec3 vP;uniform float uFl;'+NOISE_GLSL+`
+    this.u={uFl:{value:0},uTn:{value:V3(1,1,1)}};
+    const mat=patch(new THREE.MeshStandardMaterial({roughness:.5}),{key:'skin',uniforms:this.u,vertPars:'attribute float aA;varying float vA;varying vec3 vP;',begin:'vA=aA;vP=position;',fragPars:'varying float vA;varying vec3 vP;uniform float uFl;uniform vec3 uTn;'+NOISE_GLSL+`
       float n3(vec3 p){return (vn(p.xy+p.z*1.7)+vn(p.zy*1.03+p.x*2.3+9.))*.5;}
       float vein(vec3 p){float a=n3(p*vec3(13.,7.,13.)+n3(p*30.)*1.5);return smoothstep(.055,.0,abs(a-.5))*smoothstep(.42,.62,n3(p*9.+3.));}
       float skH(vec3 p){float hd=smoothstep(2.74,2.86,p.y),w=n3(vec3(p.x*40.,p.y*mix(70.,170.,hd),p.z*40.));return n3(p*260.)*.00035*hd+w*mix(.0008,.001,hd)+n3(p*70.)*.0013;}`,
@@ -53,7 +53,7 @@ class Creature{
       c=mix(c,vec3(.022,.018,.019),dkh*.94);c=mix(c,vec3(.03,.022,.02),smoothstep(.62,.02,p.y)*.75);
       vec2 mo=vec2(p.x,p.y-2.868);float bl=head*step(.07,p.z)*smoothstep(.092,.03,length(mo*vec2(1.,.8))+n3(p*60.)*.03);c=mix(c,vec3(.075,.008,.007),bl*.85);float dr=head*step(.06,p.z)*smoothstep(.5,.8,vn(vec2(p.x*95.,p.y*6.)))*smoothstep(2.80,2.87,2.868-(p.y-2.868)*.2)*step(p.y,2.86);c=mix(c,vec3(.06,.006,.006),dr*.8);
       float ey=head*step(.06,p.z)*smoothstep(.052,.02,length(vec2(abs(p.x)-.033,p.y-2.962)));c=mix(c,vec3(.035,.018,.02),ey*.9);
-      float wm=n3(p*11.+20.);c=mix(c,vec3(.05,.035,.025),smoothstep(.62,.75,wm)*.55*(1.-head*.6));c*=mix(.07,1.,vA);diffuseColor.rgb=c;`,
+      float wm=n3(p*11.+20.);c=mix(c,vec3(.05,.035,.025),smoothstep(.62,.75,wm)*.55*(1.-head*.6));c*=mix(.07,1.,vA);diffuseColor.rgb=c*uTn;`,
       rough:'roughnessFactor=mix(.62,.3,smoothstep(.35,.75,m2));roughnessFactor=mix(roughnessFactor,.16,max(bl,ey));',
       normal:'{float H=skH(vP);vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),R1=cross(sy,normal),R2=cross(normal,sx);float dt=dot(sx,R1);vec3 gr=sign(dt)*(dFdx(H)*R1+dFdy(H)*R2)*1.3;normal=normalize(abs(dt)*normal-gr);}',
       emissive:'totalEmissiveRadiance+=diffuseColor.rgb*uFl*(.25+.75*max(dot(normal,normalize(vec3(.25,.55,.8))),0.));'});

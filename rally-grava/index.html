@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Grava Rally</title>
-<meta name="claude:search" content="Juego de rally y saltos 3D para el navegador. Se corre un rally contra reloj, contra rivales, en un modo de terror en primera persona por un bosque de noche con una criatura, o en un modo de saltos con camionetas 4x4 que hacen piruetas, en siete pistas con rampas gigantes y rutas alternas. Coches, colores y clima a elegir, con volante en pantalla. También: carreras off-road, monster truck, simulador de carreras, arcade.">
+<meta name="claude:search" content="Juego de rally y saltos 3D para el navegador. Se corre un rally contra reloj, contra rivales, en un modo de terror en primera persona con cinco monstruos por un bosque nevado o por laberintos tipo backrooms (pasillos amarillos, estacionamiento, albercas), o en un modo de saltos con camionetas 4x4 que hacen piruetas, en siete pistas con rampas gigantes y rutas alternas. Coches, colores y clima a elegir, con volante en pantalla. También: carreras off-road, monster truck, simulador de carreras, arcade.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
@@ -50,6 +50,7 @@
   <div class="pane" id="p-stage" role="tabpanel" hidden>
     <h3>Modo</h3><div class="chips" id="mode"></div><p id="modeh"></p>
     <div id="difb"><h3>Rivales</h3><div class="chips" id="dif"></div></div>
+    <div id="lugb"><h3>Lugar</h3><div class="chips" id="lugar"></div></div>
     <h3>Pista</h3><div class="list" id="stage"></div>
     <h3>Hora y clima</h3><div class="chips" id="mood"></div>
     <p id="rec"></p>
@@ -92,11 +93,11 @@
     <svg id="wheel" viewBox="-100 -100 200 200" role="img" aria-label="Volante"></svg>
     <div class="pedals"><button data-k="h">Mano</button><button data-k="b">Freno</button><button data-k="t">Gas</button></div></div>
 </div>
-<div id="tz" hidden><p id="tzT" role="status"></p><div id="tzB" hidden><i id="tzZ"></i><i id="tzM"></i><span>Toca para girar la llave</span></div><div id="tzA"></div></div>
+<div id="tz" hidden><p id="tzT" role="status"></p><div id="tzB" hidden><i id="tzZ"></i><i id="tzM"></i><span>Toca para girar la llave</span></div><div id="tzO" hidden><i></i><span></span></div><div id="tzP" hidden><i></i></div><div id="tzJ"><i></i></div><div id="tzA"></div></div>
 <div id="photo">Arrastra para girar, rueda para acercar. <button id="phX">Salir de foto</button></div>
 <section id="dlg" hidden><div><h2 id="dT"></h2><div id="dB"></div><div class="acts" id="dA"></div></div></section>
 <script src="vendor/three.js"></script>
 <script src="js/core.js"></script><script src="js/textures.js"></script><script src="js/sky.js"></script><script src="js/world.js"></script>
-<script src="js/cars.js"></script><script src="js/physics.js"></script><script src="js/creature.js"></script><script src="js/shop.js"></script><script src="js/terror.js"></script><script src="js/fx.js"></script><script src="js/audio.js"></script><script src="js/main.js"></script>
+<script src="js/cars.js"></script><script src="js/physics.js"></script><script src="js/creature.js"></script><script src="js/shop.js"></script><script src="js/monsters.js"></script><script src="js/terror.js"></script><script src="js/afoot.js"></script><script src="js/maze.js"></script><script src="js/fx.js"></script><script src="js/audio.js"></script><script src="js/main.js"></script>
 </body>
 </html>
