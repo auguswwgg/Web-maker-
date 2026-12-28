@@ -11,7 +11,7 @@ Juego de rally 3D para el navegador (WebGL 2). Abre `index.html` con doble clic 
 
 ## Controles
 
-WASD o flechas para conducir (en el aire, girar mueve el coche a los lados), Espacio freno de mano, C cámara, R volver al camino, F foto, Esc pausa.
+En pantalla táctil, el botón Sensibilidad (o la barra en Ajustes) cambia cuánto hay que girar el volante. WASD o flechas para conducir (en el aire, girar mueve el coche a los lados), Espacio freno de mano, C cámara, R volver al camino, F foto, Esc pausa.
 
 **Control de Xbox** (o cualquier control estándar): stick izquierdo gira, RT acelera, LT frena, A freno de mano, B volver al camino, X habilidad, Y cámara, LB claxon, RB disparar, stick derecho mirar, Menú pausa, Vista modo foto. En los menús: cruceta para moverse, A elige, B regresa, LB y RB cambian de pestaña. Vibra si el navegador lo permite.
 
