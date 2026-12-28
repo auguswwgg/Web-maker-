@@ -16,7 +16,7 @@
 
 <main id="menu">
   <header><h1>Grava Rally</h1></header>
-  <div class="tabs" role="tablist"><button id="t-car" role="tab" aria-selected="true">Coche</button><button id="t-mod" role="tab" aria-selected="false">Taller</button><button id="t-stage" role="tab" aria-selected="false">Pista</button><button id="t-opt" role="tab" aria-selected="false">Ajustes</button></div>
+  <div class="tabs" role="tablist"><button id="t-car" role="tab" aria-selected="true">Coche</button><button id="t-mod" role="tab" aria-selected="false">Taller</button><button id="t-cab" role="tab" aria-selected="false">Cabina</button><button id="t-stage" role="tab" aria-selected="false">Pista</button><button id="t-opt" role="tab" aria-selected="false">Ajustes</button></div>
   <div class="pane" id="p-car" role="tabpanel">
     <div class="pick"><button id="carPrev" aria-label="Coche anterior">‹</button><div><h2 id="carName"></h2><p id="carDesc"></p></div><button id="carNext" aria-label="Coche siguiente">›</button></div>
     <div id="stats"></div>
@@ -35,9 +35,17 @@
     <h3>Accesorios</h3><div class="chips" id="acc"></div>
     <h3>Motor</h3><div class="list" id="eng"></div>
     <h3>Rines</h3><div class="chips" id="rin"></div>
+  </div>
+  <div class="pane" id="p-cab" role="tabpanel" hidden>
+    <p class="hint">Arrastra la vista para mirar alrededor.</p>
+    <h3>Vista</h3><div class="chips" id="cis"></div>
+    <label class="ck"><input type="checkbox" id="cic"> Correr desde la cabina</label>
+    <h3>Agregar a la cabina</h3><div class="chips" id="cin"></div>
+    <div class="imr"><label class="btn">Poner mi foto<input type="file" id="pif" accept="image/*"></label><button id="pix" class="sec" hidden>Quitar</button></div><p id="pie" role="status"></p>
+    <h3>Color del interior</h3><div class="sw" id="cit"></div>
     <h3>Volante</h3><div class="tiles" id="vln"></div>
     <h3>Pedales</h3><div class="tiles" id="ped"></div>
-    <p class="hint">Volante y pedales se ven en los controles táctiles y en la cámara Cabina.</p>
+    <p class="hint">El color de luces del Taller pinta relojes, luz ambiental, jaula y guantes.</p>
   </div>
   <div class="pane" id="p-stage" role="tabpanel" hidden>
     <h3>Modo</h3><div class="chips" id="mode"></div><p id="modeh"></p>

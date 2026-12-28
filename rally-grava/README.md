@@ -46,3 +46,7 @@ Hay siete pistas. Mega Rampas es solo de saltos, y varias tienen rutas alternas 
 ## Taller
 
 Calcomanías animadas, imagen propia (se guarda solo en el navegador), color de luces, accesorios, motores, rines, volantes y pedales. El motor cambia potencia, peso y sonido. La cámara Cabina muestra el volante y los pedales.
+
+## Cabina
+
+La pestaña Cabina muestra el interior mientras lo cambias: tres distancias de vista, color del interior, volante, pedales y nueve objetos para agregar (perro cabezón, dados, pino, guantes, relojes, jaula, luz ambiental, extintor y una foto propia). Los colgantes y el perro se mueven con la física del coche. La pantalla del tablero muestra mapa, velocidad y posición. Arrastra la vista para mirar alrededor, también en carrera.
