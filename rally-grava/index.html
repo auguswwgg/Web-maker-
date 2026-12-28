@@ -32,6 +32,8 @@
     <p id="rec"></p>
   </div>
   <div class="pane" id="p-opt" role="tabpanel" hidden>
+    <h3>Cómo conducir</h3><div class="chips" id="ctl"></div>
+    <label class="ck"><input type="checkbox" id="aut"> Acelerador automático (solo giras y frenas)</label>
     <h3>Calidad gráfica</h3><div class="chips" id="qual"></div>
     <p class="hint" id="qhint"></p>
     <div class="row"><label for="vol">Volumen</label><input type="range" id="vol" min="0" max="1" step=".05"></div>
@@ -40,9 +42,10 @@
     <label class="ck"><input type="checkbox" id="dyn"> Resolución dinámica (mantiene los FPS)</label>
     <label class="ck"><input type="checkbox" id="gho"> Correr contra mi fantasma</label>
     <h3>Controles</h3>
-    <dl id="keys"><dt>W A S D / flechas</dt><dd>Conducir</dd><dt>Espacio</dt><dd>Freno de mano</dd><dt>C</dt><dd>Cambiar cámara</dd><dt>R</dt><dd>Volver al camino</dd><dt>F</dt><dd>Modo foto</dd><dt>Esc</dt><dd>Pausa</dd><dt>Mando</dt><dd>Gatillos, stick y botón A</dd></dl>
+    <dl id="keys"><dt>W A S D / flechas</dt><dd>Conducir</dd><dt>Espacio</dt><dd>Freno de mano</dd><dt>C</dt><dd>Cambiar cámara</dd><dt>R</dt><dd>Volver al camino</dd><dt>F</dt><dd>Modo foto</dd><dt>Esc</dt><dd>Pausa</dd><dt>Volante en pantalla</dt><dd>Arrástralo con dedo o ratón</dd><dt>Mando</dt><dd>Gatillos, stick y botón A</dd></dl>
+    <h3>Demostración</h3><button id="demo" class="sec">Ver al piloto automático</button>
   </div>
-  <footer><button id="go">Correr</button><button id="demo" class="sec">Ver exhibición</button></footer>
+  <footer><button id="go">Jugar</button></footer>
 </main>
 
 <div id="hud" aria-hidden="true">
@@ -52,8 +55,11 @@
   <canvas id="map" width="300" height="300"></canvas>
   <div id="spd"><b id="kmh">0</b><span>km/h</span><em id="gear">1</em><div class="rpm"><i id="rpm"></i></div></div>
   <div id="drift"></div><div id="big"></div><div id="tip"></div>
+  <button id="take">Conducir yo</button>
   <div id="btns"><button id="bCam">Cámara</button><button id="bRes">Volver</button><button id="bPause">Pausa</button></div>
-  <div id="touch"><div><button data-k="l" aria-label="Izquierda">‹</button><button data-k="r" aria-label="Derecha">›</button></div><div><button data-k="h">Mano</button><button data-k="b">Freno</button><button data-k="t">Gas</button></div></div>
+  <div id="touch"><div class="arrows"><button data-k="l" aria-label="Izquierda">‹</button><button data-k="r" aria-label="Derecha">›</button></div>
+    <svg id="wheel" viewBox="-100 -100 200 200" role="img" aria-label="Volante"><circle r="99" fill="transparent"/><circle r="82" fill="none" stroke="#14161a" stroke-width="26"/><circle r="82" fill="none" stroke="#3a3f46" stroke-width="17"/><path d="M-13-82h26" stroke="#ffd21f" stroke-width="19"/><g stroke="#14161a" stroke-width="22"><path d="M-72 4H72M0 0V72"/></g><g stroke="#8a9199" stroke-width="9"><path d="M-70 4H70M0 0V70"/></g><circle r="30" fill="#14161a"/><circle r="22" fill="#ffd21f"/><path d="M-9 8 0-11 9 8" fill="none" stroke="#14161a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></svg>
+    <div class="pedals"><button data-k="h">Mano</button><button data-k="b">Freno</button><button data-k="t">Gas</button></div></div>
 </div>
 <div id="photo">Arrastra para girar, rueda para acercar. <button id="phX">Salir de foto</button></div>
 <section id="dlg" hidden><div><h2 id="dT"></h2><div id="dB"></div><div class="acts" id="dA"></div></div></section>

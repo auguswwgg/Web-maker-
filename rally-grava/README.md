@@ -11,7 +11,9 @@ Juego de rally 3D para el navegador (WebGL 2). Abre `index.html` con doble clic 
 
 ## Controles
 
-WASD o flechas para conducir, Espacio freno de mano, C cámara, R volver al camino, F foto, Esc pausa. También mando y botones táctiles.
+WASD o flechas para conducir, Espacio freno de mano, C cámara, R volver al camino, F foto, Esc pausa. También mando.
+
+En pantalla táctil aparece un **volante** que se arrastra con el dedo y pedales de Gas, Freno y Mano. En Ajustes, «Cómo conducir» permite elegir volante, botones o teclado, y activar el acelerador automático.
 
 ## Archivos
 
