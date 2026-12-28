@@ -50,6 +50,8 @@
   <div class="pane" id="p-stage" role="tabpanel" hidden>
     <h3>Modo</h3><div class="chips" id="mode"></div><p id="modeh"></p>
     <div id="difb"><h3>Rivales</h3><div class="chips" id="dif"></div></div>
+    <div id="arb"><h3>Tipo de combate</h3><div class="chips" id="vari"></div><p id="varh"></p><h3>Arena</h3><div class="list" id="arena"></div><div id="eqb"></div>
+    <label class="ck"><input type="checkbox" id="afi"> Disparo automático al apuntar</label></div>
     <div id="lugb"><h3>Lugar</h3><div class="chips" id="lugar"></div></div>
     <h3>Pista</h3><div class="list" id="stage"></div>
     <h3>Hora y clima</h3><div class="chips" id="mood"></div>
@@ -73,7 +75,7 @@
     <label class="ck"><input type="checkbox" id="dyn"> Resolución dinámica (mantiene los FPS)</label>
     <label class="ck"><input type="checkbox" id="gho"> Correr contra mi fantasma</label>
     <h3>Controles</h3>
-    <dl id="keys"><dt>W A S D / flechas</dt><dd>Conducir</dd><dt>Espacio</dt><dd>Freno de mano</dd><dt>En el aire</dt><dd>Espacio + gas, freno o giro hace piruetas</dd><dt>Shift</dt><dd>Nitro (se compra en la Tienda)</dd><dt>C</dt><dd>Cambiar cámara</dd><dt>R</dt><dd>Volver al camino</dd><dt>F</dt><dd>Modo foto</dd><dt>Esc</dt><dd>Pausa</dd><dt>Volante en pantalla</dt><dd>Arrástralo con dedo o ratón</dd><dt>Mando</dt><dd>Gatillos, stick y botón A</dd></dl>
+    <dl id="keys"><dt>W A S D / flechas</dt><dd>Conducir</dd><dt>Espacio</dt><dd>Freno de mano</dd><dt>En el aire</dt><dd>Espacio + gas, freno o giro hace piruetas</dd><dt>Shift</dt><dd>Nitro (se compra en la Tienda)</dd><dt>E</dt><dd>Disparar o usar el objeto de la carrera</dd><dt>Q</dt><dd>Usar habilidad</dd><dt>C</dt><dd>Cambiar cámara</dd><dt>R</dt><dd>Volver al camino</dd><dt>F</dt><dd>Modo foto</dd><dt>Esc</dt><dd>Pausa</dd><dt>Volante en pantalla</dt><dd>Arrástralo con dedo o ratón</dd><dt>Mando</dt><dd>Gatillos, stick y botón A. RB dispara, X usa la habilidad</dd></dl>
     <h3>Demostración</h3><button id="demo" class="sec">Ver al piloto automático</button>
   </div>
   <footer><button id="go">Jugar</button></footer>
@@ -94,10 +96,13 @@
     <div class="pedals"><button data-k="h">Mano</button><button data-k="b">Freno</button><button data-k="t">Gas</button></div></div>
 </div>
 <div id="tz" hidden><p id="tzT" role="status"></p><div id="tzB" hidden><i id="tzZ"></i><i id="tzM"></i><span>Toca para girar la llave</span></div><div id="tzO" hidden><i></i><span></span></div><div id="tzP" hidden><i></i></div><div id="tzR" hidden></div><div id="tzJ"><i></i></div><div id="tzA"></div></div>
+<div id="cz" hidden><div id="czD"></div><div id="czB"></div><div id="czP"><div class="hp"><b id="czH">100</b><i><u id="czL"></u></i></div><div class="gn"><b id="czG"></b><em id="czM"></em></div><span id="czF"></span><span id="czA"></span></div><button id="bAb">Usar</button><button id="bFire">Disparar</button></div>
 <div id="photo">Arrastra para girar, rueda para acercar. <button id="phX">Salir de foto</button></div>
 <section id="dlg" hidden><div><h2 id="dT"></h2><div id="dB"></div><div class="acts" id="dA"></div></div></section>
 <script src="vendor/three.js"></script>
 <script src="js/core.js"></script><script src="js/textures.js"></script><script src="js/sky.js"></script><script src="js/world.js"></script><script src="js/houses.js"></script>
-<script src="js/cars.js"></script><script src="js/physics.js"></script><script src="js/creature.js"></script><script src="js/shop.js"></script><script src="js/monsters.js"></script><script src="js/terror.js"></script><script src="js/afoot.js"></script><script src="js/maze.js"></script><script src="js/road.js"></script><script src="js/fx.js"></script><script src="js/audio.js"></script><script src="js/main.js"></script>
+<script src="js/cars.js"></script><script src="js/physics.js"></script><script src="js/creature.js"></script><script src="js/shop.js"></script>
+<script src="js/arena.js"></script>
+<script src="js/combat.js"></script><script src="js/monsters.js"></script><script src="js/terror.js"></script><script src="js/afoot.js"></script><script src="js/maze.js"></script><script src="js/road.js"></script><script src="js/fx.js"></script><script src="js/audio.js"></script><script src="js/main.js"></script>
 </body>
 </html>

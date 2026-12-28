@@ -28,6 +28,8 @@ En pantalla táctil aparece un **volante** que se arrastra con el dedo y pedales
 | `js/fx.js` | Post-procesado, reflejos, partículas, clima |
 | `js/audio.js` | Motor, efectos y música sintetizados, voz |
 | `js/shop.js` | Tienda y monedas |
+| `js/arena.js` | Arenas (`ARENAS`): suelo, gradas, obstáculos y trampas |
+| `js/combat.js` | Armas (`GUNS`), habilidades, enemigos y reglas de Destrucción y Power ups |
 | `js/creature.js` | Criatura: malla, huesos, piel y poses |
 | `js/monsters.js` | Los otros cuatro monstruos y su conducta (`KINDS`) |
 | `js/afoot.js` | Caminar, averías (`JOBS`), objetos y acecho |
@@ -48,6 +50,8 @@ Los tiempos de medalla (`GOLD` en `main.js`) salen del piloto automático: el or
 - **Rally original**: solo contra el reloj en los tres tramos clásicos, con un único camino, lomas, vados y copiloto.
 - **Terror**: siete lugares. Cuatro son para manejar (Bosque del Susurro, San Silencio, Carretera 13 y Pantano de las Ánimas): cada noche sortea encuentros (coche fantasma, maniquíes en el camino, persecuciones) y como mucho una avería. Se puede frenar, bajarse y entrar a las casas por escopeta, cartuchos y otros objetos; al coche fantasma se le dispara hasta volcarlo. En Pasillos amarillos, Estacionamiento 9 y Las albercas (laberintos distintos cada vez) se buscan piezas para el coche. Cinco monstruos con conducta propia; se les ahuyenta con la linterna, la pistola de bengalas o el hacha.
 - **Carrera**: contra 5 rivales (3 en calidad baja) con tres dificultades y choques entre coches.
+- **Power ups**: carrera contra rivales con cajas sorpresa. Turbo, escudo, misil, minas, aceite, rayo, onda de choque, súper salto y modo bestia. Los rivales también los usan; quien va atrás recibe mejores objetos.
+- **Destrucción**: combate en cinco arenas (coliseo romano, ring, cráter, deshuesadero y domo), cada una con su trampa. Seis armas, dos defensas y siete habilidades que se recogen; las armas y defensas quedan montadas en el coche. Tres variantes: Oleadas con jefe, Todos contra todos y Supervivencia. E dispara y Q usa la habilidad; en pantalla táctil hay botones y disparo automático.
 - **Contrarreloj**: contra la mejor marca y su fantasma.
 - **Saltos 4x4**: dos minutos y medio para sumar puntos con rampas, aros y piruetas. En el aire, freno de mano más gas, freno o giro hace mortales y toneles.
 
@@ -55,7 +59,7 @@ Hay siete pistas. Mega Rampas es solo de saltos, y varias tienen rutas alternas 
 
 ## Tienda
 
-Monedas del juego, sin dinero real (`SHOP` y `wallet` en `js/shop.js`): nitro, mejoras, calcomanías exclusivas y equipo para el terror. Se guardan en el navegador.
+Monedas del juego, sin dinero real (`SHOP` y `wallet` en `js/shop.js`): nitro, mejoras, calcomanías exclusivas, equipo para el terror y armería (blindaje, munición, segunda vida, explosiones y armas para empezar equipado). Se guardan en el navegador.
 
 ## Taller
 
