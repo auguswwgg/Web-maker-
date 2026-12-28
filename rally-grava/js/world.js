@@ -17,7 +17,7 @@ const STAGES=[
   dust:'#eef4fa',water:['#0d2c3c','#4a7f94'],trees:['pine','pine'],density:.85,grass:['#8c8458','#c9bd94'],grassN:.25,mud:'#cfd9e4'}
 ];
 /* Saltos: [altura, largo de rampa, exponente, mesa, recepción] en metros */
-const JUMP={S:[2.6,22,1.5,12,28],M:[5,28,1.6,24,40],L:[8,36,1.7,38,56],XL:[11,44,1.75,52,76]};
+const JUMP={O:[1.6,24,1.4,4,16],S:[2.6,22,1.5,12,28],M:[5,28,1.6,24,40],L:[8,36,1.7,38,56],XL:[11,44,1.75,52,76]};
 const jumpH=(J,j)=>{const[H,L,p,G,D]=J;return j<-L||j>G+D?0:j<=0?H*Math.pow((j+L)/L,p):j<G?H*(1-.26*smooth(0,4,j)):H*.74*(1-smooth(G,G+D,j))};
 const jumpAng=J=>Math.atan(J[0]*J[2]/J[1]);
 const jumpV=J=>{const a=jumpAng(J),x=J[3]+J[4]*.32;return Math.sqrt(GRAV*x*x/(2*Math.cos(a)**2*(x*Math.tan(a)+J[0]*.35)))}; // velocidad ideal en el borde
@@ -37,6 +37,13 @@ const jumpName=J=>J[0]>10?'Salto inmenso':J[0]>7?'Salto gigante':J[0]>4?'Salto g
  {...D,id:'parque',name:'Parque 4x4',desc:'Terreno abierto, rampas por todos lados y tres rutas',seed:640,scale:1,flat:.22,nf:1,seq:['L','M','XL'],density:.22,park:22,jump:1,
   alts:[{a:[0,-330],b:[-290,260],via:[[-60,-140],[-150,70]],J:'M'},{a:[300,-260],b:[0,330],via:[[160,-90],[60,130]],J:'M'}],
   pts:[[-300,-250],[0,-330],[300,-260],[380,0],[280,270],[0,330],[-290,260],[-380,0]]});}
+/* rally original: los tres tramos clásicos, un solo camino y lomas en vez de rampas */
+const CLASICAS=['bosque','desierto','nieve'],clasica=s=>({...s,alts:[],jl:['O','O','O','O'],classic:1});
+/* modo de terror: bosque cerrado, sin público ni señales */
+const TERROR={...STAGES[0],id:'terror',name:'Bosque del Susurro',seed:913,scale:1,flat:.35,nf:0,laps:1,alts:[],jl:[],lone:1,density:1.8,
+ pts:[[-300,-260],[-150,-330],[0,-270],[110,-330],[260,-300],[340,-180],[270,-60],[330,60],[300,200],[170,250],[90,170],[-20,150],[-90,250],[-220,280],[-330,190],[-290,60],[-370,-60],[-380,-180]],
+ tex:[[0,['#1f2712','#3c4421','#4a4426']],[1,['#33312e','#5e5a53','#4a483a']],[2,['#3d3228','#5f5142','#57524c']],[3,['#1f1810','#38291b','#4e3520']]],
+ dust:'#6b6055',trees:['pine','pine'],grass:['#2c3514','#5f6233'],mud:'#3d3022'};
 const RW=5.2; // media anchura del camino
 
 class Track{
@@ -105,7 +112,7 @@ class World{
     for(const[,i]of score)if(this.fords.length<(st.nf??2)&&T.h[i]<17&&ok(i-70,i+70,.02)){this.fords.push(i);mark(i-90,i+90)}
     const put=(i,z)=>{const J=JUMP[z];this.jumps.push({i,J,v:jumpV(J)});mark(i-J[1]-22,i+J[3]+J[4]+22)},fits=(i,z,k)=>{const J=JUMP[z];return ok(i-J[1]-14,i+J[3]+J[4]+(J[0]>4?26:18),k)};
     if(st.seq){let c=0;for(let i=140;i<n-150;i+=3){const z=st.seq[c%st.seq.length];if(fits(i,z,.0075)){put(i,z);c++;i+=JUMP[z][3]+JUMP[z][4]}else if(z!='S'&&z!='M'&&fits(i,'M',.0065)&&!fits(i+30,z,.0075)&&!fits(i+60,z,.0075)){put(i,'M');c++}}}
-    else for(const z of['L','M','M','S','S'])for(const[s,i]of score)if(s<.0115&&fits(i,z,.0115)){put(i,z);break}
+    else for(const z of st.jl||['L','M','M','S','S'])for(const[s,i]of score)if(s<.0115&&fits(i,z,.0115)){put(i,z);break}
     const fh=st.ice?-.05:-.28;
     for(const f of this.fords)for(let j=-420;j<=420;j++){const i=T.w(f+j);T.h[i]=Math.min(T.h[i],fh+Math.max(0,Math.abs(j)-24)*.105)}
     T.smooth(9,2);
@@ -303,9 +310,9 @@ class World{
     const cs=128,cells=this.cells=[],nc=12,buckets={};
     const T=this.track,tot=Math.round(5200*st.density*this.q.trees),m=new THREE.Matrix4(),qn=new THREE.Quaternion(),Y=V3(0,1,0);
     for(let t=0,made=0;t<tot*5&&made<tot;t++){
-      const x=(rnd()*2-1)*752,z=(rnd()*2-1)*752,lat=Math.abs(this.latAt(x,z)),h=this.hAt(x,z);
-      if(lat<9.2||h<.9)continue;const s=1-this.normalAt(x,z,V3()).y;if(s>.24)continue;
-      const f=this.forest(x,z),near=lat<34?1.7:1;if(rnd()>(st.canyon?.5:f)*near)continue;if(h>95&&rnd()<.7)continue;
+      let x=(rnd()*2-1)*752,z=(rnd()*2-1)*752;if(st.lone&&rnd()<.8){const i=rnd()*T.n|0,l=(8.6+Math.pow(rnd(),1.7)*46)*(rnd()<.5?1:-1);x=T.x[i]+T.tz[i]*l;z=T.z[i]-T.tx[i]*l}const lat=Math.abs(this.latAt(x,z)),h=this.hAt(x,z);
+      if(lat<(st.lone?7.8:9.2)||h<.9)continue;const s=1-this.normalAt(x,z,V3()).y;if(s>.24)continue;
+      const f=this.forest(x,z),near=lat<34?1.7:1;if(st.lone){if(lat>95?rnd()<.86:lat>45&&rnd()<.35)continue}else if(rnd()>(st.canyon?.5:f)*near)continue;if(h>95&&rnd()<.7)continue;
       const k=st.trees[(this.noise(x*.011+30,z*.011)+rnd()*.5-.1)>.12?1:0],sc=(k=='bush'?.8+rnd()*1.3:.72+rnd()*.75);
       const c=Math.floor((x+768)/cs)+nc*Math.floor((z+768)/cs),key=c+k;(buckets[key]||(buckets[key]={c,k,l:[]})).l.push([x,h-.12,z,sc,rnd()*6.28,rnd(),sc*(.88+rnd()*.24)]);made++;
       if(k!='bush')this.collide(x,z,(k=='cactus'?.38:.26)*sc,h+4,'árbol');
@@ -378,7 +385,7 @@ class World{
 
   /* ---------- decoración de la etapa ---------- */
   props(){
-    const T=this.track,g=this.group,rnd=this.rng;
+    const T=this.track,g=this.group,rnd=this.rng,st=this.st;
     const std=(o,k)=>patch(new THREE.MeshStandardMaterial(o),{key:k||'std'+(o.map?'m':'')+(o.vertexColors?'c':'')});
     const at=(i,l)=>{i=T.w(i);const x=T.x[i]+T.tz[i]*l,z=T.z[i]-T.tx[i]*l;return{x,z,y:this.hAt(x,z),a:Math.atan2(T.tx[i],T.tz[i])}};
     // arco de salida/meta
@@ -386,24 +393,24 @@ class World{
     const ban=canvasTex(1024,128,(c,w,h)=>{c.fillStyle='#ffd21f';c.fillRect(0,0,w,h);c.fillStyle='#14161a';for(let i=0;i<8;i++)for(let j=0;j<4;j++)if((i+j)%2){c.fillRect(i*16,j*32,16,32);c.fillRect(w-128+i*16,j*32,16,32)}c.font='italic 900 92px "Saira Condensed","Arial Narrow",Arial';c.textAlign='center';c.textBaseline='middle';c.fillText('GRAVA RALLY',w/2,h/2+6)});
     const s=at(this.startIdx,0),arch=new THREE.Group();
     const fab=std({color:hex('#d9261c'),roughness:.55}),leg=new THREE.CapsuleGeometry(.62,5.4,6,18);
-    for(const sd of[-1,1]){const l=new THREE.Mesh(leg,fab);l.position.set(sd*7.4,2.7,0);arch.add(l);const p=at(this.startIdx,sd*7.4);this.collide(p.x,p.z,.7,p.y+6,'arco')}
+    for(const sd of[-1,1]){const l=new THREE.Mesh(leg,fab);l.position.set(sd*7.4,2.7,0);arch.add(l);if(st.lone)continue;const p=at(this.startIdx,sd*7.4);this.collide(p.x,p.z,.7,p.y+6,'arco')}
     const topG=new THREE.CapsuleGeometry(.62,14.8,6,18);topG.rotateZ(Math.PI/2);const tp=new THREE.Mesh(topG,fab);tp.position.y=5.9;arch.add(tp);
     const bm=std({map:ban,roughness:.7});const bg=new THREE.BoxGeometry(12.2,1.5,.16),bn=new THREE.Mesh(bg,bm);bn.position.set(0,6.1,.66);arch.add(bn);const b2=new THREE.Mesh(bg,bm);b2.position.set(0,6.1,-.66);b2.rotation.y=Math.PI;arch.add(b2);
-    arch.position.set(s.x,T.h[this.startIdx],s.z);arch.rotation.y=s.a;arch.traverse(o=>{o.castShadow=o.receiveShadow=true});g.add(arch);
+    arch.position.set(s.x,T.h[this.startIdx],s.z);arch.rotation.y=s.a;arch.traverse(o=>{o.castShadow=o.receiveShadow=true});if(!st.lone)g.add(arch);
     // línea a cuadros
     const ck=canvasTex(256,32,(c,w,h)=>{for(let i=0;i<16;i++)for(let j=0;j<2;j++){c.fillStyle=(i+j)%2?'#f4f4f0':'#15171a';c.fillRect(i*16,j*16,16,16)}});
     const lg=new THREE.PlaneGeometry(9.6,1.2,12,2);lg.rotateX(-Math.PI/2);lg.rotateY(s.a);const lp=lg.attributes.position;for(let i=0;i<lp.count;i++)lp.setY(i,this.hAt(lp.getX(i)+s.x,lp.getZ(i)+s.z)-s.y+.03);lg.computeVertexNormals();
-    const lm=new THREE.Mesh(lg,std({map:ck,roughness:.9,polygonOffset:true,polygonOffsetFactor:-2}));lm.position.set(s.x,s.y,s.z);lm.receiveShadow=true;g.add(lm);
+    const lm=new THREE.Mesh(lg,std({map:ck,roughness:.9,polygonOffset:true,polygonOffsetFactor:-2}));lm.position.set(s.x,s.y,s.z);lm.receiveShadow=true;if(!st.lone)g.add(lm);
     // curvas: flechas, pacas, público
     const inst={bale:[],sign:[],man:[],post:[],flag:[]},M=(p,ry,sc=1,dy=0,rx=0)=>new THREE.Matrix4().compose(V3(p.x,p.y+dy,p.z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,0)),V3(sc,sc,sc));
-    const crowd=(i0,i1,sd)=>{for(let i=i0;i<i1;i+=1.1){const row=rnd()*3|0,p=at(Math.round(i),sd*(13.2+row*1.1+rnd()*.5));if(p.y>.3&&rnd()<.72&&Math.abs(this.latAt(p.x,p.z))>11.5)inst.man.push(M(p,p.a-sd*Math.PI/2+(rnd()-.5)*.7,.92+rnd()*.16))}
+    const crowd=(i0,i1,sd)=>{if(st.lone)return;for(let i=i0;i<i1;i+=1.1){const row=rnd()*3|0,p=at(Math.round(i),sd*(13.2+row*1.1+rnd()*.5));if(p.y>.3&&rnd()<.72&&Math.abs(this.latAt(p.x,p.z))>11.5)inst.man.push(M(p,p.a-sd*Math.PI/2+(rnd()-.5)*.7,.92+rnd()*.16))}
       for(let i=i0-1;i<=i1+1;i+=2.4){const p=at(Math.round(i),sd*11.6);if(p.y>.2)inst.post.push(M(p,p.a))}
       for(let i=i0;i<i1;i+=7){const p=at(Math.round(i),sd*12.4);if(p.y>.2)inst.flag.push(M(p,rnd()*6))}};
     crowd(-14,42,1);crowd(-14,42,-1);
     this.corners=[];
     for(let i=0;i<T.n;i++){if(Math.abs(T.k[i])<.0085)continue;let j=i,mx=0,ap=i;const sg=Math.sign(T.k[i]);while(j<T.n&&T.k[j]*sg>.006){if(Math.abs(T.k[j])>mx){mx=Math.abs(T.k[j]);ap=j}j++}if(j-i>10)this.corners.push({i,j,ap,k:mx,sg,len:j-i});i=j}
     let cr=0;
-    for(const c of this.corners){if(c.k<.02)continue;const sd=-c.sg; // exterior (lat + = izquierda)
+    for(const c of this.corners){if(c.k<.02||st.lone)continue;const sd=-c.sg; // exterior (lat + = izquierda)
       for(let d=-10;d<=10;d+=5){const p=at(c.ap+d,sd*8.6);if(p.y>0){inst.sign.push(M(p,p.a+Math.PI+(c.sg>0?0:0),1));inst.sign[inst.sign.length-1].flip=c.sg;this.collide(p.x,p.z,.18,p.y+1.2,'señal')}}
       if(c.k>.027){for(let d=-13;d<=13;d+=1.75){const p=at(Math.round(c.ap+d),sd*7.5);if(p.y>0){inst.bale.push(M(p,p.a+(rnd()-.5)*.16,1,.02));this.collide(p.x,p.z,.75,p.y+.9,'paca')}}
         if(cr<9){crowd(c.ap-14,c.ap+14,sd);cr++}}}

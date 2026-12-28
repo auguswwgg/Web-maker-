@@ -26,7 +26,10 @@ En pantalla táctil aparece un **volante** que se arrastra con el dedo y pedales
 | `js/cars.js` | Coches (`CARS`), pinturas (`PAINTS`), vinilos |
 | `js/physics.js` | Física y piloto automático |
 | `js/fx.js` | Post-procesado, reflejos, partículas, clima |
-| `js/audio.js` | Motor y efectos sintetizados, voz |
+| `js/audio.js` | Motor, efectos y música sintetizados, voz |
+| `js/shop.js` | Tienda y monedas |
+| `js/creature.js` | Criatura: malla, huesos, piel y poses |
+| `js/terror.js` | Guion, averías y sustos del modo de terror |
 | `js/main.js` | Menús, cámaras, HUD, reglas |
 
 Para añadir un color, agrega una línea a `PAINTS`. Para un coche, copia una entrada de `CARS` y cambia sus secciones.
@@ -37,11 +40,17 @@ Los tiempos de medalla (`GOLD` en `main.js`) salen del piloto automático: el or
 
 ## Modos
 
+- **Rally original**: solo contra el reloj en los tres tramos clásicos, con un único camino, lomas, vados y copiloto.
+- **Terror**: primera persona por un bosque de noche. Una criatura te acecha y hay tres averías que reparar (motor, fusibles, arranque) antes de la persecución final. Tiene opción de sustos suaves.
 - **Carrera**: contra 5 rivales (3 en calidad baja) con tres dificultades y choques entre coches.
 - **Contrarreloj**: contra la mejor marca y su fantasma.
 - **Saltos 4x4**: dos minutos y medio para sumar puntos con rampas, aros y piruetas. En el aire, freno de mano más gas, freno o giro hace mortales y toneles.
 
-Hay siete pistas. Mega Rampas es solo de saltos, y varias tienen rutas alternas (en amarillo en el mapa). Las camionetas Coyote RX, Tejón Trail y Titán Monstruo son diseños propios, sin marcas reales.
+Hay siete pistas. Mega Rampas es solo de saltos, y varias tienen rutas alternas (en amarillo en el mapa). Las camionetas Nager Velocirráptor, Yip Rangler y Tumba Digger son diseños propios; los nombres de los coches son parodias.
+
+## Tienda
+
+Monedas del juego, sin dinero real (`SHOP` y `wallet` en `js/shop.js`): nitro, mejoras, calcomanías exclusivas y equipo para el terror. Se guardan en el navegador.
 
 ## Taller
 
