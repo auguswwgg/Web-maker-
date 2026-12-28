@@ -32,7 +32,7 @@ En pantalla táctil aparece un **volante** que se arrastra con el dedo y pedales
 | `js/fx.js` | Post-procesado, reflejos, partículas, clima |
 | `js/audio.js` | Motor, efectos y música sintetizados, voz |
 | `js/shop.js` | Tienda y monedas |
-| `js/llave.js` | Sonido de la skin Llave parlante |
+| `js/llave.js` | Imagen y sonido de la skin Llave parlante |
 | `js/arena.js` | Arenas (`ARENAS`): suelo, gradas, obstáculos y trampas |
 | `js/combat.js` | Armas (`GUNS`), habilidades, enemigos y reglas de Destrucción y Power ups |
 | `js/bomb.js` | Reglas y rivales de Pasar la bomba |
@@ -71,7 +71,7 @@ Hay siete pistas. Mega Rampas es solo de saltos, y varias tienen rutas alternas 
 
 **Coches**: Nizán Tsurito, Bolsvagen Vocho, Susuki Jimmy, Toyoya 4Ronner, Fort Mustango, Mercebes Model G, Nizán Escailain, Porchi Novecientos, Tezla Cyberchoco y Lamborgocho Toraco (400 a 3500 monedas). Al tocar uno se ve en la vitrina con tus colores; comprado, aparece también en la pestaña Coche. Los rivales pueden traerlos aunque no los tengas.
 
-**Nager Velocirráptor**: el mejor coche; no se vende, se abre con un código. En `js/shop.js` solo está su huella (`CODE_H`), nunca el código. Al ser un juego sin servidor, es un candado de juego, no seguridad real. Con ella viene la skin **Llave parlante** (`EXTRA.llave` y `faces()` en `js/cars.js`): suena al arrancar, al caer de saltos y con el claxon (H, botón o cruceta arriba), y la boca sigue el volumen.
+**Nager Velocirráptor**: el mejor coche; no se vende, se abre con un código. En `js/shop.js` solo está su huella (`CODE_H`), nunca el código. Al ser un juego sin servidor, es un candado de juego, no seguridad real. Con ella viene la skin **Llave parlante** (`faces()` en `js/cars.js`, imagen y audio en `js/llave.js`): suena al arrancar, al caer de saltos y con el claxon (H, botón o cruceta arriba), y la llave salta con el volumen.
 
 Monedas del juego, sin dinero real (`SHOP` y `wallet` en `js/shop.js`): nitro, mejoras, calcomanías exclusivas, equipo para el terror y armería (blindaje, munición, segunda vida, explosiones y armas para empezar equipado). Se guardan en el navegador. Cada artículo tiene miniatura y modelo 3D: los objetos giran en un pedestal y las armas, calcomanías y explosiones se prueban sobre tu coche antes de comprar (`js/expo.js`).
 

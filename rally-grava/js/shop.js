@@ -1,7 +1,7 @@
 'use strict';
 /* Tienda: monedas del juego (no hay dinero real) y artículos guardados en este navegador */
 const SHOP=[...CARS.filter(c=>c.shop||c.code).sort((a,b)=>(a.shop||0)-(b.shop||0)).map(c=>({g:'Coches',id:'c-'+c.id,n:c.name,d:c.desc,p:c.shop?[c.shop]:[],code:c.code})),
- {g:'Coches',id:'k-llave',n:'Skin: Llave parlante',d:'Convierte a la Velocirráptor en una llave dorada con cara. Grita al arrancar, al caer de un salto y con el claxon (H).',p:[],need:'c-coyote'},
+ {g:'Coches',id:'k-llave',n:'Skin: Llave parlante',d:'Convierte a la Velocirráptor en la llave dorada con cara. Grita al arrancar, al caer de un salto y con el claxon (H).',p:[],need:'c-coyote'},
  {g:'Mejoras',id:'nitro',n:'Nitro',d:'Un empujón que se recarga solo. Botón Nitro o tecla Shift.',p:[300,900,1800]},
  {g:'Mejoras',id:'motor',n:'Motor de competencia',d:'5 % más potencia por nivel, en todos los coches.',p:[400,1000,2000]},
  {g:'Mejoras',id:'grip',n:'Llantas de competencia',d:'3 % más agarre por nivel, en todos los coches.',p:[350,900,1800]},
