@@ -3,7 +3,13 @@
 class Sound{
   constructor(){this.ctx=null;this.vol=store.get('vol',.7);this.voice=store.get('voz',true);this.music=store.get('mus',true);this.mood='menu';
     // el navegador solo deja sonar tras un toque, y puede volver a pausar al cambiar de app
-    const w=()=>{this.start();if(this.sil?.paused)this.sil.play().catch(()=>{})};for(const e of['click','touchend','keydown'])addEventListener(e,w,true)}
+    const w=()=>{if(this.malo>=3)this.renace();this.start();if(this.sil?.paused)this.sil.play().catch(()=>{})};for(const e of['click','touchend','keydown'])addEventListener(e,w,true);
+    this.malo=0;this.quieto=false;setInterval(()=>this.vigila(),600);for(const e of['pageshow','focus'])addEventListener(e,()=>this.vigila())}
+  /* al salir y volver, el teléfono puede dejar el motor de sonido detenido, o decir que corre sin que avance. Se insiste hasta que avance de verdad;
+     si no revive, el siguiente toque lo hace de nuevo */
+  vigila(){const A=this.ctx,n=performance.now();if(!A||document.hidden||this.quieto){this.vt=0;this.malo=0;return}if(this.vt&&n-this.vt<450)return;const va=A.state=='running'&&A.currentTime>this.va+.05,r=()=>{if(!document.hidden&&!this.quieto&&this.ctx==A)A.resume()?.catch?.(()=>{})};if(!this.vt||va){if(va)this.malo=0;this.vt=n;this.va=A.currentTime;if(A.state!='running')r();return}
+    this.malo++;this.vt=n;this.va=A.currentTime;if(A.state=='running')A.suspend().then(r,r);else r()}
+  renace(){const A=this.ctx;clearInterval(this.tk);this.malo=0;this.vt=0;this.ctx=null;this.lb=this.ls=null;try{A?.close()?.catch?.(()=>{})}catch(e){}this.start();dispatchEvent(new Event('otrosonido'))}
   start(){if(this.ctx){if(this.ctx.state!='running'&&!document.hidden)this.ctx.resume();return}
     // en iPhone, sonar aunque el interruptor esté en silencio
     try{if(navigator.audioSession)navigator.audioSession.type='playback';else if(/iP(hone|ad|od)/.test(navigator.userAgent)){const b=new Uint8Array(44+8000),v=new DataView(b.buffer),s=(o,t)=>[...t].forEach((c,i)=>b[o+i]=c.charCodeAt());s(0,'RIFF');v.setUint32(4,8036,true);s(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);s(36,'data');v.setUint32(40,8000,true);b.fill(128,44);const a=this.sil=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));a.loop=true;a.play().catch(()=>{})}}catch(e){}

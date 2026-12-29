@@ -14,4 +14,6 @@ const Musica=(()=>{const $=i=>document.getElementById(i);let G=null,a=null,url='
     [...$('mum').children].forEach((b,n)=>b.onclick=()=>{G.cfg.mum=n;if(a)a.pause();oye=false;G.save();ui()});$('muv').oninput=e=>{G.cfg.muv=+e.target.value;cable()};$('muv').onchange=()=>G.save();
     $('mup').onclick=()=>{if(oye){a.pause();oye=false}else if(cable()){a.currentTime=0;oye=true;toca()}ui()};$('muq').onclick=()=>{suelta();Panel.borra('sonido');say('');ui()};ui();Panel.lee('sonido').then(b=>b&&!a&&carga(b).then(ui,()=>suelta()))}
   document.addEventListener('visibilitychange',()=>{if(document.hidden)a?.pause()});
+  /* el motor de sonido se hizo de nuevo: el reproductor tiene que ser otro */
+  addEventListener('otrosonido',()=>{if(a)Panel.lee('sonido').then(b=>b?carga(b).then(ui,()=>suelta()):suelta())});
   return{init,claxon,sigue,get a(){return a}}})();

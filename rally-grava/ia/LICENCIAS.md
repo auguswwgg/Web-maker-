@@ -1,0 +1,2 @@
+- `voz.onnx`, `resto.onnx`: Spleeter 2 stems, de Deezer (MIT, https://github.com/deezer/spleeter), convertido a ONNX fp16 por el proyecto sherpa-onnx (https://huggingface.co/csukuangfj/sherpa-onnx-spleeter-2stems-fp16).
+- `ort.mjs`, `ort.wasm`: ONNX Runtime Web, de Microsoft (MIT, https://github.com/microsoft/onnxruntime).

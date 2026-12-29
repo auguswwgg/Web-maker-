@@ -53,6 +53,7 @@ En pantalla táctil aparece un **volante** que se arrastra con el dedo y pedales
 | `js/todo.js` | Versión 4x4 de las pistas (`T4`) y sus tramos rotos |
 | `js/fotos.js` | Mis fotos: respaldo de fotos y videos (hasta 32 MB) en la cuenta, escondidas en Ajustes: cinco toques seguidos en "Cómo conducir" y una clave de 4 números. Oculta, no cifra |
 | `js/mp4.js` | Pasa los MOV del iPhone a MP4 sin perder calidad y comprime videos de más de 32 MB para la cuenta |
+| `js/voz.js`, `ia/` | Quita la voz, o frases sueltas, del sonido de los videos con una IA que corre en el aparato (Spleeter; licencias en `ia/LICENCIAS.md`) |
 | `js/pista.js` | Saca la pista AAC de un MP4 o MOV para el sonido de los videos |
 | `js/panel.js` | Figura 3D inflada, placa trasera, bandera, pantalla y videos |
 | `js/disenos.js` | Mis diseños: guardar, poner y borrar, en el navegador y en la cuenta |

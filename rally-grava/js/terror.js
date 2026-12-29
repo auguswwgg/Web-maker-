@@ -23,7 +23,8 @@ class Terror{
   say(s,t=4){this.tx.textContent=s;this.tx.className='on';this.txT=t}
   radio(s){this.say(s,6);const S=this.G.snd;S.say(s.replace(/Radio:|[“”…]/g,' '),.72,.35);S.burst(2600,.12,1.1,'bandpass');setTimeout(()=>S.burst(1700,.1,1.6,'bandpass'),700)}
   /* ---------- sonido ---------- */
-  audio(){const S=this.G.snd;if(!S.ctx)return;try{this.au||(this.au=new Horror(S));this.au.on(true)}catch(e){this.au=null}}
+  oye(){if(this.on)this.audio()}
+  audio(){const S=this.G.snd;if(!S.ctx)return;try{if(this.au?.A!=S.ctx)this.au=new Horror(S);this.au.on(true)}catch(e){this.au=null}}
   /* de qué lado viene la criatura: -1 izquierda, 1 derecha */
   pan(){const g=this.cr.group,c=this.G.cam;if(!g.visible)return 0;const d=g.position.clone().sub(c.position);d.y=0;d.normalize();return clamp(d.dot(V3(1,0,0).applyQuaternion(c.quaternion)),-1,1)*.85}
   scream(k=1){this.au?.scream(k*(this.G.cfg.sof?.3:1)*.8)}
