@@ -1,0 +1,3282 @@
+<roblox version="4">
+  <Item class="Workspace" referent="0">
+    <Properties>
+      <string name="Name">Workspace</string>
+      <float name="FallenPartsDestroyHeight">-400</float>
+      <float name="Gravity">130</float>
+      <bool name="StreamingEnabled">false</bool>
+    </Properties>
+  </Item>
+  <Item class="ReplicatedStorage" referent="1">
+    <Properties>
+      <string name="Name">ReplicatedStorage</string>
+    </Properties>
+    <Item class="Folder" referent="2">
+      <Properties>
+        <string name="Name">Fieras</string>
+      </Properties>
+      <Item class="ModuleScript" referent="3">
+        <Properties>
+          <string name="Name">Catalogo</string>
+          <string name="Source"><![CDATA[--!strict
+-- Todo lo que se vende con monedas. clave = "tipo:id"
+local C = {}
+local function rgb(h: string): Color3
+	return Color3.fromHex(h)
+end
+C.Rareza = { rgb("8d99a8"), rgb("45b35c"), rgb("3b82f6"), rgb("a855f7"), rgb("f59e0b"), rgb("ef4444") }
+C.RarezaNombre = { "Común", "Raro", "Épico", "Leyenda", "Mítico", "Secreto" }
+
+-- L largo, W ancho, H alto del cuerpo, R radio de llanta, S suspensión, cab = {inicio, fin, alto, parabrisas, medallón}
+C.Coches = {}
+local function coche(id, nombre, precio, nivel, rar, forma, L, W, H, R, S, cab, vel, acel, agarre, extra)
+	local t = { id = id, nombre = nombre, precio = precio, nivel = nivel, rareza = rar, forma = forma, L = L, W = W, H = H, R = R, S = S, cab = cab, vel = vel, acel = acel, agarre = agarre }
+	for k, v in extra or {} do t[k] = v end
+	table.insert(C.Coches, t)
+end
+coche("chapulin", "Chapulín", 0, 1, 1, "compacto", 13, 7, 2.3, 1.35, 1.5, { -2.2, 5, 2.6, 2, 1.2 }, 5, 5, 6, { color = "d9500f" })
+coche("vochito", "Vochito", 1200, 1, 1, "redondo", 13, 7, 2.3, 1.4, 1.5, { -2.4, 3.6, 2.7, 1.6, 2.6 }, 4, 6, 6, { color = "4fb3a5" })
+coche("taxi", "Taxi del Barrio", 1800, 2, 1, "sedan", 15, 7, 2.2, 1.35, 1.4, { -2.4, 3.8, 2.4, 2, 2 }, 6, 5, 6, { color = "7a1030", segundo = "f2c230", techo = "taxi" })
+coche("taconeta", "Taconeta", 2500, 3, 1, "pickup", 16, 7.4, 2.5, 1.6, 1.8, { -3, 1.2, 2.6, 1.7, .4 }, 5, 6, 6, { color = "2f6fb0", x4 = true })
+coche("arenero", "Arenero", 3200, 4, 2, "buggy", 12, 7.6, 1.6, 1.8, 2.2, { -1.4, 3, 2.9, 1.2, 1 }, 6, 8, 6, { color = "f2b705", x4 = true })
+coche("cuadrado", "Cuadradito", 3800, 5, 2, "caja", 12.5, 7, 2.7, 1.7, 1.9, { -1.8, 5.8, 2.7, .9, .2 }, 5, 6, 8, { color = "5c6b3c", x4 = true })
+coche("combi", "Combi Playera", 4200, 6, 2, "van", 15.5, 7.4, 2.9, 1.45, 1.6, { -6, 7.2, 3, 1.4, .4 }, 5, 5, 6, { color = "e8e3d5", segundo = "e2683c" })
+coche("rayo", "Rayo Azul", 5200, 7, 2, "sedan", 15, 7.4, 2.1, 1.45, 1.4, { -1.8, 4, 2.2, 2.4, 2 }, 8, 8, 7, { color = "0b3f9e", aleron = true })
+coche("tejon", "Tejón", 6000, 8, 2, "abierto", 13, 7.6, 2.6, 1.95, 2.3, { -1.6, 4.4, 2.7, .7, .2 }, 6, 7, 9, { color = "1f6a3c", x4 = true })
+coche("patrulla", "Patrullón", 7000, 9, 2, "sedan", 16, 7.6, 2.3, 1.5, 1.5, { -2.2, 4, 2.4, 2.1, 2 }, 8, 7, 7, { color = "14181f", segundo = "f1f3f5", techo = "sirena" })
+coche("familiar", "Explorona", 7800, 10, 2, "caja", 16.5, 7.8, 2.8, 1.8, 2, { -2.6, 7.4, 2.8, 1.6, .6 }, 6, 7, 8, { color = "8a8f96", x4 = true })
+coche("gallo", "Gallo de Pelea", 9500, 12, 3, "muscle", 16.5, 7.8, 2.2, 1.6, 1.4, { -.6, 4.2, 2.1, 2, 2.4 }, 9, 8, 6, { color = "b3120e", segundo = "f4f4f4" })
+coche("helados", "Camión de Helados", 11000, 13, 3, "van", 16.5, 8, 3.2, 1.6, 1.7, { -6, 7.8, 3.8, 1.8, .2 }, 5, 6, 6, { color = "ffc1d9", segundo = "ffffff", techo = "helado" })
+coche("nopal", "Nopalera", 12500, 14, 3, "pickup", 17.5, 8.2, 2.9, 2.1, 2.5, { -3.4, 1.8, 2.7, 1.7, .4 }, 7, 8, 9, { color = "2f7d3b", x4 = true, barra = true })
+coche("cuna", "Cuña", 15000, 16, 3, "super", 15.5, 7.8, 1.7, 1.5, 1.1, { -2.2, 3, 1.9, 3.4, 3.2 }, 10, 9, 8, { color = "d4126e", aleron = true })
+coche("tractor", "Tractorón", 17000, 17, 3, "tractor", 14, 7, 2.8, 2.5, 1.6, { 1, 5, 3.2, .6, .4 }, 4, 9, 10, { color = "2e8b2e", segundo = "f2c230", x4 = true })
+coche("choco", "Chocolatón", 20000, 19, 4, "angular", 17, 8, 2.7, 1.8, 1.9, { -4.6, 7.6, 2.4, 4.4, 7.2 }, 9, 9, 8, { color = "a9adb3", x4 = true, metal = true })
+coche("bus", "Micro 666", 24000, 21, 4, "van", 20, 8.4, 3.2, 1.8, 1.8, { -8, 9.4, 4, 1, .2 }, 6, 6, 7, { color = "f1f1ea", segundo = "3f9a4a" })
+coche("toro", "Toro Loco", 30000, 24, 4, "pickup", 16.5, 8.6, 3, 3.4, 3.4, { -3.2, 1.6, 2.7, 1.6, .4 }, 7, 10, 9, { color = "7a1030", x4 = true, cuernos = true })
+coche("tanque", "Panzón", 38000, 27, 4, "tanque", 16, 9, 2.8, 1.5, 1.6, { -2, 3.4, 1.9, 1.2, 1.2 }, 5, 9, 10, { color = "5a6242", x4 = true })
+coche("hotrod", "Diablito", 45000, 30, 5, "hotrod", 15, 7.4, 2, 1.75, 1.3, { 1.2, 5.6, 2.3, .8, .8 }, 10, 10, 7, { color = "16161a", segundo = "ff6a13" })
+coche("luna", "Lunar X", 60000, 34, 5, "buggy", 15, 8.8, 1.8, 2.3, 3, { -1.4, 3.6, 3.2, 1, 1 }, 9, 9, 10, { color = "e8ecf2", segundo = "3ad0ff", x4 = true, metal = true })
+coche("dragon", "Dragón", 85000, 38, 5, "super", 16.5, 8.2, 1.9, 1.7, 1.2, { -2.4, 3.2, 1.9, 3.6, 3.4 }, 11, 11, 9, { color = "b01212", segundo = "f59e0b", aleron = true })
+coche("jefe", "Jefe de Jefes", -1, 1, 5, "caja", 17, 8.2, 3, 2.1, 2.3, { -2.6, 7.6, 2.8, 1.2, .3 }, 9, 9, 9, { color = "0c0d10", segundo = "d9b13c", x4 = true, barra = true, pase = "vip" })
+coche("raptor", "Velocirráptor", -1, 1, 6, "pickup", 18, 8.8, 3, 2.3, 2.9, { -3.6, 2.8, 2.8, 1.8, .5 }, 12, 12, 11, { color = "f2f2ee", segundo = "101216", x4 = true, barra = true, secreto = true })
+
+C.Items = {} :: { [string]: any }
+C.Orden = {} :: { string }
+local function item(tipo, id, nombre, precio, rar, d)
+	local t = d or {}
+	t.tipo, t.id, t.nombre, t.precio, t.rareza, t.clave = tipo, id, nombre, precio, rar, tipo .. ":" .. id
+	C.Items[t.clave] = t
+	table.insert(C.Orden, t.clave)
+end
+for _, c in C.Coches do
+	local t = table.clone(c)
+	t.tipo, t.clave = "coche", "coche:" .. c.id
+	C.Items[t.clave] = t
+	table.insert(C.Orden, t.clave)
+end
+
+-- Pinturas lisas
+for i, p in {
+	{ "rojo", "Rojo cereza", "b3120e" }, { "amarillo", "Amarillo placa", "f2b705" }, { "azul", "Azul rally", "0b3f9e" }, { "hueso", "Blanco hueso", "e9e7e0" },
+	{ "verde", "Verde nopal", "1f6a3c" }, { "naranja", "Naranja barro", "d9500f" }, { "negro", "Negro obsidiana", "101216" }, { "turquesa", "Turquesa", "0c8f95" },
+	{ "rosa", "Rosa intenso", "d4126e" }, { "plata", "Plata", "9aa1a8" }, { "violeta", "Violeta", "4a2391" }, { "bronce", "Bronce", "7a4b22" },
+	{ "menta", "Menta", "8fe3bf" }, { "cielo", "Cielo", "7cc4ff" }, { "durazno", "Durazno", "ffb48a" }, { "lila", "Lila", "c9a7ff" },
+	{ "limon", "Limón", "c6e02b" }, { "mole", "Mole", "3b1d12" }, { "jamaica", "Jamaica", "7a0f2e" }, { "horchata", "Horchata", "f3e4c6" },
+	{ "chicle", "Chicle", "ff7ac2" }, { "marino", "Azul marino", "0a1a3a" }, { "militar", "Verde militar", "4b5320" }, { "ladrillo", "Ladrillo", "8f3b24" },
+	{ "arena", "Arena", "c9ad7a" }, { "grafito", "Grafito", "3a3f46" }, { "coral", "Coral", "ff6f61" }, { "esmeralda", "Esmeralda", "0f9d58" },
+	{ "vino", "Vino", "4d0f1f" }, { "mostaza", "Mostaza", "c99a1a" },
+} do
+	item("pintura", p[1], p[2], i <= 4 and 150 or 200 + i * 25, i > 20 and 2 or 1, { color = rgb(p[3]) })
+end
+-- Pinturas con material especial
+for _, p in {
+	{ "cromo", "Cromo", "dfe5ea", "Metal", 4500, 3 }, { "oro", "Oro macizo", "e2ae2b", "Metal", 9000, 4 }, { "oxido", "Oxidado", "8a4a26", "CorrodedMetal", 1800, 2 }, { "madera", "Madera", "8a5a34", "WoodPlanks", 1500, 2 },
+	{ "piedra", "Piedra", "7d7f82", "Slate", 1500, 2 }, { "hielo", "Hielo", "bfe9ff", "Ice", 3500, 3 }, { "diamante", "Placa diamantada", "aab2ba", "DiamondPlate", 2600, 3 }, { "pasto", "Pasto", "4c9a3a", "Grass", 2000, 2 },
+	{ "lava", "Lava", "ff4a12", "CrackedLava", 7000, 4 }, { "tela", "Tela", "a83e5a", "Fabric", 1700, 2 }, { "marmol", "Mármol", "f0eee9", "Marble", 3200, 3 }, { "papel", "Papel metálico", "c9d3ff", "Foil", 3800, 3 },
+	{ "neonverde", "Neón verde", "39ff6a", "Neon", 6000, 4 }, { "neonrosa", "Neón rosa", "ff3fb4", "Neon", 6000, 4 }, { "neonazul", "Neón azul", "2fd8ff", "Neon", 6000, 4 }, { "neonambar", "Neón ámbar", "ffb020", "Neon", 6000, 4 }, { "neonrojo", "Neón rojo", "ff2a2a", "Neon", 6000, 4 }, { "neonblanco", "Neón blanco", "ffffff", "Neon", 6000, 4 },
+	{ "arcoiris", "Arcoíris vivo", "ff0000", "SmoothPlastic", 18000, 5 }, { "camaleon", "Camaleón", "1ed0a0", "Metal", 14000, 5 },
+} do
+	item("pintura", p[1], p[2], p[5], p[6], { color = rgb(p[3]), material = p[4], kit = string.sub(p[1], 1, 4) == "neon" and "neon" or nil, anim = (p[1] == "arcoiris" or p[1] == "camaleon") and p[1] or nil })
+end
+-- Rines
+for i, p in {
+	{ "acero", "Acero", "9ea4ab", 5, "Metal" }, { "negros", "Negros", "1a1c20", 5, "SmoothPlastic" }, { "blancos", "Blancos rally", "f2f2ee", 6, "SmoothPlastic" }, { "oro", "Dorados", "d9b13c", 6, "Metal" },
+	{ "rojos", "Rojos", "c21f1f", 5, "SmoothPlastic" }, { "azules", "Azules", "1f5fd0", 5, "SmoothPlastic" }, { "verdes", "Verdes", "2fb24a", 5, "SmoothPlastic" }, { "rosas", "Rosas", "ff5fae", 8, "SmoothPlastic" },
+	{ "cobre", "Cobre", "b0703a", 8, "Metal" }, { "tres", "Tres rayos", "c8ced5", 3, "Metal" }, { "cuatro", "Cruz", "e8ecf0", 4, "Metal" }, { "araña", "Araña", "24272d", 10, "Metal" },
+	{ "madera", "Carreta", "8a5a34", 8, "Wood" }, { "hielo", "Hielo", "bfe9ff", 6, "Ice" }, { "lava", "Lava", "ff5a1a", 6, "CrackedLava" }, { "neonv", "Neón verde", "39ff6a", 5, "Neon" },
+	{ "neonr", "Neón rosa", "ff3fb4", 5, "Neon" }, { "neona", "Neón azul", "2fd8ff", 5, "Neon" }, { "sol", "Sol", "ffd21f", 12, "Neon" }, { "sierra", "Sierra", "dfe5ea", 14, "Metal" },
+} do
+	item("rin", p[1], p[2], 300 + i * 220, i > 17 and 4 or i > 12 and 3 or i > 6 and 2 or 1, { color = rgb(p[3]), rayos = p[4], material = p[5] })
+end
+-- Para el techo (la forma está en Modelo.luau)
+for i, p in {
+	{ "parrilla", "Parrilla" }, { "maletas", "Maletas" }, { "taxi", "Letrero de taxi" }, { "sirena", "Sirena" }, { "faros", "Barra de faros" }, { "pato", "Pato de hule" }, { "sombrero", "Sombrero charro" }, { "taco", "Taco gigante" },
+	{ "pizza", "Pizza" }, { "helado", "Helado" }, { "dona", "Dona" }, { "piñata", "Piñata" }, { "cono", "Cono de obra" }, { "corona", "Corona" }, { "cuernos", "Cuernos de toro" }, { "gato", "Orejas de gato" },
+	{ "aleta", "Aleta de tiburón" }, { "cohete", "Cohetes" }, { "llama", "Cresta de llamas" }, { "nopal", "Nopal" }, { "ajolote", "Ajolote" }, { "calavera", "Calavera" }, { "hongo", "Hongo" }, { "sandia", "Sandía" },
+	{ "tele", "Tele vieja" }, { "bocinas", "Bocinas" }, { "canoa", "Canoa" }, { "escalera", "Escalera" }, { "ventilador", "Ventilador" }, { "dado", "Dado gigante" }, { "diamante", "Diamante" }, { "ovni", "Ovni" },
+	{ "volcan", "Volcán" }, { "castillo", "Castillo" }, { "ojo", "Ojo que te mira" }, { "planeta", "Planeta con anillos" }, { "dinosaurio", "Dinosaurio" }, { "espada", "Espada en la piedra" }, { "arbol", "Arbolito" }, { "trofeo", "Trofeo" },
+} do
+	item("techo", p[1], p[2], 250 + i * i * 9, i > 34 and 5 or i > 26 and 4 or i > 17 and 3 or i > 8 and 2 or 1)
+end
+-- Estelas, luces de abajo y humo
+for i, p in {
+	{ "fuego", "Fuego", "ff5a1a", "ffd21f" }, { "hielo", "Hielo", "bfe9ff", "2f9bff" }, { "toxico", "Tóxico", "b6ff2f", "1f9a3c" }, { "rosa", "Rosa", "ff7ac2", "a21caf" }, { "mexico", "Tricolor", "0f9d58", "c21f1f" }, { "oro", "Oro", "fff1b0", "d9b13c" },
+	{ "sombra", "Sombra", "3a3f46", "000000" }, { "galaxia", "Galaxia", "6d28d9", "22d3ee" }, { "sangre", "Sangre", "7a0f2e", "2a0008" }, { "atardecer", "Atardecer", "ff6f61", "4a2391" }, { "mar", "Mar", "22d3ee", "0a1a3a" }, { "chicle", "Chicle", "ffb3dc", "ff3fb4" },
+	{ "neonv", "Neón verde", "39ff6a", "39ff6a" }, { "neonr", "Neón rosa", "ff3fb4", "ff3fb4" }, { "neona", "Neón azul", "2fd8ff", "2fd8ff" }, { "neony", "Neón ámbar", "ffb020", "ffb020" }, { "neonroj", "Neón rojo", "ff2a2a", "ff2a2a" }, { "neonb", "Neón blanco", "ffffff", "ffffff" },
+	{ "arcoiris", "Arcoíris", "ff0000", "00a2ff" }, { "fantasma", "Fantasma", "e8ecf2", "8d99a8" },
+} do
+	item("estela", p[1], p[2], 600 + i * 260, i > 18 and 5 or i > 12 and 4 or i > 6 and 3 or 2, { color = rgb(p[3]), color2 = rgb(p[4]), kit = string.sub(p[1], 1, 4) == "neon" and "neon" or nil })
+end
+for i, p in { { "azul", "Azul", "2fa8ff" }, { "rojo", "Rojo", "ff2a2a" }, { "verde", "Verde", "39ff6a" }, { "rosa", "Rosa", "ff3fb4" }, { "ambar", "Ámbar", "ffb020" }, { "blanco", "Blanco", "ffffff" }, { "violeta", "Violeta", "8b3dff" }, { "turquesa", "Turquesa", "20e3c2" }, { "naranja", "Naranja", "ff6a13" }, { "limon", "Limón", "d4ff3a" }, { "neonv", "Pulso verde", "39ff6a" }, { "neonr", "Pulso rosa", "ff3fb4" }, { "neona", "Pulso azul", "2fd8ff" }, { "neony", "Pulso ámbar", "ffb020" }, { "neonroj", "Pulso rojo", "ff2a2a" }, { "neonb", "Pulso blanco", "ffffff" } } do
+	item("luz", p[1], p[2], 500 + i * 180, i > 10 and 4 or i > 5 and 3 or 2, { color = rgb(p[3]), pulso = i > 10, kit = i > 10 and "neon" or nil })
+end
+for i, p in { { "polvo", "Polvo", "c9ad7a" }, { "blanco", "Blanco", "ffffff" }, { "negro", "Negro", "1a1c20" }, { "rojo", "Rojo", "e03131" }, { "azul", "Azul", "339af0" }, { "verde", "Verde", "40c057" }, { "rosa", "Rosa", "f783ac" }, { "morado", "Morado", "9775fa" }, { "naranja", "Naranja", "ff922b" }, { "turquesa", "Turquesa", "22d3ee" }, { "oro", "Oro", "ffd43b" }, { "magico", "Mágico", "ff00ff" } } do
+	item("humo", p[1], p[2], 200 + i * 170, i > 9 and 3 or i > 4 and 2 or 1, { color = rgb(p[3]) })
+end
+for i, p in { { "clasico", "Clásico", 1.6 }, { "camion", "Camión", .7 }, { "bebe", "Bebé", 2.6 }, { "barco", "Barco", .45 }, { "raton", "Ratón", 3.4 }, { "robot", "Robot", 1.2 }, { "ganso", "Ganso", 2 }, { "trueno", "Trueno", .3 }, { "ovni", "Ovni", 4.2 }, { "monstruo", "Monstruo", .22 } } do
+	item("claxon", p[1], p[2], 150 + i * 160, i > 7 and 3 or i > 3 and 2 or 1, { tono = p[3] })
+end
+for i, p in { "Novato", "Rey del Lodo", "Lomo de Burro", "Terror del Barrio", "Come Polvo", "Mil Baches", "Domador", "Chafirete", "Rompellantas", "Sin Frenos", "Fiera", "Cazamonstruos", "Pata de Plomo", "Cafre", "Alma Negra", "Leyenda 4x4", "Volador", "Intocable", "Dueño del Valle", "Rey de Fieras" } do
+	item("titulo", "t" .. i, p, 100 + i * i * 45, math.clamp(math.ceil(i / 4), 1, 5))
+end
+item("titulo", "vip", "VIP", -1, 5, { pase = "vip" })
+for i, p in { { "confeti", "Confeti" }, { "monedas", "Lluvia de oro", "ffd43b" }, { "fuego", "Llamarada", "ff5a1a" }, { "hielo", "Nevada", "bfe9ff" }, { "humo", "Humo negro", "1a1c20" }, { "corazones", "Rosas", "ff5fae" }, { "tocsico", "Tóxico", "b6ff2f" }, { "galaxia", "Galaxia", "8b3dff" }, { "rayo", "Relámpago", "7cc4ff" }, { "fantasma", "Fantasma", "ffffff" } } do
+	item("festejo", p[1], p[2], 400 + i * 420, i > 7 and 4 or i > 4 and 3 or 2, { color = p[3] and rgb(p[3]) or nil })
+end
+
+C.Tipos = { { "coche", "Coches" }, { "pintura", "Pinturas" }, { "rin", "Rines" }, { "techo", "Techo" }, { "estela", "Estelas" }, { "luz", "Luces" }, { "humo", "Humo" }, { "claxon", "Claxon" }, { "festejo", "Festejos" }, { "titulo", "Títulos" } }
+C.Mejoras = {
+	{ "motor", "Motor", "Más velocidad máxima", "🏎️" }, { "turbo", "Turbo", "Acelera más fuerte", "🌀" }, { "nitro", "Nitro", "Empujón de fuego con el botón", "🔥" }, { "tanque", "Tanque de nitro", "El nitro dura más y se llena antes", "🛢️" },
+	{ "llantas", "Llantas", "Más agarre", "🛞" }, { "susp", "Suspensión", "Más alta y aguanta saltos", "🔩" }, { "frenos", "Frenos", "Frena en menos espacio", "🛑" }, { "aire", "Control en el aire", "Gira mejor en los saltos", "🪂" }, { "blindaje", "Blindaje", "Te empujan menos", "🛡️" },
+}
+-- Clase A: 5 niveles con monedas para cada coche. Clase B: con Robux, suma 3 niveles a TODOS tus coches.
+C.CLASE_B = 3
+function C.efectivo(mej: any, tieneB: (string) -> boolean): any
+	local r = {}
+	for _, u in C.Mejoras do r[u[1]] = ((mej or {})[u[1]] or 0) + (tieneB(u[1]) and C.CLASE_B or 0) end
+	return r
+end
+C.MejoraPrecio = { 400, 900, 1800, 3500, 7000 }
+-- Premios de los 30 niveles del pase: {gratis, premium}. Número = monedas
+C.Pase = {}
+do
+	local prem = { "techo:hongo", 600, "humo:magico", "pintura:lila", 800, "rin:hielo", "estela:mar", 1000, "techo:tele", "pintura:lava", 1200, "claxon:ovni", "luz:violeta", 1400, "techo:planeta", "pintura:papel", 1600, "estela:galaxia", "festejo:rayo", 1800, "rin:sol", "techo:castillo", 2200, "pintura:oro", "titulo:t17", 2600, "estela:arcoiris", "techo:dinosaurio", "pintura:arcoiris", "coche:luna" }
+	for i = 1, 30 do
+		C.Pase[i] = { gratis = i % 5 == 0 and 500 + i * 40 or 60 + i * 10, premium = prem[i] }
+	end
+end
+function C.nivel(xp: number): (number, number, number)
+	local n, falta = 1, 100
+	while xp >= falta do
+		xp -= falta
+		n += 1
+		falta = 100 + (n - 1) * 45
+	end
+	return n, xp, falta
+end
+return C
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="4">
+        <Properties>
+          <string name="Name">Economia</string>
+          <string name="Source"><![CDATA[--!strict
+-- AQUÍ SE PEGAN LOS NÚMEROS DE TUS PRODUCTOS DE ROBLOX (Creator Hub → Monetización).
+-- Mientras un número sea 0, ese producto sale como "Próximamente" y no se puede cobrar.
+local E = {}
+
+-- Productos: se pueden comprar muchas veces
+E.Productos = {
+	{ clave = "monedas1", id = 0, nombre = "Puñado de monedas", monedas = 1000, robux = 49, icono = "🪙" },
+	{ clave = "monedas2", id = 0, nombre = "Bolsa de monedas", monedas = 2800, robux = 119, icono = "💰" },
+	{ clave = "monedas3", id = 0, nombre = "Cofre de monedas", monedas = 7500, robux = 299, icono = "🧰" },
+	{ clave = "monedas4", id = 0, nombre = "Cajuela llena", monedas = 17000, robux = 599, icono = "🚙" },
+	{ clave = "monedas5", id = 0, nombre = "Camión de monedas", monedas = 40000, robux = 1299, icono = "🚚" },
+	{ clave = "monedas6", id = 0, nombre = "Mina de monedas", monedas = 90000, robux = 2499, icono = "⛰️" },
+	{ clave = "doble30", id = 0, nombre = "Monedas x2 por 30 min", doble = 1800, robux = 59, icono = "⏱️" },
+	{ clave = "inicio", id = 0, nombre = "Paquete de inicio", monedas = 5000, items = { "techo:llama", "pintura:neonverde", "estela:fuego" }, robux = 149, icono = "🎁", unica = true },
+	{ clave = "pase", id = 0, nombre = "Pase de temporada", pase = true, robux = 399, icono = "🎟️" },
+}
+-- Pases del juego: se compran una vez y son para siempre
+E.Pases = {
+	{ clave = "vip", id = 0, nombre = "VIP", desc = "+25% de monedas, título VIP y el coche Jefe de Jefes", robux = 299, icono = "👑" },
+	{ clave = "doble", id = 0, nombre = "Monedas x2 para siempre", desc = "Todas las monedas que ganes jugando valen doble", robux = 499, icono = "💎" },
+	{ clave = "neon", id = 0, nombre = "Kit Neón", desc = "6 luces, 6 pinturas y 6 estelas de neón", robux = 249, icono = "🌈" },
+	{ clave = "B_todo", id = 0, nombre = "Todo Clase B", desc = "Las 9 mejoras Clase B juntas, para todos tus coches", robux = 599, icono = "🅱️" },
+	{ clave = "B_motor", id = 0, nombre = "Motor Clase B", desc = "+3 niveles en todos tus coches, para siempre", robux = 129, icono = "🏎️", mejora = "motor" },
+	{ clave = "B_turbo", id = 0, nombre = "Turbo Clase B", desc = "+3 niveles en todos tus coches, para siempre", robux = 129, icono = "🌀", mejora = "turbo" },
+	{ clave = "B_nitro", id = 0, nombre = "Nitro Clase B", desc = "+3 niveles en todos tus coches, para siempre", robux = 149, icono = "🔥", mejora = "nitro" },
+	{ clave = "B_tanque", id = 0, nombre = "Tanque de nitro Clase B", desc = "+3 niveles en todos tus coches, para siempre", robux = 99, icono = "🛢️", mejora = "tanque" },
+	{ clave = "B_llantas", id = 0, nombre = "Llantas Clase B", desc = "+3 niveles en todos tus coches, para siempre", robux = 99, icono = "🛞", mejora = "llantas" },
+	{ clave = "B_susp", id = 0, nombre = "Suspensión Clase B", desc = "+3 niveles en todos tus coches, para siempre", robux = 129, icono = "🔩", mejora = "susp" },
+	{ clave = "B_frenos", id = 0, nombre = "Frenos Clase B", desc = "+3 niveles en todos tus coches, para siempre", robux = 79, icono = "🛑", mejora = "frenos" },
+	{ clave = "B_aire", id = 0, nombre = "Control en el aire Clase B", desc = "+3 niveles en todos tus coches, para siempre", robux = 79, icono = "🪂", mejora = "aire" },
+	{ clave = "B_blindaje", id = 0, nombre = "Blindaje Clase B", desc = "+3 niveles en todos tus coches, para siempre", robux = 99, icono = "🛡️", mejora = "blindaje" },
+}
+-- Códigos que puedes regalar en tus redes. Cámbialos cuando quieras
+E.Codigos = {
+	FIERAS = { monedas = 1000 },
+	LODO = { monedas = 500, item = "techo:pato" },
+	RUGIDO = { monedas = 750 },
+}
+E.TEMPORADA = 1 -- súbelo en 1 para empezar otra temporada del pase
+E.Regalos = { { min = 3, monedas = 100 }, { min = 8, monedas = 250 }, { min = 15, monedas = 450 }, { min = 30, monedas = 900 }, { min = 60, monedas = 2000 } }
+E.Diario = { 150, 250, 400, 600, 850, 1200, 2500 }
+-- Sonidos: pega aquí "rbxassetid://NÚMERO" de audios que tengas permiso de usar
+E.Sonidos = {
+	motor = "rbxasset://sounds/action_falling.ogg",
+	moneda = "rbxasset://sounds/electronicpingshort.wav",
+	clic = "rbxasset://sounds/clickfast.wav",
+	golpe = "rbxasset://sounds/collide.wav",
+	explosion = "rbxasset://sounds/impact_explosion_03.mp3",
+	claxon = "rbxasset://sounds/bass.wav",
+	musica = "",
+}
+return E
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="5">
+        <Properties>
+          <string name="Name">Fisica</string>
+          <string name="Source"><![CDATA[--!strict
+-- Coche con cuatro rayos de suspensión. Corre en el aparato de quien maneja (dueño de la red), por eso responde al instante.
+local F = {}
+export type Coche = { chasis: any, montes: { Vector3 }, r: number, s: number, vel: number, acel: number, agarre: number, x4: boolean, grav: number, giro: number, ruedas: { any }, suelo: number, estable: number, rayo: (Vector3, Vector3) -> any, nivNitro: number, tanque: number, nitro: number, usa: boolean, freno: number, firme: number, aire: number }
+
+function F.nuevo(chasis: any, spec: any, mej: any, grav: number, rayo): Coche
+	local s = spec.S * (1 + .11 * (mej.susp or 0))
+	local x, z, y = spec.W / 2 - .35, spec.L * .31, -spec.H / 2 + .2
+	return {
+		chasis = chasis, r = spec.R, s = s, x4 = spec.x4 == true, grav = grav, rayo = rayo, giro = 0, suelo = 0,
+		montes = { Vector3.new(-x, y, -z), Vector3.new(x, y, -z), Vector3.new(-x, y, z), Vector3.new(x, y, z) },
+		vel = 74 + spec.vel * 9 + (mej.motor or 0) * 6, acel = 34 + spec.acel * 5 + (mej.turbo or 0) * 4.5, agarre = .95 + spec.agarre * .06 + (mej.llantas or 0) * .06, estable = 1, firme = math.min(1, .86 + .012 * ((mej.susp or 0) + (mej.llantas or 0))),
+		nivNitro = mej.nitro or 0, tanque = 1.3 + (mej.tanque or 0) * .35, nitro = 1, usa = false, freno = 2.4 + (mej.frenos or 0) * .35, aire = 1 + (mej.aire or 0) * .16,
+		ruedas = { {}, {}, {}, {} },
+	}
+end
+
+local function plano(v: Vector3, n: Vector3): Vector3
+	local p = v - n * v:Dot(n)
+	return p.Magnitude > 1e-3 and p.Unit or Vector3.zAxis
+end
+
+-- e = {gas=-1..1, giro=-1..1, mano=bool, nitro=bool}
+function F.paso(c: Coche, e: any, dt: number)
+	dt = math.clamp(dt, 1 / 240, 1 / 30)
+	local ch = c.chasis
+	local cf: CFrame, m: number = ch.CFrame, ch.AssemblyMass
+	local up, fw, ri = cf.UpVector, cf.LookVector, cf.RightVector
+	local v: Vector3 = ch.AssemblyLinearVelocity
+	local av = v:Dot(fw)
+	local maxGiro = math.rad(34) / (1 + math.abs(av) * .02)
+	c.giro += (e.giro * maxGiro - c.giro) * (1 - math.exp(-dt * 9))
+	-- nitro: se gasta al usarlo y se llena solo
+	c.usa = c.nivNitro > 0 and e.nitro == true and c.nitro > 0 and (not c.usa and c.nitro > .12 or c.usa)
+	c.nitro = math.clamp(c.nitro + (c.usa and -dt / c.tanque or dt * (.09 + .02 * c.tanque)), 0, 1)
+	if c.usa and av < c.vel * (1.12 + .015 * c.nivNitro) then ch:ApplyImpulse(fw * m * (34 + 6 * c.nivNitro) * dt) end
+	local g, m4 = c.grav, m / 4
+	local k = m4 * g / (c.s * .42)
+	local d = 2 * .55 * math.sqrt(k * m4)
+	local toca = 0
+	for i, mt in c.montes do
+		local w = c.ruedas[i]
+		local o = cf * mt + up * .8
+		local largo = c.s + c.r + .8
+		local h = c.rayo(o, -up * largo)
+		if h and h.Normal:Dot(up) > .25 then
+			toca += 1
+			local dist = (h.Position - o).Magnitude - .8
+			local comp = math.clamp(c.s + c.r - dist, 0, c.s + c.r * .5)
+			w.largo = math.max(dist - c.r, -.3)
+			w.toca = true
+			local vp: Vector3 = ch:GetVelocityAtPosition(h.Position)
+			local fz = math.clamp(k * comp - d * vp:Dot(up), 0, m * g * 1.6)
+			if comp > c.s then fz += k * (comp - c.s) * 1.5 end
+			local dir = fw
+			if i <= 2 then dir = CFrame.fromAxisAngle(up, -c.giro):VectorToWorldSpace(fw) end
+			dir = plano(dir, h.Normal)
+			local lado = dir:Cross(h.Normal)
+			local mu = c.agarre * (e.mano and i > 2 and .45 or 1)
+			local fl = -vp:Dot(lado) * m4 / dt * .45
+			local vlon = vp:Dot(dir)
+			local ff = 0
+			local trac = c.x4 and .25 or .25
+			if e.gas ~= 0 then
+				if e.gas * av < -4 then
+					ff = math.sign(e.gas) * m4 * c.acel * c.freno
+				else
+					local tope = e.gas > 0 and c.vel or c.vel * .4
+					ff = e.gas * m * c.acel * trac * math.clamp(1.12 - (math.abs(av) / tope) ^ 2, 0, 1)
+				end
+			else
+				ff = -vlon * m4 * .55
+			end
+			if e.mano and i > 2 then ff = -math.sign(vlon) * m4 * math.min(math.abs(vlon) / dt, c.acel * 1.6) end
+			local lim, tot = mu * fz, math.sqrt(fl * fl + ff * ff)
+			if tot > lim and tot > 0 then
+				fl *= lim / tot
+				ff *= lim / tot
+			end
+			w.patina = tot > lim * 1.25 or e.mano and math.abs(av) > 12
+			w.punto = h.Position
+			-- la fuerza lateral se aplica cerca del centro de masa para que no se voltee
+			local alto = (cf.Position - h.Position):Dot(up)
+			ch:ApplyImpulseAtPosition(up * fz * dt, o)
+			ch:ApplyImpulseAtPosition((lado * fl + dir * ff) * dt, h.Position + up * alto * c.firme)
+		else
+			w.largo = c.s
+			w.toca = false
+			w.patina = false
+		end
+		w.giro = (w.giro or 0) + av * dt / c.r
+	end
+	c.suelo = toca
+	local iner = m * 14
+	local om: Vector3 = ch.AssemblyAngularVelocity
+	if toca == 0 then
+		-- en el aire se acomoda con el volante y el gas
+		local t = up * (-e.giro * 2.2 * c.aire) + ri * (-e.gas * 1.5 * c.aire) - om * 1.1 + up:Cross(Vector3.yAxis) * 1.6
+		ch:ApplyAngularImpulse(t * iner * dt)
+	else
+		ch:ApplyAngularImpulse(-(om - up * om:Dot(up)) * iner * .8 * dt)
+		ch:ApplyImpulse(-up * m * math.abs(av) * .12 * dt)
+	end
+	return av
+end
+return F
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="6">
+        <Properties>
+          <string name="Name">Modelo</string>
+          <string name="Source"><![CDATA[--!strict
+-- Arma coches, accesorios y monstruos con piezas. Se usa en el servidor (coche real) y en el cliente (vista previa).
+local C = require(script.Parent.Catalogo)
+local M = {}
+local rad, sin, cos, pi = math.rad, math.sin, math.cos, math.pi
+local V, CF, A = Vector3.new, CFrame.new, CFrame.Angles
+local NEGRO, VIDRIO, CROMO = Color3.fromHex("15171b"), Color3.fromHex("1c2733"), Color3.fromHex("aeb5bd")
+local function hex(h: string) return Color3.fromHex(h) end
+local mat = Enum.Material :: any
+
+local function pieza(padre: any, base: CFrame, nombre: string, tam: Vector3, cf: CFrame, color: Color3, material: string?, clase: string?): any
+	local p: any = Instance.new(clase == "cuna" and "WedgePart" or "Part")
+	p.Name = nombre
+	p.Size = tam
+	if clase == "bola" then p.Shape = Enum.PartType.Ball elseif clase == "cil" then p.Shape = Enum.PartType.Cylinder end
+	p.CFrame = base * cf
+	p.Color = color
+	p.Material = mat[material or "SmoothPlastic"]
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	p.CanCollide = false
+	p.CanTouch = false
+	p.CanQuery = false
+	p.Massless = true
+	p.Anchored = false
+	p.CastShadow = tam.Magnitude > 1.5
+	p.Parent = padre
+	return p
+end
+
+-- Accesorios de techo: h(pos, tam, color, material, clase, giro). Miden unas 3 unidades y apoyan en y = 0
+local TECHO: { [string]: (any) -> () } = {
+	parrilla = function(h) for i = -2, 2 do h(V(i * .9, .35, 0), V(.15, .15, 5), "1a1c20") end for _, z in { -2.4, 0, 2.4 } do h(V(0, .3, z), V(4.2, .15, .15), "1a1c20") end end,
+	maletas = function(h) h(V(-.8, .7, -.6), V(2.2, 1.3, 1.6), "8a5a34", "Fabric") h(V(1.1, .6, -.4), V(1.3, 1, 2.2), "b3120e", "Fabric") h(V(0, .55, 1.3), V(3, 1, 1.2), "1f6a3c", "Fabric") h(V(-.6, 1.6, -.5), V(1.6, .6, 1.4), "f2b705", "Fabric") end,
+	taxi = function(h) h(V(0, .55, 0), V(2.8, .9, 1), "ffd21f", "Neon") h(V(0, .1, 0), V(3, .2, 1.2), "15171b") end,
+	sirena = function(h) h(V(0, .15, 0), V(4, .3, 1), "15171b") h(V(-1.1, .55, 0), V(1.7, .6, .9), "ff2a2a", "Neon") h(V(1.1, .55, 0), V(1.7, .6, .9), "2f6bff", "Neon") end,
+	faros = function(h) h(V(0, .3, 0), V(5, .25, .25), "15171b") for i = -2, 2 do h(V(i, .75, 0), V(.5, .85, .85), "15171b", nil, "cil", A(0, pi / 2, 0)) h(V(i, .75, -.3), V(.1, .65, .65), "fff4d0", "Neon", "cil", A(0, pi / 2, 0)) end end,
+	pato = function(h) h(V(0, .9, .3), V(2, 2, 2), "ffd21f", nil, "bola") h(V(0, 2.1, -.5), V(1.4, 1.4, 1.4), "ffd21f", nil, "bola") h(V(0, 2, -1.3), V(.7, .25, .6), "ff8a1a") for _, s in { -1, 1 } do h(V(s * .4, 2.35, -1.05), V(.28, .28, .28), "101216", nil, "bola") h(V(s * .95, 1, .5), V(.3, .8, 1.3), "f2b705") end end,
+	sombrero = function(h) h(V(0, .25, 0), V(.35, 5, 5), "c99a1a", "Fabric", "cil", A(0, 0, pi / 2)) h(V(0, .5, 0), V(.3, 5.2, 5.2), "b3120e", "Fabric", "cil", A(0, 0, pi / 2)) h(V(0, 1.2, 0), V(1.6, 2, 2), "c99a1a", "Fabric", "cil", A(0, 0, pi / 2)) h(V(0, 2.1, 0), V(1.7, 1.7, 1.7), "c99a1a", "Fabric", "bola") h(V(0, .8, 0), V(.35, 2.15, 2.15), "0f9d58", "Fabric", "cil", A(0, 0, pi / 2)) end,
+	taco = function(h) for _, s in { -1, 1 } do h(V(s * .7, 1.1, 0), V(.3, 2.4, 3.8), "e8b94f", "Sand", nil, A(0, 0, -s * rad(18))) end h(V(0, 1.2, 0), V(1.1, 1.4, 3.2), "7a3b1c", "Slate") for i = -3, 3 do h(V((i % 2 - .5) * .7, 2.1, i * .45), V(.6, .5, .5), i % 3 == 0 and "d9281e" or "5cb82e") end end,
+	pizza = function(h) h(V(0, .3, 0), V(.4, 4.6, 4.6), "c98a3a", "Sand", "cil", A(0, 0, pi / 2)) h(V(0, .45, 0), V(.35, 4.1, 4.1), "ffcf4a", nil, "cil", A(0, 0, pi / 2)) for i = 0, 6 do local a = i * .9 h(V(cos(a) * 1.3, .65, sin(a) * 1.3), V(.15, .8, .8), "b3120e", nil, "cil", A(0, 0, pi / 2)) end end,
+	helado = function(h) for i = 0, 4 do h(V(0, .3 + i * .5, 0), V(.5, .7 + i * .32, .7 + i * .32), "d9a05a", "WoodPlanks", "cil", A(0, 0, pi / 2)) end h(V(0, 3.1, 0), V(2.3, 2.3, 2.3), "ffc1d9", nil, "bola") h(V(0, 4.3, 0), V(1.8, 1.8, 1.8), "fff3df", nil, "bola") h(V(0, 5.3, 0), V(.6, .6, .6), "d9281e", nil, "bola") end,
+	dona = function(h) for i = 0, 11 do local a = i / 12 * 2 * pi h(V(cos(a) * 1.3, 1.9 + sin(a) * 1.3, 0), V(1.3, 1.3, 1.3), "ff8ac6", nil, "bola") h(V(cos(a) * 1.35, 1.9 + sin(a) * 1.35, -.55), V(.2, .2, .3), i % 3 == 0 and "ffffff" or i % 3 == 1 and "ffd21f" or "2fa8ff") end end,
+	["piñata"] = function(h) h(V(0, 2.1, 0), V(1.9, 1.9, 1.9), "ff3fb4", "Fabric", "bola") local c = { "ffd21f", "2fa8ff", "39c54a", "ff6a13", "8b3dff", "ff2a2a" } for i = 1, 6 do local a = i / 6 * 2 * pi h(V(cos(a) * 1.5, 2.1 + sin(a) * 1.5, 0), V(.7, 1.4, .7), c[i], "Fabric", nil, A(0, 0, a - pi / 2)) end end,
+	cono = function(h) h(V(0, .15, 0), V(2.2, .3, 2.2), "ff6a13") for i = 0, 5 do h(V(0, .5 + i * .45, 0), V(.46, 1.7 - i * .27, 1.7 - i * .27), i % 3 == 1 and "ffffff" or "ff6a13", nil, "cil", A(0, 0, pi / 2)) end end,
+	corona = function(h) h(V(0, .5, 0), V(.8, 3, 3), "e2ae2b", "Metal", "cil", A(0, 0, pi / 2)) for i = 0, 7 do local a = i / 8 * 2 * pi h(V(cos(a) * 1.35, 1.4, sin(a) * 1.35), V(.45, 1.4, .45), "e2ae2b", "Metal") h(V(cos(a) * 1.35, 2.2, sin(a) * 1.35), V(.5, .5, .5), i % 2 == 0 and "d4126e" or "2fd8ff", "Neon", "bola") end end,
+	cuernos = function(h) for _, s in { -1, 1 } do h(V(s * 1.3, .6, 0), V(1.6, .9, .9), "f0e6d0") h(V(s * 2.2, 1.2, 0), V(1.4, .7, .7), "f0e6d0", nil, nil, A(0, 0, s * rad(50))) h(V(s * 2.5, 2.1, 0), V(1.1, .4, .4), "3a2a1a", nil, nil, A(0, 0, s * rad(80))) end end,
+	gato = function(h) for _, s in { -1, 1 } do h(V(s * 1.4, .9, 0), V(.5, 1.8, 1.8), "2a2c30", "Fabric", "cuna", A(0, s * pi / 2, 0)) h(V(s * 1.35, .7, -.28), V(.3, 1.1, 1.1), "ff8ac6", nil, "cuna", A(0, s * pi / 2, 0)) end end,
+	aleta = function(h) h(V(0, 1.5, 0), V(.4, 3, 2.8), "5b6b78", nil, "cuna", A(0, 0, 0)) h(V(0, .2, 0), V(1, .4, 3.4), "5b6b78") end,
+	cohete = function(h) for _, s in { -1, 1 } do h(V(s * 1.3, .8, 0), V(4, 1.1, 1.1), "e8ecf0", "Metal", "cil", A(0, pi / 2, 0)) h(V(s * 1.3, .8, -2.1), V(1.1, 1.1, 1.1), "c21f1f", nil, "bola") h(V(s * 1.3, .8, 2.2), V(.6, .8, .8), "ff8a1a", "Neon", "cil", A(0, pi / 2, 0)) end end,
+	llama = function(h) for i = 0, 6 do local a = 1.2 + sin(i / 6 * pi) * 1.9 h(V(0, a / 2, -2.4 + i * .8), V(.45, a, .8), i % 2 == 0 and "ff5a1a" or "ffb020", "Neon", "cuna") end end,
+	nopal = function(h) h(V(0, 1.4, 0), V(1.1, 2.8, 1.1), "2f7d3b") h(V(1, 1.7, 0), V(1.2, .6, .6), "2f7d3b") h(V(1.4, 2.4, 0), V(.6, 1.2, .6), "2f7d3b") h(V(-1, 1.2, 0), V(1.2, .6, .6), "2f7d3b") h(V(-1.4, 1.8, 0), V(.6, 1.1, .6), "2f7d3b") h(V(0, 3, 0), V(.7, .7, .7), "ff3f8e", nil, "bola") end,
+	ajolote = function(h) h(V(0, 1.2, -.4), V(2.4, 2, 2), "ffb3cf") h(V(0, .8, 1.4), V(1.3, 1.1, 2.4), "ffb3cf") for _, s in { -1, 1 } do for i = -1, 1 do h(V(s * 1.7, 1.5 + i * .5, -.1), V(1.1, .25, .25), "ff5fa0", nil, nil, A(0, 0, s * i * .5)) end h(V(s * .8, 1.4, -1.42), V(.35, .35, .2), "101216") end h(V(0, .9, -1.42), V(.8, .12, .1), "8a2f50") end,
+	calavera = function(h) h(V(0, 1.9, 0), V(2.6, 2.6, 2.6), "f3efe2", nil, "bola") h(V(0, .7, -.3), V(1.6, .9, 1.4), "f3efe2") for _, s in { -1, 1 } do h(V(s * .55, 1.9, -1.05), V(.8, .8, .5), "101216", nil, "bola") h(V(s * .55, 1.9, -1.28), V(.25, .25, .2), "ff3fb4", "Neon") end for i = -2, 2 do h(V(i * .28, .65, -1.02), V(.06, .6, .06), "101216") end end,
+	hongo = function(h) h(V(0, .9, 0), V(1.8, 1.3, 1.3), "f3e4c6", nil, "cil", A(0, 0, pi / 2)) h(V(0, 1.9, 0), V(1, 3.6, 3.6), "d9281e", nil, "cil", A(0, 0, pi / 2)) h(V(0, 2.4, 0), V(2.6, 2.6, 2.6), "d9281e", nil, "bola") for i = 0, 5 do local a = i * 1.05 h(V(cos(a) * 1.45, 2.3, sin(a) * 1.45), V(.7, .7, .7), "ffffff", nil, "bola") end end,
+	sandia = function(h) h(V(0, 1.3, 0), V(4, 2.4, 2.4), "1f7a34", nil, "cil") for i = -1, 1 do h(V(i * 1.1, 1.3, 0), V(.35, 2.45, 2.45), "0c4a1e", nil, "cil") end h(V(2.02, 1.3, 0), V(.1, 2.1, 2.1), "ff4a5a", nil, "cil") end,
+	tele = function(h) h(V(0, 1.2, 0), V(3, 2.2, 2), "7a4b22", "Wood") h(V(-.3, 1.25, -1.02), V(2, 1.6, .1), "7cc4ff", "Neon") h(V(1.15, 1.6, -1.05), V(.35, .35, .15), "d9d3c0") for _, s in { -1, 1 } do h(V(s * .6, 3, 0), V(.1, 1.8, .1), "aeb5bd", "Metal", nil, A(0, 0, -s * .5)) end end,
+	bocinas = function(h) for _, s in { -1, 1 } do h(V(s * 1.2, 1.2, 0), V(2, 2.4, 1.6), "15171b") h(V(s * 1.2, .9, -.85), V(.15, 1.4, 1.4), "3a3f46", nil, "cil", A(0, pi / 2, 0)) h(V(s * 1.2, 1.95, -.85), V(.15, .6, .6), "ff3fb4", "Neon", "cil", A(0, pi / 2, 0)) end end,
+	canoa = function(h) h(V(0, .7, 0), V(2, .8, 6), "8f3b24", "Wood") h(V(0, .9, 0), V(1.4, .7, 5.2), "3b1d12", "Wood") for _, s in { -1, 1 } do h(V(0, .9, s * 3.5), V(2, 1.2, 1.2), "8f3b24", "Wood", "cuna", A(0, s < 0 and 0 or pi, 0) * A(pi, 0, 0)) end end,
+	escalera = function(h) for _, s in { -1, 1 } do h(V(s * .8, .5, 0), V(.2, .3, 7), "f2b705", "Metal") end for i = -3, 3 do h(V(0, .5, i), V(1.6, .15, .15), "f2b705", "Metal") end end,
+	ventilador = function(h) h(V(0, .8, 0), V(.3, 1.6, .3), "aeb5bd", "Metal") h(V(0, 1.7, 0), V(.8, .4, .8), "aeb5bd", "Metal") for i = 0, 3 do h(CF(0, 1.8, 0) * A(0, i * pi / 2, 0) * CF(1.6, 0, 0), V(2.6, .12, .6), "2fa8ff") end end,
+	dado = function(h) h(V(0, 1.5, 0), V(2.6, 2.6, 2.6), "f4f4f4", nil, nil, A(0, .5, 0)) for _, p in { { -.6, -.6 }, { .6, .6 }, { 0, 0 }, { -.6, .6 }, { .6, -.6 } } do h(CF(0, 1.5, 0) * A(0, .5, 0) * CF(p[1], p[2], -1.28), V(.5, .5, .15), "c21f1f") end end,
+	diamante = function(h) h(V(0, 1.8, 0), V(2, 2, 2), "7fe9ff", "Neon", nil, A(rad(45), 0, rad(35))) h(V(0, .2, 0), V(1.6, .4, 1.6), "e2ae2b", "Metal") end,
+	ovni = function(h) h(V(0, 1.5, 0), V(.6, 4.6, 4.6), "aab2ba", "Metal", "cil", A(0, 0, pi / 2)) h(V(0, 2, 0), V(2.2, 2.2, 2.2), "8affc1", "Neon", "bola") for i = 0, 7 do local a = i / 8 * 2 * pi h(V(cos(a) * 2, 1.25, sin(a) * 2), V(.4, .4, .4), i % 2 == 0 and "ff3fb4" or "ffd21f", "Neon", "bola") end end,
+	volcan = function(h) for i = 0, 4 do h(V(0, .35 + i * .6, 0), V(.62, 4 - i * .62, 4 - i * .62), i % 2 == 0 and "3b2a24" or "4a342b", "Basalt", "cil", A(0, 0, pi / 2)) end h(V(0, 3.1, 0), V(.3, 1.2, 1.2), "ff5a1a", "Neon", "cil", A(0, 0, pi / 2)) h(V(.7, 2.2, -.9), V(.4, 1.6, .3), "ff5a1a", "Neon", nil, A(.35, 0, -.2)) end,
+	castillo = function(h) h(V(0, 1.2, 0), V(2.6, 2.4, 2.6), "9a9fa6", "Brick") for _, x in { -1.4, 1.4 } do for _, z in { -1.4, 1.4 } do h(V(x, 1.7, z), V(3.4, .9, .9), "7d828a", "Brick", "cil", A(0, 0, pi / 2)) h(V(x, 3.7, z), V(.7, .7, .7), "c21f1f", nil, "bola") end end h(V(0, .8, -1.35), V(.9, 1.4, .1), "3b1d12", "Wood") end,
+	ojo = function(h) h(V(0, 1.7, 0), V(3.2, 3.2, 3.2), "f4f1ea", nil, "bola") h(V(0, 1.7, -1.25), V(.8, 1.7, 1.7), "2fb24a", "Neon", "cil", A(0, pi / 2, 0)) h(V(0, 1.7, -1.5), V(.5, .8, .8), "050505", nil, "cil", A(0, pi / 2, 0)) end,
+	planeta = function(h) h(V(0, 2.1, 0), V(2.6, 2.6, 2.6), "d98a4a", "Sandstone", "bola") for i = 0, 19 do local a = i / 20 * 2 * pi h(CF(0, 2.1, 0) * A(.35, 0, .2) * A(0, a, 0) * CF(2.2, 0, 0), V(.5, .1, .75), i % 2 == 0 and "f2d29a" or "c9a7ff", "Neon") end end,
+	dinosaurio = function(h) h(V(0, 1.6, .4), V(1.4, 1.5, 2.6), "3f9a4a") h(V(0, 2.9, -.9), V(1.1, 1.2, 1.9), "3f9a4a") h(V(0, 2.45, -1.3), V(.9, .2, 1.1), "f4f4f4") h(V(0, 1.5, 2.3), V(.7, .7, 1.8), "3f9a4a") for _, s in { -1, 1 } do h(V(s * .55, .5, .6), V(.6, 1.2, .8), "2f7d3b") h(V(s * .57, 3.2, -1), V(.1, .3, .3), "ffd21f", "Neon") end for i = 0, 4 do h(V(0, 2.5 - i * .1, -.3 + i * .6), V(.25, .6, .5), "f2b705", nil, "cuna") end end,
+	espada = function(h) h(V(0, .6, 0), V(2.6, 1.2, 2.4), "6f747a", "Slate") h(V(0, 2.6, 0), V(.5, 3.2, .15), "dfe5ea", "Metal") h(V(0, 4.1, 0), V(1.7, .3, .35), "e2ae2b", "Metal") h(V(0, 4.7, 0), V(.3, 1, .3), "7a1030", "Fabric") h(V(0, 5.3, 0), V(.5, .5, .5), "2fd8ff", "Neon", "bola") end,
+	arbol = function(h) h(V(0, .5, 0), V(.5, 1, .5), "5b3a20", "Wood") for i = 0, 3 do h(V(0, 1.3 + i * .75, 0), V(.8, 2.8 - i * .65, 2.8 - i * .65), "1f6a3c", "Grass", "cil", A(0, 0, pi / 2)) end h(V(0, 4.2, 0), V(.5, .5, .5), "ffd21f", "Neon", "bola") for i = 0, 5 do local a = i * 1.3 h(V(cos(a) * 1.2, 1.4 + i * .3, sin(a) * 1.2), V(.3, .3, .3), i % 2 == 0 and "ff2a2a" or "2fa8ff", "Neon", "bola") end end,
+	trofeo = function(h) h(V(0, .3, 0), V(1.8, .6, 1.8), "3b1d12", "Wood") h(V(0, 1, 0), V(.8, .5, .5), "e2ae2b", "Metal", "cil", A(0, 0, pi / 2)) h(V(0, 2.2, 0), V(1.8, 2, 2), "e2ae2b", "Metal", "cil", A(0, 0, pi / 2)) for _, s in { -1, 1 } do h(V(s * 1.4, 2.3, 0), V(.3, 1.2, .3), "e2ae2b", "Metal") h(V(s * 1.15, 2.9, 0), V(.6, .25, .3), "e2ae2b", "Metal") h(V(s * 1.15, 1.7, 0), V(.6, .25, .3), "e2ae2b", "Metal") end end,
+}
+function M.techo(id: string, padre: any, cf: CFrame, esc: number): { any }
+	local t, f = {}, TECHO[id]
+	if not f then return t end
+	f(function(pos: any, tam: Vector3, color: string, material: string?, clase: string?, giro: CFrame?)
+		local b: CFrame = typeof(pos) == "CFrame" and pos or CF(pos)
+		if giro then b = b * giro end
+		local r = b - b.Position
+		table.insert(t, pieza(padre, cf, "Techo", tam * esc, CF(b.Position * esc) * r, hex(color), material, clase))
+	end)
+	return t
+end
+
+-- eq = {pintura, rin, techo, estela, luz, humo, titulo...} con claves del catálogo
+function M.coche(id: string, eq: any, cf: CFrame, mej: any?): any
+	local S = (C.Items["coche:" .. id] or C.Items["coche:chapulin"]) :: any
+	eq = eq or {}
+	local modelo: any = Instance.new("Model")
+	modelo.Name = "Coche"
+	local L, W, H, R = S.L, S.W, S.H, S.R
+	local ch: any = pieza(modelo, cf, "Chasis", V(W - .6, H, L - 1), CF(), NEGRO)
+	ch.CanCollide = true
+	ch.CanTouch = true
+	ch.CanQuery = true
+	ch.Massless = false
+	ch.Transparency = 1
+	ch.RootPriority = 50
+	ch.CustomPhysicalProperties = PhysicalProperties.new(.9 + .12 * ((mej or {}).blindaje or 0), .15, .25, 5, 1)
+	modelo.PrimaryPart = ch
+	local pin = C.Items["pintura:" .. tostring(eq.pintura)] :: any
+	local color: Color3 = pin and pin.color or hex(S.color)
+	local material = pin and pin.material or S.metal and "Metal" or "SmoothPlastic"
+	local seg: Color3 = S.segundo and hex(S.segundo) or color:Lerp(NEGRO, .55)
+	local function p(n: string, tam: Vector3, c: CFrame, col: Color3?, mt: string?, cl: string?) return pieza(modelo, cf, n, tam, c, col or color, mt or (n == "Pintura" and material) or nil, cl) end
+	local f, t = -L / 2, L / 2 -- frente y atrás
+	local bz = L * .31
+	local fo = S.forma
+	local hx = H / 2
+	-- cuerpo: tres tramos para dejar los huecos de las llantas
+	local arc = R + .45
+	local bajo = H * .5
+	if fo == "buggy" or fo == "hotrod" then
+		p("Pintura", V(W * .5, H * .7, L * .8), CF(0, 0, 0))
+		p("Pintura", V(W * .44, H * .7, L * .22), CF(0, .05, f + L * .06) * A(0, pi, 0), nil, nil, "cuna")
+		p("Marco", V(W * .7, .25, L * .5), CF(0, -hx + .15, 0), NEGRO, "Metal")
+		for _, z in { -bz, bz } do p("Eje", V(W - .4, .3, .3), CF(0, -hx + .2, z), CROMO, "Metal") end
+	elseif fo == "tractor" then
+		p("Pintura", V(W * .42, H, L * .5), CF(0, .3, f + L * .27))
+		p("Pintura", V(W * .75, H * .6, L * .42), CF(0, 0, t - L * .24))
+		p("Escape", V(2.6, .4, .4), CF(W * .16, H * .5 + 1.5, f + L * .28) * A(0, 0, pi / 2), NEGRO, "Metal", "cil")
+		for _, s in { -1, 1 } do p("Pintura", V(1.2, .3, R * 2 + .8), CF(s * (W / 2 - .4), R * .55 + .9, bz)) end
+	else
+		p("Pintura", V(W, H - bajo, L - .6), CF(0, hx - (H - bajo) / 2, 0))
+		p("Pintura", V(W, bajo, math.max(2 * (bz - arc), 1)), CF(0, -hx + bajo / 2, 0))
+		p("Pintura", V(W, bajo, math.max(L / 2 - bz - arc, .3)), CF(0, -hx + bajo / 2, f + math.max(L / 2 - bz - arc, .3) / 2 + .1))
+		p("Pintura", V(W, bajo, math.max(L / 2 - bz - arc, .3)), CF(0, -hx + bajo / 2, t - math.max(L / 2 - bz - arc, .3) / 2 - .1))
+		p("Piso", V(W - 1.6, bajo, L - .9), CF(0, -hx + bajo / 2 + .02, 0), NEGRO)
+		p("Friso", V(W + .08, .22, 2 * (bz - arc)), CF(0, -hx + .12, 0), seg)
+		for _, s in { -1, 1 } do
+			for _, z in { -bz, bz } do -- salpicaderas
+				p(S.x4 and "Salpicadera" or "Pintura", V(.5, .32, arc * 2 + .3), CF(s * (W / 2 + .1), hx * .25 + .1, z), S.x4 and NEGRO or color)
+				for _, q in { -1, 1 } do p(S.x4 and "Salpicadera" or "Pintura", V(.5, .32, 1), CF(s * (W / 2 + .1), hx * .25 - .28, z + q * (arc + .28)) * A(q * rad(50), 0, 0), S.x4 and NEGRO or color) end
+			end
+			p("Puerta", V(.06, H * .62, .1), CF(s * W / 2, .1, S.cab[1] + 1.2), NEGRO)
+			p("Puerta", V(.06, H * .62, .1), CF(s * W / 2, .1, math.min(S.cab[2] - .4, bz - arc)), NEGRO)
+			p("Manija", V(.12, .16, .7), CF(s * (W / 2 + .03), hx * .5, S.cab[1] + 3), CROMO, "Metal")
+		end
+	end
+	-- defensas, parrilla y luces
+	local ancho = (fo == "buggy" or fo == "hotrod" or fo == "tractor") and W * .5 or W
+	if fo ~= "hotrod" then
+		p("Defensa", V(ancho + .2, .7, .8), CF(0, -hx + .45, f), S.x4 and NEGRO or CROMO, "Metal")
+		p("Defensa", V(ancho + .2, .7, .8), CF(0, -hx + .45, t), S.x4 and NEGRO or CROMO, "Metal")
+	end
+	if fo == "angular" then
+		p("Faro", V(W * .92, .2, .15), CF(0, hx - .25, f + .25), hex("ffffff"), "Neon")
+		p("Calavera", V(W * .92, .2, .15), CF(0, hx - .25, t - .25), hex("ff1a1a"), "Neon")
+	else
+		p("Parrilla", V(ancho * .48, H * .34, .15), CF(0, hx * .2, f + .26), NEGRO)
+		for i = -2, 2 do p("Parrilla", V(ancho * .08, H * .28, .08), CF(i * ancho * .09, hx * .2, f + .17), CROMO, "Metal") end
+		for _, s in { -1, 1 } do
+			local red = fo == "redondo" or fo == "abierto" or fo == "caja" or fo == "hotrod"
+			p("Faro", red and V(.3, 1, 1) or V(ancho * .2, H * .28, .2), CF(s * ancho * .38, hx * .3, f + .22) * (red and A(0, pi / 2, 0) or CF()), hex("fff4d0"), "Neon", red and "cil" or nil)
+			p("Calavera", V(ancho * .12, H * .36, .2), CF(s * ancho * .42, hx * .25, t - .24), hex("ff2a1a"), "Neon")
+		end
+		if fo ~= "buggy" and fo ~= "hotrod" then p("Placa", V(1.7, .7, .1), CF(0, -hx * .1, t - .24), hex("f4f4f4")) end
+	end
+	-- cabina
+	local c = S.cab
+	local z0, z1, hc, wp, wm = c[1], c[2], c[3], c[4], c[5]
+	local W2 = ancho == W and W - .7 or W * .6
+	local yc = hx + hc / 2
+	local techoZ, techoL = (z0 + wp + z1 - wm) / 2, math.max(z1 - wm - z0 - wp, .6)
+	if fo == "angular" then
+		p("Vidrio", V(W2, hc, wp), CF(0, yc, z0 + wp / 2) * A(0, 0, 0), VIDRIO, "Glass", "cuna")
+		p("Pintura", V(W2, hc, wm), CF(0, yc, z0 + wp + wm / 2) * A(0, pi, 0), nil, nil, "cuna")
+		techoZ, techoL = z0 + wp + .6, 1.4
+	elseif fo == "buggy" or fo == "abierto" or fo == "hotrod" then
+		for _, s in { -1, 1 } do
+			for _, z in { z0 + .3, z1 - .2 } do p("Barra", V(.32, hc, .32), CF(s * (W2 / 2 - .15), yc, z), NEGRO, "Metal") end
+			p("Barra", V(.32, .32, z1 - z0), CF(s * (W2 / 2 - .15), hx + hc, (z0 + z1) / 2), NEGRO, "Metal")
+		end
+		for _, z in { z0 + .3, (z0 + z1) / 2, z1 - .2 } do p("Barra", V(W2, .32, .32), CF(0, hx + hc, z), NEGRO, "Metal") end
+		p("Vidrio", V(W2 - .4, hc * .55, .12), CF(0, hx + hc * .3, z0 + .3), VIDRIO, "Glass").Transparency = .6
+		p("Volante", V(.15, 1.1, 1.1), CF(-W2 * .2, hx + .7, z0 + 1.1) * A(0, pi / 2, 0) * A(0, 0, .5), NEGRO, nil, "cil")
+		techoZ, techoL = (z0 + z1) / 2, z1 - z0
+	else
+		local vf = p("Vidrio", V(W2, hc, wp), CF(0, yc, z0 + wp / 2), VIDRIO, "Glass", "cuna")
+		local vm = p("Vidrio", V(W2 - .1, hc - .3, techoL), CF(0, yc, techoZ), VIDRIO, "Glass")
+		local va = p("Vidrio", V(W2, hc, wm), CF(0, yc, z1 - wm / 2) * A(0, pi, 0), VIDRIO, "Glass", "cuna")
+		for _, v in { vf, vm, va } do v.Transparency = .35 end
+		p("Pintura", V(W2 + .1, .35, techoL + .3), CF(0, hx + hc, techoZ))
+		for _, s in { -1, 1 } do
+			local n = fo == "van" and 4 or fo == "caja" and 3 or 2
+			for i = 0, n do p("Pintura", V(.22, hc, .3), CF(s * W2 / 2, yc, z0 + wp + techoL * i / n)) end
+			p("Pintura", V(.24, math.sqrt(hc * hc + wp * wp), .28), CF(s * W2 / 2, yc, z0 + wp / 2) * A(math.atan2(wp, hc), 0, 0))
+			p("Pintura", V(.24, math.sqrt(hc * hc + wm * wm), .28), CF(s * W2 / 2, yc, z1 - wm / 2) * A(-math.atan2(wm, hc), 0, 0))
+			p("Espejo", V(.7, .5, .3), CF(s * (W / 2 + .35), hx + .45, z0 + 1), S.x4 and NEGRO or color)
+		end
+	end
+	if fo == "pickup" then
+		p("Caja", V(W - .9, .1, t - z1 - .7), CF(0, hx + .03, (z1 + t) / 2), NEGRO)
+		for _, s in { -1, 1 } do p("Pintura", V(.4, 1, t - z1 - .3), CF(s * (W / 2 - .2), hx + .45, (z1 + t) / 2 - .1)) end
+		p("Pintura", V(W, 1, .4), CF(0, hx + .45, t - .4))
+	end
+	if fo == "muscle" or fo == "super" or S.segundo and (fo == "compacto" or fo == "sedan" and not S.techo) then
+		for _, s in { -1, 1 } do
+			p("Franja", V(.8, .06, z0 - f - .2), CF(s * .75, hx + .02, (z0 + f) / 2), seg)
+			p("Franja", V(.8, .06, techoL), CF(s * .75, hx + hc + .19, techoZ), seg)
+		end
+	elseif S.segundo and (fo == "van" or fo == "sedan" or fo == "caja" or fo == "pickup") then
+		for _, s in { -1, 1 } do p("Franja", V(.06, H * .28, L * .97), CF(s * (W / 2 + .02), hx * .62, 0), seg) end
+	end
+	if fo == "muscle" or fo == "hotrod" then
+		p("Motor", V(2.2, 1.2, 2.6), CF(0, hx + .5, f + L * .22), CROMO, "Metal")
+		for i = -1, 1 do for _, s in { -1, 1 } do p("Motor", V(1, .45, .45), CF(s * 1.3, hx + .5, f + L * .22 + i * .8) * A(0, 0, s * .6), CROMO, "Metal", "cil") end end
+	end
+	if S.aleron then
+		p("Aleron", V(W - .3, .2, 1.4), CF(0, hx + 1.7, t - 1), NEGRO)
+		for _, s in { -1, 1 } do p("Aleron", V(.2, 1.7, .8), CF(s * W * .32, hx + .85, t - 1), NEGRO) end
+	end
+	if fo == "caja" or fo == "abierto" then
+		p("Refaccion", V(1, R * 1.7, R * 1.7), CF(0, hx * .6, t + .3) * A(0, pi / 2, 0), NEGRO, nil, "cil")
+		p("Refaccion", V(1.05, R * .8, R * .8), CF(0, hx * .6, t + .3) * A(0, pi / 2, 0), CROMO, "Metal", "cil")
+	end
+	if S.barra then
+		p("Barra", V(W - 1, .4, .4), CF(0, hx + hc + .5, techoZ - techoL / 2 + .2), NEGRO, "Metal")
+		for i = -2, 2 do p("Faro", V(.3, .75, .75), CF(i * 1.1, hx + hc + .8, techoZ - techoL / 2) * A(0, pi / 2, 0), hex("fff4d0"), "Neon", "cil") end
+		for _, s in { -1, 1 } do p("Snorkel", V(.35, hc + .6, .35), CF(s * (W2 / 2 + .25), yc, z0 + .4), NEGRO) end
+	end
+	if S.cuernos then for _, s in { -1, 1 } do p("Cuerno", V(1.8, .7, .7), CF(s * 1.6, hx + .7, f + .8) * A(0, 0, s * .4), hex("f0e6d0"), nil, "cil") p("Cuerno", V(1.3, .4, .4), CF(s * 2.7, hx + 1.5, f + .8) * A(0, 0, s * 1.1), hex("f0e6d0"), nil, "cil") end end
+	if fo == "tanque" then
+		p("Torreta", V(1.3, 4.6, 4.6), CF(0, hx + hc + .5, techoZ) * A(0, 0, pi / 2), color, nil, "cil")
+		p("Canon", V(7, .7, .7), CF(0, hx + hc + .6, techoZ - 4.6) * A(0, pi / 2, 0), color, "Metal", "cil")
+		for _, s in { -1, 1 } do p("Oruga", V(1.6, .4, L * .86), CF(s * (W / 2 - .2), hx * .3 + .5, 0), NEGRO, "DiamondPlate") end
+	end
+	if S.secreto then
+		for _, s in { -1, 1 } do for i = 0, 2 do p("Garra", V(.08, .22, 3.4 - i * .5), CF(s * (W / 2 + .05), hx * .35 - i * .45, bz - 3.6) * A(rad(24), 0, 0), hex("d9281e"), "Neon") end end
+		p("Franja", V(W * .5, .08, z0 - f - .6), CF(0, hx + .03, (z0 + f) / 2), seg)
+		p("Malacate", V(2.4, .8, .8), CF(0, -hx + .7, f - .5), hex("d9281e"), "Metal", "cil")
+	end
+	-- luces de verdad (solo adelante, baratas)
+	local foco: any = p("Foco", V(.2, .2, .2), CF(0, 0, f - .2), hex("ffffff"))
+	foco.Transparency = 1
+	local sp: any = Instance.new("SpotLight")
+	sp.Name = "Luz"
+	sp.Face = Enum.NormalId.Front
+	sp.Angle = 75
+	sp.Range = 58
+	sp.Brightness = 2.4
+	sp.Color = hex("fff0cc")
+	sp.Enabled = false
+	sp.Parent = foco
+	-- techo
+	local tid = eq.techo or S.techo
+	if tid and tid ~= "" then M.techo(tid, modelo, cf * CF(0, hx + hc + (S.barra and .3 or .15), techoZ + (S.barra and 1 or 0)), math.clamp(W2 / 6.6, .7, 1.1)) end
+	-- llantas
+	local rin = (C.Items["rin:" .. tostring(eq.rin)] or { color = CROMO, rayos = 5, material = "Metal" }) :: any
+	for i = 1, 4 do
+		local s, z = (i % 2 == 1) and -1 or 1, i <= 2 and -bz or bz
+		local w = S.x4 and 1.7 or 1.25
+		local pos = V(s * (W / 2 - (fo == "buggy" and -.1 or .35)), -hx + .2 - S.S, z)
+		local rr = (fo == "tractor" and i <= 2) and R * .7 or R
+		if rr ~= R then pos -= V(0, R - rr, 0) end
+		local l: any = pieza(modelo, cf, "Llanta" .. i, V(w, rr * 2, rr * 2), CF(pos), NEGRO, "Rubber", "cil")
+		local hijos = {}
+		local function q(tam, c2, col, mt, cl) table.insert(hijos, pieza(modelo, cf * CF(pos), "Rin", tam, c2, col, mt, cl)) end
+		q(V(w + .06, rr * 1.25, rr * 1.25), CF(), NEGRO:Lerp(rin.color, .25), "Metal", "cil")
+		for k = 1, rin.rayos do q(V(w + .16, rr * .6, math.min(.32, 2.2 / rin.rayos)), A(k / rin.rayos * 2 * pi, 0, 0) * CF(0, rr * .32, 0), rin.color, rin.material) end
+		q(V(w + .24, rr * .36, rr * .36), CF(), rin.color, rin.material, "cil")
+		if S.x4 then for k = 1, 10 do local a = k / 10 * 2 * pi hijos[#hijos + 1] = pieza(modelo, cf * CF(pos), "Taco", V(w + .02, .3, .5), A(a, 0, 0) * CF(0, rr, 0), NEGRO, "Rubber") end end
+		local wd: any = Instance.new("Weld")
+		wd.Name = "Suspension"
+		wd.Part0, wd.Part1, wd.C0 = ch, l, CF(pos)
+		wd.Parent = l
+		for _, h in hijos do
+			local ww: any = Instance.new("Weld")
+			ww.Part0, ww.Part1, ww.C0 = l, h, l.CFrame:ToObjectSpace(h.CFrame)
+			ww.Parent = h
+			h:SetAttribute("Rueda", true)
+		end
+		l:SetAttribute("Base", pos + V(0, S.S, 0))
+	end
+	for _, h in modelo:GetChildren() do
+		if h ~= ch and h:IsA("BasePart") and not h:FindFirstChildOfClass("Weld") then
+			local wd: any = Instance.new("Weld")
+			wd.Part0, wd.Part1, wd.C0 = ch, h, ch.CFrame:ToObjectSpace(h.CFrame)
+			wd.Parent = h
+		end
+	end
+	-- luz de abajo
+	local lz = C.Items["luz:" .. tostring(eq.luz)] :: any
+	if lz then
+		local pl: any = Instance.new("PointLight")
+		pl.Name = "Abajo"
+		pl.Color, pl.Range, pl.Brightness, pl.Shadows = lz.color, 14, 3, false
+		pl.Parent = ch
+		if lz.pulso then modelo:SetAttribute("Pulso", true) end
+	end
+	-- estela y humo
+	local es = C.Items["estela:" .. tostring(eq.estela)] :: any
+	if es then
+		for _, s in { -1, 1 } do
+			local a0, a1: any = Instance.new("Attachment"), Instance.new("Attachment") :: any
+			a0.Position, a1.Position = V(s * W * .4, 0, t - .4), V(s * W * .4, .9, t - .4)
+			a0.Parent, a1.Parent = ch, ch
+			local tr: any = Instance.new("Trail")
+			tr.Attachment0, tr.Attachment1 = a0, a1
+			tr.Color = ColorSequence.new(es.color, es.color2)
+			tr.Transparency = NumberSequence.new(.1, 1)
+			tr.Lifetime, tr.LightEmission, tr.MinLength = .7, .8, .4
+			tr.Parent = ch
+		end
+	end
+	local hu = C.Items["humo:" .. tostring(eq.humo)] :: any
+	for i = 3, 4 do
+		local at: any = Instance.new("Attachment")
+		at.Name = "Humo" .. i
+		at.Position = V((i == 3 and -1 or 1) * W * .4, -hx - S.S - R * .7, bz)
+		at.Parent = ch
+		local pe: any = Instance.new("ParticleEmitter")
+		pe.Name = "Humo"
+		pe.Texture = "rbxasset://textures/particles/smoke_main.dds"
+		pe.Color = ColorSequence.new(hu and hu.color or hex("c9ad7a"))
+		pe.Size = NumberSequence.new(1.2, 5)
+		pe.Transparency = NumberSequence.new(.45, 1)
+		pe.Lifetime = NumberRange.new(.5, 1.1)
+		pe.Speed = NumberRange.new(2, 6)
+		pe.SpreadAngle = Vector2.new(40, 40)
+		pe.Rate, pe.Enabled = 34, false
+		pe.Parent = at
+	end
+	if pin and pin.anim then modelo:SetAttribute("Anim", pin.anim) end
+	return modelo, S, V(0, hx + hc, techoZ)
+end
+
+-- Criatura del modo Terror: flaca, altísima y encorvada
+function M.monstruo(): any
+	local m: any = Instance.new("Model")
+	m.Name = "Monstruo"
+	local piel, h0 = hex("b9ab98"), CF()
+	local r: any = pieza(m, h0, "Raiz", V(1, 1, 1), CF(0, 9, 0), piel)
+	r.Transparency = 1
+	m.PrimaryPart = r
+	local function o(n, tam, c, col, mt, cl) return pieza(m, h0, n, tam, c, col or piel, mt or "Leather", cl) end
+	o("Torso", V(2.2, 5, 1.3), CF(0, 9.6, -.3) * A(-.25, 0, 0))
+	for i = 0, 4 do for _, s in { -1, 1 } do o("Costilla", V(1.1, .18, 1.5), CF(s * .65, 8.4 + i * .7, -.55) * A(-.25, 0, s * .2), hex("8f8271")) end end
+	o("Cuello", V(.7, 2, .7), CF(0, 12.6, -1.4) * A(-.6, 0, 0))
+	o("Cabeza", V(1.7, 2.5, 1.9), CF(0, 14, -2.2))
+	o("Boca", V(1, 1.4, .3), CF(0, 13.3, -3.1), hex("120304"))
+	for i = -2, 2 do o("Diente", V(.14, .45, .14), CF(i * .2, 13.85, -3.2), hex("e8dcc0")) o("Diente", V(.12, .35, .12), CF(i * .2, 12.75, -3.2), hex("e8dcc0")) end
+	for _, s in { -1, 1 } do
+		o("Cuenca", V(.6, .5, .3), CF(s * .42, 14.5, -3.05), hex("050304"))
+		o("Ojo", V(.2, .2, .15), CF(s * .42, 14.5, -3.2), hex("fff2c0"), "Neon", "bola")
+		o(s < 0 and "BrazoI" or "BrazoD", V(.55, 5, .55), CF(s * 1.6, 9.2, -.8) * A(.25, 0, s * .12))
+		o(s < 0 and "BrazoI" or "BrazoD", V(.45, 5, .45), CF(s * 2, 4.9, -1) * A(-.3, 0, 0))
+		for k = -1, 1 do o(s < 0 and "BrazoI" or "BrazoD", V(.12, 1.6, .12), CF(s * 2 + k * .22, 1.9, -1.5) * A(-.5, 0, k * .2), hex("2a2420")) end
+		o(s < 0 and "PiernaI" or "PiernaD", V(.8, 4, .8), CF(s * .7, 5.4, 0) * A(-.2, 0, 0))
+		o(s < 0 and "PiernaI" or "PiernaD", V(.6, 4, .6), CF(s * .7, 1.9, .2) * A(.2, 0, 0))
+	end
+	for _, h in m:GetChildren() do h.Anchored = true end
+	return m
+end
+return M
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="7">
+        <Properties>
+          <string name="Name">Relieve</string>
+          <string name="Source"><![CDATA[--!strict
+-- Forma del valle: todo sale de fórmulas, así el servidor y el cliente coinciden
+local R = {}
+R.MITAD = 768
+R.PLAZA = 130
+R.N = 360
+R.ANCHO = 17
+local ruido = math.noise
+function R.camino(i: number): Vector3
+	local a = (i % R.N) / R.N * math.pi * 2
+	local r = 500 + 82 * math.sin(3 * a + 1) + 44 * math.sin(5 * a + .4)
+	return Vector3.new(math.cos(a) * r, 20 + 12 * math.sin(2 * a) + 7 * math.sin(3 * a + 2), math.sin(a) * r)
+end
+R.puntos = {} :: { Vector3 }
+for i = 0, R.N - 1 do R.puntos[i + 1] = R.camino(i) end
+function R.punto(i: number): Vector3 return R.puntos[(math.floor(i) % R.N) + 1] end
+function R.rumbo(i: number): Vector3 return ((R.punto(i + 1) - R.punto(i - 1)) * Vector3.new(1, 0, 1)).Unit end
+function R.marco(i: number, lado: number, alto: number): CFrame
+	local p, d = R.punto(i), R.rumbo(i)
+	local q = p + Vector3.new(-d.Z, 0, d.X) * lado + Vector3.new(0, alto, 0)
+	return CFrame.lookAt(q, q + d)
+end
+-- índice del punto más cercano del camino (por ángulo, luego afina)
+function R.cerca(p: Vector3): (number, number)
+	local i0 = math.floor(math.atan2(p.Z, p.X) / (2 * math.pi) * R.N + .5)
+	local mi, md = i0, math.huge
+	for i = i0 - 24, i0 + 24 do
+		local q = R.punto(i)
+		local d = (q.X - p.X) ^ 2 + (q.Z - p.Z) ^ 2
+		if d < md then mi, md = i, d end
+	end
+	return mi % R.N, math.sqrt(md)
+end
+local function suave(a: number, b: number, x: number): number
+	local t = math.clamp((x - a) / (b - a), 0, 1)
+	return t * t * (3 - 2 * t)
+end
+R.suave = suave
+-- biomas por rumbo: 1 bosque, 2 desierto, 3 nieve, 4 volcán
+function R.bioma(x: number, z: number): number
+	return math.floor(((math.atan2(z, x) + ruido(x / 170, z / 170, 5) * .25) / (2 * math.pi) % 1) * 4) + 1
+end
+-- d = distancia al camino, hc = altura del camino ahí
+function R.altura(x: number, z: number, d: number, hc: number): number
+	local r = math.sqrt(x * x + z * z)
+	local b = R.bioma(x, z)
+	local mont = ruido(x / 210, z / 210, 1) * 46 + ruido(x / 70, z / 70, 2) * 13
+	if b == 2 then mont = math.abs(ruido(x / 95, z / 60, 3)) * 34 + ruido(x / 240, z / 240, 1) * 22 elseif b == 4 then mont = mont * 1.35 + math.abs(ruido(x / 40, z / 40, 4)) * 9 end
+	local h = 20 + mont + ruido(x / 18, z / 18, 7) * 2.2
+	h += suave(620, 760, math.max(math.abs(x), math.abs(z))) * 95 -- cordillera en la orilla
+	h = h + (hc - h) * (1 - suave(R.ANCHO + 3, 62, d))
+	h = h + (20 - h) * (1 - suave(R.PLAZA, R.PLAZA + 70, r))
+	return math.max(h, 3)
+end
+return R
+]]></string>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="ServerScriptService" referent="8">
+    <Properties>
+      <string name="Name">ServerScriptService</string>
+    </Properties>
+    <Item class="Folder" referent="9">
+      <Properties>
+        <string name="Name">Fieras</string>
+      </Properties>
+      <Item class="ModuleScript" referent="10">
+        <Properties>
+          <string name="Name">Autos</string>
+          <string name="Source"><![CDATA[--!strict
+-- Crea el coche de cada jugador, lo sienta y lo mueve
+local rep = game:GetService("ReplicatedStorage")
+local PS: any = game:GetService("PhysicsService")
+local Modelo = require(rep.Fieras.Modelo)
+local C = require(rep.Fieras.Catalogo)
+local E = require(rep.Fieras.Economia)
+local D = require(script.Parent.Datos)
+local Mundo = require(script.Parent.Mundo)
+local U = { de = {} :: { [any]: any }, carpeta = nil :: any }
+local V, CF = Vector3.new, CFrame.new
+
+function U.inicia()
+	U.carpeta = Instance.new("Folder")
+	U.carpeta.Name = "Autos"
+	U.carpeta.Parent = workspace
+	PS:RegisterCollisionGroup("Personas")
+	PS:CollisionGroupSetCollidable("Personas", "Default", false)
+	PS:CollisionGroupSetCollidable("Personas", "Personas", false)
+end
+function U.quita(j: any)
+	local m = U.de[j]
+	U.de[j] = nil
+	if m then
+		local h = j.Character and j.Character:FindFirstChildOfClass("Humanoid")
+		if h then h.Sit = false end
+		m:Destroy()
+	end
+end
+local function dueno(j: any, m: any)
+	pcall(function() if m.Parent and not m.PrimaryPart.Anchored then m.PrimaryPart:SetNetworkOwner(j) end end)
+end
+function U.crea(j: any, cf: CFrame?): any
+	local d = D.de(j)
+	local per = j.Character
+	local h = per and per:FindFirstChildOfClass("Humanoid")
+	local raiz = per and per:FindFirstChild("HumanoidRootPart")
+	if not d or not h or not raiz or h.Health <= 0 then return nil end
+	local viejo = U.de[j]
+	local donde = cf or viejo and viejo.PrimaryPart and viejo.PrimaryPart.CFrame + V(0, 3, 0) or Mundo.lugar(j.UserId % 12)
+	local fijo = viejo and viejo:GetAttribute("Fijo")
+	U.quita(j)
+	local mej = C.efectivo(d.mejoras[d.coche], function(u) return j:GetAttribute("Pase_B_" .. u) == true end)
+	local m, S, arriba = Modelo.coche(d.coche, d.equipo, donde, mej)
+	local ch = m.PrimaryPart
+	m:SetAttribute("Dueno", j.UserId)
+	m:SetAttribute("Coche", d.coche)
+	for _, u in C.Mejoras do m:SetAttribute("M_" .. u[1], mej[u[1]] or 0) end
+	m:SetAttribute("NitroB", j:GetAttribute("Pase_B_nitro"))
+	if fijo then m:SetAttribute("Fijo", true) ch.Anchored = true end
+	pcall(function() per:ScaleTo(.72) end)
+	for _, p in per:GetDescendants() do
+		if p:IsA("BasePart") then p.CollisionGroup = "Personas" p.Massless = true end
+	end
+	h.JumpHeight, h.JumpPower = 0, 0
+	local s: any = Instance.new("Seat")
+	s.Name = "Asiento"
+	s.Size = V(1.6, .3, 1.6)
+	s.Transparency, s.CanCollide, s.CanTouch, s.Massless = 1, false, false, true
+	s.CFrame = ch.CFrame * CF(-S.W * .19, math.max(arriba.Y - 3.35, -S.H / 2), arriba.Z)
+	local w: any = Instance.new("Weld")
+	w.Part0, w.Part1, w.C0 = ch, s, ch.CFrame:ToObjectSpace(s.CFrame)
+	w.Parent, s.Parent = s, m
+	-- nombre y título
+	local bb: any = Instance.new("BillboardGui")
+	bb.Name, bb.Size, bb.StudsOffsetWorldSpace, bb.MaxDistance, bb.LightInfluence = "Nombre", UDim2.fromOffset(170, 38), V(0, arriba.Y + 4.4, 0), 170, 0
+	local tl: any = Instance.new("TextLabel")
+	tl.Size, tl.BackgroundTransparency, tl.RichText, tl.TextScaled = UDim2.fromScale(1, 1), 1, true, true
+	tl.Font, tl.TextColor3, tl.TextStrokeTransparency = Enum.Font.GothamBold, Color3.new(1, 1, 1), .4
+	local t = C.Items["titulo:" .. tostring(d.equipo.titulo)] :: any
+	tl.Text = (t and '<font color="#' .. C.Rareza[t.rareza]:ToHex() .. '">' .. t.nombre .. "</font>\n" or "") .. j.DisplayName .. "  ·  Nv " .. C.nivel(d.xp)
+	tl.Parent, bb.Parent = bb, ch
+	local cl: any = Instance.new("Sound")
+	cl.Name, cl.SoundId, cl.Volume, cl.RollOffMaxDistance = "Claxon", E.Sonidos.claxon, .9, 220
+	local k = C.Items["claxon:" .. tostring(d.equipo.claxon)] :: any
+	cl.PlaybackSpeed = k and k.tono or 1.6
+	cl.Parent = ch
+	m.Parent = U.carpeta
+	U.de[j] = m
+	raiz.CFrame = s.CFrame + V(0, 2, 0)
+	s:Sit(h)
+	dueno(j, m)
+	s:GetPropertyChangedSignal("Occupant"):Connect(function()
+		task.wait(.3)
+		if U.de[j] == m and not s.Occupant and h.Health > 0 and m.Parent then s:Sit(h) dueno(j, m) end
+	end)
+	return m
+end
+function U.mueve(j: any, cf: CFrame, fijo: boolean?)
+	local m = U.de[j]
+	if not m or not m.PrimaryPart then return end
+	local ch = m.PrimaryPart
+	pcall(function() ch:SetNetworkOwner(nil) end)
+	ch.Anchored = true
+	m:PivotTo(cf)
+	ch.AssemblyLinearVelocity, ch.AssemblyAngularVelocity = V(0, 0, 0), V(0, 0, 0)
+	m:SetAttribute("Fijo", fijo or nil)
+	if not fijo then U.suelta(j) end
+end
+function U.suelta(j: any)
+	local m = U.de[j]
+	if m and m.PrimaryPart then
+		m:SetAttribute("Fijo", nil)
+		m.PrimaryPart.Anchored = false
+		dueno(j, m)
+	end
+end
+function U.pos(j: any): Vector3?
+	local m = U.de[j]
+	return m and m.PrimaryPart and m.PrimaryPart.Position or nil
+end
+return U
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="11">
+        <Properties>
+          <string name="Name">Codigo</string>
+          <string name="Source"><![CDATA[--!strict
+-- Revisa el código secreto sin guardarlo: aquí solo está su huella
+local function por(a: number, b: number): number -- multiplicación de 32 bits
+	local bajo = bit32.band(b, 0xffff)
+	return bit32.band(bit32.band(a * bajo % 4294967296, 0xffffffff) + bit32.lshift(bit32.band(a * bit32.rshift(b, 16) % 65536, 0xffff), 16), 0xffffffff)
+end
+return function(t: string): boolean
+	local s = {}
+	for ch in string.gmatch(string.upper(t), "[A-Z0-9]") do table.insert(s, string.byte(ch)) end
+	if #s ~= 16 then return false end
+	local a, b = 0x9e3779b9, 0x6a09e667
+	for k = 0, 3999 do
+		for _, c in s do
+			a = por(bit32.bxor(a, c, k), 2654435761)
+			a = bit32.bxor(a, bit32.rshift(a, 15))
+			b = por(bit32.bxor(bit32.band(b + a, 0xffffffff), c), 1597334677)
+			b = bit32.bxor(b, bit32.rshift(b, 13))
+		end
+	end
+	return string.format("%08x%08x", a, b) == "beabe7f4baf7302d"
+end
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="12">
+        <Properties>
+          <string name="Name">Compras</string>
+          <string name="Source"><![CDATA[--!strict
+-- Compras con Robux: recibos que no se cobran doble ni se pierden
+local MS: any = game:GetService("MarketplaceService")
+local Players = game:GetService("Players")
+local RS = game:GetService("RunService")
+local rep = game:GetService("ReplicatedStorage")
+local E = require(rep.Fieras.Economia)
+local C = require(rep.Fieras.Catalogo)
+local D = require(script.Parent.Datos)
+local X = { aviso = nil :: any, alPoner = nil :: any }
+local porId = {}
+for _, p in E.Productos do if p.id ~= 0 then porId[p.id] = p end end
+
+function X.entrega(j: any, p: any): boolean
+	local d = D.de(j)
+	if not d then return false end
+	if p.monedas then D.gana(j, p.monedas, 0, true) end
+	if p.doble then d.doble = math.max(d.doble or 0, os.time()) + p.doble end
+	if p.items then for _, k in p.items do D.da(j, k) end end
+	if p.pase then d.pase.premium = true end
+	if p.unica then d.unicas[p.clave] = true end
+	D.avisa(j)
+	if X.aviso then X.aviso(j, "¡Gracias! Recibiste: " .. p.nombre, "oro") end
+	return true
+end
+function X.recibo(r: any): any
+	local j = Players:GetPlayerByUserId(r.PlayerId)
+	local p = porId[r.ProductId]
+	local d = j and D.de(j)
+	if not d or not p then return Enum.ProductPurchaseDecision.NotProcessedYet end
+	local id = tostring(r.PurchaseId)
+	if not d.recibos[id] then
+		if not X.entrega(j, p) then return Enum.ProductPurchaseDecision.NotProcessedYet end
+		d.recibos[id] = os.time()
+		-- conserva solo los últimos 100 recibos
+		local l = {}
+		for k, t in d.recibos do table.insert(l, { k, t }) end
+		if #l > 100 then
+			table.sort(l, function(a, b) return a[2] < b[2] end)
+			for i = 1, #l - 100 do d.recibos[l[i][1]] = nil end
+		end
+	end
+	if D.guarda(j) then return Enum.ProductPurchaseDecision.PurchaseGranted end
+	return Enum.ProductPurchaseDecision.NotProcessedYet
+end
+function X.pone(j: any, clave: string)
+	j:SetAttribute("Pase_" .. clave, true)
+	if clave == "B_todo" then for _, u in C.Mejoras do j:SetAttribute("Pase_B_" .. u[1], true) end end
+	if string.sub(clave, 1, 2) == "B_" and X.alPoner then X.alPoner(j) end
+	local d = D.de(j)
+	if not d then return end
+	for k, it in C.Items do if it.pase == clave or it.kit == clave then d.tiene[k] = true end end
+	D.avisa(j)
+end
+function X.revisa(j: any)
+	for _, p in E.Pases do
+		if p.id ~= 0 then
+			local ok, si = pcall(function() return MS:UserOwnsGamePassAsync(j.UserId, p.id) end)
+			if ok and si then X.pone(j, p.clave) end
+		end
+	end
+end
+function X.pide(j: any, clave: string): string?
+	local d = D.de(j)
+	if not d then return "Espera un momento" end
+	for _, p in E.Productos do
+		if p.clave == clave then
+			if p.unica and d.unicas[clave] then return "Ese paquete solo se compra una vez" end
+			if p.pase and d.pase.premium then return "Ya tienes el pase de esta temporada" end
+			if p.id ~= 0 then MS:PromptProductPurchase(j, p.id) return nil end
+			if RS:IsStudio() then X.entrega(j, p) return "Prueba en Studio: se entregó gratis" end
+			return "Próximamente"
+		end
+	end
+	for _, p in E.Pases do
+		if p.clave == clave then
+			if j:GetAttribute("Pase_" .. clave) then return "Ya lo tienes" end
+			if p.id ~= 0 then MS:PromptGamePassPurchase(j, p.id) return nil end
+			if RS:IsStudio() then X.pone(j, clave) return "Prueba en Studio: se entregó gratis" end
+			return "Próximamente"
+		end
+	end
+	return "Eso no existe"
+end
+function X.inicia()
+	MS.ProcessReceipt = X.recibo
+	MS.PromptGamePassPurchaseFinished:Connect(function(j: any, id: number, si: boolean)
+		if not si then return end
+		for _, p in E.Pases do if p.id == id and id ~= 0 then X.pone(j, p.clave) if X.aviso then X.aviso(j, "¡Gracias! Ya tienes " .. p.nombre, "oro") end end end
+	end)
+end
+return X
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="13">
+        <Properties>
+          <string name="Name">Datos</string>
+          <string name="Source"><![CDATA[--!strict
+-- Guarda a cada jugador. Si no se puede leer su partida, no se guarda nada encima.
+local DS = game:GetService("DataStoreService")
+local RS = game:GetService("RunService")
+local C = require(game:GetService("ReplicatedStorage").Fieras.Catalogo)
+local D = { perfiles = {} :: { [any]: any }, alCambiar = nil :: any }
+local almacen: any, tabla: any
+do
+	local ok = pcall(function()
+		almacen = DS:GetDataStore("Fieras_v1")
+		tabla = DS:GetOrderedDataStore("FierasMonedas_v1")
+	end)
+	if not ok then almacen = nil end
+end
+local ESTE = game.JobId ~= "" and game.JobId or "studio"
+local function nuevo(): any
+	return { v = 1, monedas = 500, xp = 0, tiene = { ["coche:chapulin"] = true }, coche = "chapulin", equipo = {}, mejoras = {}, recibos = {}, codigos = {}, diario = { dia = 0, racha = 0 }, regalos = { dia = 0, n = 0, seg = 0 }, misiones = { dia = 0, lista = {} }, pase = { temp = 0, xp = 0, premium = false, g = {}, p = {} }, est = { carreras = 0, ganadas = 0, jugadas = 0, monedasTotal = 0 }, doble = 0, unicas = {}, ajustes = {} }
+end
+local function completa(d: any): any
+	for k, v in nuevo() do if d[k] == nil then d[k] = v end end
+	return d
+end
+function D.dia(): number return math.floor(os.time() / 86400) end
+function D.carga(j: any): any
+	if not almacen then
+		if RS:IsStudio() then local p = nuevo() D.perfiles[j] = { d = p, guarda = false } return p end
+		j:Kick("No se pudo abrir tu partida. Vuelve a entrar en un momento.")
+		return nil
+	end
+	for intento = 1, 6 do
+		if not j.Parent then return nil end
+		local ocupado, datos = false, nil :: any
+		local ok, err = pcall(function()
+			almacen:UpdateAsync("j_" .. j.UserId, function(v: any)
+				ocupado = false
+				v = v or nuevo()
+				local s = v.sesion
+				if s and s.id ~= ESTE and os.time() - s.t < 150 and intento < 6 then
+					ocupado = true
+					return nil
+				end
+				v.sesion = { id = ESTE, t = os.time() }
+				datos = v
+				return v
+			end)
+		end)
+		if ok and datos and not ocupado then
+			D.perfiles[j] = { d = completa(datos), guarda = true }
+			return D.perfiles[j].d
+		end
+		if not ok and RS:IsStudio() then
+			warn("Fieras: sin acceso a los datos en Studio, la partida no se guarda.", err)
+			D.perfiles[j] = { d = nuevo(), guarda = false }
+			return D.perfiles[j].d
+		end
+		task.wait(ocupado and 6 or 3)
+	end
+	if j.Parent then j:Kick("No se pudo abrir tu partida. Vuelve a entrar en un momento para no perder nada.") end
+	return nil
+end
+function D.guarda(j: any, salir: boolean?): boolean
+	local p = D.perfiles[j]
+	if not p then return false end
+	if not p.guarda then return RS:IsStudio() end
+	while p.ocupado do task.wait(.2) end
+	p.ocupado = true
+	local perdida = false
+	local ok, err = pcall(function()
+		almacen:UpdateAsync("j_" .. j.UserId, function(v: any)
+			perdida = false
+			if v and v.sesion and v.sesion.id ~= ESTE then perdida = true return nil end
+			p.d.sesion = not salir and { id = ESTE, t = os.time() } or nil
+			return p.d
+		end)
+	end)
+	p.ocupado = false
+	if perdida then
+		p.guarda = false
+		if j.Parent then j:Kick("Tu partida se abrió en otro servidor.") end
+		return false
+	end
+	if not ok then warn("Fieras: no se guardó", j.UserId, err) end
+	return ok
+end
+function D.suelta(j: any)
+	if D.perfiles[j] then D.guarda(j, true) D.perfiles[j] = nil end
+end
+function D.de(j: any): any local p = D.perfiles[j] return p and p.d end
+function D.avisa(j: any) if D.alCambiar then D.alCambiar(j) end end
+
+-- multiplicador de monedas ganadas jugando
+function D.multi(j: any): number
+	local d = D.de(j)
+	local m = 1
+	if j:GetAttribute("Pase_doble") then m *= 2 end
+	if d and (d.doble or 0) > os.time() then m *= 2 end
+	if j:GetAttribute("Pase_vip") then m *= 1.25 end
+	return m
+end
+function D.gana(j: any, monedas: number, xp: number?, directo: boolean?): number
+	local d = D.de(j)
+	if not d then return 0 end
+	local m = math.floor(monedas * (directo and 1 or D.multi(j)) + .5)
+	d.monedas += m
+	d.est.monedasTotal += m
+	if xp and xp > 0 then
+		local antes = C.nivel(d.xp)
+		d.xp += xp
+		d.pase.xp += xp
+		if C.nivel(d.xp) > antes then d.monedas += 150 j:SetAttribute("SubioNivel", C.nivel(d.xp)) end
+	end
+	D.avisa(j)
+	return m
+end
+function D.da(j: any, k: string): boolean -- da un objeto; si ya lo tenía, regresa la mitad en monedas
+	local d, it = D.de(j), C.Items[k]
+	if not d or not it then return false end
+	if d.tiene[k] then d.monedas += math.max(it.precio, 1000) // 2 else d.tiene[k] = true end
+	D.avisa(j)
+	return true
+end
+function D.tabla(): any
+	if not tabla then return nil end
+	local ok, pag = pcall(function() return tabla:GetSortedAsync(false, 10):GetCurrentPage() end)
+	return ok and pag or nil
+end
+function D.anotaTabla(j: any)
+	local d = D.de(j)
+	if d and tabla then pcall(function() tabla:SetAsync(tostring(j.UserId), math.floor(d.est.monedasTotal)) end) end
+end
+return D
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="14">
+        <Properties>
+          <string name="Name">Modos</string>
+          <string name="Source"><![CDATA[--!strict
+-- Los modos de juego. Cada uno: crea(r) arma el lugar; paso(r, dt) decide; regresa true cuando termina.
+local rep = game:GetService("ReplicatedStorage")
+local R = require(rep.Fieras.Relieve)
+local Mundo = require(script.Parent.Mundo)
+local Autos = require(script.Parent.Autos)
+local V, CF, A = Vector3.new, CFrame.new, CFrame.Angles
+local pi, cos, sin = math.pi, math.cos, math.sin
+local M = {}
+local CIELO = V(0, 620, 0) -- las arenas flotan sobre el valle
+local function parte(r: any, tam, cf, color, material: string?, clase: string?) return Mundo.parte(r.carpeta, tam, cf, color, material, clase) end
+local function hex(h: string) return Color3.fromHex(h) end
+local function anillo(n: number, i: number, rad: number, alto: number): CFrame
+	local a = i / n * 2 * pi
+	return CF(CIELO + V(cos(a) * rad, alto, sin(a) * rad)) * A(0, -a + pi / 2, 0) -- mirando al centro
+end
+local function vivos(r: any): number local n = 0 for _ in r.vivos do n += 1 end return n end
+local function meta(j: any, p: Vector3?) if j:GetAttribute("Meta") ~= p then j:SetAttribute("Meta", p) end end
+local function moneda(r: any, p: Vector3, color: string?): any
+	local m = parte(r, V(.8, 5, 5), CF(p), color or "ffcf2a", "Neon", "cil")
+	m.CanCollide, m.CanQuery, m.CastShadow = false, false, false
+	m:SetAttribute("Gira", true)
+	return m
+end
+
+M.carrera = { nombre = "Carrera", icono = "🏁", desc = "Dos vueltas al valle. Gana el primero en llegar.", dur = 240,
+	crea = function(r)
+		r.va, r.ult, r.vueltas = {}, {}, 2
+		for i, j in r.jug do
+			Autos.mueve(j, R.marco(-2 - (i - 1) // 2 * 4, i % 2 == 0 and 6 or -6, 5), true)
+			r.va[j], r.ult[j] = 0, (-2 - (i - 1) // 2 * 4) % R.N
+		end
+		for _, s in { -1, 1 } do parte(r, V(2.5, 24, 2.5), R.marco(0, s * 21, 10), "14161a", "Metal") end
+		local cf = R.marco(0, 0, 21)
+		for i = 0, 11 do for k = 0, 1 do parte(r, V(3.5, 3.5, 1), cf * CF(-19.25 + i * 3.5, k * 3.5, 0), (i + k) % 2 == 0 and "ffffff" or "101216") end end
+	end,
+	paso = function(r, dt)
+		local fin = true
+		for j in r.vivos do
+			local p = Autos.pos(j)
+			if p and not r.llego[j] then
+				local i, d = R.cerca(p)
+				local a = (i - r.ult[j] + R.N / 2) % R.N - R.N / 2
+				if d < 75 and math.abs(a) <= 9 then r.va[j] += a r.ult[j] = i elseif d < 75 and math.abs(a) < 40 then r.ult[j] = i end
+				r.puntos[j] = math.max(r.va[j], 0)
+				j:SetAttribute("Avance", ("Vuelta %d de %d"):format(math.clamp(r.va[j] // R.N + 1, 1, r.vueltas), r.vueltas))
+				meta(j, R.punto(i + 14))
+				if r.va[j] >= R.N * r.vueltas then
+					r.puntos[j] = 1e6 - r.t * 100
+					r.llega(j)
+					r.cierra = r.cierra or r.t + 35
+				else fin = false end
+			end
+		end
+		return fin or r.cierra and r.t > r.cierra
+	end }
+
+M.trepada = { nombre = "Trepada 4x4", icono = "🧗", desc = "Sube por troncos, piedras y tablas. Si te caes, regresas al último punto.", dur = 210,
+	crea = function(r)
+		r.ck, r.en = {}, {}
+		local c = CF(CIELO + V(170, 0, 0))
+		local cols = { "b3120e", "d9500f", "f2b705", "1f6a3c", "0c8f95", "0b3f9e", "4a2391" }
+		parte(r, V(60, 3, 70), c * CF(0, -1.5, 24), "2a2d33", "DiamondPlate")
+		r.salida = c * CF(0, 0, 34)
+		local rng = r.rng
+		for i = 1, 26 do
+			table.insert(r.ck, c)
+			local col = cols[(i - 1) % #cols + 1]
+			local ti = i <= 2 and 1 or rng:NextInteger(1, 6)
+			local sub = ti == 1 and 6 or ti == 2 and 8 or 4
+			local largo = 38
+			local pend = math.atan2(sub, largo)
+			local g = c * A(pend, 0, 0) * CF(0, 0, -largo / 2)
+			local w = ti == 2 and 12 or ti == 3 and 24 or 22
+			parte(r, V(w, 2, largo + 3), g * CF(0, -1, 0), col, ti == 2 and "WoodPlanks" or "Slate")
+			if ti == 3 then for k = 0, 4 do parte(r, V(22, 2.6, 2.6), g * CF(0, .1, 13 - k * 6.4), "5b3a20", "Wood", "cil") end end
+			if ti == 4 then for _ = 1, 16 do local s = rng:NextNumber(2, 4.4) parte(r, V(s, s * .8, s), g * CF(rng:NextNumber(-10, 10), .2, rng:NextNumber(-15, 13)) * A(rng:NextNumber(0, 3), rng:NextNumber(0, 3), 0), "7a7f78", "Slate") end end
+			if ti == 5 then for k = 0, 2 do for _, s in { -1, 1 } do parte(r, V(9, 1.8, 6), g * CF(s * 6, .5, 11 - k * 11 + s * 2.5), "ffd21f", "SmoothPlastic", "cuna") end end end
+			if ti == 6 then for _, s in { -1, 1 } do parte(r, V(2, 5, 9), g * CF(s * (s > 0 and 6 or 6), 2.5, s * 8), "d9281e", "Brick") end end
+			c = c * CF(0, sub, -largo) * A(0, math.rad(13), 0)
+		end
+		parte(r, V(50, 2, 50), c * CF(0, -1, -20), "ffd21f", "Neon")
+		r.top = (c * CF(0, 0, -14)).Position
+		for i, j in r.jug do
+			r.en[j] = 0
+			Autos.mueve(j, r.salida * CF((i - 1) % 4 * 12 - 18, 5, (i - 1) // 4 * 18 - 8), true)
+		end
+	end,
+	paso = function(r)
+		local fin = true
+		for j in r.vivos do
+			local p = Autos.pos(j)
+			if p and not r.llego[j] then
+				fin = false
+				local n = r.en[j]
+				for k = n + 1, math.min(n + 2, #r.ck) do
+					local q = r.ck[k].Position
+					if (p - q).Magnitude < 17 and p.Y > q.Y then r.en[j] = k end
+				end
+				n = r.en[j]
+				r.puntos[j] = n
+				j:SetAttribute("Avance", ("Tramo %d de %d"):format(n, #r.ck))
+				meta(j, r.ck[n + 1] and r.ck[n + 1].Position + V(0, 4, 0) or r.top)
+				if n == #r.ck and (p - r.top).Magnitude < 26 then
+					r.puntos[j] = 1e6 - r.t * 100
+					r.llega(j)
+					r.cierra = r.cierra or r.t + 40
+				elseif p.Y < (r.ck[math.max(n, 1)].Position.Y - 32) then
+					Autos.mueve(j, n > 0 and r.ck[n] * CF(0, 6, -4) or r.salida * CF(0, 5, 0))
+				end
+			end
+		end
+		return fin or r.cierra and r.t > r.cierra
+	end }
+
+local function losetas(r: any, rad: number, y: number, cols: { string }): any
+	local t = {}
+	for i = -8, 8 do
+		for k = -8, 8 do
+			local d = math.sqrt(i * i + k * k)
+			if d * 13 < rad then
+				local p = parte(r, V(12.7, 3, 12.7), CF(CIELO + V(i * 13, y - 1.5, k * 13)), cols[(i + k) % 2 + 1], "SmoothPlastic")
+				table.insert(t, { p = p, d = d, i = i, k = k })
+			end
+		end
+	end
+	return t
+end
+local function caidos(r: any, y: number)
+	for j in r.vivos do
+		local p = Autos.pos(j)
+		if not p or p.Y < y then r.fuera(j, "Se cayó") end
+	end
+end
+M.derby = { nombre = "Último en pie", icono = "💥", desc = "Avienta a los demás. La orilla se va cayendo.", dur = 130, min = 2,
+	crea = function(r)
+		r.los = losetas(r, 104, 0, { "3a3f46", "22262d" })
+		table.sort(r.los, function(a, b) return a.d > b.d end)
+		for i, j in r.jug do Autos.mueve(j, anillo(#r.jug, i, 62, 5), true) end
+		r.sig = 14
+	end,
+	paso = function(r)
+		if r.t > r.sig and #r.los > 12 then
+			r.sig = r.t + 7
+			local m = r.los[1].d
+			local q = {}
+			while #r.los > 12 and #q < 26 and r.los[1].d > m - 1.1 do table.insert(q, table.remove(r.los, 1)) end
+			for _, l in q do l.p.Color, l.p.Material = hex("ff2a1a"), Enum.Material.Neon end
+			task.delay(2.4, function() for _, l in q do l.p:Destroy() end end)
+		end
+		caidos(r, CIELO.Y - 22)
+		for j in r.vivos do r.puntos[j] = r.t end
+		return vivos(r) <= 1
+	end }
+M.piso = { nombre = "Piso roto", icono = "🧊", desc = "Lo que pisas se rompe. No te quedes quieto.", dur = 100,
+	crea = function(r)
+		r.map = {}
+		for n = 0, 2 do for _, l in losetas(r, 104, -n * 26, n == 0 and { "bfe9ff", "8fd0f5" } or n == 1 and { "ffd21f", "f2b705" } or { "ff7ac2", "d4126e" }) do r.map[n * 10000 + (l.i + 20) * 100 + l.k + 20] = l.p end end
+		for i, j in r.jug do Autos.mueve(j, anillo(#r.jug, i, 55, 5), true) end
+	end,
+	paso = function(r)
+		if r.t > 2.5 then
+			for j in r.vivos do
+				local m = Autos.de[j]
+				local ch = m and m.PrimaryPart
+				if ch then
+					local n = math.clamp(math.floor((CIELO.Y + 13 - ch.Position.Y) / 26 + .4), 0, 2)
+					for _, q in { V(0, 0, -4), V(0, 0, 4) } do
+						local p = ch.CFrame:PointToWorldSpace(q) - CIELO
+						local k = n * 10000 + (math.floor(p.X / 13 + .5) + 20) * 100 + math.floor(p.Z / 13 + .5) + 20
+						local l = r.map[k]
+						if l and math.abs(ch.Position.Y - l.Position.Y) < 10 then
+							r.map[k] = nil
+							l.Color, l.Material = hex("ff2a1a"), Enum.Material.Neon
+							task.delay(.75, function() l:Destroy() end)
+						end
+					end
+				end
+			end
+		end
+		caidos(r, CIELO.Y - 76)
+		for j in r.vivos do r.puntos[j] = r.t end
+		return vivos(r) == 0 or #r.jug > 1 and vivos(r) <= 1
+	end }
+
+local function arena(r: any, lx: number, lz: number, piso: string, borde: string, mt: string?)
+	parte(r, V(lx, 4, lz), CF(CIELO + V(0, -2, 0)), piso, mt or "Concrete")
+	for _, s in { -1, 1 } do
+		parte(r, V(lx + 6, 16, 3), CF(CIELO + V(0, 6, s * (lz / 2 + 1.5))), borde)
+		parte(r, V(3, 16, lz), CF(CIELO + V(s * (lx / 2 + 1.5), 6, 0)), borde)
+		parte(r, V(lx + 6, 1, 3.2), CF(CIELO + V(0, 14.5, s * (lz / 2 + 1.5))), "ffd21f", "Neon")
+		parte(r, V(3.2, 1, lz), CF(CIELO + V(s * (lx / 2 + 1.5), 14.5, 0)), "ffd21f", "Neon")
+	end
+end
+M.bomba = { nombre = "Pasa la bomba", icono = "💣", desc = "Choca con otro para pasarla antes de que explote.", dur = 170, min = 2,
+	crea = function(r)
+		arena(r, 220, 220, "3b4048", "d9281e")
+		for i = 0, 7 do
+			local a = i / 8 * 2 * pi
+			if i % 2 == 0 then Mundo.rampa(r.carpeta, CF(CIELO + V(cos(a) * 62, 0, sin(a) * 62)) * A(0, -a, 0), 16, 7, 24, "d9500f") else parte(r, V(12, 10, 12), CF(CIELO + V(cos(a) * 58, 5, sin(a) * 58)) * A(0, a, 0), "0b3f9e", "Brick") end
+		end
+		for i, j in r.jug do Autos.mueve(j, anillo(#r.jug, i, 92, 5), true) end
+		r.quien, r.expl, r.pase = nil, 0, 0
+	end,
+	paso = function(r)
+		local function pon(j)
+			if r.quien and Autos.de[r.quien] then Autos.de[r.quien]:SetAttribute("Bomba", nil) end
+			r.quien = j
+			r.pase = r.t + 1.1
+			if j and Autos.de[j] then Autos.de[j]:SetAttribute("Bomba", true) end
+		end
+		if vivos(r) <= 1 then pon(nil) return true end
+		if not r.quien or not r.vivos[r.quien] then
+			local l = {}
+			for j in r.vivos do table.insert(l, j) end
+			pon(l[r.rng:NextInteger(1, #l)])
+			r.expl = r.t + math.max(11, 20 - (#r.jug - #l) * 1.5)
+			r.todos("💣 La trae " .. r.quien.DisplayName, "rojo")
+		end
+		local p = Autos.pos(r.quien)
+		if p and r.t > r.pase then
+			for j in r.vivos do
+				local q = j ~= r.quien and Autos.pos(j)
+				if q and (q - p).Magnitude < 15.5 then pon(j) r.efecto("chispa", q) break end
+			end
+		end
+		r.texto = ("💣 %d s"):format(math.ceil(r.expl - r.t))
+		if r.t > r.expl then
+			local j = r.quien
+			r.efecto("explosion", Autos.pos(j) or CIELO)
+			pon(nil)
+			r.fuera(j, "Le explotó la bomba a " .. j.DisplayName)
+		end
+		for j in r.vivos do r.puntos[j] = r.t end
+		return false
+	end }
+
+M.futbol = { nombre = "Fútbol", icono = "⚽", desc = "Dos equipos y un balón gigante. Mete más goles.", dur = 150, min = 2,
+	crea = function(r)
+		arena(r, 170, 260, "3a8a3f", "e9ecf1", "Grass")
+		for _, s in { -1, 1 } do
+			local col = s < 0 and "2f6bff" or "ff3b2a"
+			parte(r, V(64, .3, 14), CF(CIELO + V(0, .1, s * 122)), col, "Neon")
+			for _, q in { -1, 1 } do parte(r, V(2, 26, 2), CF(CIELO + V(q * 33, 13, s * 128)), col, "Neon") end
+			parte(r, V(68, 2, 2), CF(CIELO + V(0, 27, s * 128)), col, "Neon")
+		end
+		parte(r, V(170, .25, 1.4), CF(CIELO + V(0, .1, 0)), "ffffff")
+		r.eq, r.goles = {}, { 0, 0 }
+		for i, j in r.jug do r.eq[j] = i % 2 + 1 j:SetAttribute("Equipo", r.eq[j]) end
+		r.saque = function(fijo)
+			local n = { 0, 0 }
+			for _, j in r.jug do
+				local e = r.eq[j]
+				n[e] += 1
+				local s = e == 1 and -1 or 1
+				Autos.mueve(j, CF(CIELO + V(((n[e] - 1) % 5 - 2) * 26, 5, s * (74 + (n[e] - 1) // 5 * 20))) * A(0, s > 0 and 0 or pi, 0), fijo)
+			end
+			if r.balon then r.balon:Destroy() end
+			local b = parte(r, V(17, 17, 17), CF(CIELO + V(0, 14, 0)), "f7f7f7", "SmoothPlastic", "bola")
+			b.CustomPhysicalProperties = PhysicalProperties.new(.012, .3, .75, 1, 4)
+			b.Anchored = false
+			pcall(function() b:SetNetworkOwner(nil) end)
+			r.balon = b
+		end
+		r.saque(true)
+	end,
+	paso = function(r)
+		local b = r.balon.Position - CIELO
+		r.texto = ("🔵 %d  ·  %d 🔴"):format(r.goles[1], r.goles[2])
+		if math.abs(b.Z) > 113 and math.abs(b.X) < 34 and b.Y < 28 then
+			local e = b.Z > 0 and 1 or 2 -- el azul (1) defiende el lado -Z
+			r.goles[e] += 1
+			r.efecto("festejo", r.balon.Position)
+			r.todos("¡Gol del equipo " .. (e == 1 and "azul" or "rojo") .. "!", e == 1 and "azul" or "rojo")
+			r.saque(false)
+		elseif b.Y < -20 or b.Y > 150 or math.abs(b.X) > 100 or math.abs(b.Z) > 150 then r.saque(false) end
+		for _, j in r.jug do
+			local p = Autos.pos(j)
+			if p and p.Y < CIELO.Y - 20 then Autos.mueve(j, CF(CIELO + V(0, 6, r.eq[j] == 1 and -80 or 80)) * A(0, r.eq[j] == 1 and pi or 0, 0)) end
+			r.puntos[j] = r.goles[r.eq[j]] * 10 + (r.goles[r.eq[j]] > r.goles[3 - r.eq[j]] and 1000 or 0)
+		end
+		return r.goles[1] >= 5 or r.goles[2] >= 5
+	end }
+
+M.rey = { nombre = "Rey del cerro", icono = "👑", desc = "Quédate solo en la zona dorada para sumar. Se cambia de lugar.", dur = 120, min = 2,
+	crea = function(r)
+		arena(r, 260, 260, "6b5a43", "1f6a3c", "Ground")
+		r.z = {}
+		for i = 0, 3 do
+			local c = CF(CIELO + (i == 0 and V(0, 0, 0) or V(cos(i * 2.094) * 82, 0, sin(i * 2.094) * 82))) * A(0, i, 0)
+			local h = i == 0 and 14 or 8
+			parte(r, V(44, h, 44), c * CF(0, h / 2, 0), "8a6d4a", "Slate")
+			for k = 0, 3 do parte(r, V(30, h, h * 2.6), c * A(0, k * pi / 2, 0) * CF(0, h / 2, 22 + h * 1.3) * A(0, pi, 0), "7a5f3f", "Ground", "cuna") end
+			table.insert(r.z, c.Position + V(0, h, 0))
+		end
+		r.aro = parte(r, V(.6, 42, 42), CF(r.z[1]) * A(0, 0, pi / 2), "ffd21f", "Neon", "cil")
+		r.aro.CanCollide = false
+		r.zi, r.sig = 1, 25
+		for i, j in r.jug do Autos.mueve(j, anillo(#r.jug, i, 118, 5), true) end
+	end,
+	paso = function(r, dt)
+		if r.t > r.sig then
+			r.sig += 25
+			r.zi = r.zi % #r.z + 1
+			r.aro.CFrame = CF(r.z[r.zi]) * A(0, 0, pi / 2)
+			r.todos("👑 La zona cambió de lugar", "oro")
+		end
+		local d = {}
+		for _, j in r.jug do
+			meta(j, r.z[r.zi] + V(0, 6, 0))
+			local p = Autos.pos(j)
+			if p then
+				local q = p - r.z[r.zi]
+				if math.abs(q.X) < 22 and math.abs(q.Z) < 22 and q.Y > -1 and q.Y < 16 then table.insert(d, j) end
+				if p.Y < CIELO.Y - 20 then Autos.mueve(j, anillo(#r.jug, 1, 118, 5)) end
+			end
+		end
+		if #d == 1 then r.puntos[d[1]] += dt end
+		for _, j in r.jug do j:SetAttribute("Avance", ("%d puntos"):format(r.puntos[j])) end
+		r.texto = #d == 1 and "👑 " .. d[1].DisplayName or #d > 1 and "⚔️ Zona peleada" or "👑 Zona libre"
+		return false
+	end }
+
+M.monedas = { nombre = "Lluvia de monedas", icono = "🪙", desc = "Junta más monedas que nadie. Las rojas valen cinco.", dur = 90,
+	crea = function(r)
+		r.m = {}
+		r.nueva = function()
+			local a, d = r.rng:NextNumber(0, 2 * pi), 30 + math.sqrt(r.rng:NextNumber()) * 290
+			local x, z = cos(a) * d, sin(a) * d
+			local roja = r.rng:NextNumber() < .12
+			table.insert(r.m, { p = moneda(r, V(x, Mundo.altura(x, z) + 4, z), roja and "ff3b2a" or nil), n = roja and 5 or 1 })
+		end
+		for _ = 1, 110 do r.nueva() end
+		for i, j in r.jug do Autos.mueve(j, Mundo.lugar(i), true) end
+	end,
+	paso = function(r)
+		for _, j in r.jug do
+			local p = Autos.pos(j)
+			if p then
+				for i = #r.m, 1, -1 do
+					local q = r.m[i]
+					if (q.p.Position - p).Magnitude < 12 then
+						r.puntos[j] += q.n
+						r.sonido(j, "moneda")
+						q.p:Destroy()
+						table.remove(r.m, i)
+						r.nueva()
+					end
+				end
+				j:SetAttribute("Avance", ("%d monedas"):format(r.puntos[j]))
+			end
+		end
+		return false
+	end }
+
+M.terror = { nombre = "Noche de terror", icono = "👁️", desc = "Junten las 6 baterías y vuelvan a la plaza. Si las alumbran de frente, se detienen un momento.", dur = 230, equipo = true,
+	crea = function(r)
+		workspace:SetAttribute("Noche", true)
+		r.bat, r.mon, r.falta = {}, {}, 6
+		local k0 = r.rng:NextInteger(0, 59)
+		for i = 0, 5 do
+			local k = k0 + i * 60 + r.rng:NextInteger(-14, 14)
+			local cf = R.marco(k, (i % 2 == 0 and 1 or -1) * r.rng:NextInteger(6, 13), 4)
+			local b = parte(r, V(3, 5, 3), cf, "39ff6a", "Neon")
+			b.CanCollide = false
+			local l: any = Instance.new("PointLight")
+			l.Color, l.Range, l.Brightness, l.Parent = hex("39ff6a"), 34, 3, b
+			table.insert(r.bat, b)
+		end
+		for i, j in r.jug do Autos.mueve(j, Mundo.lugar(i), true) end
+		for i = 1, 1 + math.ceil(#r.jug / 4) do
+			local a = r.rng:NextNumber(0, 2 * pi)
+			local m = parte(r, V(2, 2, 2), CF(cos(a) * 420, 40, sin(a) * 420), "000000")
+			m.Transparency, m.CanCollide, m.CanQuery = 1, false, false
+			m:SetAttribute("Monstruo", true)
+			table.insert(r.mon, { p = m, vis = 0, furia = 0, cambia = 0 })
+		end
+	end,
+	paso = function(r, dt)
+		for j in r.vivos do
+			local p = Autos.pos(j)
+			if p then
+				local cerca, cd = nil, 1e9
+				for i = #r.bat, 1, -1 do
+					local q = r.bat[i]
+					local d = (q.Position - p).Magnitude
+					if d < 13 then
+						q:Destroy()
+						table.remove(r.bat, i)
+						r.puntos[j] += 1
+						r.todos(j.DisplayName .. " tomó una batería. Faltan " .. #r.bat .. ".", "verde")
+						if #r.bat == 0 then r.todos("¡Ya son todas! Vuelvan a la plaza.", "oro") end
+					elseif d < cd then cerca, cd = q.Position, d end
+				end
+				meta(j, #r.bat == 0 and V(0, 26, 0) or cerca)
+				if #r.bat == 0 and V(p.X, 0, p.Z).Magnitude < 60 then r.puntos[j] += 10 r.llega(j) r.vivos[j] = nil end
+			end
+		end
+		r.texto = #r.bat > 0 and ("🔋 Faltan %d"):format(#r.bat) or "🏠 A la plaza"
+		for _, m in r.mon do
+			local mp = m.p.Position
+			local jm, dm = nil, 1e9
+			for j in r.vivos do local p = Autos.pos(j) if p then local d = (p - mp).Magnitude if d < dm then jm, dm = j, d end end end
+			if jm then
+				local ch = Autos.de[jm].PrimaryPart
+				local de = mp - ch.Position
+				local mira = dm < 85 and ch.CFrame.LookVector:Dot(de.Unit) > .88
+				m.vis = mira and m.vis + dt or math.max(0, m.vis - dt * .5)
+				if m.vis > 2.6 then m.vis, m.furia = 0, 3.2 end -- se cansa de la luz y corre
+				m.furia = math.max(0, m.furia - dt)
+				m.cambia -= dt
+				if m.cambia < 0 then m.cambia, m.lado = r.rng:NextNumber(1, 3), r.rng:NextNumber(-1, 1) end
+				local vel = m.furia > 0 and 100 or mira and 0 or math.min(58 + r.t * .12, 82)
+				local plano = V(-de.X, 0, -de.Z)
+				if plano.Magnitude > 1 then
+					local d = plano.Unit
+					d = (d + V(-d.Z, 0, d.X) * m.lado * math.clamp(dm / 220, 0, .7)).Unit
+					local n = mp + d * vel * dt
+					m.p.CFrame = CFrame.lookAt(V(n.X, Mundo.altura(n.X, n.Z), n.Z), V(n.X, Mundo.altura(n.X, n.Z), n.Z) + plano.Unit)
+					m.p:SetAttribute("Anda", vel)
+				end
+				if dm < 13 and r.t > 6 then
+					r.susto(jm)
+					r.fuera(jm, "Atrapó a " .. jm.DisplayName)
+					m.furia, m.vis = 0, 0
+				end
+			end
+		end
+		return vivos(r) == 0
+	end,
+	fin = function(r) workspace:SetAttribute("Noche", nil) end }
+M.Orden = { "carrera", "trepada", "derby", "piso", "bomba", "futbol", "rey", "monedas", "terror" }
+return M
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="15">
+        <Properties>
+          <string name="Name">Mundo</string>
+          <string name="Source"><![CDATA[--!strict
+-- Construye el valle, la plaza y los adornos
+local rep = game:GetService("ReplicatedStorage")
+local R = require(rep.Fieras.Relieve)
+local M = {}
+local V, CF, A = Vector3.new, CFrame.new, CFrame.Angles
+local function hex(h: string) return Color3.fromHex(h) end
+local mat = Enum.Material :: any
+M.dist, M.alto = {}, {}
+local LADO = R.MITAD / 2 -- celdas de 4: índice -192..191
+
+function M.parte(padre: any, tam: Vector3, cf: CFrame, color: string, material: string?, clase: string?): any
+	local p: any = Instance.new(clase == "cuna" and "WedgePart" or "Part")
+	p.Anchored = true
+	p.Size, p.CFrame, p.Color, p.Material = tam, cf, hex(color), mat[material or "SmoothPlastic"]
+	p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+	if clase == "cil" then p.Shape = Enum.PartType.Cylinder elseif clase == "bola" then p.Shape = Enum.PartType.Ball end
+	p.Parent = padre
+	return p
+end
+local parte = M.parte
+
+local function clave(i: number, j: number) return (i + 256) * 1024 + j + 256 end
+-- reparte la distancia al camino en las celdas cercanas
+function M.prepara()
+	for k = 0, R.N * 3 - 1 do
+		local a, b = R.punto(k // 3), R.punto(k // 3 + 1)
+		local p = a:Lerp(b, k % 3 / 3)
+		local ci, cj = math.floor(p.X / 4), math.floor(p.Z / 4)
+		for i = ci - 16, ci + 16 do
+			for j = cj - 16, cj + 16 do
+				local x, z = i * 4 + 2 - p.X, j * 4 + 2 - p.Z
+				local d = math.sqrt(x * x + z * z)
+				local c = clave(i, j)
+				if d < (M.dist[c] or 64) then M.dist[c], M.alto[c] = d, p.Y end
+			end
+		end
+	end
+end
+function M.altura(x: number, z: number): (number, number)
+	local c = clave(math.floor(x / 4), math.floor(z / 4))
+	local d = M.dist[c] or 99
+	return R.altura(x, z, d, M.alto[c] or 20), d
+end
+
+function M.terreno(pausa: () -> ())
+	local T: any = workspace.Terrain
+	T:Clear()
+	local AIRE, G = Enum.Material.Air, Enum.Material
+	local MB: { any } = { { G.Grass, G.LeafyGrass, G.Ground }, { G.Sand, G.Sandstone, G.Sandstone }, { G.Snow, G.Glacier, G.Rock }, { G.Basalt, G.Slate, G.CrackedLava } }
+	local N, Y0, NY = 32, -16, 44
+	for ci = -LADO / 2, LADO / 2 - N, N do
+		for cj = -LADO / 2, LADO / 2 - N, N do
+			local ms, os = {}, {}
+			local hs = {}
+			for a = 1, N do
+				hs[a] = {}
+				for b = 1, N do
+					local i, j = ci + a - 1, cj + b - 1
+					local x, z = i * 4 + 2, j * 4 + 2
+					local d = M.dist[clave(i, j)] or 99
+					local h = R.altura(x, z, d, M.alto[clave(i, j)] or 20)
+					local set = MB[R.bioma(x, z)]
+					local n = math.noise(x / 32, z / 32, 9)
+					local m = h > 74 and G.Rock or n > .28 and set[2] or n < -.42 and set[3] or set[1]
+					if d < R.ANCHO then m = d < R.ANCHO - 3 and G.Asphalt or G.Ground end
+					if x * x + z * z < R.PLAZA ^ 2 then m = G.Pavement end
+					hs[a][b] = { h, m }
+				end
+			end
+			for a = 1, N do
+				ms[a], os[a] = {}, {}
+				for y = 1, NY do
+					local my, oy = table.create(N, AIRE), table.create(N, 0)
+					local base = Y0 + (y - 1) * 4
+					for b = 1, N do
+						local q = hs[a][b]
+						local o = math.clamp((q[1] - base) / 4, 0, 1)
+						if o > 0 then
+							my[b] = base < q[1] - 9 and G.Rock or q[2]
+							oy[b] = o
+						end
+					end
+					ms[a][y], os[a][y] = my, oy
+				end
+			end
+			local reg = Region3.new(V(ci * 4, Y0, cj * 4), V((ci + N) * 4, Y0 + NY * 4, (cj + N) * 4))
+			T:WriteVoxels(reg, 4, ms, os)
+			pausa()
+		end
+	end
+end
+
+function M.arbol(padre: any, x: number, y: number, z: number, b: number, e: number, g: number)
+	local o = CF(x, y, z) * A(0, g, 0)
+	local dv = A(0, 0, math.pi / 2)
+	if b == 1 or b == 3 then
+		parte(padre, V(6 * e, 1.7 * e, 1.7 * e), o * CF(0, 2.5 * e, 0) * dv, "5b3a20", "Wood", "cil")
+		for i = 0, 2 do local p = parte(padre, V(5 * e, (11 - i * 3) * e, (11 - i * 3) * e), o * CF(0, (7 + i * 4.2) * e, 0) * dv, b == 3 and (i == 2 and "f4f8fb" or "8fb0a8") or i % 2 == 0 and "2c6b35" or "3a8244", b == 3 and "Snow" or "Grass", "cil") p.CanCollide = false end
+	elseif b == 2 then
+		parte(padre, V(11 * e, 2.6 * e, 2.6 * e), o * CF(0, 5 * e, 0) * dv, "3f7d3b", "Grass", "cil")
+		for _, s in { -1, 1 } do
+			local h = (s > 0 and 5 or 3.4) * e
+			parte(padre, V(3 * e, 1.7 * e, 1.7 * e), o * CF(s * 2 * e, h, 0), "3f7d3b", "Grass", "cil").CanCollide = false
+			parte(padre, V(4.2 * e, 1.7 * e, 1.7 * e), o * CF(s * 3.3 * e, h + 1.7 * e, 0) * dv, "3f7d3b", "Grass", "cil").CanCollide = false
+		end
+	else
+		for i = 0, 3 do local a = i * 1.7 + g parte(padre, V(2.4 * e, (6 + i * 3) * e, 2.2 * e), o * CF(math.cos(a) * 2 * e, (2 + i) * e, math.sin(a) * 2 * e) * A(.2, a, .22), i % 3 == 0 and "ff5a1a" or "241d1d", i % 3 == 0 and "Neon" or "Basalt") end
+	end
+end
+function M.rampa(padre: any, cf: CFrame, w: number, h: number, l: number, color: string)
+	parte(padre, V(w, h, l), cf * CF(0, h / 2, 0) * A(0, math.pi, 0), color, "WoodPlanks", "cuna")
+	for _, s in { -1, 1 } do parte(padre, V(.6, h, l), cf * CF(s * (w / 2 + .3), h / 2 + .25, 0) * A(0, math.pi, 0), "ffd21f", "SmoothPlastic", "cuna") end
+end
+
+function M.adornos(padre: any, rng: any, pausa: () -> ())
+	local puestos = 0
+	for k = 1, 1500 do
+		local x, z = rng:NextNumber(-690, 690), rng:NextNumber(-690, 690)
+		local y, d = M.altura(x, z)
+		if d > R.ANCHO + 12 and x * x + z * z > (R.PLAZA + 24) ^ 2 and y < 80 then
+			local b = R.bioma(x, z)
+			if rng:NextNumber() < (b == 2 and .3 or b == 4 and .4 or .62) then
+				M.arbol(padre, x, y - 1, z, b, rng:NextNumber(.75, 1.7), rng:NextNumber(0, 6.28))
+			elseif rng:NextNumber() < .35 then
+				local s = rng:NextNumber(2, 9)
+				parte(padre, V(s, s * .7, s * 1.2), CF(x, y, z) * A(rng:NextNumber(0, 1), rng:NextNumber(0, 6), rng:NextNumber(0, 1)), b == 2 and "b98a5a" or b == 3 and "c9d6e0" or b == 4 and "2a2424" or "7a7f78", b == 3 and "Ice" or "Slate")
+			end
+			puestos += 1
+			if puestos >= 760 then break end
+		end
+		if k % 60 == 0 then pausa() end
+	end
+	-- a un lado del camino: postes y flechas
+	for i = 0, R.N - 1, 5 do
+		for _, s in { -1, 1 } do
+			local cf = R.marco(i, s * (R.ANCHO + 1.5), 0)
+			parte(padre, V(.8, 4, .8), cf * CF(0, 1.4, 0), i % 10 == 0 and "d9281e" or "f4f4f4")
+		end
+	end
+	for i = 30, R.N - 1, 60 do
+		M.rampa(padre, R.marco(i, 8, -.4), 13, 5, 22, "a8703a")
+	end
+	pausa()
+	-- parque de saltos fuera del camino
+	for k = 0, 23 do
+		local a = k / 24 * 2 * math.pi + .1
+		local r = 235 + (k % 3) * 45
+		local x, z = math.cos(a) * r, math.sin(a) * r
+		local y, d = M.altura(x, z)
+		if d > 50 then M.rampa(padre, CF(x, y - .6, z) * A(0, -a, 0), 16, 7 + k % 3 * 3, 26, k % 2 == 0 and "b3120e" or "0b3f9e") end
+	end
+	pausa()
+end
+
+function M.plaza(padre: any)
+	local y = 20
+	-- arco de entrada, tribunas y tarimas
+	for k = 0, 3 do
+		local g = CF(0, y, 0) * A(0, k * math.pi / 2, 0)
+		for _, s in { -1, 1 } do parte(padre, V(4, 26, 4), g * CF(s * 22, 13, -112), "14161a", "DiamondPlate") parte(padre, V(1, 26, 1), g * CF(s * 22, 13, -114.5), "ffd21f", "Neon") end
+		local tb = parte(padre, V(48, 8, 3), g * CF(0, 28, -112), "14161a")
+		for _, cara in { Enum.NormalId.Front, Enum.NormalId.Back } do
+			local sg: any = Instance.new("SurfaceGui")
+			sg.Face, sg.SizingMode, sg.PixelsPerStud = cara, Enum.SurfaceGuiSizingMode.PixelsPerStud, 20
+			local tl: any = Instance.new("TextLabel")
+			tl.Size, tl.BackgroundTransparency, tl.TextScaled = UDim2.fromScale(1, 1), 1, true
+			tl.Font, tl.TextColor3, tl.Text = Enum.Font.Bangers, hex("ffd21f"), "FIERAS 4x4 RALLY"
+			tl.Parent, sg.Parent = sg, tb
+		end
+	end
+	for k = 0, 7 do
+		local g = CF(0, y, 0) * A(0, k * math.pi / 4 + math.pi / 8, 0)
+		M.rampa(padre, g * CF(0, -.2, -72) * A(0, k % 2 == 0 and 0 or math.pi, 0), 15, 6 + k % 2 * 3, 22, k % 2 == 0 and "d9500f" or "0c8f95")
+	end
+	parte(padre, V(1, 60, 60), CF(0, y + .3, 0) * A(0, 0, math.pi / 2), "22262d", "DiamondPlate", "cil")
+	parte(padre, V(1.1, 34, 34), CF(0, y + .32, 0) * A(0, 0, math.pi / 2), "ffd21f", "SmoothPlastic", "cil")
+	for k = 0, 23 do
+		local a = k / 24 * 2 * math.pi
+		if k % 6 ~= 0 and k % 6 ~= 5 and k % 6 ~= 1 then
+			local g = CF(math.cos(a) * 124, y, math.sin(a) * 124) * A(0, -a - math.pi / 2, 0)
+			for e = 0, 2 do parte(padre, V(26, 3, 5), g * CF(0, 1.5 + e * 3, 2 + e * 5), e % 2 == 0 and "3a3f46" or "d9281e") end
+		end
+	end
+end
+
+function M.lugar(n: number): CFrame -- donde aparecen los coches
+	local a = n * 2.4
+	return CF(math.cos(a) * 36, 27, math.sin(a) * 36) * A(0, -a - math.pi / 2, 0)
+end
+
+function M.luz()
+	local L: any = game:GetService("Lighting")
+	L.ClockTime, L.Brightness, L.GlobalShadows = 16.2, 2.6, true
+	L.OutdoorAmbient, L.Ambient = hex("8a93a8"), hex("5a5f70")
+	L.EnvironmentDiffuseScale, L.EnvironmentSpecularScale = 1, 1
+	local function pon(cl: string, d: any) local e: any = Instance.new(cl) for k, v in d do e[k] = v end e.Parent = L end
+	pon("Atmosphere", { Density = .3, Offset = .2, Color = hex("cfd8e6"), Decay = hex("e2a272"), Glare = .3, Haze = 1.4 })
+	pon("BloomEffect", { Intensity = .5, Size = 22, Threshold = 1.6 })
+	pon("ColorCorrectionEffect", { Contrast = .08, Saturation = .14, TintColor = hex("fff6ea") })
+	pon("SunRaysEffect", { Intensity = .06, Spread = .7 })
+end
+return M
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="16">
+        <Properties>
+          <string name="Name">Rondas</string>
+          <string name="Source"><![CDATA[--!strict
+-- Votación, cuenta atrás, juego y premios
+local Players = game:GetService("Players")
+local Modos: any = require(script.Parent.Modos)
+local Autos = require(script.Parent.Autos)
+local Mundo = require(script.Parent.Mundo)
+local D = require(script.Parent.Datos)
+local X = { estado = { fase = "libre", t = 0 } :: any, red = nil :: any, mision = nil :: any, votos = {} :: { [any]: number }, r = nil :: any }
+local PREMIO = { 300, 220, 170, 130, 105, 90 }
+
+local function manda() X.estado.sello = (X.estado.sello or 0) + 1 X.red.ronda(X.estado) end
+local function aptos(): { any }
+	local l = {}
+	for _, j in Players:GetPlayers() do if Autos.de[j] and D.de(j) and not j:GetAttribute("SinRondas") then table.insert(l, j) end end
+	return l
+end
+local function espera(s: number, cada: ((number) -> ())?)
+	for i = s, 1, -1 do
+		X.estado.t = i
+		if cada then cada(i) end
+		manda()
+		task.wait(1)
+	end
+end
+function X.vota(j: any, n: any)
+	if X.estado.fase == "voto" and type(n) == "number" and X.estado.ops[n] then X.votos[j] = n end
+end
+function X.sale(j: any)
+	X.votos[j] = nil
+	local r = X.r
+	if r then
+		r.vivos[j] = nil
+		r.puntos[j] = nil
+		local i = table.find(r.jug, j)
+		if i then table.remove(r.jug, i) end
+	end
+end
+function X.juega(id: string, jug: { any }, dura: number?)
+	local m = Modos[id]
+	local c: any = Instance.new("Folder")
+	c.Name = "Ronda"
+	c.Parent = workspace
+	local r: any = { id = id, jug = jug, vivos = {}, puntos = {}, llego = {}, carpeta = c, t = 0, rng = Random.new(), texto = nil }
+	X.r = r
+	for _, j in jug do r.vivos[j], r.puntos[j] = true, 0 end
+	function r.todos(t, col) for _, j in jug do X.red.aviso(j, t, col) end end
+	function r.efecto(n, p) X.red.efecto(n, p) end
+	function r.sonido(j, n) X.red.sonido(j, n) end
+	function r.susto(j) X.red.susto(j) end
+	function r.llega(j) r.llego[j] = true j:SetAttribute("Meta", nil) X.red.aviso(j, "¡Llegaste!", "oro") X.red.efecto("festejo", Autos.pos(j), j) end
+	function r.fuera(j, t)
+		if not r.vivos[j] then return end
+		r.vivos[j] = nil
+		j:SetAttribute("Meta", nil)
+		r.todos("❌ " .. t, "rojo")
+		Autos.mueve(j, Mundo.lugar(j.UserId % 12))
+	end
+	m.crea(r)
+	X.estado = { fase = "cuenta", modo = id, nombre = m.nombre, icono = m.icono, desc = m.desc, t = 4 }
+	espera(4)
+	for _, j in jug do if r.vivos[j] then Autos.suelta(j) end end
+	local dur = dura or m.dur
+	local ult, avisado = os.clock(), -1
+	while true do
+		task.wait(.1)
+		local dt = math.min(os.clock() - ult, .5)
+		ult = os.clock()
+		r.t += dt
+		local ok, fin = pcall(m.paso, r, dt)
+		if not ok then warn("Fieras ronda", id, fin) fin = true end
+		local s = math.max(0, math.ceil(dur - r.t))
+		if s ~= avisado then
+			avisado = s
+			X.estado = { fase = "juego", modo = id, nombre = m.nombre, icono = m.icono, t = s, texto = r.texto, vivos = (function() local n = 0 for _ in r.vivos do n += 1 end return n end)() }
+			manda()
+		end
+		if fin or r.t >= dur or #jug == 0 then break end
+	end
+	-- lugares y premios
+	local orden = table.clone(jug)
+	table.sort(orden, function(a, b) return (r.puntos[a] or 0) > (r.puntos[b] or 0) end)
+	local tabla = {}
+	for i, j in orden do
+		local pts = r.puntos[j] or 0
+		local lugar = i
+		if i > 1 and (r.puntos[orden[i - 1]] or 0) == pts then lugar = tabla[i - 1].lugar end
+		local gano = m.equipo and r.llego[j] or not m.equipo and lugar == 1 and pts > 0 and #orden > 1 or #orden == 1 and r.llego[j]
+		local n = pts <= 0 and 25 or m.equipo and (r.llego[j] and 280 or 40 + math.min(pts, 6) * 25) or #orden == 1 and (r.llego[j] and 170 or 90) or PREMIO[math.min(lugar, #PREMIO)]
+		local xp = pts <= 0 and 5 or gano and 60 or 30
+		local da = D.gana(j, n, xp)
+		local d = D.de(j)
+		if d and pts > 0 then
+			d.est.jugadas += 1
+			X.mision(j, "jugar", 1)
+			X.mision(j, "modo_" .. id, 1)
+			if gano then d.est.ganadas += 1 X.mision(j, "ganar", 1) X.red.efecto("festejo", Autos.pos(j), j) end
+		end
+		table.insert(tabla, { nombre = j.DisplayName, id = j.UserId, lugar = lugar, gana = da, gano = gano or false })
+	end
+	X.estado = { fase = "fin", modo = id, nombre = m.nombre, icono = m.icono, tabla = tabla, t = 7 }
+	espera(7)
+	if m.fin then m.fin(r) end
+	X.r = nil
+	c:Destroy()
+	for i, j in jug do
+		for _, a in { "Meta", "Avance", "Equipo" } do j:SetAttribute(a, nil) end
+		if Autos.de[j] then Autos.de[j]:SetAttribute("Bomba", nil) end
+		if id ~= "monedas" then Autos.mueve(j, Mundo.lugar(i)) end
+	end
+end
+function X.ciclo()
+	local ultimos = {}
+	while true do
+		X.estado = { fase = "libre", t = 20 }
+		espera(20)
+		local jug = aptos()
+		if #jug == 0 then continue end
+		local pos = {}
+		for _, k in Modos.Orden do if (Modos[k].min or 1) <= #jug and not table.find(ultimos, k) then table.insert(pos, k) end end
+		Random.new():Shuffle(pos)
+		local ops = {}
+		for i = 1, math.min(3, #pos) do local m = Modos[pos[i]] ops[i] = { id = pos[i], nombre = m.nombre, icono = m.icono, desc = m.desc, votos = 0 } end
+		X.votos = {}
+		X.estado = { fase = "voto", ops = ops, t = 12 }
+		espera(12, function()
+			for _, o in ops do o.votos = 0 end
+			for _, n in X.votos do ops[n].votos += 1 end
+		end)
+		for _, o in ops do o.votos = 0 end
+		for _, n in X.votos do ops[n].votos += 1 end
+		table.sort(ops, function(a, b) return a.votos > b.votos end)
+		local id = ops[1].id
+		table.insert(ultimos, 1, id)
+		ultimos[3] = nil
+		jug = aptos()
+		if #jug >= (Modos[id].min or 1) then
+			local ok, e = pcall(X.juega, id, jug)
+			if not ok then
+				warn("Fieras ronda", id, e)
+				workspace:SetAttribute("Noche", nil)
+				local c = workspace:FindFirstChild("Ronda")
+				if c then c:Destroy() end
+				for i, j in jug do if Autos.de[j] then Autos.mueve(j, Mundo.lugar(i)) end end
+				X.r = nil
+			end
+		end
+	end
+end
+return X
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="Script" referent="17">
+        <Properties>
+          <string name="Name">Servidor</string>
+          <string name="Source"><![CDATA[--!strict
+-- Arranque del servidor y lo que cada jugador puede pedir
+local Players = game:GetService("Players")
+local rep = game:GetService("ReplicatedStorage")
+Players.CharacterAutoLoads = false
+local red: any = Instance.new("Folder")
+red.Name = "Red"
+local function ev(n: string, cl: string?): any local e: any = Instance.new(cl or "RemoteEvent") e.Name, e.Parent = n, red return e end
+local eDatos, eRonda, eAviso, eEfecto, eSusto, eSonido, eClaxon, fAccion = ev("Datos"), ev("Ronda"), ev("Aviso"), ev("Efecto"), ev("Susto"), ev("Sonido"), ev("Claxon"), ev("Accion", "RemoteFunction")
+red.Parent = rep
+
+local C = require(rep.Fieras.Catalogo)
+local E = require(rep.Fieras.Economia)
+local D = require(script.Parent.Datos)
+local Compras = require(script.Parent.Compras)
+local Mundo = require(script.Parent.Mundo)
+local Autos = require(script.Parent.Autos)
+local Rondas = require(script.Parent.Rondas)
+local codigoOk = require(script.Parent.Codigo)
+
+workspace.Gravity = 130
+workspace.FallenPartsDestroyHeight = -400
+Mundo.luz()
+Autos.inicia()
+Mundo.prepara()
+local function aviso(j: any, t: string, col: string?) eAviso:FireClient(j, t, col) end
+Compras.aviso = aviso
+Compras.alPoner = function(j: any) -- mejora Clase B recién comprada: rehace el coche si no está compitiendo
+	local r = Rondas.r
+	if Autos.de[j] and not (r and r.vivos[j]) then Autos.crea(j) end
+end
+local eNitro = ev("Nitro")
+
+-- misiones del día
+local TIPOS = { { "jugar", 3, "Juega 3 rondas", 250 }, { "jugar", 6, "Juega 6 rondas", 500 }, { "ganar", 1, "Gana 1 ronda", 300 }, { "ganar", 3, "Gana 3 rondas", 800 }, { "moneda", 40, "Junta 40 monedas del valle", 200 }, { "moneda", 120, "Junta 120 monedas del valle", 500 }, { "modo_carrera", 1, "Termina una Carrera", 250 }, { "modo_terror", 1, "Juega Noche de terror", 300 }, { "modo_trepada", 1, "Juega Trepada 4x4", 250 }, { "modo_monedas", 1, "Juega Lluvia de monedas", 200 }, { "minutos", 15, "Juega 15 minutos", 300 }, { "minutos", 30, "Juega 30 minutos", 550 } }
+local function hoy(d: any)
+	local dia = D.dia()
+	if d.misiones.dia ~= dia then
+		local l, usados = {}, {}
+		local rng = Random.new()
+		while #l < 3 do
+			local t = TIPOS[rng:NextInteger(1, #TIPOS)]
+			if not usados[t[1]] then usados[t[1]] = true table.insert(l, { tipo = t[1], n = 0, meta = t[2], txt = t[3], premio = t[4] }) end
+		end
+		d.misiones = { dia = dia, lista = l }
+	end
+	if d.regalos.dia ~= dia then d.regalos = { dia = dia, n = 0, seg = 0 } end
+	if d.pase.temp ~= E.TEMPORADA then d.pase = { temp = E.TEMPORADA, xp = 0, premium = false, g = {}, p = {} } end
+end
+Rondas.mision = function(j: any, tipo: string, n: number)
+	local d = D.de(j)
+	if not d then return end
+	for _, m in d.misiones.lista do if m.tipo == tipo then m.n = math.min(m.meta, m.n + n) end end
+end
+local pendientes = {}
+D.alCambiar = function(j: any) pendientes[j] = true end
+local function publica(j: any)
+	local d = D.de(j)
+	if not d then return end
+	hoy(d)
+	local n, xp, falta = C.nivel(d.xp)
+	eDatos:FireClient(j, { monedas = d.monedas, nivel = n, xp = xp, falta = falta, tiene = d.tiene, coche = d.coche, equipo = d.equipo, mejoras = d.mejoras, misiones = d.misiones.lista, pase = { xp = d.pase.xp, premium = d.pase.premium, g = d.pase.g, p = d.pase.p }, diario = { puede = d.diario.dia ~= D.dia(), racha = d.diario.dia >= D.dia() - 1 and d.diario.racha or 0 }, regalos = d.regalos, doble = d.doble, est = d.est, unicas = d.unicas, ajustes = d.ajustes, ahora = os.time() })
+	local ls = j:FindFirstChild("leaderstats")
+	if ls then ls.Nivel.Value, ls.Monedas.Value, ls.Ganadas.Value = n, d.monedas, d.est.ganadas end
+end
+Rondas.red = {
+	ronda = function(e) eRonda:FireAllClients(e) end, aviso = aviso, efecto = function(n, p, j)
+		local d = j and D.de(j)
+		if p then eEfecto:FireAllClients(n, p, d and d.equipo.festejo) end
+	end,
+	sonido = function(j, n) eSonido:FireClient(j, n) end, susto = function(j) eSusto:FireClient(j) end,
+}
+
+local acc: { [string]: (any, any, any, any) -> any } = {}
+function acc.comprar(j, d, k)
+	local it = type(k) == "string" and C.Items[k] :: any
+	if not it then return false, "Eso no existe" end
+	if d.tiene[k] then return false, "Ya lo tienes" end
+	if it.precio < 0 or it.secreto then return false, it.secreto and "Solo con el código secreto" or "Viene con el pase " .. string.upper(it.pase or "") end
+	if it.nivel and C.nivel(d.xp) < it.nivel then return false, "Necesitas nivel " .. it.nivel end
+	if d.monedas < it.precio then return false, "Te faltan " .. (it.precio - d.monedas) .. " monedas", "faltan" end
+	d.monedas -= it.precio
+	d.tiene[k] = true
+	acc.equipar(j, d, k)
+	return true, "¡" .. it.nombre .. " es tuyo!"
+end
+function acc.equipar(j, d, k)
+	local it = type(k) == "string" and C.Items[k] :: any
+	if not it or not d.tiene[k] then return false, "No lo tienes" end
+	if it.tipo == "coche" then d.coche = it.id elseif d.equipo[it.tipo] == it.id then d.equipo[it.tipo] = nil else d.equipo[it.tipo] = it.id end
+	D.avisa(j)
+	local r = Rondas.r
+	if r and table.find(r.jug, j) and r.vivos[j] then return true, "Se pone al terminar la ronda" end
+	Autos.crea(j)
+	return true
+end
+function acc.mejorar(j, d, id)
+	local ok = false
+	for _, m in C.Mejoras do if m[1] == id then ok = true end end
+	if not ok then return false, "Eso no existe" end
+	local m = d.mejoras[d.coche] or {}
+	local n = (m[id] or 0) + 1
+	local p = C.MejoraPrecio[n]
+	if not p then return false, "Ya está al máximo" end
+	if d.monedas < p then return false, "Te faltan " .. (p - d.monedas) .. " monedas", "faltan" end
+	d.monedas -= p
+	m[id] = n
+	d.mejoras[d.coche] = m
+	D.avisa(j)
+	local r = Rondas.r
+	if not (r and r.vivos[j]) then Autos.crea(j) end
+	return true, "Mejora lista"
+end
+local intentos = {}
+function acc.codigo(j, d, t)
+	if type(t) ~= "string" or #t > 40 then return false, "Código no válido" end
+	intentos[j] = (intentos[j] or 0) + 1
+	if intentos[j] > 25 then return false, "Demasiados intentos. Vuelve más tarde." end
+	local k = string.upper(string.gsub(t, "%s", ""))
+	local c = (E.Codigos :: any)[k]
+	if c then
+		if d.codigos[k] then return false, "Ya usaste ese código" end
+		d.codigos[k] = true
+		if c.item then D.da(j, c.item) end
+		D.gana(j, c.monedas or 0, 0, true)
+		return true, "¡Código aceptado! +" .. (c.monedas or 0) .. " monedas"
+	end
+	if codigoOk(t) then
+		if d.tiene["coche:raptor"] then return false, "Ya la tienes" end
+		D.da(j, "coche:raptor")
+		return true, "🦖 ¡Desbloqueaste la Velocirráptor!"
+	end
+	return false, "Ese código no existe"
+end
+function acc.diario(j, d)
+	local dia = D.dia()
+	if d.diario.dia == dia then return false, "Vuelve mañana" end
+	local racha = d.diario.dia == dia - 1 and d.diario.racha % 7 + 1 or 1
+	d.diario = { dia = dia, racha = racha }
+	return true, "+" .. D.gana(j, E.Diario[racha], 0, true) .. " monedas"
+end
+function acc.regalo(j, d)
+	local g = E.Regalos[d.regalos.n + 1]
+	if not g then return false, "Mañana hay más" end
+	if d.regalos.seg < g.min * 60 then return false, "Todavía no" end
+	d.regalos.n += 1
+	return true, "+" .. D.gana(j, g.monedas, 0, true) .. " monedas"
+end
+function acc.mision(j, d, i)
+	local m = type(i) == "number" and d.misiones.lista[i]
+	if not m or m.cobrada or m.n < m.meta then return false, "Todavía no" end
+	m.cobrada = true
+	return true, "+" .. D.gana(j, m.premio, 40, true) .. " monedas"
+end
+function acc.pase(j, d, i, col)
+	local p = type(i) == "number" and C.Pase[i]
+	if not p or i * 100 > d.pase.xp then return false, "Todavía no llegas" end
+	local prem = col == "p"
+	if prem and not d.pase.premium then return false, "Necesitas el Pase de temporada", "pase" end
+	local t, k = prem and d.pase.p or d.pase.g, tostring(i)
+	if t[k] then return false, "Ya lo tomaste" end
+	t[k] = true
+	local v: any = prem and p.premium or p.gratis
+	if type(v) == "number" then D.gana(j, v, 0, true) return true, "+" .. v .. " monedas" end
+	D.da(j, v)
+	return true, "¡" .. C.Items[v].nombre .. "!"
+end
+function acc.robux(j, _, k)
+	if type(k) ~= "string" then return false, "Eso no existe" end
+	local t = Compras.pide(j, k)
+	return t == nil, t
+end
+function acc.votar(j, _, n) Rondas.vota(j, n) return true end
+function acc.rondas(j, d, si) j:SetAttribute("SinRondas", si == false or nil) return true end
+function acc.ajustes(j, d, a)
+	if type(a) ~= "table" then return false end
+	local l = {}
+	for _, k in { "musica", "efectos", "giro" } do local v = a[k] if type(v) == "number" and v == v then l[k] = math.clamp(v, 0, 2) end end
+	d.ajustes = l
+	return true
+end
+function acc.casa(j)
+	local r = Rondas.r
+	if r and r.vivos[j] then return false, "Estás en una ronda" end
+	Autos.mueve(j, Mundo.lugar(j.UserId % 12))
+	return true
+end
+local tablaCache, tablaT = nil :: any, 0
+function acc.tabla()
+	if os.clock() - tablaT > 90 or not tablaCache then
+		tablaT = os.clock()
+		local l = {}
+		for i, q in D.tabla() or {} do
+			local ok, n = pcall(function() return Players:GetNameFromUserIdAsync(tonumber(q.key) :: number) end)
+			l[i] = { ok and n or "Jugador", q.value }
+		end
+		tablaCache = l
+	end
+	return true, tablaCache
+end
+local cubeta = {}
+fAccion.OnServerInvoke = function(j: any, n: any, a: any, b: any)
+	local t = os.clock()
+	local q = cubeta[j] or { t, 10 }
+	q[2] = math.min(10, q[2] + (t - q[1]) * 5)
+	q[1] = t
+	cubeta[j] = q
+	if q[2] < 1 then return false, "Más despacio" end
+	q[2] -= 1
+	local d = D.de(j)
+	local f = type(n) == "string" and acc[n]
+	if not f or not d then return false, "Espera un momento" end
+	hoy(d)
+	local ok, r1, r2, r3 = pcall(f, j, d, a, b)
+	if not ok then warn("Fieras acción", n, r1) return false, "Algo falló" end
+	return r1, r2, r3
+end
+local ultClaxon = {}
+eClaxon.OnServerEvent:Connect(function(j: any)
+	local m = Autos.de[j]
+	if m and os.clock() - (ultClaxon[j] or 0) > .5 then ultClaxon[j] = os.clock() local s = m.PrimaryPart:FindFirstChild("Claxon") if s then s:Play() end end
+end)
+
+local ultNitro = {}
+eNitro.OnServerEvent:Connect(function(j: any, si: any)
+	local m = Autos.de[j]
+	if not m or os.clock() - (ultNitro[j] or 0) < .08 and si == true then return end
+	ultNitro[j] = os.clock()
+	m:SetAttribute("Nitro", si == true and (m:GetAttribute("M_nitro") or 0) > 0 or nil)
+end)
+
+local mundoListo = false
+local function entra(j: any)
+	local d = D.carga(j)
+	if not d then return end
+	hoy(d)
+	local ls: any = Instance.new("Folder")
+	ls.Name = "leaderstats"
+	for _, n in { "Nivel", "Monedas", "Ganadas" } do local v: any = Instance.new("IntValue") v.Name, v.Parent = n, ls end
+	ls.Parent = j
+	Compras.revisa(j)
+	while not mundoListo do task.wait(.3) end
+	j.CharacterAdded:Connect(function(per: any)
+		local h = per:WaitForChild("Humanoid")
+		per:WaitForChild("HumanoidRootPart")
+		task.wait(.2)
+		Autos.crea(j, Mundo.lugar(j.UserId % 12))
+		h.Died:Connect(function()
+			local r = Rondas.r
+			if r and r.vivos[j] then r.fuera(j, j.DisplayName .. " abandonó") end
+			Autos.quita(j)
+			task.wait(2)
+			if j.Parent then j:LoadCharacter() end
+		end)
+	end)
+	if j.Parent then j:LoadCharacter() end
+	publica(j)
+	if d.est.jugadas == 0 then aviso(j, "¡Bienvenido! Maneja por el valle y vota cuando empiece la ronda.", "oro") end
+end
+Players.PlayerAdded:Connect(entra)
+for _, j in Players:GetPlayers() do task.spawn(entra, j) end
+Players.PlayerRemoving:Connect(function(j: any)
+	Rondas.sale(j)
+	Autos.quita(j)
+	D.anotaTabla(j)
+	D.suelta(j)
+	pendientes[j], cubeta[j], intentos[j], ultClaxon[j], ultNitro[j] = nil, nil, nil, nil, nil
+end)
+game:BindToClose(function()
+	local n = 0
+	for j in D.perfiles do n += 1 task.spawn(function() D.suelta(j) n -= 1 end) end
+	local t = os.clock()
+	while n > 0 and os.clock() - t < 25 do task.wait(.1) end
+end)
+Compras.inicia()
+
+local valle: any = Instance.new("Folder")
+valle.Name, valle.Parent = "Valle", workspace
+local cuenta = 0
+local function pausa() cuenta += 1 if cuenta % 2 == 0 then task.wait() end end
+Mundo.terreno(pausa)
+Mundo.plaza(valle)
+Mundo.adornos(valle, Random.new(7), pausa)
+mundoListo = true
+workspace:SetAttribute("Listo", true)
+
+-- monedas sueltas por el valle
+local rng = Random.new()
+local sueltas: any = Instance.new("Folder")
+sueltas.Name, sueltas.Parent = "Monedas", workspace
+local R = require(rep.Fieras.Relieve)
+local lista = {}
+local function suelta()
+	local p: Vector3
+	if rng:NextNumber() < .55 then
+		p = R.marco(rng:NextInteger(0, R.N - 1), rng:NextNumber(-12, 12), 4).Position
+	else
+		local a, d = rng:NextNumber(0, 6.28), rng:NextNumber(40, 420)
+		local x, z = math.cos(a) * d, math.sin(a) * d
+		p = Vector3.new(x, Mundo.altura(x, z) + 4, z)
+	end
+	local m = Mundo.parte(sueltas, Vector3.new(.7, 4, 4), CFrame.new(p), "ffcf2a", "Neon", "cil")
+	m.CanCollide, m.CanQuery, m.CastShadow = false, false, false
+	m:SetAttribute("Gira", true)
+	table.insert(lista, m)
+end
+for _ = 1, 90 do suelta() end
+task.spawn(function()
+	while true do
+		task.wait(.12)
+		local libre = not (Rondas.r and Rondas.r.id == "terror")
+		for j, m in Autos.de do
+			local ch = m.PrimaryPart
+			if ch and libre then
+				local p = ch.Position
+				if p.Y < 400 then
+					for i = #lista, 1, -1 do
+						if (lista[i].Position - p).Magnitude < 11 then
+							lista[i]:Destroy()
+							table.remove(lista, i)
+							D.gana(j, 6, 1)
+							Rondas.mision(j, "moneda", 1)
+							eSonido:FireClient(j, "moneda")
+							task.delay(8, suelta)
+						end
+					end
+				end
+				if p.Y < -30 or p.Y ~= p.Y then Autos.mueve(j, Mundo.lugar(j.UserId % 12)) end
+			end
+		end
+		for j in pendientes do pendientes[j] = nil publica(j) end
+	end
+end)
+task.spawn(function() -- cada minuto: tiempo de juego, regalos y guardado
+	local n = 0
+	while true do
+		task.wait(10)
+		n += 1
+		for _, j in Players:GetPlayers() do
+			local d = D.de(j)
+			if d then
+				hoy(d)
+				d.regalos.seg += 10
+				if n % 6 == 0 then Rondas.mision(j, "minutos", 1) end
+				D.avisa(j)
+				if n % 12 == j.UserId % 12 then task.spawn(D.guarda, j) end
+			end
+		end
+	end
+end)
+Rondas.ciclo()
+]]></string>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="StarterPlayer" referent="18">
+    <Properties>
+      <string name="Name">StarterPlayer</string>
+    </Properties>
+    <Item class="StarterPlayerScripts" referent="19">
+      <Properties>
+        <string name="Name">StarterPlayerScripts</string>
+      </Properties>
+      <Item class="Folder" referent="20">
+        <Properties>
+          <string name="Name">Fieras</string>
+        </Properties>
+        <Item class="LocalScript" referent="21">
+          <Properties>
+            <string name="Name">Cliente</string>
+            <string name="Source"><![CDATA[--!strict
+local Players = game:GetService("Players")
+local RS = game:GetService("RunService")
+local UIS: any = game:GetService("UserInputService")
+local SG: any = game:GetService("StarterGui")
+local GS: any = game:GetService("GuiService")
+local rep = game:GetService("ReplicatedStorage")
+local yo: any = Players.LocalPlayer
+local red: any = rep:WaitForChild("Red")
+local E = require(rep:WaitForChild("Fieras"):WaitForChild("Economia"))
+local Manejo = require(script.Parent:WaitForChild("Manejo"))
+local Visual = require(script.Parent:WaitForChild("Visual"))
+local UI = require(script.Parent:WaitForChild("Interfaz"))
+UI.pide = function(...)
+	local ok, a, b, c = pcall(function(...) return red.Accion:InvokeServer(...) end, ...)
+	if not ok then return false, "Sin conexión con el servidor" end
+	return a, b, c
+end
+Manejo.alNitro = function(si) red.Nitro:FireServer(si) if si then Visual.suena("explosion", 2, .35) end end
+UI.claxon = function() red.Claxon:FireServer() end
+red.Datos.OnClientEvent:Connect(UI.recibe)
+red.Ronda.OnClientEvent:Connect(UI.rondaCambia)
+red.Aviso.OnClientEvent:Connect(UI.aviso)
+red.Efecto.OnClientEvent:Connect(Visual.efecto)
+red.Susto.OnClientEvent:Connect(Visual.susto)
+red.Sonido.OnClientEvent:Connect(function(s) Visual.suena(s, 1.2, .45) end)
+Visual.inicia()
+pcall(function() GS.TouchControlsEnabled = false end)
+task.spawn(function() for _ = 1, 10 do if pcall(function() SG:SetCore("ResetButtonCallback", false) end) then break end task.wait(1) end end)
+pcall(function() SG:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false) SG:SetCoreGuiEnabled(Enum.CoreGuiType.Health, false) end)
+-- nadie se baja del coche
+local function personaje(p: any)
+	local h = p:WaitForChild("Humanoid")
+	h:SetStateEnabled(Enum.HumanoidStateType.Jumping, false)
+end
+yo.CharacterAdded:Connect(personaje)
+if yo.Character then task.spawn(personaje, yo.Character) end
+UIS.InputBegan:Connect(function(i: any, usado: boolean)
+	if usado and i.UserInputType == Enum.UserInputType.Keyboard then return end
+	local k, K = i.KeyCode, Enum.KeyCode
+	if k == K.R or k == K.ButtonY then Manejo.volver() elseif k == K.C or k == K.ButtonB then UI.vista() elseif k == K.H or k == K.ButtonX then UI.claxon() end
+end)
+if E.Sonidos.musica ~= "" then
+	local s: any = Instance.new("Sound")
+	s.SoundId, s.Looped, s.Volume, s.Parent = E.Sonidos.musica, true, .25, game:GetService("SoundService")
+	UI.musica = s
+	UI.aplica()
+	s:Play()
+end
+RS:BindToRenderStep("Fieras", Enum.RenderPriority.Camera.Value + 1, function(dt)
+	Manejo.camara(dt)
+	Visual.paso(dt)
+	UI.paso()
+end)
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="22">
+          <Properties>
+            <string name="Name">Interfaz</string>
+            <string name="Source"><![CDATA[--!strict
+-- Pantallas: marcador, tienda, garaje, misiones, pase, regalos y ajustes
+local Players = game:GetService("Players")
+local MS: any = game:GetService("MarketplaceService")
+local UIS: any = game:GetService("UserInputService")
+local TS = game:GetService("TweenService")
+local rep = game:GetService("ReplicatedStorage")
+local C = require(rep:WaitForChild("Fieras"):WaitForChild("Catalogo"))
+local E = require(rep.Fieras.Economia)
+local Modelo = require(rep.Fieras.Modelo)
+local Manejo = require(script.Parent.Manejo)
+local Visual = require(script.Parent.Visual)
+local yo: any = Players.LocalPlayer
+local M = { datos = nil :: any, ronda = nil :: any, pide = nil :: any }
+local U2, OFF, ESC = UDim2.new, UDim2.fromOffset, UDim2.fromScale
+local function hex(h: string) return Color3.fromHex(h) end
+local FONDO, CARTA, CARTA2, AMAR, TINTA, GRIS, VERDE, ROJO = hex("14161a"), hex("22262d"), hex("2e343d"), hex("ffd21f"), hex("14161a"), hex("a9b1bd"), hex("2fb24a"), hex("d9281e")
+local FU, FN, FT = Enum.Font.GothamBold, Enum.Font.GothamMedium, Enum.Font.Bangers
+
+local function n(cl: string, p: any, hijos: { any }?): any
+	local e: any = Instance.new(cl)
+	if e:IsA("GuiObject") then e.BorderSizePixel = 0 e.BackgroundColor3 = CARTA end
+	if e:IsA("TextLabel") or e:IsA("TextButton") or e:IsA("TextBox") then e.Font, e.TextColor3, e.TextSize, e.Text = FU, Color3.new(1, 1, 1), 15, "" end
+	if e:IsA("GuiButton") then e.AutoButtonColor = true end
+	for k, v in p do if k ~= "Parent" then e[k] = v end end
+	for _, h in hijos or {} do h.Parent = e end
+	if p.Parent then e.Parent = p.Parent end
+	return e
+end
+local function red(r: number?): any return n("UICorner", { CornerRadius = UDim.new(0, r or 10) }) end
+local function borde(c: Color3, g: number?): any return n("UIStroke", { Color = c, Thickness = g or 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }) end
+local function margen(x: number, y: number?): any local a, b = UDim.new(0, x), UDim.new(0, y or x) return n("UIPadding", { PaddingLeft = a, PaddingRight = a, PaddingTop = b, PaddingBottom = b }) end
+local function texto(p: any): any p.BackgroundTransparency = p.BackgroundTransparency or 1 return n("TextLabel", p) end
+local function fila(sep: number, vertical: boolean?): any return n("UIListLayout", { FillDirection = vertical and Enum.FillDirection.Vertical or Enum.FillDirection.Horizontal, Padding = UDim.new(0, sep), SortOrder = Enum.SortOrder.LayoutOrder, VerticalAlignment = vertical and Enum.VerticalAlignment.Top or Enum.VerticalAlignment.Center }) end
+local function clic(b: any, f: () -> ()) b.Activated:Connect(function() Visual.suena("clic", 1, .35) f() end) return b end
+local function miles(v: number): string
+	local s = tostring(math.floor(v))
+	while true do local r, k = string.gsub(s, "^(-?%d+)(%d%d%d)", "%1,%2") s = r if k == 0 then return s end end
+end
+
+local pg = yo:WaitForChild("PlayerGui")
+pg.ScreenOrientation = Enum.ScreenOrientation.LandscapeSensor
+local gui = n("ScreenGui", { Name = "Fieras", ResetOnSpawn = false, IgnoreGuiInset = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, DisplayOrder = 5, Parent = pg })
+M.gui = gui
+-- ---------- marcador ----------
+local arriba = n("Frame", { Name = "Arriba", BackgroundTransparency = 1, Position = OFF(8, 4), Size = OFF(330, 98), Parent = gui })
+local monBtn = n("TextButton", { Name = "Monedas", Size = OFF(150, 38), BackgroundColor3 = FONDO, TextXAlignment = Enum.TextXAlignment.Left, TextSize = 18, TextColor3 = AMAR, Parent = arriba }, { red(19), margen(12, 0), texto({ Name = "Mas", AnchorPoint = Vector2.new(1, .5), Position = U2(1, 6, .5, 0), Size = OFF(26, 26), Text = "+", TextSize = 22, BackgroundTransparency = 0, BackgroundColor3 = VERDE }) })
+red(13).Parent = monBtn.Mas
+local nivel = n("Frame", { Name = "Nivel", Position = OFF(158, 0), Size = OFF(130, 38), BackgroundColor3 = FONDO, Parent = arriba }, { red(19), margen(12, 5), texto({ Name = "T", Size = U2(1, 0, 0, 16), TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left }), n("Frame", { Name = "B", Position = U2(0, 0, 1, -8), Size = U2(1, 0, 0, 7), BackgroundColor3 = CARTA2 }, { red(4), n("Frame", { Name = "L", Size = ESC(0, 1), BackgroundColor3 = AMAR }, { red(4) }) }) })
+local botones = n("Frame", { Name = "Botones", BackgroundTransparency = 1, Position = OFF(0, 46), Size = OFF(330, 50), Parent = arriba }, { fila(6) })
+local estado = n("Frame", { Name = "Estado", AnchorPoint = Vector2.new(.5, 0), Position = U2(.5, 40, 0, 4), Size = OFF(250, 48), BackgroundColor3 = FONDO, BackgroundTransparency = .15, Parent = gui }, { red(12), texto({ Name = "A", Position = OFF(0, 4), Size = U2(1, 0, 0, 22), TextSize = 17 }), texto({ Name = "B", Position = OFF(0, 25), Size = U2(1, 0, 0, 18), TextSize = 13, TextColor3 = GRIS, Font = FN }) })
+local avisos = n("Frame", { Name = "Avisos", AnchorPoint = Vector2.new(.5, 0), Position = U2(.5, 40, 0, 58), Size = OFF(420, 120), BackgroundTransparency = 1, Parent = gui }, { n("UIListLayout", { HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 5) }) })
+local cuenta = texto({ Name = "Cuenta", AnchorPoint = Vector2.new(.5, .5), Position = ESC(.5, .4), Size = OFF(500, 130), Font = FT, TextSize = 110, TextColor3 = AMAR, TextStrokeTransparency = 0, Visible = false, Parent = gui })
+local veloc = n("Frame", { Name = "Velocidad", AnchorPoint = Vector2.new(.5, 1), Position = U2(.5, 0, 1, -8), Size = OFF(190, 56), BackgroundColor3 = FONDO, BackgroundTransparency = .2, Parent = gui }, { red(14), texto({ Name = "V", Size = U2(.5, 0, 1, 0), Font = FT, TextSize = 44, Text = "0" }), texto({ Name = "K", Position = ESC(.5, .06), Size = U2(.5, 0, .4, 0), TextSize = 13, TextColor3 = GRIS, Text = "km/h", TextXAlignment = Enum.TextXAlignment.Left }), texto({ Name = "D", Position = ESC(.5, .46), Size = U2(.5, 0, .4, 0), TextSize = 13, TextColor3 = AMAR, TextXAlignment = Enum.TextXAlignment.Left }) })
+local nbar = n("Frame", { Name = "Nitro", AnchorPoint = Vector2.new(.5, 1), Position = U2(.5, 0, 1, -68), Size = OFF(190, 10), BackgroundColor3 = FONDO, Visible = false, Parent = gui }, { red(5), n("Frame", { Name = "L", Size = ESC(1, 1), BackgroundColor3 = hex("ff6a13") }, { red(5) }) })
+local COL = { oro = AMAR, rojo = hex("ff5a4a"), verde = hex("5fe07a"), azul = hex("6fa8ff") }
+function M.aviso(t: string, col: string?)
+	local l = texto({ Size = OFF(0, 30), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = .12, BackgroundColor3 = FONDO, Text = t, TextSize = 16, TextColor3 = COL[col or ""] or Color3.new(1, 1, 1), Parent = avisos })
+	red(9).Parent = l
+	margen(14, 0).Parent = l
+	task.delay(3.6, function() l:Destroy() end)
+	local k = {}
+	for _, q in avisos:GetChildren() do if q:IsA("TextLabel") then table.insert(k, q) end end
+	if #k > 3 then k[1]:Destroy() end
+end
+local function pide(nombre: string, a: any?, b: any?): boolean
+	local ok, t, ir = M.pide(nombre, a, b)
+	if type(t) == "string" then M.aviso(t, ok and "oro" or "rojo") end
+	if ir == "faltan" then M.abre("robux") elseif ir == "pase" then M.abre("pase") end
+	return ok
+end
+
+-- ---------- panel ----------
+local velo = n("TextButton", { Name = "Velo", Size = ESC(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = .45, AutoButtonColor = false, Visible = false, ZIndex = 10, Parent = gui })
+local panel = n("Frame", { Name = "Panel", AnchorPoint = Vector2.new(.5, .5), Position = ESC(.5, .5), Size = ESC(.94, .94), BackgroundColor3 = FONDO, Parent = velo }, { red(16), borde(AMAR, 2), n("UISizeConstraint", { MaxSize = Vector2.new(980, 620) }) })
+local titulo = texto({ Position = OFF(18, 8), Size = U2(1, -240, 0, 34), Font = FT, TextSize = 32, TextColor3 = AMAR, TextXAlignment = Enum.TextXAlignment.Left, Parent = panel })
+local mon2 = texto({ AnchorPoint = Vector2.new(1, 0), Position = U2(1, -62, 0, 10), Size = OFF(170, 30), TextSize = 18, TextColor3 = AMAR, TextXAlignment = Enum.TextXAlignment.Right, Parent = panel })
+local cerrar = n("TextButton", { AnchorPoint = Vector2.new(1, 0), Position = U2(1, -8, 0, 6), Size = OFF(44, 38), BackgroundColor3 = ROJO, Text = "X", TextSize = 20, Parent = panel }, { red(10) })
+local tabs = n("ScrollingFrame", { Position = OFF(12, 50), Size = U2(1, -24, 0, 40), BackgroundTransparency = 1, ScrollBarThickness = 0, CanvasSize = OFF(0, 0), AutomaticCanvasSize = Enum.AutomaticSize.X, ScrollingDirection = Enum.ScrollingDirection.X, Parent = panel }, { fila(6) })
+local cuerpo = n("ScrollingFrame", { Position = OFF(12, 96), Size = U2(1, -24, 1, -106), BackgroundTransparency = 1, ScrollBarThickness = 6, ScrollBarImageColor3 = AMAR, CanvasSize = OFF(0, 0), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollingDirection = Enum.ScrollingDirection.Y, Parent = panel })
+M.pagina, M.tab = nil :: any, "coche"
+local turno = 0
+function M.cierra() velo.Visible = false M.pagina = nil Manejo.menu = false turno += 1 end
+clic(cerrar, M.cierra)
+velo.Activated:Connect(function(i: any)
+	local p, s = panel.AbsolutePosition, panel.AbsoluteSize
+	if i.Position.X < p.X or i.Position.X > p.X + s.X or i.Position.Y < p.Y or i.Position.Y > p.Y + s.Y then M.cierra() end
+end)
+local function limpia(rejilla: Vector2?)
+	for _, h in cuerpo:GetChildren() do h:Destroy() end
+	local hay = tabs:FindFirstChildOfClass("TextButton") ~= nil
+	cuerpo.Position, cuerpo.Size = OFF(12, hay and 96 or 52), U2(1, -24, 1, hay and -106 or -62)
+	if rejilla then n("UIGridLayout", { CellSize = OFF(rejilla.X, rejilla.Y), CellPadding = OFF(8, 8), SortOrder = Enum.SortOrder.LayoutOrder, HorizontalAlignment = Enum.HorizontalAlignment.Center, Parent = cuerpo }) else fila(8, true).Parent = cuerpo end
+end
+local function pestanas(l: { any }, cual: string, f: (string) -> ())
+	for _, h in tabs:GetChildren() do if h:IsA("TextButton") then h:Destroy() end end
+	for i, t in l do
+		clic(n("TextButton", { LayoutOrder = i, Size = OFF(0, 36), AutomaticSize = Enum.AutomaticSize.X, Text = t[2], TextSize = 15, BackgroundColor3 = t[1] == cual and AMAR or CARTA, TextColor3 = t[1] == cual and TINTA or Color3.new(1, 1, 1), Parent = tabs }, { red(9), margen(14, 0) }), function() f(t[1]) end)
+	end
+end
+local function vista(padre: any, it: any, pos: UDim2, tam: UDim2)
+	local vf = n("ViewportFrame", { Position = pos, Size = tam, BackgroundTransparency = 1, Ambient = hex("9aa3b5"), LightColor = hex("fff4e0"), LightDirection = Vector3.new(.6, -1, .5), Parent = padre })
+	local cam: any = Instance.new("Camera")
+	cam.FieldOfView = 26
+	local r = 14
+	if it.tipo == "coche" then
+		local d = M.datos
+		local m = Modelo.coche(it.id, d and d.coche == it.id and d.equipo or {}, CFrame.new())
+		m.Parent = vf
+		r = it.L * 1.5
+		cam.CFrame = CFrame.lookAt(Vector3.new(-1.05, .55, -1.35).Unit * r * 1.75, Vector3.new(0, .2, 0))
+	else
+		local m: any = Instance.new("Model")
+		m.Parent = vf
+		Modelo.techo(it.id, m, CFrame.new(), 1)
+		cam.CFrame = CFrame.lookAt(Vector3.new(-6, 6, -12), Vector3.new(0, 1.6, 0))
+	end
+	cam.Parent = vf
+	vf.CurrentCamera = cam
+	return vf
+end
+local function carta(k: string, orden: number, tienda: boolean): any
+	local it, d = C.Items[k] :: any, M.datos
+	local rar = C.Rareza[it.rareza]
+	local grande = it.tipo == "coche"
+	local mio = d.tiene[k]
+	local puesto = grande and d.coche == it.id or d.equipo[it.tipo] == it.id
+	local b = n("TextButton", { LayoutOrder = orden, BackgroundColor3 = puesto and hex("2b3a22") or CARTA, Text = "" }, { red(12), borde(puesto and AMAR or rar, puesto and 3 or 2) })
+	local alto = grande and 94 or 76
+	if grande or it.tipo == "techo" then
+		task.defer(function() if b.Parent then vista(b, it, OFF(4, 4), U2(1, -8, 0, alto - 4)) end end)
+	elseif it.tipo == "titulo" then
+		texto({ Position = OFF(6, 6), Size = U2(1, -12, 0, alto - 10), Text = it.nombre, TextWrapped = true, TextSize = 19, Font = FT, TextColor3 = rar, Parent = b })
+	elseif it.color then
+		local c = n("Frame", { AnchorPoint = Vector2.new(.5, 0), Position = U2(.5, 0, 0, 12), Size = OFF(58, 58), BackgroundColor3 = it.color2 and Color3.new(1, 1, 1) or it.color, Parent = b }, { red(it.tipo == "rin" and 29 or 14) })
+		if it.color2 then n("UIGradient", { Color = ColorSequence.new(it.color, it.color2), Rotation = 45, Parent = c }) end
+		if it.anim then n("UIGradient", { Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, hex("ff3b2a")), ColorSequenceKeypoint.new(.33, hex("ffd21f")), ColorSequenceKeypoint.new(.66, hex("2fb24a")), ColorSequenceKeypoint.new(1, hex("8b3dff")) }), Rotation = 30, Parent = c }) c.BackgroundColor3 = Color3.new(1, 1, 1) end
+		if it.tipo == "rin" then
+			n("Frame", { AnchorPoint = Vector2.new(.5, .5), Position = ESC(.5, .5), Size = ESC(.72, .72), BackgroundColor3 = FONDO, Parent = c }, { red(29) })
+			for q = 1, math.min(it.rayos, 14) do n("Frame", { AnchorPoint = Vector2.new(.5, .5), Position = ESC(.5, .5), Size = OFF(it.rayos % 2 == 0 and 44 or 5, it.rayos % 2 == 0 and 4 or 0), Rotation = q * 360 / it.rayos, BackgroundColor3 = it.color, Parent = c }) if it.rayos % 2 == 1 then local a = q / it.rayos * 2 * math.pi n("Frame", { AnchorPoint = Vector2.new(.5, .5), Position = U2(.5, math.cos(a) * 11, .5, math.sin(a) * 11), Size = OFF(22, 5), Rotation = math.deg(a), BackgroundColor3 = it.color, Parent = c }) end end
+		end
+		if it.material and it.tipo == "pintura" then texto({ AnchorPoint = Vector2.new(1, 0), Position = U2(1, -8, 0, 6), Size = OFF(20, 20), Text = "✨", TextSize = 14, Parent = b }) end
+	else
+		texto({ Position = OFF(0, 10), Size = U2(1, 0, 0, 60), Text = it.tipo == "claxon" and "📣" or "🎉", TextSize = 40, Parent = b })
+	end
+	texto({ Position = OFF(6, alto), Size = U2(1, -12, 0, 18), Text = it.tipo == "titulo" and C.RarezaNombre[it.rareza] or it.nombre, TextSize = 13, TextTruncate = Enum.TextTruncate.AtEnd, Parent = b })
+	if grande then
+		for i, s in { { "VEL", it.vel }, { "ACE", it.acel }, { "AGA", it.agarre } } do
+			texto({ Position = U2(0, 8, 0, alto + 9 + i * 12), Size = OFF(28, 10), Text = s[1], TextSize = 10, TextColor3 = GRIS, TextXAlignment = Enum.TextXAlignment.Left, Parent = b })
+			n("Frame", { Position = U2(0, 38, 0, alto + 11 + i * 12), Size = U2(1, -48, 0, 6), BackgroundColor3 = CARTA2, Parent = b }, { red(3), n("Frame", { Size = ESC(math.min(s[2] / 12, 1), 1), BackgroundColor3 = rar }, { red(3) }) })
+		end
+	end
+	local t, bg = "🪙 " .. miles(it.precio), CARTA2
+	if puesto then t, bg = "PUESTO", AMAR elseif mio then t, bg = "Usar", VERDE elseif it.secreto then t = "🔒 Código" elseif it.pase then t = "👑 " .. string.upper(it.pase) elseif it.nivel and d.nivel < it.nivel then t = "🔒 Nivel " .. it.nivel end
+	n("TextLabel", { AnchorPoint = Vector2.new(0, 1), Position = U2(0, 6, 1, -6), Size = U2(1, -12, 0, 24), BackgroundColor3 = bg, Text = t, TextSize = 13, TextColor3 = puesto and TINTA or Color3.new(1, 1, 1), Parent = b }, { red(7) })
+	clic(b, function()
+		if mio then pide("equipar", k) elseif it.pase then M.abre("robux") elseif it.secreto then M.abre("regalos") else M.confirma(it) end
+	end)
+	b.Parent = cuerpo
+	return b
+end
+-- confirmar compra
+local conf = n("Frame", { Name = "Confirma", AnchorPoint = Vector2.new(.5, .5), Position = ESC(.5, .5), Size = OFF(330, 210), BackgroundColor3 = CARTA, Visible = false, ZIndex = 30, Parent = gui }, { red(14), borde(AMAR, 3) })
+function M.confirma(it: any)
+	for _, h in conf:GetChildren() do if h:IsA("GuiObject") then h:Destroy() end end
+	texto({ Position = OFF(12, 14), Size = U2(1, -24, 0, 30), Font = FT, TextSize = 28, TextColor3 = C.Rareza[it.rareza], Text = it.nombre, Parent = conf })
+	texto({ Position = OFF(12, 48), Size = U2(1, -24, 0, 60), TextWrapped = true, Font = FN, TextSize = 16, Text = C.RarezaNombre[it.rareza] .. "\n¿Comprar por " .. miles(it.precio) .. " monedas?", Parent = conf })
+	clic(n("TextButton", { Position = U2(0, 14, 1, -62), Size = U2(.5, -20, 0, 48), BackgroundColor3 = CARTA2, Text = "No", TextSize = 18, Parent = conf }, { red(10) }), function() conf.Visible = false end)
+	clic(n("TextButton", { Position = U2(.5, 6, 1, -62), Size = U2(.5, -20, 0, 48), BackgroundColor3 = VERDE, Text = "Comprar", TextSize = 18, Parent = conf }, { red(10) }), function() conf.Visible = false pide("comprar", it.clave) end)
+	conf.Visible = true
+end
+
+local pag: { [string]: () -> () } = {}
+function pag.tienda()
+	titulo.Text = "TIENDA"
+	pestanas(C.Tipos, M.tab, function(t) M.tab = t cuerpo.CanvasPosition = Vector2.zero M.pinta() end)
+	limpia(M.tab == "coche" and Vector2.new(168, 184) or Vector2.new(124, 126))
+	turno += 1
+	local yo_, i = turno, 0
+	task.spawn(function()
+		for _, k in C.Orden do
+			local it = C.Items[k] :: any
+			if it.tipo == M.tab then
+				i += 1
+				if turno ~= yo_ then return end
+				carta(k, i, true)
+				if i % 5 == 0 then task.wait() end
+			end
+		end
+	end)
+end
+local precios: { [number]: string } = {}
+local function precio(p: any, tipo: any, et: any)
+	if p.id == 0 then et.Text = "Próximamente" return end
+	if precios[p.id] then et.Text = precios[p.id] return end
+	et.Text = "Comprar"
+	task.spawn(function()
+		local ok, i = pcall(function() return MS:GetProductInfo(p.id, tipo) end)
+		if ok and i and i.PriceInRobux then precios[p.id] = "R$ " .. miles(i.PriceInRobux) if et.Parent then et.Text = precios[p.id] end end
+	end)
+end
+function pag.garaje()
+	titulo.Text = "GARAJE"
+	pestanas({ { "mejora", "Mejoras" }, { "mio", "Lo que tengo" } }, M.tab == "mio" and "mio" or "mejora", function(t) M.tab = t M.pinta() end)
+	local d = M.datos
+	if M.tab == "mio" then
+		limpia(Vector2.new(168, 184))
+		turno += 1
+		local yo_, i = turno, 0
+		task.spawn(function() for _, k in C.Orden do if d.tiene[k] then i += 1 if turno ~= yo_ then return end carta(k, i, false) if i % 5 == 0 then task.wait() end end end end)
+		return
+	end
+	M.tab = "mejora"
+	limpia()
+	local it = C.Items["coche:" .. d.coche] :: any
+	local cab = n("Frame", { Size = U2(1, -8, 0, 120), Parent = cuerpo }, { red(12) })
+	vista(cab, it, OFF(6, 4), OFF(190, 112))
+	texto({ Position = OFF(206, 16), Size = U2(1, -214, 0, 34), Font = FT, TextSize = 30, TextColor3 = C.Rareza[it.rareza], TextXAlignment = Enum.TextXAlignment.Left, Text = it.nombre, Parent = cab })
+	texto({ Position = OFF(206, 52), Size = U2(1, -214, 0, 44), Font = FN, TextSize = 14, TextColor3 = GRIS, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, Text = "Clase A: con monedas, solo para este coche.\nClase B: con Robux, +3 niveles en todos tus coches.", Parent = cab })
+	for i, u in C.Mejoras do
+		local nv = (d.mejoras[d.coche] or {})[u[1]] or 0
+		local p = C.MejoraPrecio[nv + 1]
+		local esB = yo:GetAttribute("Pase_B_" .. u[1]) == true
+		local f = n("Frame", { LayoutOrder = i, Size = U2(1, -8, 0, 62), Parent = cuerpo }, { red(12) })
+		texto({ Position = OFF(8, 0), Size = OFF(38, 62), Text = u[4], TextSize = 26, Parent = f })
+		texto({ Position = OFF(50, 6), Size = U2(1, -330, 0, 20), Text = u[2], TextSize = 16, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Parent = f })
+		texto({ Position = OFF(50, 25), Size = U2(1, -330, 0, 15), Text = u[3], TextSize = 12, Font = FN, TextColor3 = GRIS, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Parent = f })
+		for q = 1, 5 + C.CLASE_B do n("Frame", { Position = OFF(50 + (q - 1) * 21 + (q > 5 and 8 or 0), 46), Size = OFF(18, 8), BackgroundColor3 = q > 5 and (esB and hex("3a8bff") or hex("1b2738")) or q <= nv and AMAR or CARTA2, Parent = f }, { red(3) }) end
+		clic(n("TextButton", { AnchorPoint = Vector2.new(1, .5), Position = U2(1, -140, .5, 0), Size = OFF(126, 46), BackgroundColor3 = p and VERDE or CARTA2, Text = p and "Clase A\n🪙 " .. miles(p) or "Clase A\nMÁXIMO", TextSize = 13, Parent = f }, { red(9) }), function() if p then pide("mejorar", u[1]) end end)
+		local bb = n("TextButton", { AnchorPoint = Vector2.new(1, .5), Position = U2(1, -8, .5, 0), Size = OFF(126, 46), BackgroundColor3 = esB and CARTA2 or hex("2464d6"), Text = "", Parent = f }, { red(9), texto({ Position = OFF(0, 5), Size = U2(1, 0, 0, 18), Text = "Clase B", TextSize = 13 }), texto({ Name = "P", Position = OFF(0, 22), Size = U2(1, 0, 0, 18), TextSize = 13, Text = "Ya la tienes" }) })
+		if not esB then for _, q in E.Pases do if q.clave == "B_" .. u[1] then precio(q, Enum.InfoType.GamePass, bb.P) end end end
+		clic(bb, function() if not esB then pide("robux", "B_" .. u[1]) end end)
+	end
+end
+function pag.robux()
+	titulo.Text = "MONEDAS Y PASES"
+	pestanas({}, "", function() end)
+	limpia(Vector2.new(206, 150))
+	local d = M.datos
+	local i = 0
+	local function c(p: any, desc: string, tipo: any, ya: boolean)
+		i += 1
+		local b = n("TextButton", { LayoutOrder = i, BackgroundColor3 = CARTA, Parent = cuerpo }, { red(12), borde(tipo == Enum.InfoType.GamePass and C.Rareza[4] or AMAR, 2), n("UIGradient", { Color = ColorSequence.new(Color3.new(1, 1, 1), hex("9aa0aa")), Rotation = 90 }) })
+		texto({ Position = OFF(0, 6), Size = U2(1, 0, 0, 38), Text = p.icono, TextSize = 32, Parent = b })
+		texto({ Position = OFF(6, 44), Size = U2(1, -12, 0, 20), Text = p.nombre, TextSize = 15, TextScaled = false, TextTruncate = Enum.TextTruncate.AtEnd, Parent = b })
+		texto({ Position = OFF(8, 64), Size = U2(1, -16, 0, 44), Text = desc, Font = FN, TextSize = 13, TextColor3 = GRIS, TextWrapped = true, Parent = b })
+		local e = n("TextLabel", { AnchorPoint = Vector2.new(0, 1), Position = U2(0, 8, 1, -8), Size = U2(1, -16, 0, 30), BackgroundColor3 = ya and CARTA2 or VERDE, TextSize = 15, Parent = b }, { red(8) })
+		if ya then e.Text = "Ya lo tienes" else precio(p, tipo, e) end
+		clic(b, function() if not ya then pide("robux", p.clave) end end)
+	end
+	for _, p in E.Productos do
+		local q: any = p
+		local desc = q.monedas and not q.items and miles(q.monedas) .. " monedas" or q.doble and "Lo que ganes vale el doble" or q.items and "5,000 monedas, cresta de llamas, neón verde y estela de fuego. Una sola vez" or "30 premios especiales esta temporada"
+		c(q, desc, Enum.InfoType.Product, q.unica and d.unicas[q.clave] or q.pase and d.pase.premium or false)
+	end
+	for _, p in E.Pases do c(p, p.desc, Enum.InfoType.GamePass, yo:GetAttribute("Pase_" .. p.clave) == true) end
+end
+local function renglon(i: number, a: string, b: string, k: number, boton: string, activo: boolean, f: () -> ())
+	local r = n("Frame", { LayoutOrder = i, Size = U2(1, -8, 0, 60), Parent = cuerpo }, { red(12) })
+	texto({ Position = OFF(14, 8), Size = U2(1, -170, 0, 22), Text = a, TextSize = 16, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Parent = r })
+	texto({ Position = OFF(14, 28), Size = U2(1, -170, 0, 16), Text = b, Font = FN, TextSize = 13, TextColor3 = GRIS, TextXAlignment = Enum.TextXAlignment.Left, Parent = r })
+	n("Frame", { Position = U2(0, 14, 1, -11), Size = U2(1, -176, 0, 5), BackgroundColor3 = CARTA2, Parent = r }, { red(3), n("Frame", { Size = ESC(math.clamp(k, 0, 1), 1), BackgroundColor3 = AMAR }, { red(3) }) })
+	clic(n("TextButton", { AnchorPoint = Vector2.new(1, .5), Position = U2(1, -10, .5, 0), Size = OFF(136, 42), BackgroundColor3 = activo and VERDE or CARTA2, TextColor3 = activo and Color3.new(1, 1, 1) or GRIS, Text = boton, Parent = r }, { red(9) }), f)
+end
+local codigo: any = nil
+function pag.misiones()
+	titulo.Text = "MISIONES DE HOY"
+	pestanas({}, "", function() end)
+	limpia()
+	for i, m in M.datos.misiones do
+		renglon(i, m.txt, ("%d de %d"):format(m.n, m.meta), m.n / m.meta, m.cobrada and "Cobrada" or "🪙 " .. m.premio, not m.cobrada and m.n >= m.meta, function() pide("mision", i) end)
+	end
+	local e = M.datos.est
+	local t = texto({ LayoutOrder = 9, Size = U2(1, -8, 0, 60), Text = ("Rondas jugadas: %d     Ganadas: %d     Monedas en total: %s"):format(e.jugadas, e.ganadas, miles(e.monedasTotal)), TextWrapped = true, TextColor3 = GRIS, Parent = cuerpo })
+	t.Font = FN
+end
+function pag.regalos()
+	titulo.Text = "REGALOS Y CÓDIGOS"
+	pestanas({}, "", function() end)
+	limpia()
+	local d = M.datos
+	local f = n("Frame", { LayoutOrder = 1, Size = U2(1, -8, 0, 60), Parent = cuerpo }, { red(12) })
+	codigo = n("TextBox", { Position = OFF(10, 9), Size = U2(1, -166, 0, 42), BackgroundColor3 = CARTA2, PlaceholderText = "Escribe un código", PlaceholderColor3 = GRIS, ClearTextOnFocus = false, TextSize = 17, Parent = f }, { red(9) })
+	clic(n("TextButton", { AnchorPoint = Vector2.new(1, .5), Position = U2(1, -10, .5, 0), Size = OFF(136, 42), BackgroundColor3 = VERDE, Text = "Canjear", Parent = f }, { red(9) }), function() local t = codigo.Text if t ~= "" then pide("codigo", t) end end)
+	local r = d.diario
+	renglon(2, "Regalo de cada día", ("Racha: %d de 7 días"):format(r.racha), r.racha / 7, r.puede and "🎁 " .. E.Diario[r.racha % 7 + 1] or "Mañana", r.puede, function() pide("diario") end)
+	for i, g in E.Regalos do
+		local ya = d.regalos.n >= i
+		renglon(2 + i, ("Juega %d minutos hoy"):format(g.min), ("Llevas %d min"):format(d.regalos.seg // 60), d.regalos.seg / (g.min * 60), ya and "Cobrado" or "🪙 " .. g.monedas, d.regalos.n == i - 1 and d.regalos.seg >= g.min * 60, function() pide("regalo") end)
+	end
+end
+function pag.pase()
+	titulo.Text = "PASE · TEMPORADA " .. E.TEMPORADA
+	pestanas({}, "", function() end)
+	limpia()
+	local d = M.datos
+	local p = d.pase
+	local nv = p.xp // 100
+	renglon(0, "Nivel del pase: " .. math.min(nv, 30), ("%d de 100 para el siguiente. Juega rondas para subir."):format(p.xp % 100), p.xp % 100 / 100, p.premium and "Premium ✔" or "🎟️ Premium", not p.premium, function() if not p.premium then pide("robux", "pase") end end)
+	for i, q in C.Pase do
+		local f = n("Frame", { LayoutOrder = i, Size = U2(1, -8, 0, 50), BackgroundColor3 = i <= nv and CARTA or hex("1a1d22"), Parent = cuerpo }, { red(10) })
+		texto({ Size = OFF(52, 50), Text = tostring(i), Font = FT, TextSize = 26, TextColor3 = i <= nv and AMAR or GRIS, Parent = f })
+		for col, v in { g = q.gratis, p = q.premium } :: { [string]: any } do
+			local pr = col == "p"
+			local ya = (pr and p.p or p.g)[tostring(i)]
+			local listo = i <= nv and not ya and (not pr or p.premium)
+			local nom = type(v) == "number" and "🪙 " .. miles(v) or (C.Items[v] :: any).nombre
+			clic(n("TextButton", { Position = pr and U2(.5, 30, 0, 5) or OFF(58, 5), Size = U2(.5, -38, 0, 40), BackgroundColor3 = listo and VERDE or CARTA2, TextColor3 = ya and GRIS or Color3.new(1, 1, 1), Text = (ya and "✔ " or pr and not p.premium and "🔒 " or "") .. (pr and "Premium: " or "Gratis: ") .. nom, TextSize = 14, TextTruncate = Enum.TextTruncate.AtEnd, Parent = f }, { red(8), margen(6, 0) }), function() pide("pase", i, col) end)
+		end
+	end
+end
+M.ajustes = { musica = .5, efectos = 1, giro = 1 }
+function M.aplica() Visual.efectos = M.ajustes.efectos Manejo.sens = M.ajustes.giro if M.musica then M.musica.Volume = M.ajustes.musica * .5 end end
+function pag.ajustes()
+	titulo.Text = "AJUSTES"
+	pestanas({}, "", function() end)
+	limpia()
+	for i, q in { { "musica", "Música", 1 }, { "efectos", "Sonidos", 1 }, { "giro", "Sensibilidad del volante", 2 } } do
+		local k = q[1]
+		local f = n("Frame", { LayoutOrder = i, Size = U2(1, -8, 0, 56), Parent = cuerpo }, { red(12) })
+		texto({ Position = OFF(14, 0), Size = U2(1, -230, 1, 0), Text = q[2], TextSize = 17, TextXAlignment = Enum.TextXAlignment.Left, Parent = f })
+		local v = texto({ AnchorPoint = Vector2.new(1, .5), Position = U2(1, -66, .5, 0), Size = OFF(70, 40), TextSize = 17, Text = math.floor(M.ajustes[k] * 100 + .5) .. "%", Parent = f })
+		for s, tx in { [-1] = "−", [1] = "+" } do
+			clic(n("TextButton", { AnchorPoint = Vector2.new(1, .5), Position = U2(1, s > 0 and -12 or -142, .5, 0), Size = OFF(48, 40), BackgroundColor3 = CARTA2, Text = tx, TextSize = 24, Parent = f }, { red(9) }), function()
+				M.ajustes[k] = math.clamp(math.floor((M.ajustes[k] + s * .1) * 10 + .5) / 10, 0, q[3])
+				v.Text = math.floor(M.ajustes[k] * 100 + .5) .. "%"
+				M.aplica()
+				M.sucio = os.clock()
+			end)
+		end
+	end
+	local no = yo:GetAttribute("SinRondas") == true
+	renglon(5, "Entrar a las rondas", no and "Solo paseas por el valle" or "Juegas en cada ronda", no and 0 or 1, no and "Entrar" or "Solo pasear", true, function() pide("rondas", no) task.wait(.2) M.pinta() end)
+	renglon(6, "Regresar a la plaza", "Te lleva al centro del valle", 0, "Regresar", true, function() pide("casa") M.cierra() end)
+	texto({ LayoutOrder = 7, Size = U2(1, -8, 0, 50), Font = FN, TextSize = 13, TextColor3 = GRIS, TextWrapped = true, Text = "Teclado: W A S D, Espacio freno de mano, Shift nitro, R enderezar, C cámara, H claxon.  Control: gatillos, palanca, A freno de mano, R1 nitro, Y enderezar, X claxon, B cámara.", Parent = cuerpo })
+end
+function pag.top()
+	titulo.Text = "LOS MEJORES"
+	pestanas({}, "", function() end)
+	limpia()
+	local yo_ = M.pagina
+	task.spawn(function()
+		local ok, l = M.pide("tabla")
+		if M.pagina ~= yo_ then return end
+		if not ok or type(l) ~= "table" or #l == 0 then texto({ Size = U2(1, -8, 0, 60), Text = "Todavía no hay nadie en la tabla.", TextColor3 = GRIS, Parent = cuerpo }) return end
+		for i, q in l do
+			local f = n("Frame", { LayoutOrder = i, Size = U2(1, -8, 0, 44), Parent = cuerpo }, { red(10) })
+			texto({ Size = OFF(56, 44), Font = FT, TextSize = 26, TextColor3 = i <= 3 and AMAR or GRIS, Text = tostring(i), Parent = f })
+			texto({ Position = OFF(62, 0), Size = U2(1, -240, 1, 0), Text = q[1], TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Parent = f })
+			texto({ AnchorPoint = Vector2.new(1, 0), Position = U2(1, -14, 0, 0), Size = OFF(170, 44), Text = "🪙 " .. miles(q[2]), TextColor3 = AMAR, TextXAlignment = Enum.TextXAlignment.Right, Parent = f })
+		end
+	end)
+end
+function M.pinta() if M.pagina and M.datos then mon2.Text = "🪙 " .. miles(M.datos.monedas) pag[M.pagina]() end end
+function M.abre(p: string)
+	if not M.datos then return end
+	if M.pagina == p then M.cierra() return end
+	if p == "tienda" and not C.Tipos[table.find({ "coche", "pintura", "rin", "techo", "estela", "luz", "humo", "claxon", "festejo", "titulo" }, M.tab) or 99] then M.tab = "coche" end
+	M.pagina = p
+	Manejo.menu = true
+	conf.Visible = false
+	velo.Visible = true
+	cuerpo.CanvasPosition = Vector2.zero
+	M.pinta()
+end
+local puntos: { [string]: any } = {}
+for i, b in { { "tienda", "🛒", "Tienda" }, { "garaje", "🔧", "Garaje" }, { "misiones", "📋", "Misión" }, { "pase", "🎟️", "Pase" }, { "regalos", "🎁", "Regalos" }, { "top", "🏆", "Top" }, { "ajustes", "⚙️", "Ajustes" } } do
+	local q = n("TextButton", { Name = b[1], LayoutOrder = i, Size = OFF(41, 46), BackgroundColor3 = FONDO, Parent = botones }, { red(10), texto({ Size = U2(1, 0, 0, 28), Position = OFF(0, 1), Text = b[2], TextSize = 20 }), texto({ Position = U2(0, 0, 1, -16), Size = U2(1, 0, 0, 14), Text = b[3], TextSize = 9, TextColor3 = GRIS }) })
+	puntos[b[1]] = n("Frame", { AnchorPoint = Vector2.new(1, 0), Position = U2(1, 2, 0, -2), Size = OFF(12, 12), BackgroundColor3 = ROJO, Visible = false, Parent = q }, { red(6) })
+	clic(q, function() M.abre(b[1]) end)
+end
+clic(monBtn, function() M.abre("robux") end)
+
+function M.recibe(d: any)
+	local antes = M.datos
+	M.datos = d
+	d.pb = ""
+	for _, p in E.Pases do if yo:GetAttribute("Pase_" .. p.clave) then d.pb ..= p.clave end end
+	monBtn.Text = "🪙 " .. miles(d.monedas)
+	nivel.T.Text = "Nivel " .. d.nivel
+	nivel.B.L.Size = ESC(math.clamp(d.xp / d.falta, 0, 1), 1)
+	if not antes then for k, v in d.ajustes do M.ajustes[k] = v end M.aplica() end
+	if antes and d.nivel > antes.nivel then M.aviso("⬆️ ¡Subiste a nivel " .. d.nivel .. "! +150 monedas", "oro") end
+	local mi = false
+	for _, m in d.misiones do if not m.cobrada and m.n >= m.meta then mi = true end end
+	puntos.misiones.Visible = mi
+	local g = E.Regalos[d.regalos.n + 1]
+	puntos.regalos.Visible = d.diario.puede or g ~= nil and d.regalos.seg >= g.min * 60
+	local pa = false
+	for i = 1, math.min(d.pase.xp // 100, 30) do if not d.pase.g[tostring(i)] or d.pase.premium and not d.pase.p[tostring(i)] then pa = true end end
+	puntos.pase.Visible = pa
+	if M.pagina and M.pagina ~= "ajustes" and M.pagina ~= "top" then
+		mon2.Text = "🪙 " .. miles(d.monedas)
+		-- solo vuelve a pintar si cambió algo que se ve
+		local function huella(x: any): string local c = 0 for _ in x.tiene do c += 1 end local s = { c, x.coche, x.pb } for _, t in C.Tipos do table.insert(s, tostring(x.equipo[t[1]])) end for _, u in C.Mejoras do table.insert(s, tostring((x.mejoras[x.coche] or {})[u[1]])) end for _, m in x.misiones do table.insert(s, m.n .. tostring(m.cobrada)) end table.insert(s, x.regalos.n .. tostring(x.diario.puede) .. x.pase.xp .. tostring(x.pase.premium)) for k in x.pase.g do table.insert(s, k) end for k in x.pase.p do table.insert(s, k .. "p") end for k in x.unicas do table.insert(s, k) end return table.concat(s, "|") end
+		if not antes or huella(antes) ~= huella(d) then
+			if not (M.pagina == "regalos" and codigo and codigo:IsFocused()) then
+				local pos = cuerpo.CanvasPosition
+				M.pinta()
+				task.delay(.15, function() cuerpo.CanvasPosition = pos end)
+			end
+		end
+	end
+end
+
+-- ---------- rondas ----------
+local voto = n("Frame", { Name = "Voto", AnchorPoint = Vector2.new(.5, 1), Position = U2(.5, 0, 1, -8), Size = OFF(424, 118), BackgroundTransparency = 1, Visible = false, Parent = gui }, { n("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder }) })
+local fin = n("Frame", { Name = "Fin", AnchorPoint = Vector2.new(.5, .5), Position = ESC(.5, .57), Size = OFF(400, 226), BackgroundColor3 = FONDO, BackgroundTransparency = .08, Visible = false, Parent = gui }, { red(14), borde(AMAR, 2) })
+local elegido, llaveV, llaveF = 0, "", nil :: any
+function M.rondaCambia(e: any)
+	M.ronda = e
+	local a, b = "Valle libre", "Siguiente ronda en " .. e.t .. " s"
+	if e.fase == "voto" then a, b = "🗳️ Vota el modo", e.t .. " s" elseif e.fase == "cuenta" then a, b = e.icono .. " " .. e.nombre, e.desc elseif e.fase == "juego" then a, b = e.icono .. " " .. e.nombre .. "  ·  " .. ("%d:%02d"):format(e.t // 60, e.t % 60), e.texto or yo:GetAttribute("Avance") or ("Quedan " .. e.vivos) elseif e.fase == "fin" then a, b = e.icono .. " " .. e.nombre, "Resultados" end
+	estado.A.Text, estado.B.Text = a, b
+	estado.B.TextScaled = e.fase == "cuenta"
+	cuenta.Visible = e.fase == "cuenta"
+	if cuenta.Visible then cuenta.Text = e.t <= 3 and tostring(e.t) or "¿Listos?" if e.t <= 3 then Visual.suena("moneda", .5, .5) end end
+	voto.Visible = e.fase == "voto" and not yo:GetAttribute("SinRondas")
+	veloc.Visible = not voto.Visible
+	if e.fase == "voto" then
+		local ll = ""
+		for _, o in e.ops do ll ..= o.id end
+		if ll ~= llaveV then
+			llaveV, elegido = ll, 0
+			for _, h in voto:GetChildren() do if h:IsA("GuiObject") then h:Destroy() end end
+			for i, o in e.ops do
+				local c = n("TextButton", { Name = "V" .. i, LayoutOrder = i, Size = OFF(138, 118), BackgroundColor3 = FONDO, BackgroundTransparency = .05, Parent = voto }, { red(12), borde(CARTA2, 3), texto({ Position = OFF(0, 3), Size = U2(1, 0, 0, 24), Text = o.icono, TextSize = 20 }), texto({ Position = OFF(3, 27), Size = U2(1, -6, 0, 17), Text = o.nombre, TextSize = 14 }), texto({ Position = OFF(6, 45), Size = U2(1, -12, 0, 48), Text = o.desc, Font = FN, TextSize = 10, TextWrapped = true, TextColor3 = GRIS }), texto({ Name = "N", Position = U2(0, 0, 1, -26), Size = U2(1, 0, 0, 22), TextSize = 14, TextColor3 = AMAR }) })
+				clic(c, function() elegido = i M.pide("votar", i) for k = 1, 3 do local q = voto:FindFirstChild("V" .. k) if q then q.UIStroke.Color = k == i and AMAR or CARTA2 end end end)
+			end
+		end
+		for i, o in e.ops do local c = voto:FindFirstChild("V" .. i) if c then c.N.Text = o.votos .. (o.votos == 1 and " voto" or " votos") end end
+	else llaveV = "" end
+	fin.Visible = e.fase == "fin"
+	if e.fase == "fin" and llaveF ~= e.tabla[1] then
+		llaveF = e.tabla[1]
+		for _, h in fin:GetChildren() do if h:IsA("GuiObject") then h:Destroy() end end
+		texto({ Position = OFF(0, 8), Size = U2(1, 0, 0, 34), Font = FT, TextSize = 30, TextColor3 = AMAR, Text = "RESULTADOS", Parent = fin })
+		local sale = 0
+		for i, q in e.tabla do
+			local soy = q.id == yo.UserId
+			if i <= 5 or soy then
+				sale += 1
+				local y = 46 + (math.min(sale, 6) - 1) * 29
+				local f = n("Frame", { Position = OFF(12, y), Size = U2(1, -24, 0, 26), BackgroundColor3 = soy and hex("3d3a14") or CARTA, Parent = fin }, { red(7) })
+				texto({ Size = OFF(40, 26), Text = q.gano and "🏆" or q.lugar .. "º", TextSize = 15, Parent = f })
+				texto({ Position = OFF(46, 0), Size = U2(1, -150, 1, 0), Text = q.nombre, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Parent = f })
+				texto({ AnchorPoint = Vector2.new(1, 0), Position = U2(1, -10, 0, 0), Size = OFF(100, 26), Text = "+" .. q.gana .. " 🪙", TextColor3 = AMAR, TextXAlignment = Enum.TextXAlignment.Right, Parent = f })
+			end
+		end
+	end
+end
+
+-- ---------- controles táctiles ----------
+local tact = n("Frame", { Name = "Tactil", Size = ESC(1, 1), BackgroundTransparency = 1, Visible = false, ZIndex = 0, Parent = gui })
+local function boton(k: string, tx: string, pos: UDim2, an: Vector2, t: number, col: Color3)
+	local b = n("TextButton", { Name = k, AnchorPoint = an, Position = pos, Size = OFF(t, t), BackgroundColor3 = col, BackgroundTransparency = .35, Text = tx, TextSize = #tx > 4 and t * .24 or t * .3, AutoButtonColor = false, Parent = tact }, { red(t // 4) })
+	local dedo: any = nil
+	local tq: any = Manejo.toque
+	b.InputBegan:Connect(function(i: any) if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then dedo = i tq[k] = true b.BackgroundTransparency = .05 end end)
+	local function suelta(i: any) if i == dedo then dedo = nil tq[k] = false b.BackgroundTransparency = .35 end end
+	b.InputEnded:Connect(suelta)
+	UIS.InputEnded:Connect(suelta)
+end
+boton("izq", "◀", U2(0, 16, 1, -16), Vector2.new(0, 1), 84, CARTA2)
+boton("der", "▶", U2(0, 110, 1, -16), Vector2.new(0, 1), 84, CARTA2)
+boton("gas", "GAS", U2(1, -16, 1, -16), Vector2.new(1, 1), 92, VERDE)
+boton("freno", "FRENO", U2(1, -118, 1, -16), Vector2.new(1, 1), 72, ROJO)
+boton("mano", "✋", U2(1, -126, 1, -98), Vector2.new(1, 1), 56, CARTA2)
+boton("nitro", "🔥", U2(1, -26, 1, -118), Vector2.new(1, 1), 70, hex("ff6a13"))
+local extra = n("Frame", { Name = "Extra", AnchorPoint = Vector2.new(1, 0), Position = U2(1, -8, 0, 4), Size = OFF(156, 44), BackgroundTransparency = 1, Parent = gui }, { n("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Right, Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }) })
+function M.vista() Manejo.vista = Manejo.vista % 3 + 1 end
+for i, q in { { "📷", M.vista }, { "📣", function() M.claxon() end }, { "🔄", Manejo.volver } } do clic(n("TextButton", { LayoutOrder = i, Size = OFF(44, 44), BackgroundColor3 = FONDO, BackgroundTransparency = .15, Text = q[1], TextSize = 20, Parent = extra }, { red(11) }), q[2]) end
+local function tactil()
+	local t = UIS.TouchEnabled and UIS:GetLastInputType() ~= Enum.UserInputType.Gamepad1 and UIS:GetLastInputType() ~= Enum.UserInputType.Keyboard
+	tact.Visible = t and not velo.Visible
+end
+UIS.LastInputTypeChanged:Connect(tactil)
+velo:GetPropertyChangedSignal("Visible"):Connect(function() tactil() local tq: any = Manejo.toque for k in tq do tq[k] = false end end)
+tactil()
+function M.paso()
+	veloc.V.Text = tostring(math.floor(math.abs(Manejo.vel) * 1.1 + .5))
+	local m, c = yo:GetAttribute("Meta"), Manejo.coche
+	veloc.D.Text = m and c and c:FindFirstChild("Chasis") and "📍 " .. math.floor((m - c.Chasis.Position).Magnitude * .28) .. " m" or ""
+	local fi = Manejo.fis
+	local hay = fi ~= nil and fi.nivNitro > 0
+	nbar.Visible = hay and veloc.Visible
+	tact.nitro.Visible = hay
+	if hay then nbar.L.Size = ESC(math.clamp(fi.nitro, 0, 1), 1) nbar.L.BackgroundColor3 = fi.nitro > .12 and (yo:GetAttribute("Pase_B_nitro") and hex("3a8bff") or hex("ff6a13")) or GRIS end
+	if M.sucio and os.clock() - M.sucio > 1.5 then M.sucio = nil M.pide("ajustes", M.ajustes) end
+end
+return M
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="23">
+          <Properties>
+            <string name="Name">Manejo</string>
+            <string name="Source"><![CDATA[--!strict
+-- Controles (teclado, control, táctil), física de tu coche y cámara
+local Players = game:GetService("Players")
+local UIS: any = game:GetService("UserInputService")
+local RS = game:GetService("RunService")
+local rep = game:GetService("ReplicatedStorage")
+local C = require(rep:WaitForChild("Fieras"):WaitForChild("Catalogo"))
+local F = require(rep.Fieras.Fisica)
+local yo: any = Players.LocalPlayer
+local M = { coche = nil :: any, fis = nil :: any, toque = { izq = false, der = false, gas = false, freno = false, mano = false, nitro = false }, sens = 1, vista = 1, vel = 0, sacude = 0, menu = false, entrada = { gas = 0, giro = 0, mano = false, nitro = false }, alNitro = nil :: any }
+local V = Vector3.new
+local params = RaycastParams.new()
+params.FilterType = Enum.RaycastFilterType.Exclude
+params.IgnoreWater = true
+local function rayo(o: Vector3, d: Vector3) return workspace:Raycast(o, d, params) end
+M.params = params
+
+local function tecla(...): boolean
+	for _, k in { ... } do if UIS:IsKeyDown(k) then return true end end
+	return false
+end
+local palanca = { x = 0, gas = 0, freno = 0 }
+UIS.InputChanged:Connect(function(i: any)
+	if i.KeyCode == Enum.KeyCode.Thumbstick1 then palanca.x = math.abs(i.Position.X) > .12 and i.Position.X or 0
+	elseif i.KeyCode == Enum.KeyCode.ButtonR2 then palanca.gas = i.Position.Z
+	elseif i.KeyCode == Enum.KeyCode.ButtonL2 then palanca.freno = i.Position.Z end
+end)
+UIS.InputEnded:Connect(function(i: any)
+	if i.KeyCode == Enum.KeyCode.Thumbstick1 then palanca.x = 0 elseif i.KeyCode == Enum.KeyCode.ButtonR2 then palanca.gas = 0 elseif i.KeyCode == Enum.KeyCode.ButtonL2 then palanca.freno = 0 end
+end)
+function M.lee()
+	local K, t, e = Enum.KeyCode, M.toque, M.entrada
+	if UIS:GetFocusedTextBox() then e.gas, e.giro, e.mano, e.nitro = 0, 0, false, false return e end
+	local g = ((tecla(K.D, K.Right) or t.der) and 1 or 0) - ((tecla(K.A, K.Left) or t.izq) and 1 or 0)
+	if g == 0 then g = palanca.x end
+	e.giro = math.clamp(g * math.clamp(.55 + M.sens * .45, .55, 1.3), -1.3, 1.3)
+	e.gas = math.clamp(((tecla(K.W, K.Up) or t.gas) and 1 or palanca.gas) - ((tecla(K.S, K.Down) or t.freno) and 1 or palanca.freno), -1, 1)
+	e.mano = tecla(K.Space, K.ButtonA) or t.mano
+	e.nitro = tecla(K.LeftShift, K.RightShift, K.ButtonR1) or t.nitro
+	return e
+end
+function M.busca()
+	local au = workspace:FindFirstChild("Autos")
+	if not au then return end
+	for _, m in au:GetChildren() do
+		if m:GetAttribute("Dueno") == yo.UserId and m ~= M.coche and m:FindFirstChild("Chasis") then
+			M.coche = m
+			local S = C.Items["coche:" .. tostring(m:GetAttribute("Coche"))] or C.Items["coche:chapulin"]
+			local mej = {}
+			for _, u in C.Mejoras do mej[u[1]] = m:GetAttribute("M_" .. u[1]) or 0 end
+			M.fis = F.nuevo(m.Chasis, S, mej, workspace.Gravity, rayo)
+			M.spec = S
+			params.FilterDescendantsInstances = { m, yo.Character }
+		end
+	end
+	if M.coche and not M.coche.Parent then M.coche, M.fis = nil, nil end
+end
+local rescate, quieto = 0, 0
+function M.volver()
+	local m = M.coche
+	if not m or m:GetAttribute("Fijo") or os.clock() - rescate < 1.5 then return end
+	rescate = os.clock()
+	local ch = m.Chasis
+	local f = ch.CFrame.LookVector * V(1, 0, 1)
+	f = f.Magnitude > .05 and f.Unit or V(0, 0, -1)
+	local p = ch.Position + V(0, 6, 0)
+	ch.AssemblyLinearVelocity, ch.AssemblyAngularVelocity = V(0, 0, 0), V(0, 0, 0)
+	m:PivotTo(CFrame.lookAt(p, p + f))
+end
+RS.PreSimulation:Connect(function(dt: number)
+	M.busca()
+	local m, c = M.coche, M.fis
+	if not m or not c or not c.chasis.Parent then M.vel = 0 return end
+	local e = M.lee()
+	if c.chasis.Anchored or m:GetAttribute("Fijo") then M.vel = 0 return end
+	c.grav = workspace.Gravity
+	local antes = c.usa
+	M.vel = F.paso(c, e, dt)
+	if antes ~= c.usa and M.alNitro then M.alNitro(c.usa) end
+	-- volteado y parado: se endereza solo
+	quieto = (c.chasis.CFrame.UpVector.Y < .25 and c.chasis.AssemblyLinearVelocity.Magnitude < 9) and quieto + dt or 0
+	if quieto > 1.6 then quieto = 0 M.volver() end
+end)
+
+local cam: any = workspace.CurrentCamera
+local giro, fov = V(0, 0, -1), 0
+function M.camara(dt: number)
+	cam = workspace.CurrentCamera
+	local m = M.coche
+	if not m or not m:FindFirstChild("Chasis") then return end
+	cam.CameraType = Enum.CameraType.Scriptable
+	local ch = m.Chasis
+	local cf = ch.CFrame
+	local S = M.spec
+	local rapido = math.clamp(math.abs(M.vel) / 170, 0, 1)
+	M.sacude = math.max(0, M.sacude - dt * 1.6)
+	local sx = V(math.noise(os.clock() * 17, 1), math.noise(os.clock() * 17, 9), 0) * M.sacude * 2
+	if M.vista == 2 then
+		cam.CFrame = cf * CFrame.new(V(0, S.H / 2 + S.cab[3] * .62, S.cab[1] + .3) + sx * .2)
+		cam.FieldOfView = 78 + rapido * 12
+		return
+	end
+	local f = cf.LookVector * V(1, 0, 1)
+	local v = ch.AssemblyLinearVelocity * V(1, 0, 1)
+	if v.Magnitude > 22 and v:Dot(f) > 0 then f = f.Unit * .6 + v.Unit * .4 end
+	if f.Magnitude > .05 then
+		giro = giro:Lerp(f.Unit, 1 - math.exp(-dt * 5.5))
+		giro = giro.Magnitude > .05 and giro.Unit or f.Unit
+	end
+	local lejos = M.vista == 3 and 1.6 or 1
+	local ojo = cf.Position - giro * (S.L * 1.25 + 9 + rapido * 3) * lejos + V(0, (S.H + S.cab[3] + 5.5) * lejos, 0)
+	local mira = cf.Position + V(0, S.H * .5 + 3, 0) + giro * 7
+	local h = rayo(mira, ojo - mira)
+	if h then ojo = h.Position + (mira - ojo).Unit * 1.2 end
+	cam.CFrame = CFrame.lookAt(ojo + sx, mira + sx)
+	fov += ((M.fis and M.fis.usa and 12 or 0) - fov) * (1 - math.exp(-dt * 6))
+	cam.FieldOfView = 68 + rapido * 16 + fov
+end
+return M
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="24">
+          <Properties>
+            <string name="Name">Visual</string>
+            <string name="Source"><![CDATA[--!strict
+-- Lo que solo se ve: llantas, estelas, monstruos, monedas girando, noche, explosiones
+local Players = game:GetService("Players")
+local L: any = game:GetService("Lighting")
+local TS = game:GetService("TweenService")
+local rep = game:GetService("ReplicatedStorage")
+local C = require(rep:WaitForChild("Fieras"):WaitForChild("Catalogo"))
+local E = require(rep.Fieras.Economia)
+local Modelo = require(rep.Fieras.Modelo)
+local Manejo = require(script.Parent.Manejo)
+local yo: any = Players.LocalPlayer
+local M = { efectos = 1 }
+local V, CF, A = Vector3.new, CFrame.new, CFrame.Angles
+local autos: { [any]: any } = {}
+local locales: any = Instance.new("Folder")
+locales.Name, locales.Parent = "SoloAqui", workspace
+local rp = RaycastParams.new()
+rp.FilterType = Enum.RaycastFilterType.Exclude
+
+local function pieza(tam: Vector3, color: Color3, material: any, forma: any?): any
+	local p: any = Instance.new("Part")
+	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
+	p.Size, p.Color, p.Material = tam, color, material
+	if forma then p.Shape = forma end
+	p.Parent = locales
+	return p
+end
+local meta = pieza(V(400, 7, 7), Color3.fromHex("ffd21f"), Enum.Material.Neon, Enum.PartType.Cylinder)
+meta.Transparency = 1
+
+local function toma(m: any): any
+	local ch = m:FindFirstChild("Chasis")
+	if not ch then return nil end
+	local S = C.Items["coche:" .. tostring(m:GetAttribute("Coche"))] or C.Items["coche:chapulin"]
+	local a: any = { ch = ch, S = S, r = {}, n = 0, humo = {}, pin = {} }
+	for i = 1, 4 do
+		local l = m:FindFirstChild("Llanta" .. i)
+		local w = l and l:FindFirstChild("Suspension")
+		if not w then return nil end
+		a.r[i] = { w = w, base = l:GetAttribute("Base"), y = S.S * .6, s = 0, rr = l.Size.Y / 2, z = l:GetAttribute("Base").Z }
+	end
+	for _, d in ch:GetDescendants() do if d.Name == "Humo" and d:IsA("ParticleEmitter") then table.insert(a.humo, d) end end
+	if m:GetAttribute("Anim") then for _, p in m:GetChildren() do if p.Name == "Pintura" then table.insert(a.pin, p) end end end
+	a.luz = m:FindFirstChild("Foco") and m.Foco:FindFirstChild("Luz")
+	a.abajo = ch:FindFirstChild("Abajo")
+	local s: any = Instance.new("Sound")
+	s.Name, s.SoundId, s.Looped, s.Volume, s.RollOffMaxDistance, s.RollOffMinDistance = "Motor", E.Sonidos.motor, true, 0, 160, 14
+	s.Parent = ch
+	s:Play()
+	a.motor = s
+	return a
+end
+local function llama(ch: any, S: any, azul: boolean): any -- fuego del nitro en los escapes; azul si es Clase B
+	local l = {}
+	for _, s in { -1, 1 } do
+		local at: any = Instance.new("Attachment")
+		at.Position = V(s * S.W * .28, -S.H * .25, S.L / 2 + .3)
+		at.Orientation = V(0, 0, 0)
+		local p: any = Instance.new("ParticleEmitter")
+		p.Texture = "rbxasset://textures/particles/fire_main.dds"
+		p.Color = azul and ColorSequence.new(Color3.fromHex("bfe9ff"), Color3.fromHex("1f6bff")) or ColorSequence.new(Color3.fromHex("fff0a0"), Color3.fromHex("ff4a10"))
+		p.Size, p.Transparency = NumberSequence.new(1.7, .2), NumberSequence.new(.1, 1)
+		p.Lifetime, p.Rate, p.Speed, p.SpreadAngle = NumberRange.new(.12, .26), 70, NumberRange.new(20, 30), Vector2.new(6, 6)
+		p.EmissionDirection, p.LightEmission, p.LockedToPart, p.Enabled = Enum.NormalId.Back, 1, true, false
+		p.Parent, at.Parent = at, ch
+		table.insert(l, p)
+	end
+	return l
+end
+local cuadro = 0
+local monstruos: { [any]: any } = {}
+function M.paso(dt: number)
+	cuadro += 1
+	local cam: any = workspace.CurrentCamera
+	local cp = cam.CFrame.Position
+	local cont = workspace:FindFirstChild("Autos")
+	local noche = workspace:GetAttribute("Noche") == true
+	if not cont then return end
+	for _, m in cont:GetChildren() do
+		local a = autos[m]
+		if not a then a = toma(m) autos[m] = a end
+		if a and a.ch.Parent then
+			local ch = a.ch
+			local mio = m == Manejo.coche and Manejo.fis
+			local cf, v = ch.CFrame, ch.AssemblyLinearVelocity
+			local av = v:Dot(cf.LookVector)
+			local d = (ch.Position - cp).Magnitude
+			local derrapa = false
+			if d < 380 then
+				for i, r in a.r do
+					if mio then
+						r.y += (mio.ruedas[i].largo or r.y) * 1 - r.y
+						derrapa = derrapa or i > 2 and mio.ruedas[i].patina and mio.ruedas[i].toca
+					elseif (cuadro + i) % 3 == 0 then
+						rp.FilterDescendantsInstances = { m, locales }
+						local o = cf * r.base + cf.UpVector * .8
+						local h = workspace:Raycast(o, -cf.UpVector * (a.S.S + r.rr + .8), rp)
+						local q = h and math.max((h.Position - o).Magnitude - .8 - r.rr, -.3) or a.S.S
+						r.y += (q - r.y) * .6
+					end
+					r.s = (r.s + av * dt / r.rr) % (2 * math.pi)
+					local g = i <= 2 and (mio and mio.giro or math.clamp(-ch.AssemblyAngularVelocity.Y * 8 / math.max(math.abs(av), 14), -.5, .5)) or 0
+					r.w.C0 = CF(r.base - V(0, r.y, 0)) * A(0, -g, 0) * A(-r.s, 0, 0)
+				end
+			end
+			if not mio then derrapa = math.abs(v:Dot(cf.RightVector)) > 16 end
+			for _, h in a.humo do h.Enabled = (derrapa or math.abs(av) > 60 and v.Y < 4) and d < 260 end
+			if a.luz then a.luz.Enabled = noche end
+			local fuego = mio and mio.usa or not mio and m:GetAttribute("Nitro") == true
+			if fuego and not a.fuego then a.fuego = llama(ch, a.S, m:GetAttribute("NitroB") == true) end
+			for _, f in a.fuego or {} do f.Enabled = fuego and d < 300 end
+			a.motor.PlaybackSpeed = .35 + math.abs(av) / 110
+			a.motor.Volume = (.12 + math.min(math.abs(av) / 260, .3)) * M.efectos
+			local t = os.clock()
+			if a.abajo and m:GetAttribute("Pulso") then a.abajo.Brightness = 2.5 + 2 * math.sin(t * 4) end
+			if #a.pin > 0 and cuadro % 4 == 0 and d < 200 then
+				local col = m:GetAttribute("Anim") == "arcoiris" and Color3.fromHSV(t * .15 % 1, .85, 1) or Color3.fromHSV(.35 + .3 * math.sin(t * .6 + cf.LookVector.X * 2), .75, .85)
+				for _, p in a.pin do p.Color = col end
+			end
+			if m:GetAttribute("Bomba") then
+				if not a.bomba then
+					a.bomba = pieza(V(5, 5, 5), Color3.fromHex("15171b"), Enum.Material.Metal, Enum.PartType.Ball)
+					a.mecha = pieza(V(1.4, 1.4, 1.4), Color3.fromHex("ff5a1a"), Enum.Material.Neon, Enum.PartType.Ball)
+				end
+				local q = ch.Position + V(0, a.S.H + a.S.cab[3] + 6 + math.sin(t * 5) * .5, 0)
+				a.bomba.CFrame, a.mecha.CFrame = CF(q), CF(q + V(1, 3, 0))
+				a.mecha.Size = V(1, 1, 1) * (1.4 + .5 * math.sin(t * 9))
+			elseif a.bomba then
+				a.bomba:Destroy() a.mecha:Destroy()
+				a.bomba, a.mecha = nil, nil
+			end
+		end
+	end
+	for m, a in autos do if not m.Parent then if a and a.bomba then a.bomba:Destroy() a.mecha:Destroy() end autos[m] = nil end end
+	-- monedas que giran
+	for _, n in { "Monedas", "Ronda" } do
+		local f = workspace:FindFirstChild(n)
+		if f then
+			for i, p in f:GetChildren() do
+				if (i + cuadro) % 2 == 0 and p:GetAttribute("Gira") and (p.Position - cp).Magnitude < 240 then p.CFrame = CF(p.Position) * A(0, os.clock() * 3, 0)
+				elseif p:GetAttribute("Monstruo") and not monstruos[p] then
+					local mo = Modelo.monstruo()
+					mo.Parent = locales
+					local pz = {}
+					for _, q in mo:GetChildren() do table.insert(pz, { q, q.CFrame, q.Name }) end
+					local s: any = Instance.new("Sound")
+					s.SoundId, s.Looped, s.PlaybackSpeed, s.Volume, s.RollOffMaxDistance = E.Sonidos.motor, true, .16, 1.4, 190
+					s.Parent = mo.PrimaryPart
+					s:Play()
+					monstruos[p] = { mo = mo, pz = pz, cf = p.CFrame, t = 0 }
+				end
+			end
+		end
+	end
+	for p, q in monstruos do
+		if not p.Parent then q.mo:Destroy() monstruos[p] = nil else
+			local an = p:GetAttribute("Anda") or 0
+			q.cf = q.cf:Lerp(p.CFrame, 1 - math.exp(-dt * 11))
+			q.t += dt * an * .11
+			local s = math.sin(q.t)
+			for _, z in q.pz do
+				local g = CF()
+				local nm = z[3]
+				if nm == "BrazoI" or nm == "PiernaD" then g = CF(0, nm == "BrazoI" and 11.4 or 7.4, 0) * A(s * .6, 0, 0) * CF(0, nm == "BrazoI" and -11.4 or -7.4, 0)
+				elseif nm == "BrazoD" or nm == "PiernaI" then g = CF(0, nm == "BrazoD" and 11.4 or 7.4, 0) * A(-s * .6, 0, 0) * CF(0, nm == "BrazoD" and -11.4 or -7.4, 0) end
+				z[1].CFrame = q.cf * CF(0, math.abs(s) * .5, 0) * g * z[2]
+			end
+		end
+	end
+	local mt = yo:GetAttribute("Meta")
+	if mt then
+		meta.Transparency = .62
+		meta.CFrame = CF(mt + V(0, 195, 0)) * A(0, 0, math.pi / 2)
+	else meta.Transparency = 1 end
+end
+
+local base: any = nil
+local function noche()
+	local si = workspace:GetAttribute("Noche") == true
+	local at, cc = L:FindFirstChildOfClass("Atmosphere"), L:FindFirstChildOfClass("ColorCorrectionEffect")
+	if not base then base = { at and at.Density or .3, at and at.Color, at and at.Decay, L.OutdoorAmbient, L.Ambient, L.ClockTime, L.Brightness } end
+	local ti = TweenInfo.new(2.5)
+	TS:Create(L, ti, { ClockTime = si and 0 or base[6], OutdoorAmbient = si and Color3.fromHex("141a26") or base[4], Ambient = si and Color3.fromHex("0b0e15") or base[5], Brightness = si and .6 or base[7] }):Play()
+	if at then TS:Create(at, ti, { Density = si and .56 or base[1], Color = si and Color3.fromHex("1a2230") or base[2], Decay = si and Color3.fromHex("0a0d14") or base[3] }):Play() end
+	if cc then TS:Create(cc, ti, { Saturation = si and -.35 or .14, Contrast = si and .16 or .08 }):Play() end
+end
+function M.inicia()
+	workspace:GetAttributeChangedSignal("Noche"):Connect(noche)
+	if workspace:GetAttribute("Noche") then noche() end
+end
+function M.suena(n: string, tono: number?, vol: number?)
+	local id = (E.Sonidos :: any)[n]
+	if not id or id == "" or M.efectos <= 0 then return end
+	local s: any = Instance.new("Sound")
+	s.SoundId, s.Volume, s.PlaybackSpeed, s.PlayOnRemove = id, (vol or .6) * M.efectos, tono or 1, false
+	s.Parent = workspace.CurrentCamera
+	s:Play()
+	task.delay(3, function() s:Destroy() end)
+end
+function M.efecto(n: string, p: Vector3, festejo: string?)
+	local it = C.Items["festejo:" .. tostring(festejo)] :: any
+	local cerca = (p - (workspace.CurrentCamera :: any).CFrame.Position).Magnitude
+	if n == "explosion" then
+		local e: any = Instance.new("Explosion")
+		e.BlastPressure, e.BlastRadius, e.DestroyJointRadiusPercent, e.Position, e.Parent = 0, 18, 0, p, workspace
+		M.suena("explosion", 1, 1)
+		if cerca < 150 then Manejo.sacude = 1 end
+	else
+		local b = pieza(V(1, 1, 1), Color3.new(1, 1, 1), Enum.Material.SmoothPlastic)
+		b.Transparency, b.Position = 1, p + V(0, 3, 0)
+		local cols = it and it.color and { it.color } or n == "chispa" and { Color3.fromHex("ffd21f") } or { Color3.fromHex("ff3b2a"), Color3.fromHex("ffd21f"), Color3.fromHex("2fa8ff"), Color3.fromHex("39ff6a"), Color3.fromHex("ff3fb4") }
+		for _, c in cols do
+			local pe: any = Instance.new("ParticleEmitter")
+			pe.Color, pe.Size, pe.Lifetime, pe.Speed, pe.SpreadAngle, pe.Acceleration = ColorSequence.new(c), NumberSequence.new(n == "chispa" and .5 or 1.3, .2), NumberRange.new(.8, 1.8), NumberRange.new(18, 46), Vector2.new(65, 65), V(0, -45, 0)
+			pe.Rate, pe.LightEmission, pe.Rotation = 0, .5, NumberRange.new(0, 360)
+			pe.Parent = b
+			pe:Emit(math.floor(90 / #cols))
+		end
+		task.delay(3, function() b:Destroy() end)
+		M.suena(n == "chispa" and "golpe" or "moneda", n == "chispa" and 1 or .7, .7)
+	end
+end
+function M.susto()
+	local mo = Modelo.monstruo()
+	mo.Parent = locales
+	local cam: any = workspace.CurrentCamera
+	Manejo.sacude = 1.2
+	M.suena("explosion", .5, 1.2)
+	M.suena("golpe", .3, 1.2)
+	local t0 = os.clock()
+	while os.clock() - t0 < 1 do
+		local k = os.clock() - t0
+		mo:PivotTo(cam.CFrame * CF(math.sin(k * 40) * .06, -4.7, -math.max(6.4 - k * 14, 4.4) - .5) * A(0, math.pi, 0))
+		task.wait()
+	end
+	mo:Destroy()
+end
+return M
+]]></string>
+          </Properties>
+        </Item>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="Lighting" referent="25">
+    <Properties>
+      <string name="Name">Lighting</string>
+      <float name="ClockTime">16.2</float>
+      <bool name="GlobalShadows">true</bool>
+      <token name="Technology">4</token>
+    </Properties>
+  </Item>
+  <Item class="Players" referent="26">
+    <Properties>
+      <string name="Name">Players</string>
+      <bool name="CharacterAutoLoads">false</bool>
+    </Properties>
+  </Item>
+</roblox>
