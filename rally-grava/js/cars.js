@@ -210,15 +210,13 @@ class CarModel{
         else{vec2 id=floor(mix(p.xz,p.zy,sd)*8.5);float h=fract(sin(dot(id,vec2(41.3,289.1)))*43758.5),fl=.5+.5*sin(t*(1.5+h*4.)+h*40.);float a=step(h*.95,s*.27-.05);c=mix(c,mix(uC2,uLz,fl*fl),a);decE=uLz*a*fl*fl*fl*1.3;}
       }
       // número en puertas y techo
-      {vec2 q=vec2((p.z-(uSg.y+max(uSg.z,-.6))*.5+.02)*-sx,p.y-(vB.z+vB.x)*.5-.03)/.36+.5;if(uIm.x!=1.&&uIm.x<4.&&ax>.6&&abs(no.x)>.5&&all(greaterThan(q,vec2(0.)))&&all(lessThan(q,vec2(1.)))){vec4 t=texture2D(uNum,q);c=mix(c,t.rgb,t.a);}
-       vec2 r=vec2(-p.x,p.z+.35)/.62+.5;if(uIm.x<3.&&cab>.3&&no.y>.8&&all(greaterThan(r,vec2(0.)))&&all(lessThan(r,vec2(1.)))){vec4 t=texture2D(uNum,r);c=mix(c,t.rgb,t.a);}}
-      // imagen del jugador: 1 puertas, 2 cofre, 3 techo, 4 en todos, 5 envoltura
-      if(uIm.x>.5){vec2 q=vec2(-1.),sz=vec2(uIm.y*uIm.z,uIm.y);bool all3=uIm.x>3.5&&uIm.x<4.5;
-        if(uIm.x>4.5){float L=uZ.y-uZ.x;q=vec2((p.z-uZ.x)/L,0.);if(ax>.45&&abs(no.y)<.75){q.x=sx>0.?1.-q.x:q.x;q.y=(p.y-vB.z-.45)*uIm.z/L/max(uIm.y,.3)+.5;}else q.y=p.x*uIm.z/L/max(uIm.y,.3)+.5;vec4 t=textureGrad(uImg,q,dFdx(p.zy)*.25,dFdy(p.zy)*.25);c=mix(c,t.rgb,t.a);}
-        else{if((uIm.x<1.5||all3)&&ax>.45&&abs(no.x)>.45)q=vec2((p.z-(uSg.y+max(uSg.z,-.6))*.5+.02)*-sx,p.y-(vB.z+vB.x)*.5-.02)/sz+.5;
-          else if(((uIm.x>1.5&&uIm.x<2.5)||all3)&&no.y>.45&&p.z>uWs.y)q=vec2(p.x,(uWs.y+uZ.y)*.5-p.z)/(sz*1.25)+.5;
-          else if(uIm.x>2.5&&cab>.3&&no.y>.7)q=vec2(-p.x,p.z+.35)/(sz*1.5)+.5;
-          if(all(greaterThan(q,vec2(0.)))&&all(lessThan(q,vec2(1.)))){vec4 t=texture2D(uImg,q);c=mix(c,t.rgb,t.a);decE*=1.-t.a;}}}
+      {vec2 q=vec2((p.z-(uSg.y+max(uSg.z,-.6))*.5+.02)*-sx,p.y-(vB.z+vB.x)*.5-.03)/.36+.5;if(uIm.y<.5&&ax>.6&&abs(no.x)>.5&&all(greaterThan(q,vec2(0.)))&&all(lessThan(q,vec2(1.)))){vec4 t=texture2D(uNum,q);c=mix(c,t.rgb,t.a);}
+       vec2 r=vec2(-p.x,p.z+.35)/.62+.5;if(uIm.z<.5&&cab>.3&&no.y>.8&&all(greaterThan(r,vec2(0.)))&&all(lessThan(r,vec2(1.)))){vec4 t=texture2D(uNum,r);c=mix(c,t.rgb,t.a);}}
+      // estampas del jugador: atlas con los dos costados y la vista de arriba
+      if(uIm.x>.5){float L=uZ.y-uZ.x;vec2 q=vec2(-1.),k=vec2(1./L,.21034),kt=vec2(1./L,.22656),pt=p.zx;float t=(p.y-(vB.z+vB.x)*.5+.45)/1.3;vec2 sX=dFdx(p.zy)*k,sY=dFdy(p.zy)*k,tX=dFdx(pt)*kt,tY=dFdy(pt)*kt;vec4 e=vec4(0.);
+        if(ax>.45&&abs(no.y)<.72&&abs(no.x)>.3){if(t>.002&&t<.998){q=vec2(sx>0.?(uZ.y-p.z)/L:(p.z-uZ.x)/L,1.-((sx>0.?0.:560.)+560.*(1.-t))/2048.);e=textureGrad(uImg,q,sX,sY);}}
+        else if(no.y>.4&&ax<.996){q=vec2((p.z-uZ.x)/L,.453125*(p.x+1.)*.5);e=textureGrad(uImg,q,tX,tY);}
+        c=c*(1.-e.a)+e.rgb;decE*=1.-e.a;}
       if(uPearl>.5){float fr=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),1.5);c=mix(c,c.gbr*1.1+.04,fr*.65);}
       if(vDn>.02){float sc=n3(p*vec3(5.,38.,7.)),sk=smoothstep(.66,.76,sc+vDn*.16)*smoothstep(.08,.5,vDn);c=mix(c,vec3(.3,.29,.28),sk*(1.-glass));c*=1.-.35*vDn;hH+=(n3(p*9.)*.02-sk*.003)*vDn;c=mix(c,vec3(.7),glass*step(.25,vDn)*smoothstep(.05,.0,abs(fract(n3(p*7.)*5.)-.5))*.8);}
       c=mix(c,c*.12,line);c=mix(c,vec3(.014),blk);c=mix(c,vec3(.008,.011,.013),glass);
@@ -376,7 +374,7 @@ class CarModel{
     for(const[x,z]of[[1,S.axF],[-1,S.axF],[1,S.axR],[-1,S.axR]]){const p=new THREE.Group(),w=new THREE.Mesh(wg,wm);if(S.hw)p.visible=false;w.castShadow=!g;w.receiveShadow=!g;if(x<0)w.rotation.y=Math.PI;const sp=new THREE.Group();sp.add(w);p.add(sp);p.position.set(x*S.tw,S.r,z);if(!g&&!this.rival){const c=this.cal||(this.cal=(()=>{const K=[],b=rbox(.075,R*.34,R*.2,.012);b.translate(.012,0,R*.4);K.push(b);const e=rbox(.05,R*.1,R*.26,.01);e.translate(.012,0,R*.36);K.push(e);return new THREE.Mesh(THREE.mergeGeometries(K),this.hook)})()),k=c.clone();k.rotation.y=x<0?Math.PI:0;k.rotation.x=x<0?-.4:.4;if(x<0)k.scale.z=-1;p.add(k)}this.group.add(p);this.wheels.push({p,sp})}
   }
   look(l){
-    const u=this.u,c1=hex(PAINTS[l.c1][1]),c2=hex(PAINTS[l.c2][1]);u.uC1.value.copy(c1);u.uC2.value.copy(c2);u.uLiv.value=l.liv;u.uDec.value=l.dec||0;if(this.sk){l={...l,liv:0,dec:0,fin:1};u.uLiv.value=u.uDec.value=0;c1.setRGB(.8,.52,.15);c2.setRGB(.5,.3,.08);u.uC1.value.copy(c1);u.uC2.value.copy(c2)}if(l.img){u.uImg.value=l.img.tex;u.uIm.value.set(l.img.mode,l.img.size,l.img.asp)}else u.uIm.value.x=0;u.uLz.value.copy(hex(LUCES[l.lz||0][1]));
+    const u=this.u,c1=hex(PAINTS[l.c1][1]),c2=hex(PAINTS[l.c2][1]);u.uC1.value.copy(c1);u.uC2.value.copy(c2);u.uLiv.value=l.liv;u.uDec.value=l.dec||0;if(this.sk){l={...l,liv:0,dec:0,fin:1};u.uLiv.value=u.uDec.value=0;c1.setRGB(.8,.52,.15);c2.setRGB(.5,.3,.08);u.uC1.value.copy(c1);u.uC2.value.copy(c2)}{const e=l.est?Estampas.atlas(this.spec):null;u.uImg.value=e?.tex||null;u.uIm.value.set(e?1:0,e?.door?1:0,e?.roof?1:0)}u.uLz.value.copy(hex(LUCES[l.lz||0][1]));
     const f=FINISH[l.fin][1];this.bodyMat.metalness=f.m;this.bodyMat.roughness=f.r;this.bodyMat.clearcoat=f.c||.001;u.uPearl.value=f.p||0;
     u.uNum.value?.dispose();u.uNum.value=numberTex(l.num);if(this.pntMat){this.pntMat.color.copy(l.liv==2?c2:c1);this.pntMat.metalness=f.m;this.pntMat.roughness=Math.min(f.r+.02,.7)}
     if(this.flap)this.flap.color.copy(l.liv?c2:hex('#c41f16'));
