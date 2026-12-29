@@ -1,19 +1,20 @@
 'use strict';
 /* Sonido sintetizado con WebAudio + copiloto por voz del navegador */
 class Sound{
-  constructor(){this.ctx=null;this.vol=store.get('vol',.7);this.voice=store.get('voz',true);this.music=store.get('mus',true);this.mood='menu';
+  constructor(){this.ctx=null;this.vol=store.get('vol',.7);this.voice=store.get('voz',true);this.music=store.get('mus',true);this.efe=store.get('efe',true);this.mood='menu';
     // el navegador solo deja sonar tras un toque, y puede volver a pausar al cambiar de app
-    const w=()=>{if(this.malo>=3)this.renace();this.start();if(this.sil?.paused)this.sil.play().catch(()=>{})};for(const e of['click','touchend','keydown'])addEventListener(e,w,true);
+    const dedo=matchMedia('(pointer:coarse)').matches;document.addEventListener('visibilitychange',()=>{if(!document.hidden&&this.ctx&&dedo)this.vuelta=true});
+    const w=()=>{if(this.ctx&&(this.malo>=3||this.vuelta))this.renace();this.start();if(this.sil?.paused)this.sil.play().catch(()=>{})};for(const e of['click','touchend','keydown'])addEventListener(e,w,true);
     this.malo=0;this.quieto=false;setInterval(()=>this.vigila(),600);for(const e of['pageshow','focus'])addEventListener(e,()=>this.vigila())}
   /* al salir y volver, el teléfono puede dejar el motor de sonido detenido, o decir que corre sin que avance. Se insiste hasta que avance de verdad;
-     si no revive, el siguiente toque lo hace de nuevo */
+     si no revive, el siguiente toque lo hace de nuevo. En teléfonos el primer toque al volver siempre lo hace de nuevo: a veces avanza pero mudo */
   vigila(){const A=this.ctx,n=performance.now();if(!A||document.hidden||this.quieto){this.vt=0;this.malo=0;return}if(this.vt&&n-this.vt<450)return;const va=A.state=='running'&&A.currentTime>this.va+.05,r=()=>{if(!document.hidden&&!this.quieto&&this.ctx==A)A.resume()?.catch?.(()=>{})};if(!this.vt||va){if(va)this.malo=0;this.vt=n;this.va=A.currentTime;if(A.state!='running')r();return}
     this.malo++;this.vt=n;this.va=A.currentTime;if(A.state=='running')A.suspend().then(r,r);else r()}
-  renace(){const A=this.ctx;clearInterval(this.tk);this.malo=0;this.vt=0;this.ctx=null;this.lb=this.ls=null;try{A?.close()?.catch?.(()=>{})}catch(e){}this.start();dispatchEvent(new Event('otrosonido'))}
+  renace(){const A=this.ctx;clearInterval(this.tk);this.malo=0;this.vt=0;this.vuelta=false;this.ctx=null;this.sil?.pause();this.sil=null;try{if(navigator.audioSession)navigator.audioSession.type='auto'}catch(e){}this.lb=this.ls=null;try{A?.close()?.catch?.(()=>{})}catch(e){}this.start();dispatchEvent(new Event('otrosonido'))}
   start(){if(this.ctx){if(this.ctx.state!='running'&&!document.hidden)this.ctx.resume();return}
     // en iPhone, sonar aunque el interruptor esté en silencio
     try{if(navigator.audioSession)navigator.audioSession.type='playback';else if(/iP(hone|ad|od)/.test(navigator.userAgent)){const b=new Uint8Array(44+8000),v=new DataView(b.buffer),s=(o,t)=>[...t].forEach((c,i)=>b[o+i]=c.charCodeAt());s(0,'RIFF');v.setUint32(4,8036,true);s(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);s(36,'data');v.setUint32(40,8000,true);b.fill(128,44);const a=this.sil=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));a.loop=true;a.play().catch(()=>{})}}catch(e){}
-    try{const A=this.ctx=new(window.AudioContext||window.webkitAudioContext)();const out=this.out=A.createGain();out.gain.value=this.vol;const cp=A.createDynamicsCompressor();const mk=A.createGain();mk.gain.value=1.7;out.connect(cp).connect(mk).connect(A.destination);A.resume();
+    try{const A=this.ctx=new(window.AudioContext||window.webkitAudioContext)();const sal=this.out=A.createGain();sal.gain.value=this.vol;/* motor, choques, avisos y terror van por fx; los videos y la música, directo a la salida */const out=this.fx=A.createGain();out.gain.value=this.efe?1:0;out.connect(sal);const cp=A.createDynamicsCompressor();const mk=A.createGain();mk.gain.value=1.7;sal.connect(cp).connect(mk).connect(A.destination);A.resume();
       const nb=A.createBuffer(1,A.sampleRate*2,A.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;this.nb=nb;
       const noise=(type,f,Q)=>{const s=A.createBufferSource();s.buffer=nb;s.loop=true;const b=A.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=Q;const g=A.createGain();g.gain.value=0;s.connect(b).connect(g).connect(out);s.start(0,Math.random());return{b,g}};
       const re=new Float32Array(24),im=new Float32Array(24);[0,.5,1,.35,.8,.25,.55,.2,.42,.16,.3,.12,.22,.1,.15,.08,.1,.06].forEach((v,i)=>im[i]=v);const pw=A.createPeriodicWave(re,im);
@@ -28,6 +29,7 @@ class Sound{
       while(this.nt<A.currentTime+.3){const s=this.stp++,t=this.nt,k=s%16,r=R[(s>>4)%8];this.nt+=60/(race?146:112)/4;
         if(k%4==0){const o=note('sine',130,t,.22,.8,g);o.frequency.exponentialRampToValueAtTime(42,t+.12)}if(k%8==4)hiss(1400,t,.16,.34);if(k%2==0||race)hiss(7500,t,.035,k%4==2?.16:.07);
         if([0,3,6,8,11,14].includes(k))note('sawtooth',r*(k==14?2:1)*2,t,.17,.32);if((s>>5)%2||race)note('square',r*8*arp[k%8],t,.12,.05);if(k==0)for(const q of[4,6,8])note('sawtooth',r*q*1.003,t,60/112*3.6,.045)}},90)}
+  setEfe(v){this.efe=v;store.set('efe',v);if(this.fx)this.fx.gain.value=v?1:0;if(!v)this.hush()}
   setMusic(v){this.music=v;store.set('mus',v)}
   tick_(){this.beep(720,.05)}
   setVol(v){this.vol=v;store.set('vol',v);if(this.out)this.out.gain.value=v}
@@ -36,21 +38,21 @@ class Sound{
     S(this.turbo.b.frequency,2600+p.rpm*.55);S(this.turbo.g.gain,E==3?.012+p.thr*.03:p.thr*Math.max(0,p.rpm-3500)/4500*(E==1?.12:E==2?.06:.035));if(E==1&&this.pt>.7&&p.thr<.2&&p.rpm>3800)this.burst(5200,.2,.3,'bandpass');this.pt=p.thr;
     let sl=0,off=0,g=0;for(const w of p.wh)if(w.on){sl=Math.max(sl,w.slip);g++;if(w.surf==1)off=1}const sp=p.speed;S(this.grav.g.gain,g/4*Math.min(1,sp/30)*(off?.24:.17));S(this.grav.b.frequency,360+sp*18+off*200);S(this.skid.g.gain,sl*Math.min(1,sp/12)*.15);S(this.skid.b.frequency,1100+sl*700);S(this.wind.g.gain,Math.min(1,sp*sp/2000)*.2);S(this.rain.g.gain,env.rain?.035:0);S(this.water.g.gain,Math.min(1,p.splash/14)*.6);
     if(p.shifted>0&&p.thr>.4)this.burst(1800,.12,.12,'bandpass');p.shifted=0}
-  burst(f,g,d,type='lowpass'){if(!this.ctx)return;const A=this.ctx,t=A.currentTime,s=A.createBufferSource();s.buffer=this.nb;const b=A.createBiquadFilter();b.type=type;b.frequency.setValueAtTime(f,t);b.frequency.exponentialRampToValueAtTime(Math.max(60,f*.25),t+d);const q=A.createGain();q.gain.setValueAtTime(g,t);q.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(b).connect(q).connect(this.out);s.start(t,Math.random());s.stop(t+d+.05)}
+  burst(f,g,d,type='lowpass'){if(!this.ctx)return;const A=this.ctx,t=A.currentTime,s=A.createBufferSource();s.buffer=this.nb;const b=A.createBiquadFilter();b.type=type;b.frequency.setValueAtTime(f,t);b.frequency.exponentialRampToValueAtTime(Math.max(60,f*.25),t+d);const q=A.createGain();q.gain.setValueAtTime(g,t);q.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(b).connect(q).connect(this.fx);s.start(t,Math.random());s.stop(t+d+.05)}
   /* voz de la Llave parlante: k = trozo de LLAVE_T; level() mueve la boca */
   llave(k=0){if(!this.lb){this.lq=k;this.lqt=performance.now();return}const A=this.ctx,[a,d]=LLAVE_T[k],s=A.createBufferSource(),g=A.createGain(),t=A.currentTime;try{this.ls?.stop()}catch(e){}this.ls=s;s.buffer=this.lb;g.gain.setValueAtTime(.9,t);g.gain.setValueAtTime(.9,t+d-.05);g.gain.linearRampToValueAtTime(0,t+d);s.connect(g).connect(this.an);s.start(t,a,d)}
   level(){if(!this.lb||!this.ls)return 0;this.an.getByteTimeDomainData(this.ab);let m=0;for(const v of this.ab)m=Math.max(m,Math.abs(v-128));return Math.min(1,m/80)}
   hit(k){this.burst(500+k*500,.25+k*.6,.28+k*.2)}
-  beep(f,d=.16){if(!this.ctx)return;const A=this.ctx,t=A.currentTime,o=A.createOscillator(),g=A.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(this.out);o.start(t);o.stop(t+d)}
-  tone(f,d=.3,v=.06,ty='triangle'){if(!this.ctx)return;const A=this.ctx,t=A.currentTime,o=A.createOscillator(),g=A.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.03);g.gain.setValueAtTime(v,t+d*.7);g.gain.linearRampToValueAtTime(0,t+d);o.connect(g).connect(this.out);o.start(t);o.stop(t+d)}
-  say(s,rate=1.35,pitch=1){if(!this.voice||this.vol<=0||!window.speechSynthesis)return;try{const u=new SpeechSynthesisUtterance(s);u.lang='es-MX';const v=speechSynthesis.getVoices().find(v=>/^es[-_](MX|US|419)/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^es/i.test(v.lang));if(v)u.voice=v;u.rate=rate;u.pitch=pitch;u.volume=Math.min(1,this.vol+.2);if(speechSynthesis.pending)speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+  beep(f,d=.16){if(!this.ctx)return;const A=this.ctx,t=A.currentTime,o=A.createOscillator(),g=A.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(this.fx);o.start(t);o.stop(t+d)}
+  tone(f,d=.3,v=.06,ty='triangle'){if(!this.ctx)return;const A=this.ctx,t=A.currentTime,o=A.createOscillator(),g=A.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.03);g.gain.setValueAtTime(v,t+d*.7);g.gain.linearRampToValueAtTime(0,t+d);o.connect(g).connect(this.fx);o.start(t);o.stop(t+d)}
+  say(s,rate=1.35,pitch=1){if(!this.voice||!this.efe||this.vol<=0||!window.speechSynthesis)return;try{const u=new SpeechSynthesisUtterance(s);u.lang='es-MX';const v=speechSynthesis.getVoices().find(v=>/^es[-_](MX|US|419)/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^es/i.test(v.lang));if(v)u.voice=v;u.rate=rate;u.pitch=pitch;u.volume=Math.min(1,this.vol+.2);if(speechSynthesis.pending)speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
   hush(){try{speechSynthesis.cancel()}catch(e){}}
 }
 
 /* Sonido del modo de terror: todo pasa por un filtro oscuro y una reverberación larga */
 class Horror{
   constructor(S){const A=this.A=S.ctx;this.S=S;this.k=1;const n=A.sampleRate*3.4|0,ir=A.createBuffer(2,n,A.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let l=0;for(let i=0;i<n;i++){const t=i/n,a=.5*Math.pow(1-t,3)+.03;l+=((Math.random()*2-1)-l)*a;d[i]=l*Math.pow(1-t,2.6)*(i<900?i/900:1)}}
-    const rv=A.createConvolver();rv.buffer=ir;const wet=A.createGain();wet.gain.value=.85;this.bus=A.createGain();this.lp=A.createBiquadFilter();this.lp.type='lowpass';this.lp.frequency.value=5200;this.bus.connect(this.lp).connect(S.out);this.lp.connect(rv).connect(wet).connect(S.out);
+    const rv=A.createConvolver();rv.buffer=ir;const wet=A.createGain();wet.gain.value=.85;this.bus=A.createGain();this.lp=A.createBiquadFilter();this.lp.type='lowpass';this.lp.frequency.value=5200;this.bus.connect(this.lp).connect(S.fx);this.lp.connect(rv).connect(wet).connect(S.fx);
     this.warm=A.createWaveShaper();const w=new Float32Array(512);for(let i=0;i<512;i++){const x=i/256-1;w[i]=Math.tanh(x*3.2)}this.warm.curve=w;
     // cama: subgraves, acorde disonante lejano y viento con ráfagas
     const bed=this.bed=A.createGain();bed.gain.value=0;bed.connect(this.bus);const osc=(t,f,v,to)=>{const o=A.createOscillator(),g=A.createGain();o.type=t;o.frequency.value=f;g.gain.value=v;o.connect(g).connect(to);o.start();return{o,g}},lfo=(f,d,p)=>{const o=A.createOscillator(),g=A.createGain();o.frequency.value=f;g.gain.value=d;o.connect(g).connect(p);o.start()};

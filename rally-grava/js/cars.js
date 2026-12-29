@@ -385,8 +385,10 @@ class CarModel{
     const wg=this.wGeo=THREE.mergeGeometries(parts);
     for(const[x,z]of[[1,S.axF],[-1,S.axF],[1,S.axR],[-1,S.axR]]){const p=new THREE.Group(),w=new THREE.Mesh(wg,wm);if(S.hw)p.visible=false;w.castShadow=!g;w.receiveShadow=!g;if(x<0)w.rotation.y=Math.PI;const sp=new THREE.Group();sp.add(w);p.add(sp);p.position.set(x*S.tw,S.r,z);if(!g&&!this.rival){const c=this.cal||(this.cal=(()=>{const K=[],b=rbox(.075,R*.34,R*.2,.012);b.translate(.012,0,R*.4);K.push(b);const e=rbox(.05,R*.1,R*.26,.01);e.translate(.012,0,R*.36);K.push(e);return new THREE.Mesh(THREE.mergeGeometries(K),this.hook)})()),k=c.clone();k.rotation.y=x<0?Math.PI:0;k.rotation.x=x<0?-.4:.4;if(x<0)k.scale.z=-1;p.add(k)}this.group.add(p);this.wheels.push({p,sp})}
   }
-  look(l){
-    const u=this.u,c1=hex(PAINTS[l.c1][1]),c2=hex(PAINTS[l.c2][1]);u.uC1.value.copy(c1);u.uC2.value.copy(c2);u.uLiv.value=l.liv;u.uDec.value=l.dec||0;if(this.sk){l={...l,liv:0,dec:0,fin:1};u.uLiv.value=u.uDec.value=0;c1.setRGB(.8,.52,.15);c2.setRGB(.5,.3,.08);u.uC1.value.copy(c1);u.uC2.value.copy(c2)}{const e=l.est?Estampas.atlas(this.spec):null;u.uImg.value=e?.tex||null;const q=l.est?Estampas.tapa():{};u.uIm.value.set(e?1:0,q.door?1:0,q.roof?1:0);if(l.est)Panel.monta(this)}u.uLz.value.copy(hex(LUCES[l.lz||0][1]));
+  /* sin carrocería: quedan las ruedas y lo que el jugador puso. Va por capas para no pelear con lo que otros modos esconden */
+  oculta(){const v=this.sinc?0:1,f=o=>{if(o===this.pan)return;o.layers.mask=v;o.children.forEach(f)};this.body.children.forEach(f)}
+  look(l){this.sinc=!!l.sinc&&!this.rival&&!this.ghost;
+    const u=this.u,c1=hex(PAINTS[l.c1][1]),c2=hex(PAINTS[l.c2][1]);u.uC1.value.copy(c1);u.uC2.value.copy(c2);u.uLiv.value=l.liv;u.uDec.value=l.dec||0;if(this.sk){l={...l,liv:0,dec:0,fin:1};u.uLiv.value=u.uDec.value=0;c1.setRGB(.8,.52,.15);c2.setRGB(.5,.3,.08);u.uC1.value.copy(c1);u.uC2.value.copy(c2)}{const e=l.est?Estampas.atlas(this.spec):null;u.uImg.value=e?.tex||null;const q=l.est?Estampas.tapa():{};u.uIm.value.set(e?1:0,q.door?1:0,q.roof?1:0);if(l.est)Panel.monta(this);this.oculta()}u.uLz.value.copy(hex(LUCES[l.lz||0][1]));
     const f=FINISH[l.fin][1];this.bodyMat.metalness=f.m;this.bodyMat.roughness=f.r;this.bodyMat.clearcoat=f.c||.001;u.uPearl.value=f.p||0;
     u.uNum.value?.dispose();u.uNum.value=numberTex(l.num);if(this.pntMat){this.pntMat.color.copy(l.liv==2?c2:c1);this.pntMat.metalness=f.m;this.pntMat.roughness=Math.min(f.r+.02,.7)}
     if(this.flap)this.flap.color.copy(l.liv?c2:hex('#c41f16'));
