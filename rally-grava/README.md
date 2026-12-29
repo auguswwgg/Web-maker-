@@ -6,7 +6,7 @@ Juego de 4x4 y rally en 3D para el navegador (WebGL 2). Abre `index.html` con do
 
 - **Física** a 120 Hz: cuerpo rígido, suspensión por raycast en cada rueda, fricción por superficie (grava, hierba, nieve, hielo, agua, lluvia), freno de mano, caja de 6 marchas.
 - **Gráficos**: texturas y normal maps generados por ruido en la GPU, cielo HDR procedural que también ilumina la escena, sombras suaves de penumbra variable, oclusión ambiental (SSAO), reflejos planares en agua y hielo, luz volumétrica, partículas, motion blur, bloom y color grading por clima.
-- **Contenido**: 29 coches (6 de serie, 22 en la tienda y 1 con código), 12 colores en dos tonos, 6 vinilos, 4 acabados, número de puerta, 12 pistas, editor de pistas y 5 climas.
+- **Contenido**: 29 coches (6 de serie, 22 en la tienda y 1 con código), 12 colores en dos tonos, 6 vinilos, 4 acabados, número de puerta, 16 pistas, editor de pistas y 9 climas.
 - **Detalles**: barro que se acumula y se lava en los vados, copiloto con voz, fantasma de tu mejor vuelta, medallas, puntos de derrape, daño visible en la carrocería, repetición de los mejores saltos, retos diarios, modo foto y modo exhibición.
 - **4x4 o rally**: con un todoterreno, seis pistas llevan topes, zanjas, camino cruzado, piedras y troncos, con récords y medallas aparte. Con coche de rally el camino queda liso.
 - **Suspensión**: tres niveles en la tienda (500, 1200 y 2500 monedas). Suben el coche, agrandan las llantas y dejan trepar piedras. En el Taller se elige entre los comprados.
@@ -30,6 +30,8 @@ En pantalla táctil aparece un **volante** que se arrastra con el dedo y pedales
 | `js/core.js` | Ruido, niebla, sombras suaves y parches de shaders |
 | `js/textures.js` | Texturas PBR procedurales |
 | `js/sky.js` | Cielo HDR y climas (`MOODS`) |
+| `js/clima.js` | Nevada, niebla, ventarrón y física de cada clima |
+| `js/cerros.js` | Mapas de subida y bajada |
 | `js/world.js` | Etapas (`STAGES`), relieve, agua, vegetación, público |
 | `js/cars.js` | Coches (`CARS`), pinturas (`PAINTS`), vinilos |
 | `js/physics.js` | Física y piloto automático |
@@ -103,7 +105,7 @@ Los tiempos de medalla (`GOLD` en `main.js`) salen del piloto automático: el or
 - **Contrarreloj**: contra la mejor marca y su fantasma.
 - **Saltos 4x4**: dos minutos y medio para sumar puntos con rampas, aros y piruetas. En el aire, freno de mano más gas, freno o giro hace mortales y toneles.
 
-Hay doce pistas y hasta tres propias, hechas con **Crear mi pista** (puntos, terreno, saltos y vueltas; se guardan en el navegador y sus medallas se miden solas). En **La Luna** se pesa menos de la mitad y unos propulsores pegan el coche al suelo. **Júpiter** está en todos los modos de pista: ahí se pesa 1.6 veces más (`g` en `STAGES`), salvo en el aire sobre los saltos, donde los chorros de gas sostienen al coche (`gAt` en `js/world.js`). Mega Rampas es solo de saltos, y varias tienen rutas alternas (en amarillo en el mapa). Las camionetas Nager Velocirráptor, Yip Rangler y Tumba Digger son diseños propios; los nombres de los coches son parodias.
+Hay dieciséis pistas y hasta tres propias, hechas con **Crear mi pista** (puntos, terreno, saltos y vueltas; se guardan en el navegador y sus medallas se miden solas). En **La Luna** se pesa menos de la mitad y unos propulsores pegan el coche al suelo. **Júpiter** está en todos los modos de pista: ahí se pesa 1.6 veces más (`g` en `STAGES`), salvo en el aire sobre los saltos, donde los chorros de gas sostienen al coche (`gAt` en `js/world.js`). Mega Rampas es solo de saltos, y varias tienen rutas alternas (en amarillo en el mapa). Las camionetas Nager Velocirráptor, Yip Rangler y Tumba Digger son diseños propios; los nombres de los coches son parodias.
 
 ## Tele y celulares
 
@@ -113,7 +115,15 @@ Hay doce pistas y hasta tres propias, hechas con **Crear mi pista** (puntos, ter
 
 ## Clima que cambia
 
-"Cambia a tormenta" mezcla mediodía y tormenta según el avance. Lo barato (sol, niebla, color) se mueve seguido y el cielo se vuelve a hornear cada 7 %. El agarre baja poco a poco hasta 0.86. Tiene récord aparte.
+"Cambia a tormenta" mezcla mediodía y tormenta según el avance. Lo barato (sol, niebla, color) se mueve seguido y el cielo se vuelve a hornear cada 7 %. El agarre baja poco a poco hasta el de la tormenta. Tiene récord aparte.
+
+## Física de cada clima
+
+`CLIMAS` en `js/clima.js` define, por suelo (tierra, arena, nieve, asfalto) y clima, el agarre (`mu`), los charcos (`aqua`), el viento (`v`) y el freno del suelo blando (`arr`). `CarPhysics` los lee de `env.cl`. Lluvia: 0.64 de agarre y llantas que flotan en charcos arriba de unos 70 km/h. Nevada: 0.5, y pinta de blanco cualquier pista (`uSnow`). Ventarrón y tormenta de arena: ráfagas de lado. La Luna, la Sala Gigante y el volcán no cambian. En arenas solo cuenta la mitad del agarre perdido y no hay viento. El menú muestra el efecto debajo de *Hora y clima*.
+
+## Subidas y bajadas
+
+`js/cerros.js`: Cumbre Brava y Cuesta Mojada suben; Caída Libre y Descenso Blanco bajan. `perfil` da la altura del camino, `meta` la parte de la vuelta donde termina la carrera (el resto es camino de regreso) y `nev` la franja de altura donde empieza la nieve, que también resbala.
 
 ## Vía Quebrada
 

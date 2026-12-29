@@ -5,7 +5,7 @@ const on0=p=>p.onGround>0; // apoyado en el suelo pesa siempre completo; en el a
 const cgOf=S=>S.cg||.42+(S.lift||0)*.7;
 class CarPhysics{
   constructor(spec,world,env){
-    this.S=spec;this.W=world;this.wetMu=env.rain?.86:1;
+    this.S=spec;this.W=world;this.cl=env.cl||CL0;this.wetMu=env.cl?env.cl.mu:env.rain?.86:1;this.aq=0;this.vt=Math.random()*40;this.raf=0;
     this.p=V3();this.q=new THREE.Quaternion();this.v=V3();this.w=V3();this.R=new THREE.Matrix3();this.m4=new THREE.Matrix4();
     const S=spec,m=S.mass;this.lift=S.lift||0;this.cg=cgOf(S);this.sube=S.sube||0;this.roc=[];this.rt=0;this.paso=S.paso||(S.x4?.7:0);
     this.I=V3(m*(1.45**2+3.9**2)/12*1.05,m*(1.7**2+3.9**2)/12*1.05,m*(1.7**2+1.3**2)/12*1.5);
@@ -45,6 +45,8 @@ class CarPhysics{
     const G=this.G=GRAV*(W.st.g?(on0(this)?W.st.g:W.gAt(this.p.x,this.p.z)):1);t.F.set(0,-G*m,0);t.T.set(0,0,0);
     // nitro (solo si se compró): empuja hacia adelante, se vacía al usarlo y se llena solo. No sube mucho la punta, para que el coche siga siendo manejable
     if(S.nos){const vm=Math.cbrt(S.power*1000/.62)*.92;this.nosOn=!!inp.nos&&!this.locked&&vf>-2&&t.up.y>.2&&(this.nosOn?this.nosq>0:this.nosq>.12);if(this.nosOn){this.nosq=Math.max(0,this.nosq-dt/(1.7+.32*(S.tnq||0)));const c=m*(3.4+.4*S.nos)*(this.onGround>0?1:.45)*(1-smooth(vm*.8,vm*1.08,av));t.F.addScaledVector(t.fw,c)}else this.nosq=Math.min(1,this.nosq+dt/(11-.75*(S.tnq||0)))}
+    // clima: charcos que hacen flotar las llantas (aq) y nieve de altura
+    const cl=this.cl,AL=W.st.nev?1-.36*smooth(W.st.nev[0],W.st.nev[1],this.p.y):1;this.aq=cl.aqua?cl.aqua*smooth(19,38,sp)*smooth(-.05,.4,W.noise(this.p.x*.045,this.p.z*.045)):0;const muC=this.muC=this.wetMu*AL*(1-.4*this.aq),arr=cl.arr+(1-AL)*.1;
     let on=0,dep=0;if((this.paso||W.st.t4)&&--this.rt<0){this.rt=5;this.roc.length=0;W.near(this.p.x,this.p.z,c=>{if(c.libre||c.hh<=this.paso)this.roc.push(c)})}
     for(const w of this.wh){
       t.a.copy(w.l).applyQuaternion(this.q);const ax=this.p.x+t.a.x,ay=this.p.y+t.a.y,az=this.p.z+t.a.z;
@@ -62,13 +64,13 @@ class CarPhysics{
         // dirección de la rueda sobre el plano del suelo
         const st=w.front?this.steer:0;t.f.copy(t.fw).multiplyScalar(Math.cos(st)).addScaledVector(t.lf,Math.sin(st));t.f.addScaledVector(w.n,-t.f.dot(w.n)).normalize();t.s.crossVectors(w.n,t.f);
         const wf=t.b.dot(t.f),ws=t.b.dot(t.s);
-        let mu=1.22*S.grip*this.wetMu*W.st.mu*(off?lerp(.96,.9,smooth(RW,9,al))*(1+((S.off||1)-1)*.65):1);if(ice)mu=.42;
+        let mu=1.22*S.grip*muC*W.st.mu*(off?lerp(.96,.9,smooth(RW,9,al))*(1+((S.off||1)-1)*.65):1);if(ice)mu=.42;
         w.surf=ice?2:off?1:0;const wl=W.wl||0;if(!W.st.ice&&h<wl-.02){w.depth=wl-h;dep=Math.max(dep,wl-h);mu*=.8}
         let Fm=mu*N;
         const share=(w.front?S.split:1-S.split)/2;let Fx=drive*share;
         const bk=brk*m*GRAV*1.05*(1+.12*(S.fre||0))*(w.front?.3:.2);if(bk>0)Fx-=Math.sign(wf)*Math.min(bk,Math.abs(wf)*m/4/dt*.5);
         let latK=1;if(this.hb>.1&&!w.front){Fx-=Math.sign(wf)*Math.min(Fm*.55,Math.abs(wf)*m/4/dt*.4);latK=.46;w.om*=.7}
-        Fx-=clamp(wf*m/4/dt*.2,-1,1)*m*(off?.1:.06)*(1+av*.02); // rodadura
+        Fx-=clamp(wf*m/4/dt*.2,-1,1)*m*((off?.1:.06)+arr*(off?1.6:1))*(1+av*.02); // rodadura; la nieve suelta y el lodo frenan más
         const sa=Math.atan2(ws,Math.abs(wf)+1.6);let Fy=-Math.sin(1.42*Math.atan(7.5*sa))*Fm*latK*(w.front?1:1.06);
         const cap=Math.abs(ws)*m/4/dt*.55;Fy=clamp(Fy,-cap,cap);
         const tot=Math.hypot(Fx,Fy);if(tot>Fm){const k=Fm/tot;w.slip=Math.max(w.slip,clamp((tot/Fm-1)*1.2,0,1));Fx*=lerp(k,1,.12);Fy*=k}
@@ -84,9 +86,11 @@ class CarPhysics{
     if(on===0)this.air+=dt;else{if(this.air>.35&&this.v.y<-1.5)this.hits.push(['aterriza',Math.min(1,this.air*.6)]);this.air=0}
     // aire y agua
     t.F.addScaledVector(this.v,-(.62*sp+14));if(on>1)t.F.addScaledVector(t.up,-1.1*sp*sp*.6);if(on>0&&W.st.g<1&&sp>6)t.F.addScaledVector(t.up,-m*(S.code?6.5:S.travel?4:2.4)); // en la Luna los coches traen propulsores que los pegan al suelo
+    // viento: ráfagas de lado que van y vienen; pegan más en el aire y a los coches ligeros
+    this.vt+=dt;if(cl.v&&!this.locked){const q=this.vt,g=smooth(-.25,.9,Math.sin(q*.62)*.6+Math.sin(q*1.7+1.3)*.4),d=.7+Math.sin(q*.05)*.9,a=this.raf=cl.v*(.25+g)*(on===0?1.4:1.5)*smooth(3,16,sp)*Math.pow(1400/m,.4)*m;t.F.x+=Math.cos(d)*a;t.F.z+=Math.sin(d)*a}else this.raf=0;
     this.depth=dep;if(dep>0){t.F.addScaledVector(this.v,-m*clamp(dep*1.5,0,1.7));this.splash=clamp(dep*3,0,1)*sp}else this.splash=0;
     // asistencia de guiñada y amortiguación angular
-    t.b.copy(this.w);const wy=this.w.dot(t.up);if(on>1&&av>2){const maxY=1.22*GRAV*Math.min(1,W.st.g||1)*W.st.mu/Math.max(av,7)*1.5,want=clamp((inp.steer*lerp(2.15,1.25,smooth(5,38,av))+this.ay*1.5)*Math.sign(vf),-maxY-.25,maxY+.25);t.T.addScaledVector(t.up,(want-wy)*this.I.y*(this.hb>.1?1.1:3.1))}
+    t.b.copy(this.w);const wy=this.w.dot(t.up);if(on>1&&av>2){const maxY=1.22*GRAV*Math.min(1,W.st.g||1)*W.st.mu*Math.min(1,muC*1.12)/Math.max(av,7)*1.5,want=clamp((inp.steer*lerp(2.15,1.25,smooth(5,38,av))+this.ay*1.5)*Math.sign(vf),-maxY-.25,maxY+.25);t.T.addScaledVector(t.up,(want-wy)*this.I.y*(this.hb>.1?1.1:3.1))}
     // barra estabilizadora: con ruedas en el suelo endereza la carrocería respecto al terreno, más fuerte cuanto más se ladea
     if(on>0){const n=t.n.set(0,0,0);for(const w of this.wh)if(w.on)n.add(w.n);n.normalize();const r=t.lf.dot(n),wr=this.w.dot(t.fw)-0,x=Math.max(0,Math.abs(r)-.07);if(x>0)t.T.addScaledVector(t.fw,(-Math.sign(r)*Math.min(x*70,34)-(wr*r>0?wr*7:wr*2))*this.I.z)}
     // sin freno de mano, frena el giro cuando la cola ya se fue de más
@@ -117,8 +121,8 @@ class CarPhysics{
 /* Piloto automático: calibra los tiempos de medalla y conduce en modo exhibición */
 function autopilot(ph,W,idx,skill=1,T=W.routes[0],lane=0){
   const sp=ph.speed,la=clamp(5+sp*.42,7,24),i=T.w(idx+Math.round(la)),dx=T.x[i]+T.tz[i]*lane-ph.p.x,dz=T.z[i]-T.tx[i]*lane-ph.p.z;
-  const f=ph.t.fw,ang=Math.atan2(f.z*dx-f.x*dz,f.x*dx+f.z*dz);let tv=60;const g0=Math.min(1,W.st.g||1),mu=10.4*g0*W.st.mu*ph.wetMu*ph.S.grip*skill;
-  for(let d=0;d<(g0<1?230:120);d+=4){const k=Math.abs(T.k[T.w(idx+d)]),vm=Math.sqrt(mu/Math.max(k,.002));tv=Math.min(tv,Math.sqrt(vm*vm+2*6.2*g0*W.st.mu*d))}
+  const f=ph.t.fw,ang=Math.atan2(f.z*dx-f.x*dz,f.x*dx+f.z*dz);let tv=60;const g0=Math.min(1,W.st.g||1),al=W.st.nev?1-.36*smooth(W.st.nev[0],W.st.nev[1],ph.p.y+4):1,cm=ph.wetMu*al,mu=10.4*g0*W.st.mu*cm*(ph.cl.aqua?.93:1)*ph.S.grip*skill,fr=6.2*g0*W.st.mu*Math.min(1,cm*1.08),pe=W.st.perfil?clamp((W.ground(T.x[T.w(idx+30)],T.z[T.w(idx+30)])-ph.p.y)/30,-.2,.2)*GRAV:0;
+  for(let d=0;d<(g0<1?230:120);d+=4){const k=Math.abs(T.k[T.w(idx+d)]),vm=Math.sqrt(mu/Math.max(k,.002));tv=Math.min(tv,Math.sqrt(vm*vm+2*Math.max(fr+pe,1.6)*d))}
   for(const j of T.jl){const d=T.w(j.i-idx);if(d<150/g0)tv=Math.min(tv,Math.sqrt(j.v*j.v*(g0<1?.9:1.06)+2*4.5*g0*Math.max(d-4,0)))}
   for(const j of T.fl){const d=T.w(j-10-idx);if(d<60&&!W.st.ice)tv=Math.min(tv,Math.sqrt(19*19+12*d))}
   if(T.zl)for(const z of T.zl){const d=T.w(z.i-idx),d2=T.w(idx-z.i),v=z.v*(ph.S.sus?1+ph.S.sus*.12:1);if(d<70)tv=Math.min(tv,Math.sqrt(v*v+11*d));else if(d2<ZL)tv=Math.min(tv,v)}

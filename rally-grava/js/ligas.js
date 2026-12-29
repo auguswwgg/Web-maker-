@@ -5,6 +5,7 @@ const PTS=[10,8,6,5,4,3,2,1,0,0],PILOTOS=['Beto','Nayeli','Iker','Ximena','Rulo'
 const COPAS={
  grava:{n:'Copa Grava',d:'Cuatro clásicas para empezar.',sk:.76,pr:600,r:[['bosque','dia'],['desierto','tarde'],['nieve','dia'],['bosque','tormenta']]},
  extrema:{n:'Copa Extrema',d:'Saltos enormes, dos rutas y la marea de lava.',sk:.86,pr:900,r:[['diablo','tarde'],['volcan','tarde'],['rampas','dia'],['diablo','amanecer']]},
+ cerros:{n:'Copa Cerros',d:'Subidas y bajadas con lluvia, nieve y viento.',sk:.86,pr:1000,r:[['cumbre','dia'],['caida','viento'],['mojada','tormenta'],['nevado','nevada']]},
  planetas:{n:'Copa Planetas',d:'Luna, Júpiter y una sala gigante.',sk:.9,pr:1100,r:[['luna','dia'],['casa','dia'],['jupiter','tarde'],['luna','noche']]},
  nocturna:{n:'Copa Nocturna',d:'Todo de noche, con faros, lluvia y neón.',sk:.94,pr:1300,r:[['ciudad','noche'],['bosque','noche'],['volcan','noche'],['ciudad','tormenta']]},
  gran:{n:'Gran Copa',d:'Seis carreras contra los mejores. Se abre con tres trofeos.',sk:1,pr:2500,lock:3,r:[['bosque','dia'],['ciudad','noche'],['volcan','tarde'],['luna','dia'],['nieve','tormenta'],['jupiter','tarde']]}};

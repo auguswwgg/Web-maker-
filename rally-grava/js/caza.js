@@ -10,7 +10,7 @@ class Caza{
     // sombra de aviso donde va a caer la piedra
     this.sm=new THREE.InstancedMesh(new THREE.CircleGeometry(1,28).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:C3(.75,.02,0),transparent:true,opacity:.55,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}),4);this.sm.frustumCulled=false;this.sm.userData.dyn=1;this.sm.renderOrder=4;
     this.M=new THREE.Matrix4();this.Q=new THREE.Quaternion();this.no=new THREE.Vector3()}
-  start(){const G=this.G,T=G.world.track.n;this.p=-85;this.t=0;this.l=0;this.dead=0;this.tur=0;this.br=6;this.pt=9;this.ro=2.5;this.pi=0;this.rk=[];this.best=999;this.sus=0;
+  start(){const G=this.G,T=G.world.track.n*(G.world.st.meta||1);this.p=-85;this.t=0;this.l=0;this.dead=0;this.tur=0;this.br=6;this.pt=9;this.ro=2.5;this.pi=0;this.rk=[];this.best=999;this.sus=0;
     this.v0=T/(G.par()*[1.16,1.05,.96][G.cfg.dif]);this.B=Array.from({length:7},(_,i)=>({s:G.total*(.09+i*.125),l:[-2.6,2.4,0,2.8,-2.8,1,-1.6][i],ok:1}));
     G.scene.add(this.C.group,this.bm,this.rm,this.sm);this.C.group.visible=true;G.trick('¡Viene por ti!','Las bengalas lo frenan');this.draw(0)}
   stop(){for(const m of[this.C.group,this.bm,this.rm,this.sm])m.removeFromParent()}

@@ -1,6 +1,6 @@
 'use strict';
 /* Modos de reto sobre el camino: avalancha, carga y policía contra ladrón. main.js llama start, logic y end */
-const TINTA={bosque:['#6b5236','lodo'],desierto:['#c98f58','arena'],nieve:['#eef4fb','nieve'],luna:['#9c9a98','polvo'],volcan:['#3a2f2c','ceniza'],jupiter:['#c99a6a','gas'],rampas:['#c98f58','arena'],diablo:['#a8643c','roca'],quebrada:['#9c6a48','roca']};
+const TINTA={bosque:['#6b5236','lodo'],desierto:['#c98f58','arena'],nieve:['#eef4fb','nieve'],luna:['#9c9a98','polvo'],volcan:['#3a2f2c','ceniza'],jupiter:['#c99a6a','gas'],rampas:['#c98f58','arena'],diablo:['#a8643c','roca'],quebrada:['#9c6a48','roca'],cumbre:['#6b5236','lodo'],caida:['#c98f58','arena'],nevado:['#eef4fb','nieve'],mojada:['#4a3322','lodo']};
 class Avalancha{
   constructor(G){this.G=G;const r=RNG(4);this.pf=Array.from({length:130},()=>{const l=(r()*2-1);return{l:Math.sign(l)*Math.pow(Math.abs(l),.8)*40,b:-r()*22,h:Math.pow(r(),1.4),s:5+r()*6,k:r()*9}});
     const g=new THREE.PlaneGeometry(1,1),A=new Float32Array(130);this.pf.forEach((p,i)=>A[i]=p.k);g.setAttribute('aK',new THREE.InstancedBufferAttribute(A,1));
@@ -9,7 +9,7 @@ class Avalancha{
     this.m.frustumCulled=false;this.m.renderOrder=8;this.m.userData.dyn=1;
     const rg=new THREE.IcosahedronGeometry(1,2),p=rg.attributes.position;for(let i=0;i<p.count;i++){const a=V3().fromBufferAttribute(p,i),k=.82+.3*Math.abs(Math.sin(a.x*5+a.y*3)*Math.cos(a.z*4));p.setXYZ(i,a.x*k,a.y*k,a.z*k)}rg.computeVertexNormals();
     this.rm=new THREE.InstancedMesh(rg,this.rmt=patch(new THREE.MeshStandardMaterial({roughness:.92}),{key:'std'}),8);this.rm.castShadow=this.rm.receiveShadow=true;this.rm.frustumCulled=false;this.rm.userData.dyn=1;this.M=new THREE.Matrix4()}
-  start(){const G=this.G,st=G.world.st;this.p=-70;this.t=0;this.rk=[];this.rt=5;this.sn=0;this.dead=0;const[c,n]=TINTA[st.base||st.id]||TINTA.bosque;this.n=n;this.uT.value.copy(hex(c));this.uG.value=st.lava?1:0;this.rmt.color.copy(hex(c)).multiplyScalar(.75);G.scene.add(this.m,this.rm);const T=G.world.track.n;this.v0=T/(G.par()*[1.12,1.02,.94][G.cfg.dif]);G.trick('¡Viene la avalancha!','No frenes');this.draw(0)}
+  start(){const G=this.G,st=G.world.st;this.p=-70;this.t=0;this.rk=[];this.rt=5;this.sn=0;this.dead=0;const[c,n]=TINTA[st.base||st.id]||TINTA.bosque;this.n=n;this.uT.value.copy(hex(c));this.uG.value=st.lava?1:0;this.rmt.color.copy(hex(c)).multiplyScalar(.75);G.scene.add(this.m,this.rm);const T=G.world.track.n*(G.world.st.meta||1);this.v0=T/(G.par()*[1.12,1.02,.94][G.cfg.dif]);G.trick('¡Viene la avalancha!','No frenes');this.draw(0)}
   stop(){this.m.removeFromParent();this.rm.removeFromParent()}
   at(s,l){const T=this.G.world.track,q=((this.G.world.startIdx+s)%T.n+T.n)%T.n,i=Math.floor(q),j=T.w(i+1),k=q-i,x=lerp(T.x[i],T.x[j],k)+lerp(T.tz[i],T.tz[j],k)*l,z=lerp(T.z[i],T.z[j],k)-lerp(T.tx[i],T.tx[j],k)*l;return V3(x,Math.max(this.G.world.hAt(x,z),0),z)}
   logic(dt){const G=this.G,R=Math.random;this.t+=dt;if(this.dead){this.dead+=dt;this.p+=dt*14;this.draw(dt);return}const gap=this.gap=G.prog-this.p;const v=this.v0*(gap>130?1.5:gap>80?1.18:gap<26?.8:gap<45?.93:1.02)*Math.min(1,.45+this.t*.12)*(G.prog>G.total-140?.85:1);this.p+=v*dt;
