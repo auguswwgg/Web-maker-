@@ -71,7 +71,7 @@ class CarPhysics{
         const want=wf/S.r+(drive*share>Fm*.7?Math.sign(drive)*9*(thr||rev):0);w.om+=(want-w.om)*Math.min(1,dt*30);
         t.c.copy(w.n).multiplyScalar(N).addScaledVector(t.f,Fx).addScaledVector(t.s,Fy);
         // brazo de palanca vertical reducido: evita vuelcos poco divertidos
-        t.b.copy(t.a).addScaledVector(t.up,this.cg*.42);this.force(t.c,t.b);
+        t.b.copy(t.a).addScaledVector(t.up,this.cg*.62);this.force(t.c,t.b);
         w.len+=(len-w.len)*.6;
       }else{w.len+=(this.rest-w.len)*Math.min(1,dt*10);w.om+=((thr?av/S.r+25*thr:w.om)-w.om)*dt*3}
       w.spin+=w.om*dt;
@@ -82,9 +82,13 @@ class CarPhysics{
     this.depth=dep;if(dep>0){t.F.addScaledVector(this.v,-m*clamp(dep*1.5,0,1.7));this.splash=clamp(dep*3,0,1)*sp}else this.splash=0;
     // asistencia de guiñada y amortiguación angular
     t.b.copy(this.w);const wy=this.w.dot(t.up);if(on>1&&av>2){const maxY=1.22*GRAV*Math.min(1,W.st.g||1)*W.st.mu/Math.max(av,7)*1.5,want=clamp((inp.steer*lerp(2.15,1.25,smooth(5,38,av))+this.ay*1.5)*Math.sign(vf),-maxY-.25,maxY+.25);t.T.addScaledVector(t.up,(want-wy)*this.I.y*(this.hb>.1?1.1:3.1))}
+    // barra estabilizadora: con ruedas en el suelo endereza la carrocería respecto al terreno, más fuerte cuanto más se ladea
+    if(on>0){const n=t.n.set(0,0,0);for(const w of this.wh)if(w.on)n.add(w.n);n.normalize();const r=t.lf.dot(n),wr=this.w.dot(t.fw)-0,x=Math.max(0,Math.abs(r)-.07);if(x>0)t.T.addScaledVector(t.fw,(-Math.sign(r)*Math.min(x*70,34)-(wr*r>0?wr*7:wr*2))*this.I.z)}
+    // sin freno de mano, frena el giro cuando la cola ya se fue de más
+    if(on>1&&this.hb<.1&&vf>0&&Math.abs(this.slipA)>.42&&wy*this.slipA<0)t.T.addScaledVector(t.up,-wy*clamp((Math.abs(this.slipA)-.42)*9,0,5)*this.I.y);
     if(on===0&&inp.hb>.1&&this.air>.12&&!this.locked){ // acrobacias en el aire
       const wx=this.w.dot(t.lf),wz=this.w.dot(t.fw),px=(inp.thr>.1?5.2:0)-(inp.brk>.1?5.2:0),pz=-inp.steer*5.6;t.T.addScaledVector(t.lf,(px-wx)*5*this.I.x);t.T.addScaledVector(t.fw,(pz-wz)*5*this.I.z);t.T.addScaledVector(t.up,-wy*2*this.I.y)}
-    else if(on===0){const inv=t.up.y<0?Math.sign(t.lf.y||1)*2.4:0;t.T.addScaledVector(t.fw,-inv*this.I.z);t.T.addScaledVector(t.lf,(-this.w.dot(t.lf)*1.6+(t.fw.y-clamp(this.v.y/Math.max(sp,8),-.3,.25)*.6)*2.4)*this.I.x);t.T.addScaledVector(t.fw,(-this.w.dot(t.fw)*2-t.lf.y*3)*this.I.z);t.T.addScaledVector(t.up,-wy*1*this.I.y)}
+    else if(on===0){const inv=t.up.y<0?Math.sign(t.lf.y||1)*9:0;t.T.addScaledVector(t.fw,-inv*this.I.z);t.T.addScaledVector(t.lf,(-this.w.dot(t.lf)*2.4+(t.fw.y-clamp(this.v.y/Math.max(sp,8),-.3,.25)*.6)*4)*this.I.x);t.T.addScaledVector(t.fw,(-this.w.dot(t.fw)*5-t.lf.y*14)*this.I.z);t.T.addScaledVector(t.up,-wy*1*this.I.y)}
     // al volar, el volante empuja a los lados, gira un poco el rumbo y ladea la carrocería; al soltarlo se estabiliza
     if(on===0&&this.fly&&!this.locked&&this.air>.08&&inp.hb<.1&&t.up.y>.3){const st=clamp(inp.steer,-1,1);if(Math.abs(st)>.05)this.fs=1;if(this.fs){let lx=t.fw.z,lz=-t.fw.x;const l=Math.hypot(lx,lz)||1;lx/=l;lz/=l;const vs=this.v.x*lx+this.v.z*lz,w=st*.4;
       const a=(st*11-vs)*(Math.abs(st)>.05?1.5:1.1);t.F.x+=lx*a*m;t.F.z+=lz*a*m;t.T.addScaledVector(t.up,(w-wy)*6*this.I.y);t.T.addScaledVector(t.fw,-st*1.1*this.I.z);const c=w*sp;t.F.x+=lx*c*m;t.F.z+=lz*c*m}}
