@@ -18,6 +18,10 @@ class CarPhysics{
   place(i,back=0,lat=0){this.W.pie=1e9;const T=this.W.track;i=T.w(Math.round(i-back));const x=T.x[i]+T.tz[i]*lat,z=T.z[i]-T.tx[i]*lat;const n=this.W.normalAt(x,z,V3()),f=V3(T.tx[i],0,T.tz[i]);f.addScaledVector(n,-f.dot(n)).normalize();const l=V3().crossVectors(n,f);
     this.q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(l,n,f));this.p.set(x,this.W.ground(x,z)+this.cg+.06,z);this.v.set(0,0,0);this.w.set(0,0,0);this.steer=0;this.flip=0;this.gear=1;for(const w of this.wh){w.om=0;w.len=this.sl}}
   placeAt(x,z,a){this.W.pie=1e9;const n=this.W.normalAt(x,z,V3()),f=V3(Math.sin(a),0,Math.cos(a));f.addScaledVector(n,-f.dot(n)).normalize();this.q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V3().crossVectors(n,f),n,f));this.p.set(x,this.W.ground(x,z)+this.cg+.06,z);this.v.set(0,0,0);this.w.set(0,0,0);this.flip=0;for(const w of this.wh){w.om=0;w.len=this.sl}}
+  /* fuera del camino, el coche busca volver: apunta hacia la pista mientras el jugador no gire para el otro lado. Devuelve -1..1 */
+  regreso(inp){const W=this.W;if(W.ar||W.st.room)return 0;const x=this.p.x,z=this.p.z,l=W.latAt(x,z),d=Math.abs(l)-RW-.8;if(!(d>0)||d>70)return 0;let gx=W.latAt(x+1.5,z)-W.latAt(x-1.5,z),gz=W.latAt(x,z+1.5)-W.latAt(x,z-1.5);const n=Math.hypot(gx,gz);if(n<.6)return 0;const s=-Math.sign(l)/n;gx*=s;gz*=s;
+    const f=this.t.fw,q=f.x*-gz+f.z*gx<0?-1:1,k=clamp(.25+d/14,0,1.1),dx=-gz*q+gx*k,dz=gx*q+gz*k,e=Math.atan2(f.z*dx-f.x*dz,f.x*dx+f.z*dz),h=inp.steer*Math.sign(e);
+    return clamp(e*1.5,-1,1)*smooth(0,3,d)*(h<-.12?0:inp.hb>.1?.3:1)}
   force(F,at){this.t.F.add(F);this.t.T.add(this.t.r.copy(at).cross(F))}
   step(inp){this.W.pie=this.p.y;
     const t=this.t,S=this.S,W=this.W,m=S.mass,dt=DT;
@@ -25,8 +29,8 @@ class CarPhysics{
     const vf=this.v.dot(t.fw),vs=this.v.dot(t.lf),sp=this.speed=this.v.length();
     this.vf=vf;this.slipA=sp>3?Math.atan2(vs,Math.abs(vf)):0;
     // entradas suavizadas; dirección sensible a la velocidad con contravolante asistido
-    const maxS=lerp(.62,.2,smooth(4,42,sp))*S.steer;let tgt=inp.steer*maxS;if(vf>5)tgt+=clamp(this.slipA,-.6,.6)*.62;tgt=clamp(tgt,-.66,.66);
-    this.steer+=clamp(tgt-this.steer,-dt*4.6,dt*4.6);
+    const maxS=lerp(.64,.25,smooth(4,42,sp))*S.steer;let tgt=inp.steer*maxS;if(vf>5)tgt+=clamp(this.slipA,-.6,.6)*.62;const ay=this.fly&&vf>4&&this.onGround>1?this.regreso(inp):0;this.ay=ay;tgt=clamp(tgt+ay*.4,-.66,.66);
+    this.steer+=clamp(tgt-this.steer,-dt*5.6,dt*5.6);
     let thr=inp.thr,brk=inp.brk,rev=0;if(vf<1.2&&brk>.05&&thr<.05){rev=brk;brk=0}if(vf<-1&&thr>.05){brk=thr;thr=0}
     this.thr=thr;this.brk=brk;this.hb=inp.hb;this.rev=rev>0;
     // motor y caja automática de 6 marchas
@@ -44,7 +48,7 @@ class CarPhysics{
       if(un>.25){L=((ay-h)*w.n.y)/un;hx=ax-t.up.x*L;hz=az-t.up.z*L;if(L<max+1){h=W.ground(hx,hz);W.normalAt(hx,hz,w.n);un=Math.max(t.up.dot(w.n),.25);L=((ax-hx)*w.n.x+(ay-h)*w.n.y+(az-hz)*w.n.z)/un}}
       const lat=w.lat=W.latAt(hx,hz),al=Math.abs(lat);
       // rugosidad del firme
-      const off=al>RW+.8,ice=W.st.ice&&h<=.001;const bump=ice?0:W.noise(hx*1.9,hz*1.9)*(off?.055:.02)*(S.off?.75:1);L-=bump;
+      const off=al>RW+.8,ice=W.st.ice&&h<=.001;const bump=ice?0:W.noise(hx*1.9,hz*1.9)*(off?.034:.02)*(S.off?.75:1);L-=bump;
       let comp=max-L;w.pt.set(hx,h,hz);w.load=0;w.slip*=.86;
       if(comp>0){
         w.on=true;on++;const len=clamp(L-S.r,.02,this.rest);
@@ -53,13 +57,13 @@ class CarPhysics{
         // dirección de la rueda sobre el plano del suelo
         const st=w.front?this.steer:0;t.f.copy(t.fw).multiplyScalar(Math.cos(st)).addScaledVector(t.lf,Math.sin(st));t.f.addScaledVector(w.n,-t.f.dot(w.n)).normalize();t.s.crossVectors(w.n,t.f);
         const wf=t.b.dot(t.f),ws=t.b.dot(t.s);
-        let mu=1.22*S.grip*this.wetMu*W.st.mu*(off?lerp(.84,.7,smooth(RW,9,al))*(S.off||1):1);if(ice)mu=.42;
+        let mu=1.22*S.grip*this.wetMu*W.st.mu*(off?lerp(.96,.9,smooth(RW,9,al))*(1+((S.off||1)-1)*.65):1);if(ice)mu=.42;
         w.surf=ice?2:off?1:0;const wl=W.wl||0;if(!W.st.ice&&h<wl-.02){w.depth=wl-h;dep=Math.max(dep,wl-h);mu*=.8}
         let Fm=mu*N;
         const share=(w.front?S.split:1-S.split)/2;let Fx=drive*share;
         const bk=brk*m*GRAV*1.05*(w.front?.3:.2);if(bk>0)Fx-=Math.sign(wf)*Math.min(bk,Math.abs(wf)*m/4/dt*.5);
         let latK=1;if(this.hb>.1&&!w.front){Fx-=Math.sign(wf)*Math.min(Fm*.55,Math.abs(wf)*m/4/dt*.4);latK=.46;w.om*=.7}
-        Fx-=clamp(wf*m/4/dt*.2,-1,1)*m*(off?.16:.06)*(1+av*.02); // rodadura
+        Fx-=clamp(wf*m/4/dt*.2,-1,1)*m*(off?.1:.06)*(1+av*.02); // rodadura
         const sa=Math.atan2(ws,Math.abs(wf)+1.6);let Fy=-Math.sin(1.42*Math.atan(7.5*sa))*Fm*latK*(w.front?1:1.06);
         const cap=Math.abs(ws)*m/4/dt*.55;Fy=clamp(Fy,-cap,cap);
         const tot=Math.hypot(Fx,Fy);if(tot>Fm){const k=Fm/tot;w.slip=Math.max(w.slip,clamp((tot/Fm-1)*1.2,0,1));Fx*=lerp(k,1,.12);Fy*=k}
@@ -77,7 +81,7 @@ class CarPhysics{
     t.F.addScaledVector(this.v,-(.62*sp+14));if(on>1)t.F.addScaledVector(t.up,-1.1*sp*sp*.6);if(on>0&&W.st.g<1&&sp>6)t.F.addScaledVector(t.up,-m*(S.code?6.5:S.travel?4:2.4)); // en la Luna los coches traen propulsores que los pegan al suelo
     this.depth=dep;if(dep>0){t.F.addScaledVector(this.v,-m*clamp(dep*1.5,0,1.7));this.splash=clamp(dep*3,0,1)*sp}else this.splash=0;
     // asistencia de guiñada y amortiguación angular
-    t.b.copy(this.w);const wy=this.w.dot(t.up);if(on>1&&av>2){const maxY=1.22*GRAV*Math.min(1,W.st.g||1)*W.st.mu/Math.max(av,7)*1.35,want=clamp(inp.steer*lerp(2,1.05,smooth(5,38,av))*Math.sign(vf),-maxY-.25,maxY+.25);t.T.addScaledVector(t.up,(want-wy)*this.I.y*(this.hb>.1?1.1:2.3))}
+    t.b.copy(this.w);const wy=this.w.dot(t.up);if(on>1&&av>2){const maxY=1.22*GRAV*Math.min(1,W.st.g||1)*W.st.mu/Math.max(av,7)*1.5,want=clamp((inp.steer*lerp(2.15,1.25,smooth(5,38,av))+this.ay*1.5)*Math.sign(vf),-maxY-.25,maxY+.25);t.T.addScaledVector(t.up,(want-wy)*this.I.y*(this.hb>.1?1.1:3.1))}
     if(on===0&&inp.hb>.1&&this.air>.12&&!this.locked){ // acrobacias en el aire
       const wx=this.w.dot(t.lf),wz=this.w.dot(t.fw),px=(inp.thr>.1?5.2:0)-(inp.brk>.1?5.2:0),pz=-inp.steer*5.6;t.T.addScaledVector(t.lf,(px-wx)*5*this.I.x);t.T.addScaledVector(t.fw,(pz-wz)*5*this.I.z);t.T.addScaledVector(t.up,-wy*2*this.I.y)}
     else if(on===0){const inv=t.up.y<0?Math.sign(t.lf.y||1)*2.4:0;t.T.addScaledVector(t.fw,-inv*this.I.z);t.T.addScaledVector(t.lf,(-this.w.dot(t.lf)*1.6+(t.fw.y-clamp(this.v.y/Math.max(sp,8),-.3,.25)*.6)*2.4)*this.I.x);t.T.addScaledVector(t.fw,(-this.w.dot(t.fw)*2-t.lf.y*3)*this.I.z);t.T.addScaledVector(t.up,-wy*1*this.I.y)}
@@ -95,7 +99,7 @@ class CarPhysics{
     this.p.addScaledVector(this.v,dt);const l=this.w.length();if(l>1e-5){iq.setFromAxisAngle(t.a.copy(this.w).divideScalar(l),l*dt);this.q.premultiply(iq).normalize()}
     // obstáculos
     for(const o of[1.05,-1.05]){const cx=this.p.x+t.fw.x*o,cz=this.p.z+t.fw.z*o;W.near(cx,cz,c=>{if(this.p.y-.5>c.h)return;const dx=cx-c.x,dz=cz-c.z,r=c.r+.9,d2=dx*dx+dz*dz;if(d2>=r*r||d2<1e-6)return;const d=Math.sqrt(d2),nx=dx/d,nz=dz/d;this.p.x+=nx*(r-d);this.p.z+=nz*(r-d);
-      const rx=t.fw.x*o,rz=t.fw.z*o,pvx=this.v.x+this.w.y*rz,pvz=this.v.z-this.w.y*rx,vn=pvx*nx+pvz*nz;if(vn>=0)return;const rn=rz*nx-rx*nz,J=-(1.28)*vn/(1/m+rn*rn/this.I.y);this.v.x+=nx*J/m;this.v.z+=nz*J/m;this.w.y+=clamp(rn*J/this.I.y,-3,3);if(vn<-1.5)this.hits.push([c.kind,clamp(-vn/16,0,1),-(nx*t.lf.x+nz*t.lf.z)*.9,.75,o*1.4-(nx*t.fw.x+nz*t.fw.z)*.8])})}
+      const rx=t.fw.x*o,rz=t.fw.z*o,pvx=this.v.x+this.w.y*rz,pvz=this.v.z-this.w.y*rx,vn=pvx*nx+pvz*nz;if(vn>=0)return;if(c.t&&W.tumba(c,this,nx,nz,vn)){const g=W.pierde(c,m)*-vn;this.v.x+=nx*g;this.v.z+=nz*g;this.hits.push([c.kind,clamp(.13+g/14,0,.6),-(nx*t.lf.x+nz*t.lf.z)*.9,.75,o*1.4-(nx*t.fw.x+nz*t.fw.z)*.8]);return}const rn=rz*nx-rx*nz,J=-(1.28)*vn/(1/m+rn*rn/this.I.y);this.v.x+=nx*J/m;this.v.z+=nz*J/m;this.w.y+=clamp(rn*J/this.I.y,-1.5,1.5);if(vn<-1.5)this.hits.push([c.kind,clamp(-vn/16,0,1),-(nx*t.lf.x+nz*t.lf.z)*.9,.75,o*1.4-(nx*t.fw.x+nz*t.fw.z)*.8])})}
     const lim=W.st.room||752;for(const a of['x','z'])if(Math.abs(this.p[a])>lim){const s=Math.sign(this.p[a]);this.p[a]=s*lim;if(this.v[a]*s>0){if(this.v[a]*s>3)this.hits.push(['pared',clamp(this.v[a]*s/16,0,1)]);this.v[a]*=-.3}}
     this.onGround=on;if(t.up.y<.35&&sp<4)this.flip+=dt;else this.flip=0;
     if(!isFinite(this.p.x+this.v.x+this.q.x))this.bad=true;

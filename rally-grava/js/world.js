@@ -170,8 +170,8 @@ class World{
   ground(x,z){const h=this.hAt(x,z);if(this.qb){const d=this.qb.deck(x,z);if(d!==null)return Math.max(d,h)}return this.st.ice&&h<0?0:h}
   latAt(x,z){const N=this.N,i=clamp(Math.round((x+this.half)/this.cell),0,N-1),j=clamp(Math.round((z+this.half)/this.cell),0,N-1),k=this.IDX[j*N+i];if(k<0)return this.LAT[j*N+i];const T=this.track;return(x-T.x[k])*T.tz[k]-(z-T.z[k])*T.tx[k]}
   normalAt(x,z,o){const e=.8;return o.set(this.ground(x-e,z)-this.ground(x+e,z),2*e,this.ground(x,z-e)-this.ground(x,z+e)).normalize()}
-  collide(x,z,r,h,kind){const k=(Math.floor(x/8)+500)*1000+Math.floor(z/8)+500;let a=this.colliders.get(k);if(!a)this.colliders.set(k,a=[]);a.push({x,z,r,h,kind})}
-  near(x,z,f){const a=Math.floor(x/8)+500,b=Math.floor(z/8)+500;for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const l=this.colliders.get((a+i)*1000+b+j);if(l)for(const c of l)f(c)}}
+  collide(x,z,r,h,kind){const k=(Math.floor(x/8)+500)*1000+Math.floor(z/8)+500;let a=this.colliders.get(k);if(!a)this.colliders.set(k,a=[]);const c={x,z,r,h,kind};a.push(c);return c}
+  near(x,z,f){const a=Math.floor(x/8)+500,b=Math.floor(z/8)+500;for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const l=this.colliders.get((a+i)*1000+b+j);if(l)for(const c of l)c.k||f(c)}}
 
   surfaces(){const s=this.q.tex;this.S=this.st.tex.map((t,i)=>makeSurface(this.r,t[0],t[1],{size:s,seed:this.st.seed+i*13,str:[2.2,3.4,2.6,2.4,1.5,1][t[0]],r0:t[0]==5?.75:.98,r1:t[0]==5?.5:.78}))}
 
@@ -330,8 +330,8 @@ class World{
       if(lat<(st.lone?7.8:9.2)||h<.9||this.atHome(x,z,8.5)||this.qb&&!this.qb.libre(x,z))continue;const s=1-this.normalAt(x,z,V3()).y;if(s>.24)continue;
       const f=this.forest(x,z),near=lat<34?1.7:1;if(st.lone){if(lat>95?rnd()<.86:lat>45&&rnd()<.35)continue}else if(rnd()>(st.canyon?.5:f)*near)continue;if(h>95&&rnd()<.7)continue;
       const k=st.trees[(this.noise(x*.011+30,z*.011)+rnd()*.5-.1)>.12?1:0],sc=st.lone?[.34+rnd()*.3,.75+rnd()*.5,1.4+rnd()*.95][(rnd()*3.2|0)%3]:k=='bush'?.8+rnd()*1.3:.72+rnd()*.75;if(st.lone&&!apart(x,z,6.5+sc*2.1))continue;
-      const c=Math.floor((x+768)/cs)+nc*Math.floor((z+768)/cs),key=c+k;(buckets[key]||(buckets[key]={c,k,l:[]})).l.push([x,h-.12,z,sc,rnd()*6.28,rnd(),sc*(.88+rnd()*.24)]);made++;
-      if(k!='bush')this.collide(x,z,(k=='cactus'?.38:.26)*sc,h+4,'árbol');
+      const c=Math.floor((x+768)/cs)+nc*Math.floor((z+768)/cs),key=c+k;(buckets[key]||(buckets[key]={c,k,l:[]})).l.push([x,h-.12,z,sc,rnd()*6.28,rnd(),sc*(.88+rnd()*.24)]);const b_=buckets[key].l[buckets[key].l.length-1];made++;
+      if(k!='bush')b_.push(this.tumbable(this.collide(x,z,(k=='cactus'?.38:.26)*sc,h+4,'árbol'),{y:h-.12,H:(k=='pine'?9:k=='cactus'?4:6.5)*sc,sc,q:k}));
     }
     const tint={pine:snow?['#5c7a70','#7f9a8a']:['#7f9a5c','#b6bf74'],leaf:['#7d9a34','#d8962e'],bush:['#7a7a42','#b0a05c'],cactus:['#ffffff','#d8e0b0']};
     for(const k in buckets){const b=buckets[k],n=b.l.length,ci=b.c%nc,cj=(b.c/nc)|0;
@@ -339,7 +339,7 @@ class World{
         b.l.forEach((q,i)=>{m.compose(V3(q[0],q[1],q[2]),qn.setFromAxisAngle(Y,q[4]),V3(q[3],q[6],q[3]));im.setMatrixAt(i,m);if(tn){cc.copy(A).lerp(B,q[5]*q[5]);im.setColorAt(i,cc)}});
         im.computeBoundingSphere();im.castShadow=sh;im.receiveShadow=sh;this.group.add(im);return im};
       const e=K[b.k],hi=[mk(...e.trunk,true,b.k=='cactus')];if(e.leaves)hi.push(mk(...e.leaves,true,true));
-      cells.push({x:(ci+.5)*cs-768,z:(cj+.5)*cs-768,hi,lo:[mk(...e.imp,false,true)],small:b.k=='bush'});
+      const lo=[mk(...e.imp,false,true)];cells.push({x:(ci+.5)*cs-768,z:(cj+.5)*cs-768,hi,lo,small:b.k=='bush'});b.l.forEach((q,i)=>{if(q[7])for(const im of[...hi,...lo])q[7].t.im.push([im,i])});for(const im of[...hi,...lo])im.boundingSphere.radius+=8;
     }
   }
   impostor(k,e,tx){
@@ -435,13 +435,13 @@ class World{
     for(let i=0;i<T.n;i++){if(Math.abs(T.k[i])<.0085)continue;let j=i,mx=0,ap=i;const sg=Math.sign(T.k[i]);while(j<T.n&&T.k[j]*sg>.006){if(Math.abs(T.k[j])>mx){mx=Math.abs(T.k[j]);ap=j}j++}if(j-i>10)this.corners.push({i,j,ap,k:mx,sg,len:j-i});i=j}
     let cr=0;
     for(const c of this.corners){if(c.k<.02||st.lone)continue;const sd=-c.sg; // exterior (lat + = izquierda)
-      for(let d=-10;d<=10;d+=5){const p=at(c.ap+d,sd*8.6);if(p.y>0){inst.sign.push(M(p,p.a+Math.PI+(c.sg>0?0:0),1));inst.sign[inst.sign.length-1].flip=c.sg;this.collide(p.x,p.z,.18,p.y+1.2,'señal')}}
-      if(c.k>.027){for(let d=-13;d<=13;d+=1.75){const p=at(Math.round(c.ap+d),sd*7.5);if(p.y>0){inst.bale.push(M(p,p.a+(rnd()-.5)*.16,1,.02));this.collide(p.x,p.z,.75,p.y+.9,'paca')}}
+      for(let d=-10;d<=10;d+=5){const p=at(c.ap+d,sd*8.6);if(p.y>0){inst.sign.push(M(p,p.a+Math.PI+(c.sg>0?0:0),1));inst.sign[inst.sign.length-1].flip=c.sg;inst.sign[inst.sign.length-1].c=this.tumbable(this.collide(p.x,p.z,.18,p.y+1.2,'señal'),{y:p.y,H:1.7})}}
+      if(c.k>.027){for(let d=-13;d<=13;d+=1.75){const p=at(Math.round(c.ap+d),sd*7.5);if(p.y>0){inst.bale.push(M(p,p.a+(rnd()-.5)*.16,1,.02));inst.bale[inst.bale.length-1].c=this.tumbable(this.collide(p.x,p.z,.75,p.y+.9,'paca'),{y:p.y,H:.62})}}
         if(cr<9){crowd(c.ap-14,c.ap+14,sd);cr++}}}
     for(const j of this.jumps){const e=j.J[3]+j.J[4]|0;crowd(j.i+2,j.i+Math.min(e,40),rnd()<.5?1:-1);for(const s of[-1,1])for(const d of[-6,0])inst.flag.push(M(at(j.i+d,s*6.4),rnd()*6))}
     for(const r of this.ramps)for(const s of[-1,1]){const x=r.x+r.dz*s*7,z=r.z-r.dx*s*7;inst.flag.push(M({x,z,y:this.hAt(x,z)},rnd()*6))}
     for(const a of T.alts)for(const s of[-1,1])for(const d of[18,24,30]){const i=a.at+d,x=T.x[i]+T.tz[i]*s*6.6,z=T.z[i]-T.tx[i]*s*6.6;if(Math.abs(this.latAt(x,z))>5.8)inst.flag.push(M({x,z,y:this.hAt(x,z)},rnd()*6))}
-    const add=(geo,mt,l,cols)=>{if(!l.length)return;const im=new THREE.InstancedMesh(geo,mt,l.length),c=C3();l.forEach((m,i)=>{im.setMatrixAt(i,m);if(cols)im.setColorAt(i,c.set(cols[rnd()*cols.length|0]))});im.castShadow=im.receiveShadow=true;im.frustumCulled=false;g.add(im);this.disp.push(geo);return im};
+    const add=(geo,mt,l,cols)=>{if(!l.length)return;const im=new THREE.InstancedMesh(geo,mt,l.length),c=C3();l.forEach((m,i)=>{im.setMatrixAt(i,m);if(cols)im.setColorAt(i,c.set(cols[rnd()*cols.length|0]))});l.forEach((m,i)=>m.c?.t.im.push([im,i]));im.castShadow=im.receiveShadow=true;im.frustumCulled=false;g.add(im);this.disp.push(geo);return im};
     // paca de paja
     const straw=canvasTex(256,256,(c,w,h)=>{c.fillStyle='#a8873f';c.fillRect(0,0,w,h);const r=RNG(2);for(let i=0;i<2600;i++){c.strokeStyle=`hsl(${42+r()*10} ${38+r()*22}% ${35+r()*38}%)`;c.lineWidth=1+r();const x=r()*w,y=r()*h,a=(r()-.5)*.9;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*26,y+Math.sin(a)*26);c.stroke()}c.strokeStyle='#c8431f';c.lineWidth=4;for(const x of[70,186]){c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke()}});
     const bl=new THREE.BoxGeometry(.62,.62,1.6,3,3,6);{const p=bl.attributes.position,n=this.noise;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=1+n(x*4+z*3,y*4)*.05;p.setXYZ(i,x*k,(y+.31)*k,z*k)}bl.computeVertexNormals()}
