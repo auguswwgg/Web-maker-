@@ -1,7 +1,7 @@
 'use strict';
 /* Copia de lo desbloqueado en la cuenta de Claude del jugador (capacidades db y user).
    Solo cosas permanentes (coches, mejoras, calcomanías), nunca monedas ni consumibles. Al juntar dos aparatos gana el nivel más alto: nada se pierde */
-const Nube=(()=>{const FIJO=new Map(SHOP.filter(i=>!i.use&&!i.need).map(i=>[i.id,Math.max(1,i.p?.length||1)]));let casa=null;const espera=new Promise(f=>casa=f);let doc=null,arriba={},tm=0,ocup=false,otra=false;
+const Nube=(()=>{const FIJO=new Map(SHOP.filter(i=>!i.use&&!i.need&&!i.rb).map(i=>[i.id,Math.max(1,i.p?.length||1)]));let casa=null;const espera=new Promise(f=>casa=f);let doc=null,arriba={},tm=0,ocup=false,otra=false;
   const limpio=o=>{const r={};if(o&&typeof o=='object')for(const[k,m]of FIJO){const v=Math.floor(+o[k]);if(v>0)r[k]=Math.min(v,m)}return r},falta=()=>{const l=limpio(wallet.s.own);return Object.keys(l).some(k=>l[k]>(arriba[k]||0))};
   /* sin conexión: hasta tres intentos más, espaciados */
   let v=0;const luego=g=>{if(v++<3)setTimeout(()=>junta(g),v*15000)};

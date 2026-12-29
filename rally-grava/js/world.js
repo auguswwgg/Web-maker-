@@ -415,7 +415,7 @@ class World{
     const at=(i,l)=>{i=T.w(i);const x=T.x[i]+T.tz[i]*l,z=T.z[i]-T.tx[i]*l;return{x,z,y:this.hAt(x,z),a:Math.atan2(T.tx[i],T.tz[i])}};
     // arco de salida/meta
     this.startIdx=14;
-    const ban=canvasTex(1024,128,(c,w,h)=>{c.fillStyle='#ffd21f';c.fillRect(0,0,w,h);c.fillStyle='#14161a';for(let i=0;i<8;i++)for(let j=0;j<4;j++)if((i+j)%2){c.fillRect(i*16,j*32,16,32);c.fillRect(w-128+i*16,j*32,16,32)}c.font='italic 900 92px "Saira Condensed","Arial Narrow",Arial';c.textAlign='center';c.textBaseline='middle';c.fillText('FIERAS 4X4 RALLY',w/2,h/2+6)});
+    const ban=canvasTex(1024,128,(c,w,h)=>{c.fillStyle='#ffd21f';c.fillRect(0,0,w,h);c.fillStyle='#14161a';for(let i=0;i<8;i++)for(let j=0;j<4;j++)if((i+j)%2){c.fillRect(i*16,j*32,16,32);c.fillRect(w-128+i*16,j*32,16,32)}c.font='italic 900 92px "Saira Condensed","Arial Narrow",Arial';c.textAlign='center';c.textBaseline='middle';c.fillText('RALLY 4X4',w/2,h/2+6)});
     const s=at(this.startIdx,0),arch=new THREE.Group();
     const fab=std({color:hex('#d9261c'),roughness:.55}),leg=new THREE.CapsuleGeometry(.62,5.4,6,18);
     for(const sd of[-1,1]){const l=new THREE.Mesh(leg,fab);l.position.set(sd*7.4,2.7,0);arch.add(l);if(st.lone)continue;const p=at(this.startIdx,sd*7.4);this.collide(p.x,p.z,.7,p.y+6,'arco')}

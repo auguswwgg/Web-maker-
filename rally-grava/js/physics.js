@@ -13,6 +13,7 @@ class CarPhysics{
     this.wh=[[1,S.axF],[-1,S.axF],[1,S.axR],[-1,S.axR]].map(([x,z],i)=>({l:V3(x*S.tw,(S.alt??S.r+this.lift)+sl-this.cg,z),front:i<2,len:sl,comp:0,on:false,spin:0,om:0,slip:0,lat:40,surf:0,pt:V3(),n:V3(0,1,0),load:0,depth:0}));
     this.steer=0;this.thr=0;this.brk=0;this.hb=0;this.gear=1;this.rpm=900;this.shift=0;this.speed=0;this.air=0;this.hits=[];this.flip=0;this.splash=0;this.slipA=0;
     this.hull=[];for(const x of[-.82,.82])for(const[y,z,k]of[[S.hy||.28,S.hz||1.85,1],[S.hy||.28,-(S.hz||1.85),1],[S.ht||1.25,.3,.75],[S.ht||1.25,-1,.75]])this.hull.push(V3(x*k,y+this.lift-this.cg,z));
+    this.nosq=1;this.nosOn=false;
     this.t={a:V3(),b:V3(),c:V3(),f:V3(),s:V3(),n:V3(),r:V3(),F:V3(),T:V3(),up:V3(),fw:V3(),lf:V3()};
   }
   place(i,back=0,lat=0){this.W.pie=1e9;const T=this.W.track;i=T.w(Math.round(i-back));const x=T.x[i]+T.tz[i]*lat,z=T.z[i]-T.tx[i]*lat;const n=this.W.normalAt(x,z,V3()),f=V3(T.tx[i],0,T.tz[i]);f.addScaledVector(n,-f.dot(n)).normalize();const l=V3().crossVectors(n,f);
@@ -37,11 +38,13 @@ class CarPhysics{
     this.thr=thr;this.brk=brk;this.hb=inp.hb;this.rev=rev>0;
     // motor y caja automática de 6 marchas
     const top=[0,14,22,31,40,50,62],av=Math.abs(vf);if(this.shift>0)this.shift-=dt;
-    else if(this.gear<6&&av>top[this.gear]*.93&&thr>.1){this.gear++;this.shift=.13;this.shifted=1}else if(this.gear>1&&av<top[this.gear-1]*.72){this.gear--;this.shift=.08;this.shifted=-1}
+    else if(this.gear<6&&av>top[this.gear]*.93&&thr>.1){this.gear++;this.shift=.13*(1-.07*(S.turbo||0));this.shifted=1}else if(this.gear>1&&av<top[this.gear-1]*.72){this.gear--;this.shift=.08;this.shifted=-1}
     let om=0;for(const w of this.wh)om=Math.max(om,Math.abs(w.om)*S.r);
     const rt=clamp(1100+6900*Math.max(av,om*.75)/top[this.gear],1100+thr*(this.locked?4200:700),8100);this.rpm+=(rt-this.rpm)*Math.min(1,dt*14);
-    let drive=0;if(!this.locked){const P=S.power*1000*(.82+.18*Math.sin(clamp(this.rpm/8000,0,1)*2.6));drive=thr*Math.min(m*9.4,P/Math.max(av,4))*(this.shift>0?.35:1);if(rev)drive=-rev*m*4.2*clamp(1-(-vf)/9,0,1)}
+    let drive=0;if(!this.locked){const tb=S.turbo||0,P=S.power*1000*(1+.05*tb*(1-smooth(12,45,av)))*(.82+.18*Math.sin(clamp(this.rpm/8000,0,1)*2.6));drive=thr*Math.min(m*(9.4+.22*tb),P/Math.max(av,4))*(this.shift>0?.35:1);if(rev)drive=-rev*m*4.2*clamp(1-(-vf)/9,0,1)}
     const G=this.G=GRAV*(W.st.g?(on0(this)?W.st.g:W.gAt(this.p.x,this.p.z)):1);t.F.set(0,-G*m,0);t.T.set(0,0,0);
+    // nitro (solo si se compró): empuja hacia adelante, se vacía al usarlo y se llena solo. No sube mucho la punta, para que el coche siga siendo manejable
+    if(S.nos){const vm=Math.cbrt(S.power*1000/.62)*.92;this.nosOn=!!inp.nos&&!this.locked&&vf>-2&&t.up.y>.2&&(this.nosOn?this.nosq>0:this.nosq>.12);if(this.nosOn){this.nosq=Math.max(0,this.nosq-dt/(1.7+.32*(S.tnq||0)));const c=m*(3.4+.4*S.nos)*(this.onGround>0?1:.45)*(1-smooth(vm*.8,vm*1.08,av));t.F.addScaledVector(t.fw,c)}else this.nosq=Math.min(1,this.nosq+dt/(11-.75*(S.tnq||0)))}
     let on=0,dep=0;if((this.paso||W.st.t4)&&--this.rt<0){this.rt=5;this.roc.length=0;W.near(this.p.x,this.p.z,c=>{if(c.libre||c.hh<=this.paso)this.roc.push(c)})}
     for(const w of this.wh){
       t.a.copy(w.l).applyQuaternion(this.q);const ax=this.p.x+t.a.x,ay=this.p.y+t.a.y,az=this.p.z+t.a.z;
@@ -63,7 +66,7 @@ class CarPhysics{
         w.surf=ice?2:off?1:0;const wl=W.wl||0;if(!W.st.ice&&h<wl-.02){w.depth=wl-h;dep=Math.max(dep,wl-h);mu*=.8}
         let Fm=mu*N;
         const share=(w.front?S.split:1-S.split)/2;let Fx=drive*share;
-        const bk=brk*m*GRAV*1.05*(w.front?.3:.2);if(bk>0)Fx-=Math.sign(wf)*Math.min(bk,Math.abs(wf)*m/4/dt*.5);
+        const bk=brk*m*GRAV*1.05*(1+.12*(S.fre||0))*(w.front?.3:.2);if(bk>0)Fx-=Math.sign(wf)*Math.min(bk,Math.abs(wf)*m/4/dt*.5);
         let latK=1;if(this.hb>.1&&!w.front){Fx-=Math.sign(wf)*Math.min(Fm*.55,Math.abs(wf)*m/4/dt*.4);latK=.46;w.om*=.7}
         Fx-=clamp(wf*m/4/dt*.2,-1,1)*m*(off?.1:.06)*(1+av*.02); // rodadura
         const sa=Math.atan2(ws,Math.abs(wf)+1.6);let Fy=-Math.sin(1.42*Math.atan(7.5*sa))*Fm*latK*(w.front?1:1.06);
@@ -93,7 +96,7 @@ class CarPhysics{
     else if(on===0){const inv=t.up.y<0?Math.sign(t.lf.y||1)*9:0;t.T.addScaledVector(t.fw,-inv*this.I.z);t.T.addScaledVector(t.lf,(-this.w.dot(t.lf)*2.4+(t.fw.y-clamp(this.v.y/Math.max(sp,8),-.3,.25)*.6)*4)*this.I.x);t.T.addScaledVector(t.fw,(-this.w.dot(t.fw)*5-t.lf.y*14)*this.I.z);t.T.addScaledVector(t.up,-wy*1*this.I.y)}
     // al volar, el volante empuja a los lados, gira un poco el rumbo y ladea la carrocería; al soltarlo se estabiliza
     if(on===0&&this.fly&&!this.locked&&this.air>.08&&inp.hb<.1&&t.up.y>.3){const st=clamp(inp.steer,-1,1);if(Math.abs(st)>.05)this.fs=1;if(this.fs){let lx=t.fw.z,lz=-t.fw.x;const l=Math.hypot(lx,lz)||1;lx/=l;lz/=l;const vs=this.v.x*lx+this.v.z*lz,w=st*.4;
-      const a=(st*11-vs)*(Math.abs(st)>.05?1.5:1.1);t.F.x+=lx*a*m;t.F.z+=lz*a*m;t.T.addScaledVector(t.up,(w-wy)*6*this.I.y);t.T.addScaledVector(t.fw,-st*1.1*this.I.z);const c=w*sp;t.F.x+=lx*c*m;t.F.z+=lz*c*m}}
+      const a=(st*(11+1.1*(S.aer||0))-vs)*(Math.abs(st)>.05?1.5:1.1);t.F.x+=lx*a*m;t.F.z+=lz*a*m;t.T.addScaledVector(t.up,(w-wy)*6*this.I.y);t.T.addScaledVector(t.fw,-st*1.1*this.I.z);const c=w*sp;t.F.x+=lx*c*m;t.F.z+=lz*c*m}}
     if(on>0)this.fs=0;
     // contacto de la carrocería con el terreno
     for(const h of this.hull){t.a.copy(h).applyQuaternion(this.q);const x=this.p.x+t.a.x,y=this.p.y+t.a.y,z=this.p.z+t.a.z,d=W.ground(x,z)-y;if(d>0){W.normalAt(x,z,t.n);t.b.copy(this.w).cross(t.a).add(this.v);const vn=t.b.dot(t.n);const N=clamp(d*m*110-vn*m*5,0,m*45);t.c.copy(t.b).addScaledVector(t.n,-vn);const l=t.c.length();if(l>5&&!(this.scr?.length>40))(this.scr||(this.scr=[])).push(x,y+d,z,l);t.c.multiplyScalar(l>.05?-N*.38/Math.max(l,1):0).addScaledVector(t.n,N);this.force(t.c,t.a);if(-vn>2.6)this.hits.push(['golpe',clamp(-vn/9,0,1),h.x,h.y+this.cg,h.z])}}

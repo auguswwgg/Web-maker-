@@ -100,7 +100,7 @@ class Combat{
     this.sfx('boom',p);const dc=G.cam.position.distanceTo(p);G.shake(clamp(1.3-dc/38,0,1)*s);const A=G.world.ar;if(A?.pl){A.pl.position.set(p.x,p.y+2,p.z);A.pl.intensity=900*s}
     if(r){for(const f of this.all()){if(f.dead||f.out)continue;const q=f.ph.p.distanceTo(p);if(q>r)continue;const k=1-q/r*.6;if(this.race){if(f!==by||q<1)this.spin(f,by);continue}if(f!==by)this.dmg(f,d*k,by,how);const n=V3().subVectors(f.ph.p,p).setY(0).normalize(),j=k*(f.boss?2:5)*(f===by?.5:1);f.ph.v.addScaledVector(n,j);f.ph.v.y+=j*.6;f.ph.w.x+=(R()-.5)*j*.4;f.ph.w.z+=(R()-.5)*j*.4}
       if(A?.ba)for(const b of A.ba)if(b.on&&Math.hypot(b.x-p.x,b.z-p.z)<r)b.fz=Math.min(b.fz??9,.12+R()*.15),b.by=by}}
-  fireC(){const b=this.G.cfg.boom;if(b==1&&wallet.lvl('b1'))return pick([C3(6,.4,2.4),C3(.4,3,6),C3(5,4,.3),C3(.6,5,.7)]);if(b==2&&wallet.lvl('b2'))return pick([C3(.4,2,8),C3(2.4,.6,8)]);return pick([C3(9,3.2,.5),C3(8,1.7,.2),C3(10,5.5,1.4)])}
+  fireC(){const b=this.G.cfg.boom;if(b>2&&BOOMC[b]&&wallet.lvl('b'+b))return C3(...pick(BOOMC[b]));if(b==1&&wallet.lvl('b1'))return pick([C3(6,.4,2.4),C3(.4,3,6),C3(5,4,.3),C3(.6,5,.7)]);if(b==2&&wallet.lvl('b2'))return pick([C3(.4,2,8),C3(2.4,.6,8)]);return pick([C3(9,3.2,.5),C3(8,1.7,.2),C3(10,5.5,1.4)])}
   /* power ups: el golpe hace girar y frena, sin destruir */
   spin(f,by){if(f.sh>0){f.sh=0;this.sfx('emp',f.ph.p);if(f.me)this.G.trick('Escudo roto','');return}if(f.inv>0||f.st>0||f.fin)return;f.st=1.35;f.inv=2.6;f.ph.v.multiplyScalar(.32);f.ph.v.y+=3.4;f.ph.w.y=(Math.random()<.5?-1:1)*7;this.sfx('ram',f.ph.p);if(f.me){this.G.shake(.9);this.hurt=.6;if(by&&!by.me)this.G.trick(by.name+' te pegó','')}else if(by?.me){this.hits++;this.G.trick('Le diste a '+f.name,'')}}
   /* ---------- disparos ---------- */

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fieras 4x4 Rally</title>
+<title>Rally 4x4</title>
 <link rel="artifact-thumbnail" href="thumb.jpg">
 <meta name="claude:search" content="Juego de 4x4 y rally con saltos en 3D para el navegador. Se corre un rally contra reloj, contra rivales, en un modo de terror en primera persona con cinco monstruos por un bosque nevado o por laberintos tipo backrooms (pasillos amarillos, estacionamiento, albercas), o en un modo de saltos con camionetas 4x4 que hacen piruetas, en trece pistas, una con cruces de tren y puentes que se caen, y las que crees con el editor. Incluye ligas y copas, combate en arenas, pasar la bomba, fútbol con coches, avalancha, persecución de un monstruo, clima que cambia durante la carrera, entrega de carga y seis modos para dos jugadores. El coche se decora con estampas, figuras 3D, banderas y videos tuyos, y Claude puede diseñarlas a partir de una foto. Se juega con teclado, pantalla táctil, control, volante o el celular como control de la tele. También: carreras off-road, monster truck, simulador de carreras, arcade.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,11 +13,11 @@
 <body>
 <canvas id="c" aria-label="Vista 3D del juego"></canvas>
 
-<section id="load"><div><h1>Fieras 4x4 Rally</h1><p id="ltxt">Cargando el motor</p><div class="bar"><i id="lbar"></i></div></div></section>
+<section id="load"><div><h1>Rally 4x4</h1><p id="ltxt">Cargando el motor</p><div class="bar"><i id="lbar"></i></div></div></section>
 
 <div id="zo" hidden><button id="zin" aria-label="Acercar">+</button><button id="zout" aria-label="Alejar">−</button></div>
 <main id="menu">
-  <header><h1>Fieras 4x4 Rally</h1><button id="snd" class="sec">Sonido</button></header>
+  <header><h1>Rally 4x4</h1><button id="snd" class="sec">Sonido</button></header>
   <div id="hst"><span id="hco" class="pill"></span><button id="hlg" class="pill" aria-label="Tu liga"></button><button id="hrt" class="pill"></button></div>
   <div class="tabs" role="tablist"><button id="t-stage" role="tab" aria-selected="true">Jugar</button><button id="t-car" role="tab" aria-selected="false">Coche</button><button id="t-mod" role="tab" aria-selected="false">Taller</button><button id="t-cab" role="tab" aria-selected="false">Cabina</button><button id="t-shop" role="tab" aria-selected="false">Tienda</button><button id="t-opt" role="tab" aria-selected="false">Ajustes</button></div>
   <div class="pane" id="p-car" role="tabpanel" hidden>
@@ -98,7 +98,7 @@
     <h3 id="rth">Retos de hoy</h3><div id="retos"></div>
   </div>
   <div class="pane" id="p-shop" role="tabpanel" hidden>
-    <div id="sel"><div><p id="coins"></p><b id="seln"></b><span id="seld"></span><div class="acts"><button id="selb"></button><button id="selu" class="sec" hidden></button></div><form id="codf" hidden><input id="cod" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" aria-label="Código de la Velocirráptor" placeholder="XXXX-XXXX-XXXX-XXXX"><button>Abrir</button><p id="code" role="status"></p></form></div></div><div class="chips" id="scat"></div><div id="shop"></div><p class="hint">Las monedas se ganan jugando. No hay compras con dinero real.</p><p class="hint" id="nub" role="status"></p>
+    <div id="sel"><div><p id="coins"></p><b id="seln"></b><span id="seld"></span><div class="acts"><button id="selb"></button><button id="selu" class="sec" hidden></button></div><form id="codf" hidden><input id="cod" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" aria-label="Código de la Velocirráptor" placeholder="XXXX-XXXX-XXXX-XXXX"><button>Abrir</button><p id="code" role="status"></p></form></div></div><div class="chips" id="scat"></div><div id="shop"></div><p class="hint">Las monedas se ganan jugando. Aquí no se cobra dinero real: la clase B se prueba gratis y su precio en Robux es para la versión de Roblox.</p><p class="hint" id="nub" role="status"></p>
   </div>
   <div class="pane" id="p-opt" role="tabpanel" hidden>
     <button id="mus" class="btn"></button>
@@ -125,7 +125,7 @@
     <label class="ck"><input type="checkbox" id="dyn"> Resolución dinámica (mantiene los FPS)</label>
     <label class="ck"><input type="checkbox" id="gho"> Correr contra mi fantasma</label>
     <h3>Controles</h3>
-    <dl id="keys"><dt>W A S D / flechas</dt><dd>Conducir</dd><dt>Espacio</dt><dd>Freno de mano</dd><dt>En el aire</dt><dd>Gira para moverte a los lados. Con Espacio + gas, freno o giro haces piruetas</dd><dt>E</dt><dd>Disparar o usar el objeto de la carrera</dd><dt>Q</dt><dd>Usar habilidad</dd><dt>C</dt><dd>Cambiar cámara</dd><dt>R</dt><dd>Volver al camino</dd><dt>F</dt><dd>Modo foto</dd><dt>Esc</dt><dd>Pausa</dd><dt>Volante en pantalla</dt><dd>Arrástralo con dedo o ratón</dd></dl><h3>Control de Xbox</h3><dl><dt>RT / LT</dt><dd>Acelerar / frenar</dd><dt>Stick izquierdo</dt><dd>Girar</dd><dt>Stick derecho</dt><dd>Mirar. Presiónalo para ver atrás</dd><dt>A</dt><dd>Freno de mano. En menús, elegir</dd><dt>RB / X</dt><dd>Disparar / usar habilidad</dd><dt>LB</dt><dd>Claxon</dd><dt>Y / B</dt><dd>Cámara / volver al camino</dd><dt>Menú</dt><dd>Pausa</dd><dt>En terror</dt><dd>X baja del coche, A repara y recoge, RB dispara, Y voltea</dd></dl>
+    <dl id="keys"><dt>W A S D / flechas</dt><dd>Conducir</dd><dt>Espacio</dt><dd>Freno de mano</dd><dt>En el aire</dt><dd>Gira para moverte a los lados. Con Espacio + gas, freno o giro haces piruetas</dd><dt>Shift</dt><dd>Nitro, si lo compraste en la Tienda</dd><dt>E</dt><dd>Disparar o usar el objeto de la carrera</dd><dt>Q</dt><dd>Usar habilidad</dd><dt>C</dt><dd>Cambiar cámara</dd><dt>R</dt><dd>Volver al camino</dd><dt>F</dt><dd>Modo foto</dd><dt>Esc</dt><dd>Pausa</dd><dt>Volante en pantalla</dt><dd>Arrástralo con dedo o ratón</dd></dl><h3>Control de Xbox</h3><dl><dt>RT / LT</dt><dd>Acelerar / frenar</dd><dt>Stick izquierdo</dt><dd>Girar</dd><dt>Stick derecho</dt><dd>Mirar. Presiónalo para ver atrás</dd><dt>A</dt><dd>Freno de mano. En menús, elegir</dd><dt>RB / X</dt><dd>Disparar / usar habilidad</dd><dt>LB</dt><dd>Claxon</dd><dt>Y / B</dt><dd>Cámara / volver al camino</dd><dt>Menú</dt><dd>Pausa</dd><dt>En terror</dt><dd>X baja del coche, A repara y recoge, RB dispara, Y voltea</dd></dl>
     <h3>Demostración</h3><button id="demo" class="sec">Ver al piloto automático</button>
   </div>
   <footer><p id="padh"></p><button id="go">Jugar</button></footer>
@@ -136,13 +136,13 @@
   <div id="note"><svg viewBox="0 0 64 64" width="36" height="36"><path id="arrow" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b id="nmain"></b><span id="nsub"></span></div></div>
   <div id="fps"></div>
   <canvas id="map" width="300" height="300"></canvas>
-  <div id="spd"><b id="kmh">0</b><span>km/h</span><em id="gear">1</em><div class="rpm"><i id="rpm"></i></div></div>
+  <div id="spd"><b id="kmh">0</b><span>km/h</span><em id="gear">1</em><div class="rpm"><i id="rpm"></i></div><div class="nosb"><i id="nosB"></i></div></div>
   <div id="dng"></div><div id="drift"></div><div id="trick"></div><div id="big"></div><div id="tip"></div>
   <button id="take">Conducir yo</button>
   <div id="btns"><button id="bCam">Cámara</button><button id="bRes">Volver</button><button id="bPause">Pausa</button><button id="bHorn">Claxon</button></div>
   <div id="touch"><div class="arrows"><button data-k="l" aria-label="Izquierda">‹</button><button data-k="r" aria-label="Derecha">›</button></div>
     <svg id="wheel" viewBox="-100 -100 200 200" role="img" aria-label="Volante"></svg>
-    <div class="pedals"><button data-k="h">Mano</button><button data-k="b">Freno</button><button data-k="t">Gas</button></div></div>
+    <div class="pedals"><button data-k="n">Nitro</button><button data-k="h">Mano</button><button data-k="b">Freno</button><button data-k="t">Gas</button></div></div>
 </div>
 <div id="tz" hidden><p id="tzT" role="status"></p><div id="tzB" hidden><i id="tzZ"></i><i id="tzM"></i><span>Toca para girar la llave</span></div><div id="tzO" hidden><i></i><span></span></div><div id="tzP" hidden><i></i></div><div id="tzR" hidden></div><div id="tzJ"><i></i></div><div id="coR" hidden></div><button id="coF" hidden>Disparar (Jugador 2)</button><div id="tzA"></div></div>
 <div id="cz" hidden><div id="czD"></div><div id="czB"></div><div id="czP"><div class="hp"><b id="czH">100</b><i><u id="czL"></u></i></div><div class="gn"><b id="czG"></b><em id="czM"></em></div><span id="czF"></span><span id="czA"></span></div><button id="bAb">Usar</button><button id="bFire">Disparar</button></div>
@@ -162,7 +162,7 @@
 <script src="js/core.js"></script><script src="js/textures.js"></script><script src="js/sky.js"></script><script src="js/world.js"></script><script src="js/tumba.js"></script>
 <script src="js/jupiter.js"></script><script src="js/mapas.js"></script><script src="js/quebrada.js"></script><script src="js/houses.js"></script>
 <script src="js/gear.js"></script><script src="js/pad.js"></script><script src="js/recorte.js"></script><script src="js/musica.js"></script><script src="js/pista.js"></script><script src="js/panel.js"></script><script src="js/estampas.js"></script><script src="js/disenos.js"></script><script src="js/fotos.js"></script><script src="js/susp.js"></script><script src="js/todo.js"></script>
-<script src="js/cars.js"></script><script src="js/flota.js"></script><script src="js/physics.js"></script><script src="js/creature.js"></script><script src="js/shop.js"></script><script src="js/nube.js"></script>
+<script src="js/cars.js"></script><script src="js/flota.js"></script><script src="js/flota2.js"></script><script src="js/physics.js"></script><script src="js/creature.js"></script><script src="js/shop.js"></script><script src="js/mejoras.js"></script><script src="js/nube.js"></script>
 <script src="js/arena.js"></script>
 <script src="js/combat.js"></script><script src="js/bomb.js"></script><script src="js/futbol.js"></script><script src="js/ligas.js"></script><script src="js/modos.js"></script><script src="js/extras.js"></script><script src="js/menu.js"></script><script src="js/monsters.js"></script><script src="js/caza.js"></script><script src="js/remoto.js"></script><script src="js/terror.js"></script><script src="js/afoot.js"></script><script src="js/maze.js"></script><script src="js/road.js"></script><script src="js/noche.js"></script><script src="js/noches.js"></script><script src="js/fx.js"></script><script src="js/llave.js"></script><script src="js/audio.js"></script><script src="js/duo.js"></script><script src="js/expo.js"></script><script src="js/main.js"></script>
 </body>

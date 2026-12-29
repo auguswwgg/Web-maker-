@@ -1,4 +1,4 @@
-# Fieras 4x4 Rally
+# Rally 4x4
 
 Juego de 4x4 y rally en 3D para el navegador (WebGL 2). Abre `index.html` con doble clic o sube la carpeta tal cual a cualquier hosting estático. No necesita compilar nada.
 
@@ -6,16 +6,18 @@ Juego de 4x4 y rally en 3D para el navegador (WebGL 2). Abre `index.html` con do
 
 - **Física** a 120 Hz: cuerpo rígido, suspensión por raycast en cada rueda, fricción por superficie (grava, hierba, nieve, hielo, agua, lluvia), freno de mano, caja de 6 marchas.
 - **Gráficos**: texturas y normal maps generados por ruido en la GPU, cielo HDR procedural que también ilumina la escena, sombras suaves de penumbra variable, oclusión ambiental (SSAO), reflejos planares en agua y hielo, luz volumétrica, partículas, motion blur, bloom y color grading por clima.
-- **Contenido**: 22 coches (6 de serie, 15 en la tienda y 1 con código), 12 colores en dos tonos, 6 vinilos, 4 acabados, número de puerta, 12 pistas, editor de pistas y 5 climas.
+- **Contenido**: 29 coches (6 de serie, 22 en la tienda y 1 con código), 12 colores en dos tonos, 6 vinilos, 4 acabados, número de puerta, 12 pistas, editor de pistas y 5 climas.
 - **Detalles**: barro que se acumula y se lava en los vados, copiloto con voz, fantasma de tu mejor vuelta, medallas, puntos de derrape, daño visible en la carrocería, repetición de los mejores saltos, retos diarios, modo foto y modo exhibición.
 - **4x4 o rally**: con un todoterreno, seis pistas llevan topes, zanjas, camino cruzado, piedras y troncos, con récords y medallas aparte. Con coche de rally el camino queda liso.
 - **Suspensión**: tres niveles en la tienda (500, 1200 y 2500 monedas). Suben el coche, agrandan las llantas y dejan trepar piedras. En el Taller se elige entre los comprados.
+- **Mejoras**: motor, turbo, nitro, tanque, llantas, frenos, peso, control en el aire y blindaje, con 5 niveles por monedas (clase A). La clase B suma 3 niveles; su precio en Robux es para la versión de Roblox y aquí se prueba gratis (`js/mejoras.js`).
+- **Estilo**: 12 calcomanías, 4 flamas de nitro, 6 cláxones y 5 explosiones en la tienda.
 
 ## Controles
 
-En pantalla táctil, Sensibilidad (en Pausa y en Ajustes) cambia cuánto hay que girar el volante. WASD o flechas para conducir (en el aire, girar mueve el coche a los lados), Espacio freno de mano, C cámara, R volver al camino, F foto, Esc pausa.
+En pantalla táctil, Sensibilidad (en Pausa y en Ajustes) cambia cuánto hay que girar el volante. WASD o flechas para conducir (en el aire, girar mueve el coche a los lados), Espacio freno de mano, Shift nitro (si se compró), C cámara, R volver al camino, F foto, Esc pausa.
 
-**Control de Xbox** (o cualquier control estándar): stick izquierdo gira, RT acelera, LT frena, A freno de mano, B volver al camino, X habilidad, Y cámara, LB claxon, RB disparar, stick derecho mirar, Menú pausa, Vista modo foto. En los menús: cruceta para moverse, A elige, B regresa, LB y RB cambian de pestaña. Vibra si el navegador lo permite.
+**Control de Xbox** (o cualquier control estándar): stick izquierdo gira, RT acelera, LT frena, A freno de mano, B volver al camino, X habilidad, Y cámara, LB claxon o nitro si se compró (el claxon queda en la cruceta arriba), RB disparar, stick derecho mirar, Menú pausa, Vista modo foto. En los menús: cruceta para moverse, A elige, B regresa, LB y RB cambian de pestaña. Vibra si el navegador lo permite.
 
 **Volante y pedales**: conéctalo por USB, pulsa un botón y abre Ajustes, «Configurar volante y pedales». El asistente aprende el giro, los pedales (también combinados o invertidos) y los botones, y lo recuerda por modelo. El navegador no permite fuerza en el volante (force feedback), solo vibración. Si el juego está dentro de otra página, el navegador puede bloquear los controles: ábrelo en su propia pestaña.
 
@@ -63,6 +65,8 @@ En pantalla táctil aparece un **volante** que se arrastra con el dedo y pedales
 | `js/noche.js` | Hospital, túnel sin fin, pasajero de atrás y terror en equipo |
 | `js/noches.js` | Noches del terror con reglas distintas, encuentros donde se decide y director que evita repetir |
 | `js/duo.js` | Dos jugadores: segunda cámara, controles de cada quien, marcadores y motor del Jugador 2 |
+| `js/flota2.js` | Segunda tanda de coches de la tienda |
+| `js/mejoras.js` | Mejoras clase A y B, nitro, calcomanías, cláxones, flamas y explosiones |
 | `js/expo.js` | Vitrina de la tienda y miniaturas renderizadas |
 | `js/pad.js` | Control de Xbox, volantes, menús con control y vibración |
 | `js/creature.js` | Criatura: malla, huesos, piel y poses |

@@ -27,13 +27,13 @@ const PAD=(()=>{
     if(P.wheel){const s=m?.st,x=s?2*(g.axes[s.i]-s.l)/(s.r-s.l||1)-1:g.axes[0]||0;o.steer=-clamp(dead(x,.004,1)*(c.wsn||2.2),-1,1);
       o.thr=m?.gas?pedal(g,m.gas):std?val(g,7):pedal(g,{i:2,r:1,f:-1});o.brk=m?.brk?pedal(g,m.brk):std?val(g,6):pedal(g,{i:g.axes.length>5?5:3,r:1,f:-1});P.look[0]=P.look[1]=0}
     else{const x=dead(g.axes[0],.09,1.55),k=dt*(Math.abs(x)<Math.abs(st)?11:7.5);st+=clamp(-x*(c.psn||1)-st,-k,k);o.steer=clamp(st,-1,1);o.thr=std||g.buttons.length>7?val(g,7):0;o.brk=std||g.buttons.length>7?val(g,6):0;P.look[0]=dead(g.axes[2],.14,1.4);P.look[1]=dead(g.axes[3],.14,1.4)}
-    o.hb=btn(g,'hb')?1:0;P.back=btn(g,'back');
+    o.hb=btn(g,'hb')?1:0;o.nos=btn(g,'nit')?1:0;P.back=btn(g,'back');
     const now={};for(const k in DEF)now[k]=btn(g,k);const H2=hat(g),d=std?[(val(g,15)>.5)-(val(g,14)>.5),(val(g,13)>.5)-(val(g,12)>.5)]:H2;
     const down=k=>now[k]&&!act[k],sc=scope();
     if(sc){release();P.live={...o};o.steer=o.thr=o.brk=o.hb=0;menu(g,sc,now,down,d,dt);keep(now);return o}
     if(h.state()=='race'){
       if(h.terr())scare(g,now,down,dt);
-      else{release();touchZ.f=now.fire;touchZ.a=now.ab;if(down('fire'))touchZ.f1=1;if(down('ab'))touchZ.a1=1;if(down('nit'))h.horn();if(d[1]<0&&!P.up)h.horn();P.up=d[1]<0;if(down('res'))h.reset();if(down('photo'))h.photo()}
+      else{release();touchZ.f=now.fire;touchZ.a=now.ab;if(down('fire'))touchZ.f1=1;if(down('ab'))touchZ.a1=1;if(down('nit')&&!h.nos())h.horn();if(d[1]<0&&!P.up)h.horn();P.up=d[1]<0;if(down('res'))h.reset();if(down('photo'))h.photo()}
       if(down('cam')&&!(h.terr()&&h.tz().ph=='foot'))h.cam();if(down('pause'))h.pause()}
     keep(now);return o};
   const keep=n=>{act=n};
