@@ -332,6 +332,9 @@ function rivalFx(v,dt){const p=v.ph,sp=p.speed;v.dirt=Math.min(.8,v.dirt+dt*sp*.
 const HK={cfg,horn,state:()=>state,terr:()=>terr()&&!!tz&&tz.on,tz:()=>tz,pause,cam:()=>nextCam(),reset:()=>sub=='run'&&!demo&&!tzBusy()&&toRoad(),photo:()=>sub=='run'&&!terr()&&!arena()&&photo('run'),
   orbit:(x,y,dt,z=0)=>{if(Math.abs(x)+Math.abs(y)>.02){if(inCab()){lookA=clamp(lookA-x*dt*2.2,-2,2);lookE=clamp(lookE-y*dt*1.6,-.9,.6)}else{orbit.a-=x*dt*2.4;orbit.e=clamp(orbit.e+y*dt*1.6,.03,1.3);orbit.hold=4}}if(z)orbit.d=clamp(orbit.d*(1+z*dt*1.4),3.6,state=='photo'?45:9)},
   found:(n,w,ok)=>{toast(n+(w?ok?' listo':' conectado. Configúralo en Ajustes':' conectado'));refresh()},lost:()=>{toast('Se desconectó el control');pause();refresh()}};
+/* secciones del Taller que se pueden ocultar; se recuerda cuáles */
+function ocultables(){let oc=store.get('oculta',[]);if(!Array.isArray(oc))oc=[];const B=[...document.querySelectorAll('[data-oc]')],ui=()=>{for(const b of B){const k=b.dataset.oc,h=oc.includes(k),t=b.previousElementSibling.firstChild.textContent.trim();b.textContent=h?'Mostrar':'Ocultar';b.setAttribute('aria-expanded',!h);b.setAttribute('aria-label',(h?'Mostrar ':'Ocultar ')+t);document.querySelectorAll(`[data-ocs="${k}"]`).forEach(d=>d.hidden=h)}},pon=(k,h)=>{oc=oc.filter(x=>x!=k);if(h)oc.push(k);store.set('oculta',oc);ui()};
+  for(const b of B)b.onclick=()=>pon(b.dataset.oc,!oc.includes(b.dataset.oc));$('imf').addEventListener('change',()=>pon('oc-est',false));ui()}
 let toT=0;function toast(t){const e=$('toast');e.textContent=t;e.className='on';clearTimeout(toT);toT=setTimeout(()=>e.className='',3200)}
 let inp={steer:0,thr:0,brk:0,hb:0};
 
@@ -417,7 +420,7 @@ function ui(){
   Reto.on=t=>{toast(t);snd.beep(1180,.12);setTimeout(()=>snd.beep(1570,.2),100)};$('reX').onclick=()=>repe.end();
   Editor.init({saved:id=>{cfg.stage=id;if(!okSt(STAGES.find(s=>s.id==id))||EV||isAr()||kd()=='terror')cfg.mode='rally';syncEv();save();stageUI();refresh();loadStage().then(toMenu)},gone:()=>{if(/^mia/.test(cfg.stage))cfg.stage='bosque';save();stageUI();refresh();loadStage().then(toMenu)}});$('edn').onclick=()=>{if(Editor.slots().length>=3){toast('Ya tienes tres pistas. Edita o borra una');return}Editor.open(Editor.slots().length)};$('ede').onclick=()=>{const s=STAGES.find(s=>s.id==cfg.stage);if(s?.mine)Editor.open(s.mine-1)};
   // estampas con imágenes propias; ver() gira la cámara hacia el lugar elegido
-  Panel.init(snd,t=>$('ime').textContent=t);Fotos.init();Musica.init({cfg,save,snd,horn});Estampas.init({cfg,save,paint,ver:z=>{const v=[[1,.35,.14],[1,.35,.14],[-1,.35,.14],[.35,1,.62],[.4,-1,.68],null,[-.55,-1,.3],[.25,-1,.2],[1,-.35,.22],[1,.15,.2]][z];if(!v||state!='menu')return;const d=V3(v[0],0,v[1]).applyQuaternion(car.group.quaternion);orbit.a=Math.atan2(d.x,d.z);orbit.e=v[2];if((z==6||z>7)&&!orbit.z)orbit.d=Math.max(orbit.d,8.6);orbit.hold=12}});
+  Panel.init(snd,t=>$('ime').textContent=t);ocultables();Fotos.init();Musica.init({cfg,save,snd,horn});Estampas.init({cfg,save,paint,ver:z=>{const v=[[1,.35,.14],[1,.35,.14],[-1,.35,.14],[.35,1,.62],[.4,-1,.68],null,[-.55,-1,.3],[.25,-1,.2],[1,-.35,.22],[1,.15,.2]][z];if(!v||state!='menu')return;const d=V3(v[0],0,v[1]).applyQuaternion(car.group.quaternion);orbit.a=Math.atan2(d.x,d.z);orbit.e=v[2];if((z==6||z>7)&&!orbit.z)orbit.d=Math.max(orbit.d,8.6);orbit.hold=12}});
   $('pla').onchange=e=>{cfg.plano=e.target.checked;save();newCar()};
   Disenos.init({cfg,foto:()=>new Promise(f=>{const t=setTimeout(()=>f(''),2500);foto=u=>{clearTimeout(t);f(u)}}),listo:()=>{$('num').value=cfg.num;save();newCar();refresh()}});
   // lo desbloqueado también vive en la cuenta de Claude

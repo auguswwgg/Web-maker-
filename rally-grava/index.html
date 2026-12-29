@@ -32,12 +32,12 @@
     <div class="row"><label for="num">Número de puerta</label><input id="num" inputmode="numeric" maxlength="2"><button id="rnd" class="sec">Al azar</button></div>
   </div>
   <div class="pane" id="p-mod" role="tabpanel" hidden>
-    <h3>Tus estampas <span id="imn"></span></h3>
-    <div id="iml"></div>
+    <div class="hoc"><h3>Tus estampas <span id="imn"></span></h3><button class="sec" data-oc="oc-est"></button></div>
+    <div data-ocs="oc-est"><div id="iml"></div></div>
     <label class="btn">Agregar imágenes o video<input type="file" id="imf" accept="image/*,video/*" multiple></label><p id="ime" role="status"></p>
     <label class="ck"><input type="checkbox" id="pla"> Carrocería lisa: sin líneas, manijas ni tomas de aire</label>
     <div id="aiz"><h3>Estampa con IA</h3><input id="ait" maxlength="200" aria-label="Cómo la quieres" placeholder="Cómo la quieres (opcional)"><button id="aib">Elegir imagen y hacer estampa</button><button id="aix" class="sec" hidden>Cancelar</button><p id="aie" role="status"></p><div id="aio"></div><p>Al tocar el botón, tu imagen se manda a Claude y usa tu cuenta. La primera vez te pide permiso.</p></div>
-    <div id="imo" hidden>
+    <div data-ocs="oc-est"><div id="imo" hidden>
       <p>Toca una estampa o un video en el coche y arrástralo a donde quieras. Usa dos dedos para el zoom.</p>
       <div class="chips" id="imp" role="group" aria-label="Lugar"></div>
       <div class="chips" id="imm" role="group" aria-label="Movimiento de la figura" hidden></div>
@@ -51,19 +51,19 @@
       <div class="row"><label for="imh" id="imhl">Abajo o arriba</label><input type="range" id="imh" min="-1.2" max="1.2" step=".02"></div>
       <div class="row" id="imkr" hidden><label for="imk">Altura</label><input type="range" id="imk" min="0" max="1.5" step=".02"></div>
       <div class="chips" id="ima"><button id="imn2">Separar</button><button id="imd">Duplicar</button><button id="imv">Voltear</button><button id="imu">Al frente</button><button id="imz">Descargar</button><button id="imq">Quitar</button></div>
-    </div>
+    </div></div>
     <h3>Sonido del coche</h3>
     <label class="btn">Elegir un audio<input type="file" id="muf" accept="audio/*,video/*"></label><p id="mue" role="status"></p>
     <div id="muo" hidden><div class="chips" id="mum" role="group" aria-label="Cuándo suena"><button>Música</button><button>Claxon</button></div>
       <div class="row"><label for="muv">Volumen</label><input type="range" id="muv" min=".1" max="1" step=".05"></div>
       <div class="chips"><button id="mup">Escuchar</button><button id="muq">Quitar</button></div></div>
-    <h3>Mis diseños</h3>
+    <div class="hoc"><h3>Mis diseños</h3><button class="sec" data-oc="oc-dis"></button></div><div data-ocs="oc-dis">
     <button id="dig">Guardar este diseño</button><p id="dis" role="status"></p><div id="dil"></div>
-    <p>Guarda las estampas, los videos, los colores y la carrocería. Toca uno para ponerlo.</p>
-    <h3>Mis fotos <span id="foc"></span></h3>
+    <p>Guarda las estampas, los videos, los colores y la carrocería. Toca uno para ponerlo.</p></div>
+    <div class="hoc"><h3>Mis fotos <span id="foc"></span></h3><button class="sec" data-oc="oc-fot"></button></div><div data-ocs="oc-fot">
     <label class="btn" id="fob">Guardar fotos<input type="file" id="fof" accept="image/*" multiple></label><p id="fos" role="status"></p><div id="fol"></div>
     <div id="fov" hidden><img id="foi" alt="Foto elegida"><p id="fon"></p><div class="chips"><button id="foa">Usar en mi coche</button><button id="fod">Descargar</button><button id="foq">Borrar</button></div></div>
-    <p>Se guardan en tu cuenta. Si las borras de tu teléfono, aquí siguen. <span id="fou"></span></p>
+    <p>Se guardan en tu cuenta. Si las borras de tu teléfono, aquí siguen. <span id="fou"></span></p></div>
     <h3>Calcomanía animada</h3><div class="chips" id="dec"></div>
     <h3>Color de luces</h3><div class="sw" id="lz"></div>
     <h3>Accesorios</h3><div class="chips" id="acc"></div>
