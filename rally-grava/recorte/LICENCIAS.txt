@@ -1,0 +1,2 @@
+U2-Netp (u2netp.onnx): Apache License 2.0, https://github.com/xuebinqin/U-2-Net
+ONNX Runtime Web 1.20.1 (ort*): MIT, Copyright (c) Microsoft Corporation, https://github.com/microsoft/onnxruntime

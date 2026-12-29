@@ -40,6 +40,8 @@ En pantalla táctil aparece un **volante** que se arrastra con el dedo y pedales
 | `js/gear.js` | Modelos 3D: volantes, pedales, objetos de la tienda y público |
 | `js/futbol.js` | Fútbol: cancha, balón, porterías y rivales |
 | `js/ligas.js` | Ligas (`LIGAS`), copas (`COPAS`) y retos diarios (`RETOS`) |
+| `js/recorte.js`, `recorte/` | Quitar el fondo con un modelo que corre en el aparato |
+| `js/musica.js` | Audio propio como música o claxon |
 | `js/panel.js` | Figura 3D inflada, placa trasera, bandera, pantalla y videos |
 | `js/disenos.js` | Mis diseños: guardar, poner y borrar, en el navegador y en la cuenta |
 | `js/estampas.js` | Estampas con imágenes, atlas de la pintura y diseños con IA |
@@ -118,13 +120,17 @@ Calcomanías animadas, hasta ocho estampas con imágenes propias (se guardan en 
 
 ### Estampas
 
-Lugares: los dos lados (juntos o cada uno con sus propios ajustes), izquierdo, derecho, cofre, techo, todo el coche, figura 3D arriba, atrás, bandera y pantalla. "Quitar fondo" recorta aquí mismo los fondos lisos; "Quitar con IA" pide a Claude la orilla de la figura.
+Lugares: los dos lados (juntos o cada uno con sus propios ajustes), izquierdo, derecho, cofre, techo, todo el coche, figura 3D arriba, atrás, bandera y pantalla.
 
-La figura 3D infla la silueta de la imagen según la distancia a la orilla y va en un resorte que se mece con arranques, curvas y saltos (`Panel.mueve`). Los videos (hasta dos, de 80 MB) se guardan en IndexedDB de ese navegador y van sin sonido; sobre la pintura usan una malla aparte pegada a la carrocería.
+"Quitar fondo" no manda la imagen a ningún lado. Si las orillas son de un solo color recorta por color; si no, usa U²-Netp (Apache-2.0, `recorte/u2netp.onnx`) con ONNX Runtime Web 1.20.1 (MIT) en un hilo aparte, y un filtro guiado pega la máscara a la orilla real. Son unos 16 MB que solo se cargan al usarlo. Necesita servirse por http, no con `file://`.
+
+La figura 3D sale de la silueta: contorno por cuadros marchantes, volumen con la ecuación de Poisson y relieve según la luz de la imagen. Va en un resorte que se mece con arranques, curvas y saltos (`Panel.mueve`).
+
+Los videos (hasta dos, de 80 MB) se guardan en IndexedDB; sobre la pintura usan una malla aparte pegada a la carrocería. El audio propio (`js/musica.js`) también vive en IndexedDB y no se copia a la cuenta.
 
 "Carrocería lisa" quita líneas, manijas, tomas de aire, faros del techo y antena para que las imágenes queden limpias.
 
-"Mis diseños" guarda hasta doce: estampas, colores y carrocería. Con sesión de Claude se copian a `data/users/<id>/estampas/…` (un documento por diseño y uno por imagen). De un video solo se copia el primer cuadro.
+"Mis diseños" guarda hasta doce: estampas, colores y carrocería. Con sesión de Claude se copian a `data/users/<id>/estampas/…` (un documento por diseño y uno por imagen). Los videos se suben con la capacidad `assets` (MP4 o WebM de menos de 31 MB; los demás se graban de nuevo a 640 px y hasta 90 s) y su id queda en `…/videos/<video>`.
 
 Cada estampa tiene lugar, tamaño, giro y posición. Todas se pintan en un atlas de 2048 px por coche (dos costados y vista de arriba) que lee la pintura en `js/cars.js`.
 

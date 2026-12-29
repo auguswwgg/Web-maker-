@@ -40,16 +40,22 @@
       <div class="chips" id="imp" role="group" aria-label="Lugar"></div>
       <div class="chips" id="imm" role="group" aria-label="Movimiento de la figura" hidden></div>
       <div class="chips" id="iml2" role="group" aria-label="Qué lado ajustar"><button>Juntos</button><button>Solo izquierdo</button><button>Solo derecho</button></div>
-      <div class="chips" id="imfz"><button id="imf2">Quitar fondo</button><button id="ime2">Quitar con IA</button></div><p id="imf3" role="status"></p>
+      <div class="chips" id="imfz"><button id="imf2">Quitar fondo</button></div><button id="imw" hidden>Sonido del video: no</button><p id="imf3" role="status"></p>
       <div class="row"><label for="ims">Tamaño</label><input type="range" id="ims" min=".15" max="2" step=".05"></div>
+      <div class="row" id="imgr" hidden><label for="img">Volumen 3D</label><input type="range" id="img" min=".3" max="2" step=".1"></div>
       <div class="row"><label for="imr">Girar</label><input type="range" id="imr" min="-180" max="180" step="5"></div>
       <div class="row"><label for="imx" id="imxl">Atrás o adelante</label><input type="range" id="imx" min="-1.8" max="1.8" step=".05"></div>
       <div class="row"><label for="imh" id="imhl">Abajo o arriba</label><input type="range" id="imh" min="-.8" max=".8" step=".02"></div>
       <div class="chips" id="ima"><button id="imd">Duplicar</button><button id="imv">Voltear</button><button id="imu">Al frente</button><button id="imz">Descargar</button><button id="imq">Quitar</button></div>
     </div>
+    <h3>Sonido del coche</h3>
+    <label class="btn">Elegir un audio<input type="file" id="muf" accept="audio/*,video/*"></label><p id="mue" role="status"></p>
+    <div id="muo" hidden><div class="chips" id="mum" role="group" aria-label="Cuándo suena"><button>Música</button><button>Claxon</button></div>
+      <div class="row"><label for="muv">Volumen</label><input type="range" id="muv" min=".1" max="1" step=".05"></div>
+      <div class="chips"><button id="mup">Escuchar</button><button id="muq">Quitar</button></div></div>
     <h3>Mis diseños</h3>
     <button id="dig">Guardar este diseño</button><p id="dis" role="status"></p><div id="dil"></div>
-    <p>Guarda las estampas, los colores y la carrocería. Toca uno para ponerlo.</p>
+    <p>Guarda las estampas, los videos, los colores y la carrocería. Toca uno para ponerlo.</p>
     <h3>Calcomanía animada</h3><div class="chips" id="dec"></div>
     <h3>Color de luces</h3><div class="sw" id="lz"></div>
     <h3>Accesorios</h3><div class="chips" id="acc"></div>
@@ -146,7 +152,7 @@
 <script src="vendor/three.js"></script>
 <script src="js/core.js"></script><script src="js/textures.js"></script><script src="js/sky.js"></script><script src="js/world.js"></script>
 <script src="js/jupiter.js"></script><script src="js/mapas.js"></script><script src="js/quebrada.js"></script><script src="js/houses.js"></script>
-<script src="js/gear.js"></script><script src="js/pad.js"></script><script src="js/panel.js"></script><script src="js/estampas.js"></script><script src="js/disenos.js"></script><script src="js/cars.js"></script><script src="js/flota.js"></script><script src="js/physics.js"></script><script src="js/creature.js"></script><script src="js/shop.js"></script><script src="js/nube.js"></script>
+<script src="js/gear.js"></script><script src="js/pad.js"></script><script src="js/recorte.js"></script><script src="js/musica.js"></script><script src="js/panel.js"></script><script src="js/estampas.js"></script><script src="js/disenos.js"></script><script src="js/cars.js"></script><script src="js/flota.js"></script><script src="js/physics.js"></script><script src="js/creature.js"></script><script src="js/shop.js"></script><script src="js/nube.js"></script>
 <script src="js/arena.js"></script>
 <script src="js/combat.js"></script><script src="js/bomb.js"></script><script src="js/futbol.js"></script><script src="js/ligas.js"></script><script src="js/modos.js"></script><script src="js/extras.js"></script><script src="js/menu.js"></script><script src="js/monsters.js"></script><script src="js/caza.js"></script><script src="js/remoto.js"></script><script src="js/terror.js"></script><script src="js/afoot.js"></script><script src="js/maze.js"></script><script src="js/road.js"></script><script src="js/noche.js"></script><script src="js/fx.js"></script><script src="js/llave.js"></script><script src="js/audio.js"></script><script src="js/duo.js"></script><script src="js/expo.js"></script><script src="js/main.js"></script>
 </body>

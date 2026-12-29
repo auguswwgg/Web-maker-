@@ -1,0 +1,7 @@
+/* Recorta la figura principal con U²-Netp (Apache-2.0) sobre ONNX Runtime Web (MIT). Todo ocurre en este aparato */
+const enHilo=typeof importScripts=='function';if(enHilo)importScripts('ort.wasm.min.js');
+const aqui=enHilo?new URL('.',location.href).href:new URL('recorte/',document.baseURI).href;let ses=null;ort.env.wasm.numThreads=1;ort.env.wasm.wasmPaths=aqui;
+const abre=()=>ses||(ses=(async()=>{const[w,m]=await Promise.all(['ort-wasm-simd-threaded.wasm','u2netp.onnx'].map(async f=>{const r=await fetch(aqui+f);if(!r.ok)throw Error(f+' '+r.status);return r.arrayBuffer()}));ort.env.wasm.wasmBinary=w;return ort.InferenceSession.create(m,{executionProviders:['wasm']})})().catch(e=>{ses=null;throw e}));
+async function corre(px){const s=await abre(),N=320,t=new Float32Array(3*N*N),M=[.485,.456,.406],D=[.229,.224,.225];let mx=1;for(let i=0;i<px.length;i+=4)mx=Math.max(mx,px[i],px[i+1],px[i+2]);for(let i=0;i<N*N;i++)for(let c=0;c<3;c++)t[c*N*N+i]=(px[i*4+c]/mx-M[c])/D[c];
+  const r=await s.run({[s.inputNames[0]]:new ort.Tensor('float32',t,[1,3,N,N])}),o=r[s.outputNames[0]].data,a=new Float32Array(N*N);let lo=1e9,hi=-1e9;for(let i=0;i<a.length;i++){lo=Math.min(lo,o[i]);hi=Math.max(hi,o[i])}for(let i=0;i<a.length;i++)a[i]=(o[i]-lo)/(hi-lo||1);return a}
+if(enHilo)onmessage=async({data:{n,px}})=>{try{const a=await corre(px);postMessage({n,a},[a.buffer])}catch(e){postMessage({n,e:String(e?.message||e)})}};else self.recorteAqui=corre;
