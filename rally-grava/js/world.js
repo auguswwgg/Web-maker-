@@ -87,7 +87,7 @@ class World{
     prog(.1,'Esculpiendo el relieve');await tick();this.heights();
     prog(.4,'Generando texturas y normal maps');await tick();this.surfaces();this.terrain();
     prog(.6,'Llenando los lagos');await tick();this.water();
-    prog(.7,'Plantando vegetación');await tick();this.trees();this.grass();this.scatter();this.rocks();
+    prog(.7,'Plantando vegetación');await tick();this.trees();this.grass();this.scatter();this.rocks();this.estorbos();
     prog(.88,'Montando la etapa');await tick();this.props();this.rings();this.notes();if(this.st.jup)jupiterDeco(this);this.st.deco?.(this);this.qb?.build();
     this.group.traverse(o=>{if(!o.userData.dyn){o.matrixAutoUpdate=false;o.updateMatrix()}});
   }
@@ -119,6 +119,7 @@ class World{
     const put=(i,z)=>{const J=JUMP[z];this.jumps.push({i,J,v:jumpV(J)*Math.sqrt(Math.min(1,st.g||1))});mark(i-J[1]-22,i+J[3]+J[4]+22)},fits=(i,z,k)=>{const J=JUMP[z];return ok(i-J[1]-14,i+J[3]+J[4]+(J[0]>4?26:18),k)};
     if(st.seq){let c=0;for(let i=140;i<n-150;i+=3){const z=st.seq[c%st.seq.length];if(fits(i,z,.0075)){put(i,z);c++;i+=JUMP[z][3]+JUMP[z][4]}else if(z!='S'&&z!='M'&&fits(i,'M',.0065)&&!fits(i+30,z,.0075)&&!fits(i+60,z,.0075)){put(i,'M');c++}}}
     else for(const z of st.jl||['L','M','M','S','S'])for(const[s,i]of score)if(s<.0115&&fits(i,z,.0115)){put(i,z);break}
+    this.zonas(ok,mark);
     const fh=st.ice?-.05:-.28;
     for(const f of this.fords)for(let j=-420;j<=420;j++){const i=T.w(f+j);T.h[i]=Math.min(T.h[i],fh+Math.max(0,Math.abs(j)-24)*.105)}
     T.smooth(9,2);this.qb?.nivela();
@@ -140,7 +141,7 @@ class World{
       const i=I[k];
       if(i>=0){const dx=x-T.x[i],dz=z-T.z[i],al=dx*T.tx[i]+dz*T.tz[i],la=dx*T.tz[i]-dz*T.tx[i],sl=SL[i];
         LAT[k]=la;const a=Math.abs(la),bank=clamp(T.k[i]*18,-.07,.07)*-la;
-        const rh=T.h[i]+sl*al+bank-Math.pow(clamp(a/RW,0,1),2)*.1-smooth(RW,RW+1.6,a)*.22;
+        const rh=T.h[i]+sl*al+bank-Math.pow(clamp(a/RW,0,1),2)*.1-smooth(RW,RW+1.6,a)*.22+(this.zi?this.roto(i,al,la):0);
         const j=(T.h[i]<.6)?6:0;h=lerp(rh,h,smooth(RW+1.5,R-2-j,Math.sqrt(D[k])));
         if(a>RW&&a<14)h+=this.noise(x*.35,z*.35)*.14*smooth(RW,9,a);
       }else h+=this.noise(x*.2,z*.2)*.25;
@@ -148,7 +149,7 @@ class World{
     }
     this.qb?.talla();
     this.ramps=[];if(st.park)this.parkRamps(LAT);this.sites();
-    this.routes=[T.route(false),T.route(true)];for(const o of this.routes){const at=new Map(o.ids.map((v,i)=>[v,i]));o.jl=[];o.fl=[];for(const q of this.jumps)if(at.has(q.i))o.jl.push({i:at.get(q.i),v:q.v,J:q.J});for(const a of T.alts)if(a.j&&at.has(a.at+a.j))o.jl.push({i:at.get(a.at+a.j),v:jumpV(a.J),J:a.J});for(const f of this.fords)if(at.has(f))o.fl.push(at.get(f));o.to=i=>T.to[o.ids[i]]}
+    this.routes=[T.route(false),T.route(true)];for(const o of this.routes){const at=new Map(o.ids.map((v,i)=>[v,i]));o.jl=[];o.fl=[];for(const q of this.jumps)if(at.has(q.i))o.jl.push({i:at.get(q.i),v:q.v,J:q.J});for(const a of T.alts)if(a.j&&at.has(a.at+a.j))o.jl.push({i:at.get(a.at+a.j),v:jumpV(a.J),J:a.J});for(const f of this.fords)if(at.has(f))o.fl.push(at.get(f));o.zl=(this.zon||[]).filter(z=>at.has(z.i)).map(z=>({i:at.get(z.i),v:{topes:15,zanjas:13,cruzado:15,piedras:13,troncos:12}[z.k]}));o.to=i=>T.to[o.ids[i]]}
   }
   /* rampas sueltas del parque 4x4 */
   parkRamps(LAT){const rnd=RNG(this.st.seed),N=this.N,c=this.cell,hf=this.half,pat=['XL','L','M','L','M'];
@@ -403,7 +404,7 @@ class World{
     const L=[[],[],[]],m=new THREE.Matrix4(),e=new THREE.Euler(),q=new THREE.Quaternion(),tot=Math.round(520*(this.st.canyon?1.5:1));
     for(let t=0,k=0;t<9000&&k<tot;t++){const nr=rnd()<.62;let x,z;if(nr){const i=rnd()*this.track.n|0,s=(rnd()<.5?-1:1)*(7.4+rnd()*20);x=this.track.x[i]+this.track.tz[i]*s;z=this.track.z[i]-this.track.tx[i]*s}else{x=(rnd()*2-1)*740;z=(rnd()*2-1)*740}
       const la=Math.abs(this.latAt(x,z));let s=.18+Math.pow(rnd(),3)*(la>13?2.6:1);if(la<7+s*1.4||this.qb&&!this.qb.libre(x,z))continue;const h=this.hAt(x,z);if(h<-1.5)continue;
-      if(this.atHome(x,z,8))continue;L[rnd()*3|0].push(m.compose(V3(x,h+s*.12,z),q.setFromEuler(e.set(rnd()*.6,rnd()*6.28,rnd()*.6)),V3(s,s*(.8+rnd()*.5),s)).clone());k++;if(s>.42)this.collide(x,z,s*.92,h+s*.9,'roca')}
+      if(this.atHome(x,z,8))continue;L[rnd()*3|0].push(m.compose(V3(x,h+s*.12,z),q.setFromEuler(e.set(rnd()*.6,rnd()*6.28,rnd()*.6)),V3(s,s*(.8+rnd()*.5),s)).clone());k++;if(s>.42)this.collide(x,z,s*.92,h+s*.9,'roca').hh=s*.9}
     L.forEach((l,i)=>{const im=new THREE.InstancedMesh(gs[i],mt,l.length);l.forEach((a,j)=>im.setMatrixAt(j,a));im.castShadow=im.receiveShadow=true;im.frustumCulled=false;this.group.add(im)});
   }
 
@@ -414,7 +415,7 @@ class World{
     const at=(i,l)=>{i=T.w(i);const x=T.x[i]+T.tz[i]*l,z=T.z[i]-T.tx[i]*l;return{x,z,y:this.hAt(x,z),a:Math.atan2(T.tx[i],T.tz[i])}};
     // arco de salida/meta
     this.startIdx=14;
-    const ban=canvasTex(1024,128,(c,w,h)=>{c.fillStyle='#ffd21f';c.fillRect(0,0,w,h);c.fillStyle='#14161a';for(let i=0;i<8;i++)for(let j=0;j<4;j++)if((i+j)%2){c.fillRect(i*16,j*32,16,32);c.fillRect(w-128+i*16,j*32,16,32)}c.font='italic 900 92px "Saira Condensed","Arial Narrow",Arial';c.textAlign='center';c.textBaseline='middle';c.fillText('GRAVA RALLY',w/2,h/2+6)});
+    const ban=canvasTex(1024,128,(c,w,h)=>{c.fillStyle='#ffd21f';c.fillRect(0,0,w,h);c.fillStyle='#14161a';for(let i=0;i<8;i++)for(let j=0;j<4;j++)if((i+j)%2){c.fillRect(i*16,j*32,16,32);c.fillRect(w-128+i*16,j*32,16,32)}c.font='italic 900 92px "Saira Condensed","Arial Narrow",Arial';c.textAlign='center';c.textBaseline='middle';c.fillText('FIERAS 4X4 RALLY',w/2,h/2+6)});
     const s=at(this.startIdx,0),arch=new THREE.Group();
     const fab=std({color:hex('#d9261c'),roughness:.55}),leg=new THREE.CapsuleGeometry(.62,5.4,6,18);
     for(const sd of[-1,1]){const l=new THREE.Mesh(leg,fab);l.position.set(sd*7.4,2.7,0);arch.add(l);if(st.lone)continue;const p=at(this.startIdx,sd*7.4);this.collide(p.x,p.z,.7,p.y+6,'arco')}
@@ -484,7 +485,7 @@ class World{
   notes(){
     const T=this.track,N=this.pace=[];
     for(const c of this.corners){const R=1/c.k,g=R<19?1:R<30?2:R<44?3:R<64?4:R<95?5:6;N.push({i:c.i,type:'c',g,sg:c.sg,long:c.len*c.k>1.9||c.len>75})}
-    for(const j of this.jumps)N.push({i:T.w(j.i-j.J[1]),type:'salto',J:j.J,v:j.v});for(const a of T.alts)N.push({i:T.w(a.ia-6),type:'ruta',sg:a.sg});for(const f of this.fords)N.push({i:T.w(f-14),type:this.st.ice?'hielo':'vado'});
+    for(const j of this.jumps)N.push({i:T.w(j.i-j.J[1]),type:'salto',J:j.J,v:j.v});for(const a of T.alts)N.push({i:T.w(a.ia-6),type:'ruta',sg:a.sg});for(const f of this.fords)N.push({i:T.w(f-14),type:this.st.ice?'hielo':'vado'});for(const z of this.zon||[])N.push({i:z.i,type:'roto',k:z.k});
     N.sort((a,b)=>a.i-b.i);N.forEach(n=>n.d=T.w(n.i-this.startIdx));N.sort((a,b)=>a.d-b.d);
     this.gold=0;
   }

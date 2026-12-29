@@ -4,6 +4,7 @@ const SHOP=[...CARS.filter(c=>c.shop||c.code).sort((a,b)=>(a.shop||0)-(b.shop||0
  {g:'Coches',id:'k-llave',n:'Skin: Llave parlante',d:'Convierte a la Velocirráptor en la llave dorada con cara. Grita al arrancar, al caer de un salto y con el claxon (H).',p:[],need:'c-coyote'},
  {g:'Mejoras',id:'motor',n:'Motor de competencia',d:'5 % más potencia por nivel, en todos los coches.',p:[400,1000,2000]},
  {g:'Mejoras',id:'grip',n:'Llantas de competencia',d:'3 % más agarre por nivel, en todos los coches.',p:[350,900,1800]},
+ {g:'Mejoras',id:'susp',n:'Suspensión',d:'Sube el coche, pone llantas más grandes y trepa piedras. Nivel 1: levantada. Nivel 2: todoterreno 4x4. Nivel 3: extrema. Sirve en todos los coches.',p:[500,1200,2500]},
  {g:'Calcomanías exclusivas',id:'d7',n:'Galaxia',d:'Estrellas y nebulosas que giran despacio.',p:[500]},
  {g:'Calcomanías exclusivas',id:'d8',n:'Lava',d:'Roca negra con grietas encendidas.',p:[650]},
  {g:'Calcomanías exclusivas',id:'d9',n:'Ojos',d:'Algo te mira desde la pintura.',p:[800]},

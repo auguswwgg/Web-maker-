@@ -136,7 +136,7 @@ class CarModel{
     this.sk=look.skin&&spec.id=='coyote'?1:0;if(this.sk)spec={...spec,bull:0,hood:0,pods:0,bar:0,rc:[.8,.55,.17]};if(look.plano)spec={...spec,scoop:0,hood:0,pods:0,plano:1};this.spec=spec;this.group=new THREE.Group();this.group.userData.dyn=1;this.body=new THREE.Group();this.group.add(this.body);this.wheels=[];this.ghost=ghost;
     this.rim=look.rin||0;this.rival=look.rival;const S=spec,mask=ghost?'':'gl_FragColor.a=0.;';
     this.u={uDn:{value:[...Array(6)].map(()=>new THREE.Vector4(0,0,0,0))},uC1:{value:C3()},uC2:{value:C3()},uLiv:{value:0},uDirt:{value:0},uDirtC:{value:C3(.3,.2,.12)},uBrake:{value:0},uHead:{value:0},uRev:{value:0},uNum:{value:null},uPearl:{value:0},uDec:{value:0},uLz:{value:C3()},uCab:{value:0},uInC:{value:C3(.012,.012,.012)},uImg:{value:null},uIm:{value:V3(0,.5,1)},uPl:{value:spec.plano?1:0},
-      uAx:{value:new THREE.Vector4(S.axF,S.axR,S.r+(S.lift||0),S.arch)},uWs:{value:new THREE.Vector4(S.ws[0],S.ws[1],S.rw[0],S.rw[1])},uSg:{value:V3(S.sg[0],S.sg[1],S.bp)},uHl:{value:new THREE.Vector4(...S.hl)},uTl:{value:new THREE.Vector4(...S.tl)},uZ:{value:new THREE.Vector2(S.sec[0][0],S.sec[S.sec.length-1][0])},uHr:{value:S.hr||.035},uSt:{value:V3(...(S.st||[0,2,0]))},uBed:{value:new THREE.Vector2(...(S.bed||[9,9]))}};
+      uAx:{value:new THREE.Vector4(S.axF,S.axR,S.yc??S.r+(S.lift||0),S.arch)},uWs:{value:new THREE.Vector4(S.ws[0],S.ws[1],S.rw[0],S.rw[1])},uSg:{value:V3(S.sg[0],S.sg[1],S.bp)},uHl:{value:new THREE.Vector4(...S.hl)},uTl:{value:new THREE.Vector4(...S.tl)},uZ:{value:new THREE.Vector2(S.sec[0][0],S.sec[S.sec.length-1][0])},uHr:{value:S.hr||.035},uSt:{value:V3(...(S.st||[0,2,0]))},uBed:{value:new THREE.Vector2(...(S.bed||[9,9]))}};
     const DN='uniform vec4 uDn[6];varying float vDn;vec3 dent(vec3 p){vec3 o=vec3(0.);vDn=0.;for(int i=0;i<6;i++){vec3 q=p-uDn[i].xyz;float w=uDn[i].w*exp(-dot(q,q)*5.);vDn+=w;o+=normalize(vec3(-uDn[i].x,(1.-uDn[i].y)*.6,-uDn[i].z*.5)+.001)*w*(.8+.35*sin(p.x*17.+p.z*13.)*cos(p.y*19.));}vDn=min(vDn*5.,1.);return o;}',DIRT='float dirtM(vec3 p,float up){float n=n3(p*5.)*.6+n3(p*17.)*.4;float lo=1.-smoothstep(.25,1.15,p.y);float w=max(exp(-pow((p.z-uAx.x+.45)*1.5,2.)),exp(-pow((p.z-uAx.y+.45)*1.5,2.)));return smoothstep(0.,.34,uDirt*(.32+lo*.75+w*lo*.5+up*.1)-n*.62+uDirt*.28);}';
     this.DN=DN;
     const N3='float n3(vec3 p){return (vn(p.xy+p.z*1.7)+vn(p.zy*1.03+p.x*2.3+9.))*.5;}';
@@ -242,7 +242,7 @@ class CarModel{
     const blk=part({color:0x0c0d0f,roughness:.6}),met=part({color:0x9a9da2,metalness:.9,roughness:.35}),pnt=this.pntMat=part({color:0xff0000,roughness:.34});this.partMats=[blk,met,pnt];
     const add=(g,m,x=0,y=0,z=0,rx=0,ry=0,rz=0,par=this.body)=>{const q=new THREE.Mesh(g,m);q.position.set(x,y,z);q.rotation.set(rx,ry,rz);q.castShadow=true;q.receiveShadow=true;par.add(q);return q};
     const Bx=(w,h,d,r=.02)=>{const s=new THREE.Shape(),a=w/2-r,b=h/2-r;s.absarc(a,b,r,0,Math.PI/2);s.absarc(-a,b,r,Math.PI/2,Math.PI);s.absarc(-a,-b,r,Math.PI,Math.PI*1.5);s.absarc(a,-b,r,Math.PI*1.5,Math.PI*2);const g=new THREE.ExtrudeGeometry(s,{depth:d-2*r,bevelEnabled:true,bevelSize:r*.5,bevelThickness:r,bevelSegments:2,curveSegments:4});g.translate(0,0,-d/2+r);return g};
-    const f=geo.userData.f,zF=S.sec[S.sec.length-1][0],zR=S.sec[0][0],yW=S.r+(S.lift||0);
+    const f=geo.userData.f,zF=S.sec[S.sec.length-1][0],zR=S.sec[0][0],yW=S.yc??S.r+(S.lift||0);
     // pasos de rueda interiores y aletas
     this.under=add(Bx(.9,.42,-zR+zF-.35),blk,0,S.x4?f(0,1)+.2:.46+(S.lift||0),(zF+zR)/2);
     if(!S.hw)for(const z of[S.axF,S.axR])for(const s of[-1,1]){const W=f(z,4);
@@ -261,6 +261,9 @@ class CarModel{
     // toma de techo y capó
     if(S.scoop){const y=f(-.15,3)+.03;add(Bx(.42,.1,.4,.035),pnt,0,y+.035,-.18,.08);add(Bx(.34,.055,.02,.01),blk,0,y+.045,.03)}
     if(S.hood){const y=f(1.15,3)+.035;add(Bx(.62,.07,.46,.03),pnt,0,y+.01,1.12,.09);add(Bx(.52,.035,.02,.01),blk,0,y+.03,1.35,.09)}
+    // resortes, amortiguadores y eje de la suspensión de la tienda
+    if(S.sus&&!this.ghost){const H=Math.PI/2,cy=(r,l,rz=0)=>{const g=new THREE.CylinderGeometry(r,r,l,12);g.rotateZ(rz);return g};for(const z of[S.axF,S.axR]){const y0=S.alt,y1=S.yc+.16,x=S.tw-.2-S.r*.18,h=y1-y0,sg=z>0?-1:1;if(!S.axle){add(cy(.045,S.tw*1.8,H),blk,0,y0,z);add(new THREE.SphereGeometry(.12,14,10),blk,.1,y0,z)}
+      for(const q of[-1,1]){const C=new THREE.CatmullRomCurve3(Array.from({length:49},(_,i)=>V3(Math.cos(i*.785)*.062,(i/48-.5)*h,Math.sin(i*.785)*.062)));add(new THREE.TubeGeometry(C,96,.013,6),this.reM||(this.reM=part({color:hex('#ffb400'),metalness:.3,roughness:.4},'re')),q*x,y0+h/2,z+sg*.13);add(cy(.03,h),met,q*x,y0+h/2,z+sg*.13);const b=add(cy(.028,.8),met,q*(x-.12),y0+.05,z+sg*.42);b.rotation.x=H-.16*sg}}}
     // equipo todoterreno
     if(S.x4){const cy=(r,l,rz=0,rx=0)=>{const g=new THREE.CylinderGeometry(r,r,l,12);g.rotateZ(rz);g.rotateX(rx);return g},H=Math.PI/2,yb=f(zF-.1,1);
       const sk=add(Bx(1.1,.04,.6,.01),met,0,yb-.02,zF-.18,-.5);
@@ -268,7 +271,7 @@ class CarModel{
       if(S.bar){const y=f(-.9,2);for(const s of[-1,1]){add(cy(.045,1.02),blk,s*.72,y+.4,-1.36,-.42);add(cy(.04,.8),blk,s*.72,y+.3,-1.12)}add(cy(.045,1.5,H),blk,0,y+.72,-1.14)}
       if(S.spare){const y=S.id=='jimi'?1.06:S.spare>1?1.24:1.12,w=add(this.tyre(S.r*(S.spare>1?.86:.95)),blk,0,y,zR-.17);w.rotation.y=H;if(S.spare>1){add(cy(S.r*.84,.2,0,H),pnt,0,y,zR-.23);const q=new THREE.TorusGeometry(S.r*.84,.018,8,40);add(q,met,0,y,zR-.33)}else add(cy(.2,.1,0,H),met,0,y,zR-.27)}
       for(const s of[-1,1]){add(cy(.045,S.axF-S.axR-S.arch*2,0,H),met,s*(f(0,4)+.05),f(0,1)-.03,(S.axF+S.axR)/2)}
-      if(S.axle)for(const z of[S.axF,S.axR]){add(cy(.1,S.tw*1.7,H),met,0,S.r,z);add(new THREE.SphereGeometry(.24,16,12),blk,0,S.r,z);for(const s of[-1,1]){add(cy(.05,.95),this.hook||(this.hook=part({color:hex('#ffd21f'),roughness:.4})),s*.62,S.r+.42,z-Math.sign(z)*.22,Math.sign(z)*.4)}}}
+      if(S.axle)for(const z of[S.axF,S.axR]){add(cy(.1,S.tw*1.7,H),met,0,S.alt??S.r,z);add(new THREE.SphereGeometry(.24,16,12),blk,0,S.alt??S.r,z);for(const s of[-1,1]){add(cy(.05,.95),this.hook||(this.hook=part({color:hex('#ffd21f'),roughness:.4})),s*.62,S.r+.42,z-Math.sign(z)*.22,Math.sign(z)*.4)}}}
     // alerón
     if(S.wing){const w=S.wing,by=f(Math.max(w.z,zR+.12),3);const ws=new THREE.Shape();ws.moveTo(-w.c/2,0);ws.quadraticCurveTo(-w.c*.1,.05,w.c/2,.012);ws.quadraticCurveTo(0,-.03,-w.c/2,0);const wg=new THREE.ExtrudeGeometry(ws,{depth:w.w*2,bevelEnabled:false,curveSegments:8});wg.translate(0,0,-w.w);wg.rotateY(-Math.PI/2);wg.rotateX(-.14);wg.computeVertexNormals();
       add(wg,pnt,0,w.y,w.z);for(const s of[-1,1]){add(Bx(.018,.17,w.c+.05,.006),blk,s*w.w,w.y-.01,w.z);add(Bx(.022,Math.max(w.y-by,.05)+.04,w.c*.5,.008),blk,s*w.w*.55,(w.y+by)/2,w.z+.03,.0)}}
@@ -391,7 +394,7 @@ class CarModel{
   dent(x,y,z,f){const D=this.u.uDn.value,k=clamp(f,0,1)*.17;let d=D.find(d=>d.w&&(d.x-x)**2+(d.y-y)**2+(d.z-z)**2<.3);if(d){d.w=Math.min(.26,d.w+k*.5);return}d=D.find(d=>!d.w)||D[this.dI=((this.dI??-1)+1)%6];d.set(x,y,z,k)}
   fixUp(){for(const d of this.u.uDn.value)d.w=0}
   /* ruedas en reposo, para la vitrina */
-  rest(){for(const w of this.wheels)w.p.position.y=this.spec.r+(this.spec.lift||0)}
+  rest(){for(const w of this.wheels)w.p.position.y=this.spec.alt??this.spec.r+(this.spec.lift||0)}
   pose(p,q){this.group.position.copy(p);this.group.quaternion.copy(q)}
   dispose(){this.group.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}});this.u.uNum.value?.dispose();this.cabTex?.forEach(t=>t.dispose());this.group.removeFromParent()}
 }

@@ -1,6 +1,6 @@
-# Grava Rally
+# Fieras 4x4 Rally
 
-Juego de rally 3D para el navegador (WebGL 2). Abre `index.html` con doble clic o sube la carpeta tal cual a cualquier hosting estático. No necesita compilar nada.
+Juego de 4x4 y rally en 3D para el navegador (WebGL 2). Abre `index.html` con doble clic o sube la carpeta tal cual a cualquier hosting estático. No necesita compilar nada.
 
 ## Qué incluye
 
@@ -8,6 +8,8 @@ Juego de rally 3D para el navegador (WebGL 2). Abre `index.html` con doble clic 
 - **Gráficos**: texturas y normal maps generados por ruido en la GPU, cielo HDR procedural que también ilumina la escena, sombras suaves de penumbra variable, oclusión ambiental (SSAO), reflejos planares en agua y hielo, luz volumétrica, partículas, motion blur, bloom y color grading por clima.
 - **Contenido**: 22 coches (6 de serie, 15 en la tienda y 1 con código), 12 colores en dos tonos, 6 vinilos, 4 acabados, número de puerta, 12 pistas, editor de pistas y 5 climas.
 - **Detalles**: barro que se acumula y se lava en los vados, copiloto con voz, fantasma de tu mejor vuelta, medallas, puntos de derrape, daño visible en la carrocería, repetición de los mejores saltos, retos diarios, modo foto y modo exhibición.
+- **4x4 o rally**: con un todoterreno, seis pistas llevan topes, zanjas, camino cruzado, piedras y troncos, con récords y medallas aparte. Con coche de rally el camino queda liso.
+- **Suspensión**: tres niveles en la tienda (500, 1200 y 2500 monedas). Suben el coche, agrandan las llantas y dejan trepar piedras. En el Taller se elige entre los comprados.
 
 ## Controles
 
@@ -43,6 +45,8 @@ En pantalla táctil aparece un **volante** que se arrastra con el dedo y pedales
 | `js/recorte.js`, `recorte/` | Quitar el fondo con un modelo que corre en el aparato |
 | `js/musica.js` | Audio propio como música o claxon |
 | `js/tumba.js` | Árboles, señales, pacas, postes y farolas que se tumban con el coche; se levantan en la siguiente carrera. La ayuda para volver al camino es `regreso` en `physics.js` |
+| `js/susp.js` | Suspensiones (`SUSP`): altura, recorrido y llantas |
+| `js/todo.js` | Versión 4x4 de las pistas (`T4`) y sus tramos rotos |
 | `js/fotos.js` | Mis fotos: respaldo de fotos en la cuenta |
 | `js/pista.js` | Saca la pista AAC de un MP4 o MOV para el sonido de los videos |
 | `js/panel.js` | Figura 3D inflada, placa trasera, bandera, pantalla y videos |
