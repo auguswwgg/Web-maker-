@@ -180,4 +180,4 @@ No lo pienses de más: escribe de inmediato y en compacto, con dos decimales. Re
     const old=store.get('img','');if(old&&!L.length)try{const m=await leer(old),i=nid(),q=Math.sqrt(m.width/m.height),s=num(c.ims,.25,1.3,.6)*q,p=num(c.imp,0,4)|0;store.set('img','');I.set(i,m);guarda(i);const E=(z,k)=>({i,z,x:0,y:0,s:z==5?1:clamp(s*k,.15,2),r:0,f:0});L=p==0?[E(0,1)]:p==1?[E(3,1.25)]:p==2?[E(4,1.5)]:p==4?[E(5,1)]:[E(0,1),E(3,1.25),E(4,1.5)]}catch(e){}
     if(L.length)listo();sel=L.length-1;pinta();ui();videos();
     pide()}
-  return{init,tapa,punto,quien:()=>dr?L.indexOf(dr.e):-1,toma,arrastra,suelta,atlas,arma,revisa,trae,pone,dato,limpia,codifica,leer,get L(){return L},get I(){return I}}})();
+  return{init,agrega,tapa,punto,quien:()=>dr?L.indexOf(dr.e):-1,toma,arrastra,suelta,atlas,arma,revisa,trae,pone,dato,limpia,codifica,leer,get L(){return L},get I(){return I}}})();

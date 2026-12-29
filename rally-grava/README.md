@@ -42,6 +42,7 @@ En pantalla táctil aparece un **volante** que se arrastra con el dedo y pedales
 | `js/ligas.js` | Ligas (`LIGAS`), copas (`COPAS`) y retos diarios (`RETOS`) |
 | `js/recorte.js`, `recorte/` | Quitar el fondo con un modelo que corre en el aparato |
 | `js/musica.js` | Audio propio como música o claxon |
+| `js/fotos.js` | Mis fotos: respaldo de fotos en la cuenta |
 | `js/panel.js` | Figura 3D inflada, placa trasera, bandera, pantalla y videos |
 | `js/disenos.js` | Mis diseños: guardar, poner y borrar, en el navegador y en la cuenta |
 | `js/estampas.js` | Estampas con imágenes, atlas de la pintura y diseños con IA |
