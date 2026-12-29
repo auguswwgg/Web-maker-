@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Grava Rally</title>
 <link rel="artifact-thumbnail" href="thumb.jpg">
-<meta name="claude:search" content="Juego de rally y saltos 3D para el navegador. Se corre un rally contra reloj, contra rivales, en un modo de terror en primera persona con cinco monstruos por un bosque nevado o por laberintos tipo backrooms (pasillos amarillos, estacionamiento, albercas), o en un modo de saltos con camionetas 4x4 que hacen piruetas, en trece pistas, una con cruces de tren y puentes que se caen, y las que crees con el editor. Incluye ligas y copas, combate en arenas, pasar la bomba, fútbol con coches, avalancha, persecución de un monstruo, clima que cambia durante la carrera, entrega de carga y seis modos para dos jugadores. El coche se decora con varias estampas hechas con tus imágenes, y Claude puede diseñarlas a partir de una foto. Se juega con teclado, pantalla táctil, control, volante o el celular como control de la tele. También: carreras off-road, monster truck, simulador de carreras, arcade.">
+<meta name="claude:search" content="Juego de rally y saltos 3D para el navegador. Se corre un rally contra reloj, contra rivales, en un modo de terror en primera persona con cinco monstruos por un bosque nevado o por laberintos tipo backrooms (pasillos amarillos, estacionamiento, albercas), o en un modo de saltos con camionetas 4x4 que hacen piruetas, en trece pistas, una con cruces de tren y puentes que se caen, y las que crees con el editor. Incluye ligas y copas, combate en arenas, pasar la bomba, fútbol con coches, avalancha, persecución de un monstruo, clima que cambia durante la carrera, entrega de carga y seis modos para dos jugadores. El coche se decora con estampas, figuras 3D, banderas y videos tuyos, y Claude puede diseñarlas a partir de una foto. Se juega con teclado, pantalla táctil, control, volante o el celular como control de la tele. También: carreras off-road, monster truck, simulador de carreras, arcade.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
@@ -33,16 +33,23 @@
   <div class="pane" id="p-mod" role="tabpanel" hidden>
     <h3>Tus estampas <span id="imn"></span></h3>
     <div id="iml"></div>
-    <label class="btn">Agregar imágenes<input type="file" id="imf" accept="image/*" multiple></label><p id="ime" role="status"></p>
+    <label class="btn">Agregar imágenes o video<input type="file" id="imf" accept="image/*,video/*" multiple></label><p id="ime" role="status"></p>
+    <label class="ck"><input type="checkbox" id="pla"> Carrocería lisa: sin líneas, manijas ni tomas de aire</label>
     <div id="aiz"><h3>Estampa con IA</h3><input id="ait" maxlength="200" aria-label="Cómo la quieres" placeholder="Cómo la quieres (opcional)"><button id="aib">Elegir imagen y hacer estampa</button><button id="aix" class="sec" hidden>Cancelar</button><p id="aie" role="status"></p><div id="aio"></div><p>Al tocar el botón, tu imagen se manda a Claude y usa tu cuenta. La primera vez te pide permiso.</p></div>
     <div id="imo" hidden>
       <div class="chips" id="imp" role="group" aria-label="Lugar"></div>
+      <div class="chips" id="imm" role="group" aria-label="Movimiento de la figura" hidden></div>
+      <div class="chips" id="iml2" role="group" aria-label="Qué lado ajustar"><button>Juntos</button><button>Solo izquierdo</button><button>Solo derecho</button></div>
+      <div class="chips" id="imfz"><button id="imf2">Quitar fondo</button><button id="ime2">Quitar con IA</button></div><p id="imf3" role="status"></p>
       <div class="row"><label for="ims">Tamaño</label><input type="range" id="ims" min=".15" max="2" step=".05"></div>
       <div class="row"><label for="imr">Girar</label><input type="range" id="imr" min="-180" max="180" step="5"></div>
-      <div class="row"><label for="imx">Atrás o adelante</label><input type="range" id="imx" min="-1.8" max="1.8" step=".05"></div>
+      <div class="row"><label for="imx" id="imxl">Atrás o adelante</label><input type="range" id="imx" min="-1.8" max="1.8" step=".05"></div>
       <div class="row"><label for="imh" id="imhl">Abajo o arriba</label><input type="range" id="imh" min="-.8" max=".8" step=".02"></div>
-      <div class="chips" id="ima"><button id="imd">Duplicar</button><button id="imv">Voltear</button><button id="imu">Al frente</button><button id="imq">Quitar</button></div>
+      <div class="chips" id="ima"><button id="imd">Duplicar</button><button id="imv">Voltear</button><button id="imu">Al frente</button><button id="imz">Descargar</button><button id="imq">Quitar</button></div>
     </div>
+    <h3>Mis diseños</h3>
+    <button id="dig">Guardar este diseño</button><p id="dis" role="status"></p><div id="dil"></div>
+    <p>Guarda las estampas, los colores y la carrocería. Toca uno para ponerlo.</p>
     <h3>Calcomanía animada</h3><div class="chips" id="dec"></div>
     <h3>Color de luces</h3><div class="sw" id="lz"></div>
     <h3>Accesorios</h3><div class="chips" id="acc"></div>
@@ -139,7 +146,7 @@
 <script src="vendor/three.js"></script>
 <script src="js/core.js"></script><script src="js/textures.js"></script><script src="js/sky.js"></script><script src="js/world.js"></script>
 <script src="js/jupiter.js"></script><script src="js/mapas.js"></script><script src="js/quebrada.js"></script><script src="js/houses.js"></script>
-<script src="js/gear.js"></script><script src="js/pad.js"></script><script src="js/estampas.js"></script><script src="js/cars.js"></script><script src="js/flota.js"></script><script src="js/physics.js"></script><script src="js/creature.js"></script><script src="js/shop.js"></script><script src="js/nube.js"></script>
+<script src="js/gear.js"></script><script src="js/pad.js"></script><script src="js/panel.js"></script><script src="js/estampas.js"></script><script src="js/disenos.js"></script><script src="js/cars.js"></script><script src="js/flota.js"></script><script src="js/physics.js"></script><script src="js/creature.js"></script><script src="js/shop.js"></script><script src="js/nube.js"></script>
 <script src="js/arena.js"></script>
 <script src="js/combat.js"></script><script src="js/bomb.js"></script><script src="js/futbol.js"></script><script src="js/ligas.js"></script><script src="js/modos.js"></script><script src="js/extras.js"></script><script src="js/menu.js"></script><script src="js/monsters.js"></script><script src="js/caza.js"></script><script src="js/remoto.js"></script><script src="js/terror.js"></script><script src="js/afoot.js"></script><script src="js/maze.js"></script><script src="js/road.js"></script><script src="js/noche.js"></script><script src="js/fx.js"></script><script src="js/llave.js"></script><script src="js/audio.js"></script><script src="js/duo.js"></script><script src="js/expo.js"></script><script src="js/main.js"></script>
 </body>

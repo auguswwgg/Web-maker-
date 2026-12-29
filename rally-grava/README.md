@@ -40,6 +40,8 @@ En pantalla táctil aparece un **volante** que se arrastra con el dedo y pedales
 | `js/gear.js` | Modelos 3D: volantes, pedales, objetos de la tienda y público |
 | `js/futbol.js` | Fútbol: cancha, balón, porterías y rivales |
 | `js/ligas.js` | Ligas (`LIGAS`), copas (`COPAS`) y retos diarios (`RETOS`) |
+| `js/panel.js` | Figura 3D inflada, placa trasera, bandera, pantalla y videos |
+| `js/disenos.js` | Mis diseños: guardar, poner y borrar, en el navegador y en la cuenta |
 | `js/estampas.js` | Estampas con imágenes, atlas de la pintura y diseños con IA |
 | `js/quebrada.js` | Vía Quebrada: cruces de tren y puentes que se caen (`world.qb`) |
 | `js/caza.js` | Persecución del monstruo y espejo retrovisor |
@@ -115,6 +117,14 @@ Monedas del juego, sin dinero real (`SHOP` y `wallet` en `js/shop.js`): mejoras,
 Calcomanías animadas, hasta ocho estampas con imágenes propias (se guardan en el navegador), color de luces, accesorios, motores, rines, volantes y pedales. El motor cambia potencia, peso y sonido. La cámara Cabina muestra el volante y los pedales.
 
 ### Estampas
+
+Lugares: los dos lados (juntos o cada uno con sus propios ajustes), izquierdo, derecho, cofre, techo, todo el coche, figura 3D arriba, atrás, bandera y pantalla. "Quitar fondo" recorta aquí mismo los fondos lisos; "Quitar con IA" pide a Claude la orilla de la figura.
+
+La figura 3D infla la silueta de la imagen según la distancia a la orilla y va en un resorte que se mece con arranques, curvas y saltos (`Panel.mueve`). Los videos (hasta dos, de 80 MB) se guardan en IndexedDB de ese navegador y van sin sonido; sobre la pintura usan una malla aparte pegada a la carrocería.
+
+"Carrocería lisa" quita líneas, manijas, tomas de aire, faros del techo y antena para que las imágenes queden limpias.
+
+"Mis diseños" guarda hasta doce: estampas, colores y carrocería. Con sesión de Claude se copian a `data/users/<id>/estampas/…` (un documento por diseño y uno por imagen). De un video solo se copia el primer cuadro.
 
 Cada estampa tiene lugar, tamaño, giro y posición. Todas se pintan en un atlas de 2048 px por coche (dos costados y vista de arriba) que lee la pintura en `js/cars.js`.
 
