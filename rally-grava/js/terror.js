@@ -104,7 +104,7 @@ class Terror{
     // parpadeo lento de los faros: nunca más de dos bajones por segundo
     this.fl=Math.max(0,this.fl-dt);const f=this.fl>0?.12+.88*Math.pow(.5+.5*Math.cos(this.t*10),2):1;this.L+=((this.pw*f)-this.L)*(1-Math.exp(-dt*18));
     let near=99;
-    if(ph=='drive'||ph=='chase'){const fr=G.prog/this.N;while(this.ev.length&&fr>=this.ev[0][0]&&this.ph=='drive'&&!this.gh?.on)this.ev.shift()[1]();this.runAct(dt);if(this.act)near=this.cr.group.position.distanceTo(G.rP);if(this.ph!='drive'&&this.ph!='chase')return;near=Math.min(near,this.ghStep(dt)??99,(this.stepDolls(dt)??99)+8);if(!this.on)return;const x=this.canExit();if(x!=this.cx){this.cx=x;this.buttons()}if(this.ph=='drive'&&G.prog>=this.N-90){this.ghStop();this.goal_()}}
+    if(ph=='drive'||ph=='chase'){const fr=G.prog/this.N;while(this.ev.length&&fr>=this.ev[0][0]&&this.ph=='drive'&&!this.gh?.on&&!this.en&&!this.pas)this.ev.shift()[1]();this.runAct(dt);if(this.act)near=this.cr.group.position.distanceTo(G.rP);if(this.ph!='drive'&&this.ph!='chase')return;near=Math.min(near,this.ghStep(dt)??99,(this.stepDolls(dt)??99)+8);if(!this.on)return;const x=this.canExit();if(x!=this.cx){this.cx=x;this.buttons()}if(this.ph=='drive'&&G.prog>=this.N-90){this.ghStop();this.goal_()}}
     if(ph=='drive'){ // quedarse parado atrae a la criatura
       this.still=G.phys.speed<2.2?this.still+dt:Math.min(this.still,0)+(this.still<0?dt:0);if(this.t<9)this.still=Math.min(this.still,0);if(this.still>5&&!this.told.s){this.told.s=1;this.growl(.3)}if(this.still<3)this.told.s=0;if(this.still>12)near=30-this.still;if(this.still>26)return this.scare(true)}
     else if(/^stall/.test(ph)){if(G.phys.speed<.7&&this.pt>1)this.fix()}
