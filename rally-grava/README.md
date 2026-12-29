@@ -44,6 +44,7 @@ En pantalla táctil aparece un **volante** que se arrastra con el dedo y pedales
 | `js/musica.js` | Audio propio como música o claxon |
 | `js/tumba.js` | Árboles, señales, pacas, postes y farolas que se tumban con el coche; se levantan en la siguiente carrera. La ayuda para volver al camino es `regreso` en `physics.js` |
 | `js/fotos.js` | Mis fotos: respaldo de fotos en la cuenta |
+| `js/pista.js` | Saca la pista AAC de un MP4 o MOV para el sonido de los videos |
 | `js/panel.js` | Figura 3D inflada, placa trasera, bandera, pantalla y videos |
 | `js/disenos.js` | Mis diseños: guardar, poner y borrar, en el navegador y en la cuenta |
 | `js/estampas.js` | Estampas con imágenes, atlas de la pintura y diseños con IA |
