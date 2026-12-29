@@ -51,7 +51,7 @@ En pantalla táctil aparece un **volante** que se arrastra con el dedo y pedales
 | `js/tumba.js` | Árboles, señales, pacas, postes y farolas que se tumban con el coche; se levantan en la siguiente carrera. La ayuda para volver al camino es `regreso` en `physics.js` |
 | `js/susp.js` | Suspensiones (`SUSP`): altura, recorrido y llantas |
 | `js/todo.js` | Versión 4x4 de las pistas (`T4`) y sus tramos rotos |
-| `js/fotos.js` | Mis fotos: respaldo de fotos y videos (hasta 32 MB) en la cuenta, con álbum oculto: cinco toques seguidos en el título y una clave de 4 números. Oculta, no cifra |
+| `js/fotos.js` | Mis fotos: respaldo de fotos y videos (hasta 32 MB) en la cuenta, escondidas en Ajustes: cinco toques seguidos en "Cómo conducir" y una clave de 4 números. Oculta, no cifra |
 | `js/pista.js` | Saca la pista AAC de un MP4 o MOV para el sonido de los videos |
 | `js/panel.js` | Figura 3D inflada, placa trasera, bandera, pantalla y videos |
 | `js/disenos.js` | Mis diseños: guardar, poner y borrar, en el navegador y en la cuenta |
