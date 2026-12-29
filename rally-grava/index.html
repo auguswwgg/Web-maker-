@@ -15,6 +15,7 @@
 
 <section id="load"><div><h1>Grava Rally</h1><p id="ltxt">Cargando el motor</p><div class="bar"><i id="lbar"></i></div></div></section>
 
+<div id="zo" hidden><button id="zin" aria-label="Acercar">+</button><button id="zout" aria-label="Alejar">−</button></div>
 <main id="menu">
   <header><h1>Grava Rally</h1><button id="snd" class="sec">Sonido</button></header>
   <div id="hst"><span id="hco" class="pill"></span><button id="hlg" class="pill" aria-label="Tu liga"></button><button id="hrt" class="pill"></button></div>
@@ -37,16 +38,19 @@
     <label class="ck"><input type="checkbox" id="pla"> Carrocería lisa: sin líneas, manijas ni tomas de aire</label>
     <div id="aiz"><h3>Estampa con IA</h3><input id="ait" maxlength="200" aria-label="Cómo la quieres" placeholder="Cómo la quieres (opcional)"><button id="aib">Elegir imagen y hacer estampa</button><button id="aix" class="sec" hidden>Cancelar</button><p id="aie" role="status"></p><div id="aio"></div><p>Al tocar el botón, tu imagen se manda a Claude y usa tu cuenta. La primera vez te pide permiso.</p></div>
     <div id="imo" hidden>
+      <p>Toca una estampa o un video en el coche y arrástralo a donde quieras. Usa dos dedos para el zoom.</p>
       <div class="chips" id="imp" role="group" aria-label="Lugar"></div>
       <div class="chips" id="imm" role="group" aria-label="Movimiento de la figura" hidden></div>
       <div class="chips" id="iml2" role="group" aria-label="Qué lado ajustar"><button>Juntos</button><button>Solo izquierdo</button><button>Solo derecho</button></div>
       <div class="chips" id="imfz"><button id="imf2">Quitar fondo</button></div><button id="imw" hidden>Sonido del video: no</button><p id="imf3" role="status"></p>
       <div class="row"><label for="ims">Tamaño</label><input type="range" id="ims" min=".15" max="2" step=".05"></div>
+      <div class="row"><label for="imb">Brillo</label><input type="range" id="imb" min=".3" max="3" step=".05"></div>
       <div class="row" id="imgr" hidden><label for="img">Volumen 3D</label><input type="range" id="img" min=".3" max="2" step=".1"></div>
       <div class="row"><label for="imr">Girar</label><input type="range" id="imr" min="-180" max="180" step="5"></div>
-      <div class="row"><label for="imx" id="imxl">Atrás o adelante</label><input type="range" id="imx" min="-1.8" max="1.8" step=".05"></div>
-      <div class="row"><label for="imh" id="imhl">Abajo o arriba</label><input type="range" id="imh" min="-.8" max=".8" step=".02"></div>
-      <div class="chips" id="ima"><button id="imd">Duplicar</button><button id="imv">Voltear</button><button id="imu">Al frente</button><button id="imz">Descargar</button><button id="imq">Quitar</button></div>
+      <div class="row"><label for="imx" id="imxl">Atrás o adelante</label><input type="range" id="imx" min="-2.6" max="2.6" step=".02"></div>
+      <div class="row"><label for="imh" id="imhl">Abajo o arriba</label><input type="range" id="imh" min="-1.2" max="1.2" step=".02"></div>
+      <div class="row" id="imkr" hidden><label for="imk">Altura</label><input type="range" id="imk" min="0" max="1.5" step=".02"></div>
+      <div class="chips" id="ima"><button id="imn2">Separar</button><button id="imd">Duplicar</button><button id="imv">Voltear</button><button id="imu">Al frente</button><button id="imz">Descargar</button><button id="imq">Quitar</button></div>
     </div>
     <h3>Sonido del coche</h3>
     <label class="btn">Elegir un audio<input type="file" id="muf" accept="audio/*,video/*"></label><p id="mue" role="status"></p>

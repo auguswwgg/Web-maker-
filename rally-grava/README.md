@@ -122,6 +122,10 @@ Calcomanías animadas, hasta ocho estampas con imágenes propias (se guardan en 
 
 Lugares: los dos lados (juntos o cada uno con sus propios ajustes), izquierdo, derecho, cofre, techo, todo el coche, figura 3D arriba, atrás, bandera y pantalla.
 
+En el Taller, una estampa o un video se arrastra tocándolo en el coche (`toma`/`arrastra` en `js/estampas.js`): sobre la carrocería cambia sola entre puerta, cofre, techo y atrás; las figuras, banderas y pantallas se mueven a lo largo o a lo ancho y en altura, sostenidas por un brazo si salen del coche. Los videos también pueden ir sobre los vidrios. Un video nuevo busca un hueco libre (`hueco`) y "Separar" pone en fila los que comparten lugar.
+
+Zoom en el Taller: dos dedos, rueda o los botones + y −; de cerca la vista se centra en la estampa elegida (`Estampas.punto`). Los videos se vigilan cada medio segundo y se reanudan si el navegador los pausa (`anda` en `js/panel.js`); si aun así no avanzan se abren de nuevo (`revive`), por ejemplo al volver a la app. Los de más de 1300 px se dibujan primero en un lienzo de 960 px. "Brillo" oscurece por debajo de 1 y suma luz propia por encima; una imagen con brillo cambiado se pinta en su propia malla en vez del atlas.
+
 "Quitar fondo" no manda la imagen a ningún lado. Si las orillas son de un solo color recorta por color; si no, usa U²-Netp (Apache-2.0, `recorte/u2netp.onnx`) con ONNX Runtime Web 1.20.1 (MIT) en un hilo aparte, y un filtro guiado pega la máscara a la orilla real. Son unos 16 MB que solo se cargan al usarlo. Necesita servirse por http, no con `file://`.
 
 La figura 3D sale de la silueta: contorno por cuadros marchantes, volumen con la ecuación de Poisson y relieve según la luz de la imagen. Va en un resorte que se mece con arranques, curvas y saltos (`Panel.mueve`).
