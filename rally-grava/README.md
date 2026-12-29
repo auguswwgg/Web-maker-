@@ -122,9 +122,9 @@ Calcomanías animadas, hasta ocho estampas con imágenes propias (se guardan en 
 
 Lugares: los dos lados (juntos o cada uno con sus propios ajustes), izquierdo, derecho, cofre, techo, todo el coche, figura 3D arriba, atrás, bandera y pantalla.
 
-En el Taller, una estampa o un video se arrastra tocándolo en el coche (`toma`/`arrastra` en `js/estampas.js`): sobre la carrocería cambia sola entre puerta, cofre, techo y atrás; las figuras, banderas y pantallas se mueven a lo largo o a lo ancho y en altura, sostenidas por un brazo si salen del coche. Los videos también pueden ir sobre los vidrios. Un video nuevo busca un hueco libre (`hueco`) y "Separar" pone en fila los que comparten lugar.
+En el Taller, una estampa o un video se arrastra tocándolo en el coche (`toma`/`arrastra` en `js/estampas.js`): sobre la carrocería se dobla en las orillas, los vidrios, el frente y la cola sin cortarse, y cambia de lugar cuando ya está bien metida en otra cara; las figuras, banderas y pantallas se mueven a lo largo o a lo ancho y en altura, sostenidas por un brazo si salen del coche. Los videos también pueden ir sobre los vidrios. Un video nuevo busca un hueco libre (`hueco`) y "Separar" pone en fila los que comparten lugar.
 
-Zoom en el Taller: dos dedos, rueda o los botones + y −; de cerca la vista se centra en la estampa elegida (`Estampas.punto`). Los videos se vigilan cada medio segundo y se reanudan si el navegador los pausa (`anda` en `js/panel.js`); si aun así no avanzan se abren de nuevo (`revive`), por ejemplo al volver a la app. Los de más de 1300 px se dibujan primero en un lienzo de 960 px. "Brillo" oscurece por debajo de 1 y suma luz propia por encima; una imagen con brillo cambiado se pinta en su propia malla en vez del atlas.
+Zoom en el Taller: dos dedos, rueda o los botones + y −; de cerca la vista se centra en la estampa elegida (`Estampas.punto`). Los videos se vigilan cada medio segundo y se reanudan si el navegador los pausa (`anda` en `js/panel.js`); si aun así no avanzan se abren de nuevo (`revive`), por ejemplo al volver a la app. Los de más de 1300 px se dibujan primero en un lienzo de 960 px. "Brillo" oscurece por debajo de 1 y suma luz propia por encima; Cada estampa es una malla con solo los triángulos que toca, sobre la carrocería desdoblada en tres hojas (`hojas` y `pinta` en `js/panel.js`); el atlas de `js/estampas.js` queda para "Todo el coche".
 
 "Quitar fondo" no manda la imagen a ningún lado. Si las orillas son de un solo color recorta por color; si no, usa U²-Netp (Apache-2.0, `recorte/u2netp.onnx`) con ONNX Runtime Web 1.20.1 (MIT) en un hilo aparte, y un filtro guiado pega la máscara a la orilla real. Son unos 16 MB que solo se cargan al usarlo. Necesita servirse por http, no con `file://`.
 
@@ -136,7 +136,7 @@ Los videos (hasta dos, de 80 MB) se guardan en IndexedDB; sobre la pintura usan 
 
 "Mis diseños" guarda hasta doce: estampas, colores y carrocería. Con sesión de Claude se copian a `data/users/<id>/estampas/…` (un documento por diseño y uno por imagen). Los videos se suben con la capacidad `assets` (MP4 o WebM de menos de 31 MB; los demás se graban de nuevo a 640 px y hasta 90 s) y su id queda en `…/videos/<video>`.
 
-Cada estampa tiene lugar, tamaño, giro y posición. Todas se pintan en un atlas de 2048 px por coche (dos costados y vista de arriba) que lee la pintura en `js/cars.js`.
+Cada estampa tiene lugar, tamaño, giro y posición. "Todo el coche" se pinta en un atlas de 2048 px por coche (dos costados y vista de arriba) que lee la pintura en `js/cars.js`.
 
 "Que la IA haga la mejor estampa" usa la capacidad `sample` del artefacto (`{sample: {images: true}}`). Solo al tocar el botón se manda la foto, con una copia cuadriculada para medir. Claude responde tres diseños en JSON (recorte, estilo, formas, texto y contornos); `arma()` revisa cada valor y los dibuja en un canvas. No genera fotos nuevas. Cada diseño se dibuja en cuanto llega completo, aunque la respuesta se corte. La orilla del recorte se afina por color (`afina()`).
 
