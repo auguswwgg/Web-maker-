@@ -118,7 +118,7 @@ Calcomanías animadas, hasta ocho estampas con imágenes propias (se guardan en 
 
 Cada estampa tiene lugar, tamaño, giro y posición. Todas se pintan en un atlas de 2048 px por coche (dos costados y vista de arriba) que lee la pintura en `js/cars.js`.
 
-"Que la IA haga la mejor estampa" usa la capacidad `sample` del artefacto (`{sample: {images: true}}`). Solo al tocar el botón se manda la foto, con una copia cuadriculada para medir. Claude responde tres diseños en JSON (recorte, estilo, formas, texto y contornos); `arma()` revisa cada valor y los dibuja en un canvas. No genera fotos nuevas. Fuera de Claude, el botón no aparece.
+"Que la IA haga la mejor estampa" usa la capacidad `sample` del artefacto (`{sample: {images: true}}`). Solo al tocar el botón se manda la foto, con una copia cuadriculada para medir. Claude responde tres diseños en JSON (recorte, estilo, formas, texto y contornos); `arma()` revisa cada valor y los dibuja en un canvas. No genera fotos nuevas. Cada diseño se dibuja en cuanto llega completo, aunque la respuesta se corte. La orilla del recorte se afina por color (`afina()`).
 
 ## Cabina
 
