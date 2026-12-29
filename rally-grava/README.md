@@ -108,7 +108,7 @@ El cruce y los puentes se eligen solos en las rectas con espacio. El tren sale s
 
 **Nager Velocirráptor**: el mejor coche; no se vende, se abre con un código. En `js/shop.js` solo está su huella (`CODE_H`), nunca el código. Al ser un juego sin servidor, es un candado de juego, no seguridad real. Con ella viene la skin **Llave parlante** (`faces()` en `js/cars.js`, imagen y audio en `js/llave.js`): suena al arrancar, al caer de saltos y con el claxon (H, botón o cruceta arriba), y la llave salta con el volumen.
 
-Monedas del juego, sin dinero real (`SHOP` y `wallet` en `js/shop.js`): mejoras, calcomanías exclusivas, equipo para el terror y armería (blindaje, munición, segunda vida, explosiones y armas para empezar equipado). Se guardan en el navegador. Cada artículo tiene miniatura y modelo 3D: los objetos giran en un pedestal y las armas, calcomanías y explosiones se prueban sobre tu coche antes de comprar (`js/expo.js`).
+Monedas del juego, sin dinero real (`SHOP` y `wallet` en `js/shop.js`): mejoras, calcomanías exclusivas, equipo para el terror y armería (blindaje, munición, segunda vida, explosiones y armas para empezar equipado). Se guardan en el navegador; lo permanente (coches, mejoras, calcomanías) también en la cuenta del jugador (`js/nube.js`, capacidades `db` y `user`), donde siempre gana el nivel más alto. Cada artículo tiene miniatura y modelo 3D: los objetos giran en un pedestal y las armas, calcomanías y explosiones se prueban sobre tu coche antes de comprar (`js/expo.js`).
 
 ## Taller
 
