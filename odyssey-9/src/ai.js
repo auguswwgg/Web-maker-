@@ -1,4 +1,4 @@
-import { cells, T, H, los, path, doorAt, idx, cellOf, roomAt, DOORS } from './map.js';
+import { cells, T, H, los, path, doorAt, idx, cellOf, roomAt, DOORS, collide } from './map.js';
 import { clamp, damp, lerp, pick, smooth, angDiff } from './util.js';
 import * as A from './audio.js';
 
@@ -59,7 +59,7 @@ export class Centipede extends Walker {
       if (L && d < 5 && !g.hidden) { g.hint('cent', 'ALÚMBRALA DE FRENTE. ODIA LA LUZ.'); if (beam) { this.lit += dt; g.gl = Math.max(g.gl, 0.3); if (this.lit > 1.1) return this.flee(); } else this.prep += dt * (g.lightOn ? 1 : 1.8); if (this.prep > 1.7) { this.state = 'lunge'; this.t = 0; this.lit = 0; A.sfx('shriek', this, 1.5); } } else this.prep = Math.max(0, this.prep - dt * 0.5);
     } else if (this.state === 'lunge') {
       this.t += dt; this.yaw = face(this, g.p); g.gl = Math.max(g.gl, 0.55); if (beam) this.lit += dt; if (this.lit > 0.5) return this.flee();
-      if (this.t > 0.75) { const s = 5.6 * dt; this.x += Math.sin(this.yaw) * s; this.z += Math.cos(this.yaw) * s; } if (d < 0.85) return g.kill('centipede', this); if (!L || g.hidden || this.t > 3) this.flee();
+      if (this.t > 0.75) { const s = 6.4 * dt; this.x += Math.sin(this.yaw) * s; this.z += Math.cos(this.yaw) * s; } if (d < 0.85) return g.kill('centipede', this); if (!L || g.hidden || this.t > 3) this.flee();
     } else if (this.state === 'flee') { this.t += dt; const c = this.wander; if (c) this.go(dt, c, 5); if (this.t > 2.2) return this.away(R(26, 50)); }
     this.pose(dt, g);
   }
@@ -77,11 +77,11 @@ export class Abyssal extends Walker {
     const L = los(g.p.x, g.p.z, this.x, this.z), vis = L && !g.hidden && d < (g.lightOn ? 16 : g.crouch ? 4.5 : 8); this.life += dt;
     if (vis) { this.seen = { x: g.p.x, z: g.p.z }; if (this.state !== 'chase') { this.state = 'chase'; A.sfx('growl', this, 1.6); A.voice('chant', { pos: { x: this.x, z: this.z }, g: 1.8, rate: 0.92, main: false }); g.hint('aby', 'NO SE PUEDE MATAR. ROMPE SU LÍNEA DE VISIÓN Y ESCÓNDETE.'); } this.lost = 0; } let sp = 0;
     if (this.state === 'hunt' || this.state === 'chase') {
-      sp = this.state === 'chase' ? 3.15 : 1.75; if (this.state === 'chase' && !vis) { this.lost += dt; if (g.hidden && this.lost < 0.6 && d < 7) return g.kill('abyssal', this); }
+      sp = this.state === 'chase' ? 3.45 : 2.0; if (this.state === 'chase' && !vis) { this.lost += dt; if (g.hidden && this.lost < 0.6 && d < 7) return g.kill('abyssal', this); }
       const arr = this.go(dt, vis ? g.p : this.seen, sp); if (g.hidden && L && d < 2.3) { this.state = 'search'; this.t = 0; } else if (arr || (D(this, this.seen) < 0.8 && !vis)) { this.state = 'search'; this.t = 0; }
       if (this.state === 'hunt' && this.life < 22 && Math.random() < dt * 0.25) this.seen = { x: g.p.x, z: g.p.z };
     } else if (this.state === 'search') { this.t += dt; if (g.hidden && L && d < 4) this.yaw += angDiff(face(this, g.p), this.yaw) * dt * 2; else this.yaw += Math.sin(g.t * 0.9) * dt * 1.3; if (this.t > 6) { this.state = 'leave'; this.out = spot(g.p, 18, 60) || { x: 30, z: 40 }; this.rt = 0; } }
-    else if (this.state === 'leave') { sp = 1.9; if (this.go(dt, this.out, sp) || (d > 17 && !L)) return this.away(R(50, 85) - g.tapes.size * 6); }
+    else if (this.state === 'leave') { sp = 1.9; if (this.go(dt, this.out, sp) || (d > 17 && !L)) return this.away(R(42, 66) - g.tapes.size * 6); }
     // Escondido: linterna apagada + contener la respiración
     if (g.hidden && L && d < 4.6) { const bad = g.lightOn ? 2.2 : g.holding ? 0 : 1; this.det = clamp(this.det + (bad ? bad * dt : -dt * 0.6), 0, 9); g.hint('hold', 'APAGA LA LUZ [F] Y MANTÉN [ESPACIO]: NO RESPIRES'); if (this.det > 1.5) return g.kill('abyssal', this); } else this.det = Math.max(0, this.det - dt);
     if (!g.hidden && L && d < 1.25) return g.kill('abyssal', this);
@@ -98,7 +98,7 @@ export class Clones {
   get m() { return this.ms[this.i]; }
   update(dt, g) {
     if (g.act < 2 || g.finale) { if (this.state !== 'away') this.gone(g); return; }
-    if (this.state === 'away') { this.cd -= dt; if (this.cd > 0 || g.hidden || g.danger > 0.5) return; const c = spot(g.p, 9, 24); if (!c) return; this.i = (this.i + 1) % this.ms.length; this.x = c.x + R(-0.4, 0.4); this.z = c.z + R(-0.4, 0.4); this.state = 'stand'; this.scan = 0; this.vo = 1; this.t = 0; const m = this.m; m.visible = true; m.position.set(this.x, 0, this.z); this.reset(); return; }
+    if (this.state === 'away') { this.cd -= dt; if (this.cd > 0 || g.hidden || g.danger > 0.5) return; const c = spot(g.p, 9, 24); if (!c) return; const ok = [0, 1, 2].filter((k) => !g.dead || g.dead[['joe', 'speed', 'kreek'][k]]); if (!ok.length) return; this.i = ok.find((k) => k > this.i) ?? ok[0]; this.x = c.x + R(-0.4, 0.4); this.z = c.z + R(-0.4, 0.4); this.state = 'stand'; this.scan = 0; this.vo = 1; this.t = 0; const m = this.m; m.visible = true; m.position.set(this.x, 0, this.z); this.reset(); return; }
     const m = this.m, u = m.userData, d = D(this, g.p); this.t += dt;
     if (this.state === 'stand') {
       m.rotation.y = face(this, g.p) + Math.PI; u.head.rotation.x = 0.42 + Math.sin(g.t * 11) * 0.02; u.body.position.y = Math.abs(Math.sin(g.t * 5.5)) * 0.006;
@@ -115,5 +115,23 @@ export class Clones {
   expose() { if (this.state === 'stand') { this.state = 'exposed'; this.t = 0; } }
   gone() { if (this.i >= 0) this.m.visible = false; this.state = 'away'; this.cd = R(28, 55); }
   shot(g) { if (this.state !== 'stand' && this.state !== 'turn') return false; A.sfx('shriek', this, 1.4); g.flick = 0.4; this.gone(); return true; }
+}
+/** Compañero vivo: camina, guía, habla y te sigue con la mirada. */
+export class Crew extends Walker {
+  constructor(m) { super(m); this.head = m.userData.head.position.clone(); this.pose = 'idle'; this.ph = Math.random() * 6; this.y = this.tilt = this.sp = 0; }
+  place(x, z, yaw) { this.x = x; this.z = z; this.yaw = this.home = yaw; this.y = this.tilt = 0; this.to = null; this.lead = false; this.pose = 'idle'; this.m.visible = true; this.anim(0.016, 0); }
+  hide() { this.m.visible = false; this.to = null; this.lead = false; }
+  walk(to) { this.to = to; this.route = []; this.rt = 0; }
+  update(dt, g) {
+    if (!this.m.visible) return; let sp = 0; const d = D(this, g.p); if (this.to) { if (this.lead && d > 7) this.yaw += angDiff(face(this, g.p), this.yaw) * Math.min(1, dt * 4); else { sp = this.lead ? 2.15 : 1.9; if (this.go(dt, this.to, sp)) { this.to = null; this.home = this.yaw; sp = 0; } } } else this.yaw += angDiff(d < 4.5 ? face(this, g.p) : this.home, this.yaw) * Math.min(1, dt * 3);
+    if (sp) { this.st = (this.st || 0) - sp * dt; if (this.st <= 0) { this.st = 0.8; A.sfx('step', this, 0.5); } } if (d < 0.62 && d > 0.01) { g.p.x += ((g.p.x - this.x) / d) * dt * 3; g.p.z += ((g.p.z - this.z) / d) * dt * 3; collide(g.p); }
+    this.look = d < 6 ? clamp(angDiff(face(this, g.p), this.yaw), -0.9, 0.9) : 0; this.anim(dt, sp);
+  }
+  anim(dt, sp) {
+    const { body, head, arm, leg } = this.m.userData, k = Math.min(1.3, sp / 2), P = this.pose; this.sp = damp(this.sp, k, 8, dt || 0.016); this.ph += dt * (sp ? 3 + sp * 2.2 : 1); const s = Math.sin(this.ph) * this.sp, c = Math.cos(this.ph) * this.sp, t = this.ph, run = sp > 3 ? 1 : 0;
+    this.m.position.set(this.x, this.y + Math.abs(c) * 0.03, this.z); this.m.rotation.set(this.tilt, this.yaw, 0, 'YXZ'); body.rotation.x = 0.03 + this.sp * 0.06 + run * 0.16; body.rotation.y = s * 0.08; head.rotation.y = damp(head.rotation.y, this.look || 0, 5, dt); head.rotation.x = P === 'talk' ? Math.sin(t * 5) * 0.07 : 0;
+    this.head.set(this.x, 1.45 + this.y, this.z); leg.forEach((l, i) => { const q = i ? s : -s, r = i ? c : -c; l.rotation.x = -q * 0.55; l.userData.f.rotation.x = Math.max(0, r) * 0.9 + 0.04; if (P === 'panic' && this.y > 0.2) { l.rotation.x = Math.sin(t * 17 + i * 2) * 0.6; l.userData.f.rotation.x = 0.6; } });
+    arm.forEach((a, i) => { const e = i ? 1 : -1; let x = (i ? -s : s) * -0.45, z = e * 0.13, f = -0.3 - run * 0.9; if (P === 'panic') { x = -2.5 + Math.sin(t * 9 + i * 1.7) * 0.5; z = e * 0.45; f = -0.5 + Math.sin(t * 13 + i) * 0.4; } else if (P === 'wave' && i) { x = -2.6; z = 0.35 + Math.sin(t * 7) * 0.25; f = -0.2; } else if (P === 'point' && i) { x = -1.5; f = 0; } else if (P === 'talk') { x = -0.5 + Math.sin(t * 2.6 + i * 2) * 0.25; f = -1.1; } const w = dt ? 1 - Math.exp(-dt * 12) : 1; a.rotation.x += (x - a.rotation.x) * w; a.rotation.z += (z - a.rotation.z) * w; a.userData.f.rotation.x += (f - a.userData.f.rotation.x) * w; });
+  }
 }
 export { D, roomAt, DOORS };

@@ -16,6 +16,15 @@ Terror analógico en primera persona (Three.js / WebGL). Abre `index.html` con d
 
 En celular: palanca a la izquierda (estírala para correr), deslizar a la derecha para mirar y botones para usar, disparar o escanear, cambiar de arma, linterna, dinamo, correr, agacharte y repetir la última cinta; al esconderte aparece «Aguantar».
 
+## Historia
+
+1. **Todos a bordo**: los cinco están vivos. Hablas con Forrest, Darren, Mateo y Joe, se toman la foto y Joe te enseña la señal.
+2. **El apagón**: Mateo mete la llave a la nave y muere el primero. Darren queda atrapado en el reactor.
+3. **Uno por uno**: Joe, Forrest y Darren mueren en directo, sincronizados con las grabaciones originales.
+4. **Encubrimiento federal**: llevas las cuatro cintas a la cápsula.
+
+Entre escena y escena, un director de sustos (`src/story.js`) elige apagones, pasos, golpes y figuras cuando nada te persigue. «Reducir destellos» en Ajustes quita el parpadeo de las escenas. En la pausa, «Saltar al apagón» aparece si ya viste el primer acto.
+
 ## Cómo sobrevivir
 
 - **Golden Key**: sostenle la mirada con la luz encendida unos 6 segundos. Si apartas la vista, aparece en tu cara.
@@ -35,6 +44,7 @@ En celular: palanca a la izquierda (estírala para correr), deslizar a la derech
 | `src/entities.js` | Modelos de llaves, clones y tripulación |
 | `src/world.js`, `src/map.js` | Nave, luces, colisiones y rutas |
 | `src/post.js` | VHS, SSAO, volumétricos, desenfoque y reflejo planar |
+| `src/story.js` | Capítulos, diálogos, muertes y sustos |
 | `src/audio.js`, `src/voices.js` | Audio procedural y voces |
 | `tools/voces.py` | Regenera las voces con Piper TTS |
 

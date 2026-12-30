@@ -1,17 +1,44 @@
 import subprocess,wave,base64,os
 from concurrent.futures import ThreadPoolExecutor
 from piper_tts import PiperVoice, SynthesisConfig
-V={'les':'en_US-lessac-medium','rya':'en_US-ryan-medium'}
+V={'les':'en_US-lessac-medium','rya':'en_US-ryan-medium',**{v:f'en_US-{v}-medium' for v in ('john','norman','bryce','hfc_male')}}
 FX={'tape':'highpass=f=260,lowpass=f=3400,acompressor=threshold=-22dB:ratio=6:makeup=6,vibrato=f=1.3:d=0.18,volume=1.1',
+'near':'highpass=f=90,acompressor=threshold=-20dB:ratio=4:makeup=4,aecho=0.8:0.5:38:0.18',
+'radio':'highpass=f=420,lowpass=f=2900,acompressor=threshold=-26dB:ratio=9:makeup=8,acrusher=bits=9:mix=0.35',
 'pa':'highpass=f=350,lowpass=f=3400,aecho=0.8:0.6:60|110:0.35|0.2,acompressor=threshold=-20dB:ratio=5:makeup=4',
 'mim':'asetrate=22050*0.82,aresample=22050,lowpass=f=2800,vibrato=f=4.5:d=0.35,aecho=0.8:0.7:90|230:0.4|0.3',
 'fed':'asetrate=22050*0.8,aresample=22050,atempo=1.1,lowpass=f=2600,aecho=0.8:0.6:40:0.4,acompressor=threshold=-20dB:ratio=6:makeup=5'}
-L=[('intro','les','pa',1.1,"Odyssey nine. Zero three, seventeen, U T C. Orbit stable. Captain Case Owen Baker on the bridge."),
+L=[('intro','les','pa',1.1,"Odyssey nine. Zero two, forty, U T C. Orbit stable. All five crew members on board."),
 ('signal','les','pa',1.1,"Attention. Unidentified frequency. Origin: inside Jupiter."),
 ('black','les','pa',1.15,"Total power failure. Bulkheads sealed. Crew members alive: one. Correction. Five."),
 ('m_dear','les','mim',1.35,"CaseOh, my dear. Look at me."),
 ('feds','rya','fed',1.05,"This tape was recovered in twenty eleven. It was ordered covered up. Fifteen years later, the crew of Odyssey nine came home. None of them had a pulse."),
 ('secret','rya','tape',1.2,"There were never five crew members, captain. There were four. And one key. Thank you for not opening the door to Earth.")]
+C=[
+('f1','john','near',1.0,"Morning, Captain. Jupiter looks angry today."),
+('f2','john','near',1.0,"Everybody is in the mess hall. They won't take the photo without you."),
+('d1','bryce','near',.92,"Yo, Captain! Get over here! First humans to see Jupiter this close, bro!"),
+('m1','norman','near',1.0,"I already practiced my smile. O Algo."),
+('j1','hfc_male','near',1.0,"Hurry up, I left the radio on. I keep hearing something in there."),
+('p1','hfc_male','near',1.0,"Captain, come with me to comms. You need to hear this."),
+('j2','hfc_male','near',1.08,"Listen. It comes from inside the planet. It's a song."),
+('j3','hfc_male','near',1.2,"And it knows your name."),
+('m2','norman','radio',1.0,"Captain? I'm in the cargo bay. Something was floating outside, so I brought it in."),
+('m3','norman','near',1.0,"It's just a key. A really big key."),
+('m4','norman','near',1.2,"Captain. It wasn't looking at you a second ago."),
+('k3','john','radio',.95,"Captain, all the instruments just died. Come back to the bridge. Now."),
+('k4','john','radio',.95,"I'm going to medical. Stay out of the dark, Captain. There's something on the ship."),
+('s1','bryce','radio',.88,"Captain, it's Darren! They took Mateo! I'm trapped in the reactor, shut the steam valve!"),
+('s2','bryce','near',.98,"Thank you, bro. There's something in the pipes. It was whispering with Mateo's voice."),
+('s3','bryce','near',.95,"Hit the breaker. Joe is alone in comms."),
+('k5','john','radio',1.12,"Captain. Joe is calling me from the hallway. But you said Joe is dead."),
+('s4','bryce','radio',1.0,"Captain, it's only you and me now. I'm in the mess hall. Please hurry."),
+('s5','bryce','near',1.12,"Captain? Is that really you?"),
+('w1','john','mim',1.3,"Captain. We are all here."),
+('w2','bryce','mim',1.3,"We are waiting for you."),
+('w3','norman','mim',1.35,"Why did you leave us?"),
+]
+L+=[(n,v,fx,ls,t) for n,v,fx,ls,t in C]
 W={k:PiperVoice.load(v+'.onnx') for k,v in V.items()}
 os.makedirs('oe',exist_ok=True)
 def do(l):
