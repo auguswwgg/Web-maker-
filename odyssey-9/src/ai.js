@@ -75,7 +75,7 @@ export class Abyssal extends Walker {
     if (this.state === 'away') { this.cd -= dt; if (this.cd <= 0 && !g.finale) this.spawn(g); return; }
     if (this.stun > 0) { this.stun -= dt; m.userData.amp.value = 2.4; m.position.x = this.x + (Math.random() - 0.5) * 0.05; return; } m.userData.amp.value = 1;
     const L = los(g.p.x, g.p.z, this.x, this.z), vis = L && !g.hidden && d < (g.lightOn ? 16 : g.crouch ? 4.5 : 8); this.life += dt;
-    if (vis) { this.seen = { x: g.p.x, z: g.p.z }; if (this.state !== 'chase') { this.state = 'chase'; A.sfx('growl', this, 1.6); g.hint('aby', 'NO SE PUEDE MATAR. ROMPE SU LÍNEA DE VISIÓN Y ESCÓNDETE.'); } this.lost = 0; } let sp = 0;
+    if (vis) { this.seen = { x: g.p.x, z: g.p.z }; if (this.state !== 'chase') { this.state = 'chase'; A.sfx('growl', this, 1.6); A.voice('chant', { pos: { x: this.x, z: this.z }, g: 1.8, rate: 0.92, main: false }); g.hint('aby', 'NO SE PUEDE MATAR. ROMPE SU LÍNEA DE VISIÓN Y ESCÓNDETE.'); } this.lost = 0; } let sp = 0;
     if (this.state === 'hunt' || this.state === 'chase') {
       sp = this.state === 'chase' ? 3.15 : 1.75; if (this.state === 'chase' && !vis) { this.lost += dt; if (g.hidden && this.lost < 0.6 && d < 7) return g.kill('abyssal', this); }
       const arr = this.go(dt, vis ? g.p : this.seen, sp); if (g.hidden && L && d < 2.3) { this.state = 'search'; this.t = 0; } else if (arr || (D(this, this.seen) < 0.8 && !vis)) { this.state = 'search'; this.t = 0; }
@@ -89,7 +89,7 @@ export class Abyssal extends Walker {
     if (Math.random() < dt * 0.14) A.sfx('growl', this, 1); if (d < 9) g.gl = Math.max(g.gl, 0.35 * (1 - d / 9) + (L ? 0.12 : 0));
     m.position.set(this.x, 1.42 + Math.sin(g.t * 2.1) * 0.05, this.z); m.rotation.set(0.08, this.yaw, Math.sin(g.t * 1.4) * 0.05); m.scale.set(0.98, 1.12, 1.05);
   }
-  spawn(g) { const c = spot(g.p, 18, 60); if (!c) return; this.put(c); this.state = 'hunt'; this.life = this.lost = this.det = this.t = 0; this.seen = { x: g.p.x, z: g.p.z }; A.sfx('growl', this, 2.2); A.sfx('bang', this, 1.4); g.flick = 0.5; g.hint('abywarn', 'ALGO ENORME VIENE POR EL PASILLO. BUSCA UNA TAQUILLA O UNA MESA [E].'); }
+  spawn(g) { const c = spot(g.p, 18, 60); if (!c) return; this.put(c); this.state = 'hunt'; this.life = this.lost = this.det = this.t = 0; this.seen = { x: g.p.x, z: g.p.z }; A.sfx('growl', this, 2.2); A.sfx('bang', this, 1.4); A.voice('chant', { pos: { x: this.x, z: this.z }, g: 2.6, rate: 0.85, main: false }); g.flick = 0.5; g.hint('abywarn', 'ALGO ENORME VIENE POR EL PASILLO. BUSCA UNA TAQUILLA O UNA MESA [E].'); }
   shot() { if (this.state === 'away') return false; this.stun = 3; A.sfx('growl', this, 1.6); return true; }
 }
 

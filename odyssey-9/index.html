@@ -14,25 +14,36 @@
   <div id="rec"><i></i>REC <b id="tc">[00:14:22]</b> // 2011-08-14 // ODYSSEY-9</div>
   <div id="tapes"></div>
   <div id="low"><div id="bat"></div><div id="trk"></div><div id="amm"></div></div>
+  <div id="nav"><i>▲</i><span></span></div>
   <div id="cross"></div>
   <div id="prompt"></div>
   <div id="ring"><span></span></div>
   <div id="obj"></div>
   <div id="hint"></div>
 </div>
+<div id="tape" hidden></div>
+<figure id="pic" hidden><img alt=""><figcaption><b></b><span></span></figcaption></figure>
 <div id="sub" aria-live="polite"></div>
 <div id="big"></div>
 <div id="fed" hidden></div>
 <div id="touch" hidden>
   <div id="stick"><i></i></div>
-  <button id="act" class="dim">USAR</button><button id="tp" aria-label="Pausa">II</button>
+  <button id="bFire" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg><span>DISPARAR</span></button>
+  <button id="act" class="dim"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5V4a1.5 1.5 0 0 1 3 0v7m0-5a1.5 1.5 0 0 1 3 0v6m0-3a1.5 1.5 0 0 1 3 0v5c0 4-2.500 7-6.500 7-3 0-4.500-1.200-6-3.500L4 13.500a1.600 1.600 0 0 1 2.700-1.700L8 13.500"/></svg><span>USAR</span></button>
+  <button id="bLight" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h9l4-3v12l-4-3H3zM19 7l2-1.500M19.500 12H22M19 17l2 1.500"/></svg><span>LUZ</span></button>
+  <button id="bSwap" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg><span>ARMA</span></button>
+  <button id="bCrank" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5 14h6l-1 8 9-13h-7z"/></svg><span>DINAMO</span></button>
+  <button id="bRun" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="15" cy="4" r="2"/><path d="m8 9 4-2 3 3 4 1M12 8l-2 6 4 3v5M10 14l-2 4H4"/></svg><span>CORRER</span></button>
+  <button id="bCrouch" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7M5 3l7 7 7-7M4 21h16"/></svg><span>AGACHAR</span></button>
+  <button id="bTapes" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.500" y="5" width="19" height="14"/><circle cx="8" cy="11" r="2.200"/><circle cx="16" cy="11" r="2.200"/><path d="M7 19l1-3h8l1 3"/></svg><span>CINTAS</span></button>
+  <button id="tp" aria-label="Pausa">II</button>
 </div>
 <main id="menu">
   <div id="title">
     <p class="k">CINTA 1 DE 1 — RECUPERADA EN 2011</p>
     <h1>ODYSSEY-9</h1>
     <p class="s">El incidente de Júpiter</p>
-    <nav><button id="play" disabled>Revelando la cinta…</button><button id="cont" hidden>Continuar cinta</button><button id="bOpt">Ajustes</button><button id="bCtl">Controles</button></nav>
+    <nav><button id="play" disabled>Revelando la cinta…</button><button id="cont" hidden>Continuar cinta</button><button id="bArc">Grabaciones y fotos</button><button id="bOpt">Ajustes</button><button id="bCtl">Controles</button></nav>
     <p class="w">Contiene destellos, sustos y gore. Usa audífonos. Ficción y parodia de fans: los personajes no representan hechos reales ni están avalados por nadie.</p>
   </div>
   <section id="opt" hidden><h2>Ajustes</h2>
@@ -40,14 +51,19 @@
     <label>Volumen <input id="oVol" type="range" min="0" max="1" step="0.05"></label>
     <label>Brillo <input id="oExp" type="range" min="0.7" max="2.2" step="0.05"></label>
     <label>Calidad <select id="oQ"><option value="auto">Automática</option><option value="0">Alta</option><option value="2">Media</option><option value="4">Baja</option></select></label>
+    <label>Flecha guía al objetivo <input id="oNav" type="checkbox"></label>
     <label>Reducir destellos <input id="oFl" type="checkbox"></label>
     <button class="back">Volver</button></section>
   <section id="ctl" hidden><h2>Controles</h2>
-    <p class="ct">Izquierda de la pantalla: moverte (estira la palanca para correr).<br>Derecha: mirar.<br>El botón cambia solo: usar, abrir, esconderte, escanear, disparar, aguantar la respiración o girar el dinamo. La linterna se apaga sola al esconderte.</p>
-    <dl><dt>W A S D</dt><dd>Moverte</dd><dt>Ratón</dt><dd>Mirar</dd><dt>Shift</dt><dd>Correr (hace ruido)</dd><dt>C</dt><dd>Agacharte</dd><dt>E</dt><dd>Usar, abrir, esconderte (mantén en algunas acciones)</dd><dt>F</dt><dd>Linterna</dd><dt>R (mantener)</dt><dd>Girar el dinamo (hace ruido)</dd><dt>Espacio (mantener)</dt><dd>Contener la respiración</dd><dt>1 / 2</dt><dd>Revólver / escáner</dd><dt>Clic</dt><dd>Disparar / escanear (mantener)</dd><dt>Esc</dt><dd>Pausa</dd></dl>
+    <p class="ct">Izquierda: moverte. Derecha: mirar.<br><b>Usar</b>: abrir, tomar y esconderte (mantén si te lo pide).<br><b>Disparar / Escanear</b>: usa lo que llevas en la mano; <b>Arma</b> cambia entre revólver y escáner.<br><b>Luz</b>: linterna. <b>Dinamo</b>: mantén para recargarla.<br><b>Correr</b> y <b>Agachar</b>: se quedan activados hasta que los toques otra vez.<br><b>Aguantar</b>: aparece al esconderte; mantén para no respirar.<br><b>Cintas</b>: repite la última grabación.</p>
+    <dl><dt>W A S D</dt><dd>Moverte</dd><dt>Ratón</dt><dd>Mirar</dd><dt>Shift</dt><dd>Correr (hace ruido)</dd><dt>C</dt><dd>Agacharte</dd><dt>E</dt><dd>Usar, abrir, esconderte (mantén en algunas acciones)</dd><dt>F</dt><dd>Linterna</dd><dt>R (mantener)</dt><dd>Girar el dinamo (hace ruido)</dd><dt>Espacio (mantener)</dt><dd>Contener la respiración</dd><dt>1 / 2</dt><dd>Revólver / escáner</dd><dt>T</dt><dd>Repetir la última grabación</dd><dt>Clic</dt><dd>Disparar / escanear (mantener)</dd><dt>Esc</dt><dd>Pausa</dd></dl>
     <button class="back">Volver</button></section>
-  <section id="pau" hidden><h2>❚❚ PAUSA</h2><button id="res">Reanudar</button><button id="pOpt">Ajustes</button><button id="pCtl">Controles</button><button id="quit">Expulsar cinta</button></section>
+  <section id="arc" hidden><h2>Grabaciones y fotos</h2>
+    <div id="arcL"></div><h3>Fotos recuperadas</h3><div id="arcP"></div>
+    <button class="back">Volver</button></section>
+  <section id="pau" hidden><h2>❚❚ PAUSA</h2><button id="res">Reanudar</button><button id="pArc">Grabaciones y fotos</button><button id="pOpt">Ajustes</button><button id="pCtl">Controles</button><button id="quit">Expulsar cinta</button></section>
 </main>
+<div id="view" hidden><div id="vb"></div><button id="vx">✕ Cerrar</button></div>
 <script src="game.js"></script>
 </body>
 </html>

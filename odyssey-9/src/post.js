@@ -54,7 +54,7 @@ export class Post {
         vec3 cr=vec3(0.); for(int i=-2;i<3;i++){ vec2 k=vec2(float(i)*.0034+.0032,0.); cr+=vec3(scene(uv+k+o+c*ca).r,scene(uv+k).g,scene(uv+k-o-c*ca).b); } cr/=5.;
         col=aces(col*uExp); cr=aces(cr*uExp); const vec3 W=vec3(.299,.587,.114); float Y=dot(col,W); vec3 ch=cr-dot(cr,W);
         float sh=dot(aces(scene(uv+vec2(1.6/uRes.x,0.))*uExp),W); Y+=(Y-sh)*.6; float gh=dot(aces(scene(uv-vec2(.011,0.))*uExp),W); Y+=(Y-gh)*.07; // realce de borde típico de cinta
-        float ph=(vn(vec2(vUv.y*3.,uTime*.6))-.5)*.35; ch=ch*cos(ph)+cross(vec3(.57735),ch)*sin(ph); col=Y+ch*1.38; // deriva de fase del color
+        float ph=(vn(vec2(vUv.y*3.,uTime*.6))-.5)*.35; ch=ch*cos(ph)+cross(vec3(.57735),ch)*sin(ph); col=Y+ch*1.2; // deriva de fase del color
         col=mix(col,vec3(Y),.35*uSan); col*=mix(vec3(1.),uTint,.8); col+=vec3(.012,.014,.03)*(1.-uBW); // sombras frías
         if(uBW>.01){ float g=smoothstep(.02,.72,Y); col=mix(col,vec3(g*1.12),uBW); }
         col*=1.-.36*smoothstep(.2,.75,r2)*(1.+uSan*.7);

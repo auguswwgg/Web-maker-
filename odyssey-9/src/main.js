@@ -5,23 +5,22 @@ import { buildGolden, buildMonster, buildWalker, buildClone, wave } from './enti
 import { Post } from './post.js';
 import { Golden, Centipede, Abyssal, Clones, D } from './ai.js';
 import * as A from './audio.js';
-import { DOORS, doorById, collide, los, solids, roomAt } from './map.js';
+import { DOORS, doorById, collide, los, solids, roomAt, path } from './map.js';
+import { Board, TAPE, PHOTO, IMG, CREW } from './tapes.js';
 import { clamp, lerp, damp, smooth, angDiff, fbm, pick } from './util.js';
 
 const $ = (i) => document.getElementById(i), V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('ody9.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('ody9.' + k, JSON.stringify(v)); } catch { /* sin almacenamiento */ } } };
-const opt = { sens: 1, vol: 0.9, exp: 1.8, q: 'auto', fl: matchMedia('(prefers-reduced-motion: reduce)').matches, ...store.get('opt2', {}) };
+const opt = { sens: 1, vol: 0.9, exp: 1.6, q: 'auto', nav: true, fl: matchMedia('(prefers-reduced-motion: reduce)').matches, ...store.get('opt3', {}) };
 const touch = matchMedia('(pointer: coarse)').matches;
 
-const TAPES = { joe: 'JOE BART', speed: 'DARREN «SPEED»', kreek: 'KREEKCRAFT', algo: '██████ (O. ALGO)' };
+const TAPES = { joe: 'JOSEPH BARTOLOZZI', speed: 'DARREN WATKINS JR.', kreek: 'FORREST WALDRON', algo: 'MATEO O ALGO' };
+const EXTRA = { case: 'CASE OWEN BAKER (TÚ)', j67: 'JOSEPH BARTOLOZZI, 2167' };
+const CLUE = { joe: 'ABRIÓ LA PUERTA. TÚ NO LA ABRAS.', speed: 'EL RUIDO LAS ATRAE. CUIDADO CON EL DINAMO.', kreek: 'LOS CLONES NO TIENEN PULSO: ESCANEA A CUALQUIERA QUE VEAS.', algo: 'SU TRAJE SIGUE CON PULSO. ESCANÉALO Y LEE SU EXPEDIENTE EN EL PUENTE.', case: 'ESA VOZ ES LA TUYA. Y LA CINTA DICE QUE NO SALISTE ILESO.', j67: '¿2167? ESA CINTA TODAVÍA NO SE HA GRABADO.' };
 const SCRIPT = {
   intro: ['ODYSSEY-9. 03:17 UTC. Órbita estable.', 'Comandante CaseOh en el puente.'],
   signal: ['ATENCIÓN. Frecuencia no identificada.', 'Origen: el interior de Júpiter.'],
-  black: ['Falla total de energía. Compuertas selladas.', 'Tripulantes con vida: uno.', 'Corrección. Nueve.'],
-  joe: ['Aquí Joe Bart, comunicaciones. Case, si oyes esto: la cinta tiene que llegar a la Tierra.', 'Intenté transmitirla tres veces. Las tres veces me contestó mi propia voz.', 'Me dijo: «Joe, ya puedes abrir la puerta».', 'Yo no la abrí, Case. Pero la puerta está abierta.'],
-  speed: ['¡Darren, propulsión! ¡Voy a sobrecargar el motor y a meter vapor en todos los ductos!', '¡Que se quemen! ¡Odian el ruido, no, no, espera, el ruido les gusta! ¡Vienen por el ruido!', 'Case, si se te apaga la linterna, ¡no gires el dinamo cerca de ellas!', '¡Está en el techo! ¡Está en el techo!'],
-  kreek: ['Kreek, ciencias. Muestra once. No es metal, es tejido.', 'Copian nuestro ADN, y lo copian bien, demasiado bien. Lo único que no saben copiar es el pulso.', 'Usa el escáner antes de acercarte a nadie. A nadie, Case. Ni siquiera a mí.', 'Hace una hora me vi pasar por el pasillo.'],
-  algo: ['Especialista cuatro. Mi nombre está borrado del manifiesto. Mateo, creo. O algo.', 'Me sellé dentro del traje para que no entraran. Pero ya estaban adentro.', 'Escanea el traje, comandante. Luego lee mi expediente en el puente.', 'Y luego, por favor, escanéate tú.'],
+  black: ['Falla total de energía. Compuertas selladas.', 'Tripulantes con vida: uno.', 'Corrección. Cinco.'],
 };
 
 /* ---------- Render ---------- */
@@ -50,13 +49,13 @@ const g = {
 };
 const TH = { hold: 'MANTÉN «AGUANTAR»: NO RESPIRES', hide: 'CUANDO SE ACERQUE, MANTÉN «AGUANTAR». NO RESPIRES.', clone: 'NADIE ES QUIEN DICE SER. APÚNTALE Y MANTÉN «ESCANEAR».', abywarn: 'ALGO ENORME VIENE POR EL PASILLO. ESCÓNDETE EN UNA TAQUILLA O BAJO UNA MESA.',
   'BATERÍA AGOTADA: MANTÉN [R] PARA GIRAR EL DINAMO. HACE RUIDO.': 'BATERÍA AGOTADA: MANTÉN «DINAMO». HACE RUIDO.', 'ESCÁNER [2]: MANTÉN ACCIÓN SOBRE UNA FIGURA. EL PITIDO LOS ATRAE.': 'APUNTA A UNA FIGURA Y MANTÉN «ESCANEAR». EL PITIDO LOS ATRAE.' };
-const hintQ = []; let hintT = 0, frz = 0, frozen = 0, flash = 0, subs = [], subT = 0, tc = 862, save = store.get('save', null), logs = ['ODYSSEY-9 SYS 4.1', 'ORBITA: NOMINAL', 'TRIP: 9/9', '03:17:00 UTC'];
+const hintQ = []; let hintT = 0, frz = 0, frozen = 0, flash = 0, subs = [], subT = 0, tc = 862, save = store.get('save', null), logs = ['ODYSSEY-9 SYS 4.1', 'ORBITA: NOMINAL', 'TRIP: 5/5', '03:17:00 UTC'];
 const say = (k, o) => { const d = A.voice(k, o) || SCRIPT[k].join(' ').length * 0.065, n = SCRIPT[k].join('').length; subs = SCRIPT[k].map((s) => [s, (s.length / n) * d + 0.15]); subT = 0; return d; };
 const sub = (s, d = 3) => { subs = [[s, d]]; subT = 0; };
 
 /* ---------- Entrada ---------- */
 const K = {}, press = {}; let locked = false, drag = null, noLock = false;
-const MAP = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', ShiftLeft: 'run', ShiftRight: 'run', KeyC: 'crouch', KeyE: 'use', KeyF: 'light', KeyR: 'crank', Space: 'hold', Digit1: 'w1', Digit2: 'w2', Enter: 'skip' };
+const MAP = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', ShiftLeft: 'run', ShiftRight: 'run', KeyC: 'crouch', KeyE: 'use', KeyF: 'light', KeyR: 'crank', KeyT: 'tape', Space: 'hold', Digit1: 'w1', Digit2: 'w2', Enter: 'skip' };
 addEventListener('keydown', (e) => { if (e.code === 'Escape' && g.mode !== 'title' && noLock) return pause($('menu').hidden); const k = MAP[e.code]; if (!k || !$('menu').hidden) return; e.preventDefault(); if (!e.repeat) press[k] = 1; K[k] = 1; });
 addEventListener('keyup', (e) => { const k = MAP[e.code]; if (k) K[k] = 0; });
 addEventListener('blur', () => { for (const k in K) K[k] = 0; });
@@ -68,42 +67,49 @@ addEventListener('mouseup', () => { K.fire = 0; drag = null; });
 function grab() { if (touch) return; const fail = () => { if (!noLock) { noLock = true; g.hint(null, 'ARRASTRA PARA MIRAR. CLIC DERECHO PARA DISPARAR O ESCANEAR.'); } }; try { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(fail); } catch { fail(); } }
 document.addEventListener('pointerlockerror', () => { if (!touch && !noLock) { noLock = true; g.hint(null, 'ARRASTRA PARA MIRAR. CLIC DERECHO PARA DISPARAR O ESCANEAR.'); } });
 document.addEventListener('pointerlockchange', () => { const w = locked; locked = document.pointerLockElement === canvas; if (w && !locked && ['play', 'prologue'].includes(g.mode) && $('menu').hidden) pause(true); });
-const tm = { x: 0, y: 0 }; { // táctil
+let runT = 0; const tm = { x: 0, y: 0 }; { // táctil
   let sid = null, lid = null, lp; const st = $('stick'), kn = st.firstElementChild;
   addEventListener('touchstart', (e) => { for (const t of e.changedTouches) { if (t.target !== canvas) continue; if (t.clientX < innerWidth * 0.42 && sid === null) { sid = t.identifier; st.style.left = clamp(t.clientX - 60, 8, innerWidth * 0.42) + 'px'; st.style.top = clamp(t.clientY - 60, 60, innerHeight - 128) + 'px'; st.style.bottom = 'auto'; mv(t); } else if (lid === null) { lid = t.identifier; lp = [t.clientX, t.clientY]; } } }, { passive: true });
-  const mv = (t) => { const r = st.getBoundingClientRect(); let x = (t.clientX - r.left - 60) / 50, y = (t.clientY - r.top - 60) / 50; const l = Math.hypot(x, y); K.run = l > 1.25 ? 1 : 0; if (l > 1) { x /= l; y /= l; } tm.x = x; tm.y = y; kn.style.transform = `translate(${x * 35}px,${y * 35}px)`; };
+  const mv = (t) => { const r = st.getBoundingClientRect(); let x = (t.clientX - r.left - 60) / 50, y = (t.clientY - r.top - 60) / 50; const l = Math.hypot(x, y); K.run = l > 1.25 || runT ? 1 : 0; if (l > 1) { x /= l; y /= l; } tm.x = x; tm.y = y; kn.style.transform = `translate(${x * 35}px,${y * 35}px)`; };
   addEventListener('touchmove', (e) => { for (const t of e.changedTouches) { if (t.identifier === sid) mv(t); else if (t.identifier === lid) { lookBy(t.clientX - lp[0], t.clientY - lp[1], 2.6); lp = [t.clientX, t.clientY]; } } }, { passive: true });
   const up = (e) => { for (const t of e.changedTouches) { if (t.identifier === sid) { sid = null; tm.x = tm.y = 0; K.run = 0; kn.style.transform = ''; } if (t.identifier === lid) lid = null; } }; addEventListener('touchend', up); addEventListener('touchcancel', up);
 }
 
 /* ---------- Menús ---------- */
-let from = 'title'; const show = (id) => { for (const s of ['title', 'opt', 'ctl', 'pau']) $(s).hidden = s !== id; $('menu').hidden = !id; $('menu').classList.toggle('pz', id !== 'title'); };
+let from = 'title'; const show = (id) => { for (const s of ['title', 'opt', 'ctl', 'pau', 'arc']) $(s).hidden = s !== id; $('menu').hidden = !id; $('menu').classList.toggle('pz', id !== 'title'); };
 function pause(on) { if (!['play', 'prologue'].includes(g.mode)) return; if (on) { from = 'pau'; show('pau'); document.exitPointerLock?.(); A.suspend(true); } else { show(null); A.suspend(false); grab(); } }
-for (const [b, s] of [['bOpt', 'opt'], ['bCtl', 'ctl'], ['pOpt', 'opt'], ['pCtl', 'ctl']]) $(b).onclick = () => show(s);
+for (const [b, s] of [['bOpt', 'opt'], ['bCtl', 'ctl'], ['pOpt', 'opt'], ['pCtl', 'ctl'], ['bArc', 'arc'], ['pArc', 'arc']]) $(b).onclick = () => show(s);
 for (const b of document.querySelectorAll('.back')) b.onclick = () => show(from);
 $('res').onclick = () => pause(false); $('quit').onclick = () => { A.suspend(false); toTitle(); };
-const so = () => { store.set('opt2', opt); A.setVolume(opt.vol); resize(); };
+const so = () => { store.set('opt3', opt); A.setVolume(opt.vol); resize(); };
 for (const [i, k] of [['oSens', 'sens'], ['oVol', 'vol'], ['oExp', 'exp']]) { $(i).value = opt[k]; $(i).oninput = (e) => { opt[k] = +e.target.value; so(); }; }
-$('oQ').value = opt.q; $('oQ').onchange = (e) => { opt.q = e.target.value; so(); }; $('oFl').checked = opt.fl; $('oFl').onchange = (e) => { opt.fl = e.target.checked; so(); };
+$('oQ').value = opt.q; $('oQ').onchange = (e) => { opt.q = e.target.value; so(); }; $('oNav').checked = opt.nav; $('oNav').onchange = (e) => { opt.nav = e.target.checked; so(); }; $('oFl').checked = opt.fl; $('oFl').onchange = (e) => { opt.fl = e.target.checked; so(); };
+{ // Archivo: todas las grabaciones y fotos
+  const vb = new Board($('vb')); let raf = 0, tail = 0; const close = () => { cancelAnimationFrame(raf); clearTimeout(tail); vb.stop(); $('view').hidden = true; if (from === 'pau') A.suspend(true); else A.musicBox(0.5); };
+  const open = (k) => { A.init(); A.setVolume(opt.vol); A.suspend(false); $('view').hidden = false; vb.play(k); A.musicBox(0); const f = () => { if (vb.tick()) raf = requestAnimationFrame(f); else if (vb.outro()) tail = setTimeout(close, 14000); else close(); }; f(); };
+  for (const k in TAPE) { const b = document.createElement('button'), s = document.createElement('small'), d = Math.round(TAPE[k].z - TAPE[k].a); b.textContent = '► ' + TAPE[k].t; s.textContent = `${Math.floor(d / 60)}:${String(d % 60).padStart(2, '0')}`; b.append(s); b.onclick = () => open(k); $('arcL').append(b); }
+  for (const k in PHOTO) { const b = document.createElement('button'), i = new Image(); i.src = IMG[k]; i.alt = PHOTO[k][0]; b.append(i); b.onclick = () => { $('view').hidden = false; const f = document.createElement('figure'), c = document.createElement('b'), t = document.createElement('span'); c.textContent = PHOTO[k][0]; t.textContent = PHOTO[k][1]; f.append(i.cloneNode(), c, t); $('vb').hidden = false; $('vb').className = ''; $('vb').replaceChildren(f); }; $('arcP').append(b); }
+  $('vx').onclick = close;
+}
 $('play').onclick = () => { A.init(); A.setVolume(opt.vol); show(null); newGame(); grab(); };
 $('cont').onclick = () => { A.init(); A.setVolume(opt.vol); show(null); load(); grab(); };
 
-function toTitle() { g.mode = 'title'; A.stopVoice(); subs = []; $('hud').hidden = $('touch').hidden = true; $('fed').hidden = true; $('big').textContent = ''; from = 'title'; show('title'); save = store.get('save', null); $('cont').hidden = !save; document.exitPointerLock?.(); A.musicBox(0.5); for (const l of ['rumble', 'air', 'static', 'hum', 'dread', 'whine']) A.level(l, l === 'rumble' ? 0.5 : 0); }
+function toTitle() { g.mode = 'title'; A.stopVoice(); subs = []; $('hud').hidden = $('touch').hidden = true; board.stop(); $('pic').hidden = true; $('fed').hidden = true; $('big').textContent = ''; from = 'title'; show('title'); save = store.get('save', null); $('cont').hidden = !save; document.exitPointerLock?.(); A.musicBox(0.5); for (const l of ['rumble', 'air', 'static', 'hum', 'dread', 'whine']) A.level(l, l === 'rumble' ? 0.5 : 0); }
 
 /* ---------- Partida ---------- */
 let flashL, flashT, gunV, scanV, view, recoil = 0, cyl = 0, bob = 0, stepD = 0, vel = 0, pro = 0, proF = {}, dead = 0, killer = null, killBy = '', fin = null, cur = null, holdT = 0, scan = null, beepT = 0, musicV = 0, creakT = 8, cabT = 20, crankT = 0, thr = 0, hbT = 0, bodies = [], flV = V3(0, 0, -1), kLight;
 
 function reset() {
   Object.assign(g, { act: 0, tapes: new Set(), ammo: 6, wep: 0, hasGun: false, hasScan: false, power: false, steam: true, light: false, bat: 1, san: 1, hurt: 0, st: 1, air: 1, hidden: null, finale: 0, sec: {}, seenHints: new Set(), yaw: 0, pitch: 0, eye: 1.25, gl: 0 });
-  for (const d of DOORS) { d.want = false; d.open = 0; } doorById.bridge.lock = doorById.bridgeW.lock = 'gun'; doorById.comms.lock = 'power'; doorById.capsule.lock = 'tapes'; W.steamWall.on = true; W.steams.wall.material.uniforms.uOn.value = 1; W.lever.rotation.x = 0; W.walker.visible = false; W.items.gun.visible = W.items.scanner.visible = true; for (const k in TAPES) W.items['tape_' + k].visible = k !== 'algo';
+  for (const d of DOORS) { d.want = false; d.open = 0; } doorById.bridge.lock = doorById.bridgeW.lock = 'gun'; doorById.comms.lock = 'power'; doorById.capsule.lock = 'tapes'; W.steamWall.on = true; W.steams.wall.material.uniforms.uOn.value = 1; W.lever.rotation.x = 0; W.walker.visible = false; W.items.gun.visible = W.items.scanner.visible = true; for (const k in TAPES) W.items['tape_' + k].visible = k !== 'algo'; for (const k in EXTRA) W.items['tape_' + k].visible = true; board.stop(); $('pic').hidden = true; g.last = null; runT = K.crouch = 0;
   for (const f of W.floats) { f.m.position.copy(f.base); f.m.rotation.set(0, 1, 0); } clearFoes(); W.crtFile = null; hintQ.length = 0; hintT = 0; timers.length = 0; bigT = 0; subs = []; frozen = frz = 0; $('hud').hidden = false; $('touch').hidden = !touch; document.body.classList.toggle('tch', touch); $('big').textContent = ''; $('fed').hidden = true;
 }
 function clearFoes(cd = 0) { golden.away(38 + cd); cent.away(16 + cd); aby.away(30 + cd); if (clones.state !== 'away') clones.gone(); clones.cd = 12 + cd; }
-function newGame() { reset(); g.p.x = 30; g.p.z = 3.95; g.mode = 'prologue'; pro = 0; proF = {}; tc = 862; W.setMode('normal'); logs = ['ODYSSEY-9 SYS 4.1', 'ORBITA: NOMINAL', 'TRIP: 9/9', '03:17:00 UTC']; A.musicBox(0); if (store.get('seen', 0)) g.hint(null, touch ? 'TOCA EL BOTÓN PARA SALTAR EL PRÓLOGO' : '[ENTER] SALTAR EL PRÓLOGO'); }
+function newGame() { reset(); g.p.x = 30; g.p.z = 3.95; g.mode = 'prologue'; pro = 0; proF = {}; tc = 862; W.setMode('normal'); logs = ['ODYSSEY-9 SYS 4.1', 'ORBITA: NOMINAL', 'TRIP: 5/5', '03:17:00 UTC']; A.musicBox(0); if (store.get('seen', 0)) g.hint(null, touch ? 'TOCA EL BOTÓN PARA SALTAR EL PRÓLOGO' : '[ENTER] SALTAR EL PRÓLOGO'); }
 function checkpoint() { save = { t: [...g.tapes], a: g.ammo, w: g.power, s: g.steam, x: g.p.x, z: g.p.z, sec: g.sec }; store.set('save', save); }
 function load() {
   const h = g.seenHints; reset(); if (save) { g.seenHints = h; g.tapes = new Set(save.t); g.ammo = save.a; g.power = save.w; g.steam = save.s; g.p.x = save.x; g.p.z = save.z; g.sec = { ...save.sec }; }
-  g.hasGun = g.hasScan = true; g.wep = 1; g.light = true; g.eye = 1.6; W.items.gun.visible = W.items.scanner.visible = false; doorById.bridge.lock = doorById.bridgeW.lock = null; if (g.power) { doorById.comms.lock = null; W.lever.rotation.x = 2.4; } if (!g.steam) { W.steamWall.on = false; W.steams.wall.material.uniforms.uOn.value = 0; } for (const k in TAPES) W.items['tape_' + k].visible = !g.tapes.has(k) && k !== 'algo'; if (g.tapes.size === 4) doorById.capsule.lock = null; if (g.sec.file) W.crtFile = FILE; g.act = g.tapes.size ? (g.tapes.size > 1 ? 3 : 2) : 1; g.mode = 'play'; W.setMode('red'); clearFoes(6); bedOn();
+  g.hasGun = g.hasScan = true; g.wep = 1; g.light = true; g.eye = 1.6; W.items.gun.visible = W.items.scanner.visible = false; doorById.bridge.lock = doorById.bridgeW.lock = null; if (g.power) { doorById.comms.lock = null; W.lever.rotation.x = 2.4; } if (!g.steam) { W.steamWall.on = false; W.steams.wall.material.uniforms.uOn.value = 0; } for (const k in TAPES) W.items['tape_' + k].visible = !g.tapes.has(k) && k !== 'algo'; if (g.tapes.size === 4) doorById.capsule.lock = null; for (const k in EXTRA) W.items['tape_' + k].visible = !g.sec['x_' + k]; g.last = [...g.tapes].pop() || null; if (g.sec.file) W.crtFile = FILE; g.act = g.tapes.size ? (g.tapes.size > 1 ? 3 : 2) : 1; g.mode = 'play'; W.setMode('red'); clearFoes(6); bedOn();
 }
 const bedOn = () => { A.level('rumble', 0.55); A.level('air', 0.12); A.level('hum', 0.02); A.level('static', 0); A.level('hiss', 0.007); A.level('dread', 0.02); };
 const FILE = ['EXP. #04  [REDACTED]', 'NOMBRE: MATEO "O.ALGO"', 'MASA CORP: 0.0 KG', 'TRAJE: SELLADO/VACIO', 'PULSO: 72 BPM', '-- NOTA FEDERAL --', 'SUJETO #01 (CDTE)', 'FALLECIDO 03:17 UTC', 'REEMPLAZADO 03:17 UTC'];
@@ -113,8 +119,12 @@ function objective() {
   const r = roomAt(g.p.x, g.p.z)?.id; if (r === 'reactor' && !g.tapes.has('speed')) return g.steam ? 'CIERRA LA VÁLVULA DE VAPOR' : 'RECUPERA LA GRABADORA DE SPEED'; if (r === 'reactor' && !g.power) return 'ACTIVA EL DISYUNTOR AUXILIAR';
   return 'RECUPERA LAS GRABADORAS: ' + [!g.tapes.has('kreek') && 'MÉDICA', !g.tapes.has('speed') && 'REACTOR', !g.tapes.has('algo') && 'ESCLUSA', !g.tapes.has('joe') && (g.power ? 'COMUNICACIONES' : 'COMUNICACIONES (SIN ENERGÍA: REACTOR)')].filter(Boolean).join(' · ');
 }
+const board = new Board($('tape')); let picT = 0, picAt = null;
+function playTape(k) { g.last = k; A.sfx('tape'); subs = []; board.play(k); g.noiseAt(5); clueK = g.sec['c_' + k] ? null : k; g.sec['c_' + k] = 1; }
+let clueK = null;
+function showPic(k) { const f = $('pic'); f.hidden = false; f.querySelector('img').src = IMG[k]; f.querySelector('b').textContent = PHOTO[k][0]; f.querySelector('span').textContent = PHOTO[k][1]; picT = 7; picAt = { x: g.p.x, z: g.p.z }; A.sfx('suit', null, 2); }
 function takeTape(k) {
-  g.tapes.add(k); W.items['tape_' + k].visible = false; A.sfx('tape'); setTimeout(() => g.mode === 'play' && say(k), 500); const n = g.tapes.size; const old = g.act; g.act = n > 1 ? 3 : 2; big(`GRABADORA ${n} DE 4`, TAPES[k]); if (g.act !== old) later(26, () => big(g.act === 2 ? 'ACTO 2' : 'ACTO 3', g.act === 2 ? 'Las cintas de agonía' : 'La paranoia de los clones'));
+  g.tapes.add(k); W.items['tape_' + k].visible = false; playTape(k); const n = g.tapes.size; const old = g.act; g.act = n > 1 ? 3 : 2; big(`GRABADORA ${n} DE 4`, TAPES[k]); if (g.act !== old) later(TAPE[k].z - TAPE[k].a + 6, () => big(g.act === 2 ? 'ACTO 2' : 'ACTO 3', g.act === 2 ? 'Las cintas de agonía' : 'La paranoia de los clones'));
   if (n === 2) aby.cd = 24; if (k === 'algo') { aby.cd = Math.min(aby.cd, 20); g.flick = 1; } if (k === 'kreek') clones.cd = 24; if (n === 4) { doorById.capsule.lock = null; later(20, () => g.hint(null, 'LA CÁPSULA DE COMUNICACIONES SE HA ABIERTO.')); } checkpoint();
 }
 const timers = []; const later = (s, f) => timers.push([s, f]); let bigT = 0; const big = (a, b, d = 3.2) => { const e = $('big'); e.textContent = a; if (b) { const s = document.createElement('small'); s.textContent = b; e.append(s); } bigT = d; };
@@ -131,6 +141,8 @@ const I = []; function setup() {
   it({ p: V3(35.3, 1.1, 9.7), s: 'LEER EXPEDIENTE #04', hold: 1.5, on: () => g.tapes.has('algo') && !g.sec.file, fn() { if (!g.sec.suit) { A.sfx('locked'); sub('ACCESO DENEGADO. FALTA PULSO DEL ESPECIALISTA #04.', 4); return; } g.sec.file = 1; W.crtFile = FILE; A.sfx('bad'); subs = [['«Sujeto #01, comandante. Fallecido a las 03:17 UTC.»', 4], ['«Reemplazado a las 03:17 UTC.»', 4]]; subT = 0; checkpoint(); } });
   it({ p: V3(56, 1.1, 44), s: 'INSERTAR LAS 4 CINTAS Y TRANSMITIR', hold: 3, r: 2.4, on: () => g.tapes.size === 4 && !g.finale, fn: startFinale });
   it({ p: V3(53.5, 1.3, 41.2), s: 'SOLTAR LOS ANCLAJES: CAER A JÚPITER', hold: 5, r: 2.4, on: () => g.sec.self && !g.finale && g.tapes.size === 4, tick() { g.shake = 0.3; }, fn: () => ending(true) });
+  for (const k in EXTRA) it({ p: at(W.items['tape_' + k]), s: 'TOMAR CINTA — ' + EXTRA[k], r: 2.2, on: () => !g.sec['x_' + k], fn() { g.sec['x_' + k] = 1; W.items['tape_' + k].visible = false; big('CINTA EXTRA', EXTRA[k]); playTape(k); checkpoint(); } });
+  for (const f of W.photos) it({ p: f.p, s: 'VER FOTO', r: 2, w: -0.12, on: () => $('pic').hidden, fn: () => showPic(f.k) });
   for (const d of DOORS) it({ p: V3(d.wx, 1.3, d.wz), r: 2.3, door: d, get s() { return d.lock ? { gun: 'SELLADA: BUSCA EL REVÓLVER DE EMERGENCIA', power: 'SIN ENERGÍA AUXILIAR', tapes: `BLOQUEADA: ${g.tapes.size}/4 CINTAS`, fin: 'BLOQUEADA' }[d.lock] : d.want ? 'CERRAR' : 'ABRIR'; }, on: () => !(d.want && Math.abs(d.ns ? g.p.z - d.wz : g.p.x - d.wx) < 0.45), fn() { if (d.lock) { A.sfx('locked', { x: d.wx, z: d.wz }); return; } d.want = !d.want; A.sfx('door', { x: d.wx, z: d.wz }, 1); g.noiseAt(5); } });
   for (const h of W.hides) it({ p: V3(h.x, h.kind === 'locker' ? 1.3 : 0.7, h.z), r: h.kind === 'locker' ? 1.7 : 2, w: -0.15, s: h.kind === 'locker' ? 'ESCONDERTE EN LA TAQUILLA' : 'METERTE DEBAJO', on: () => g.act > 0, fn() { g.hidden = h; g.wasLight = g.light; g.light = false; g.back = { x: g.p.x, z: g.p.z }; g.p.x = h.x; g.p.z = h.z; g.yaw = h.ry + Math.PI; g.pitch = 0; A.sfx('locker', null, 0.7); g.hint('hide', 'LINTERNA APAGADA. MANTÉN [ESPACIO] CUANDO ESTÉ CERCA.'); } });
 }
@@ -167,22 +179,22 @@ function tools(dt) {
   if (press.fire && g.wep === 1 && !g.hidden && recoil < 0.25) { if (g.ammo > 0) { g.ammo--; recoil = 1; cyl += Math.PI / 3; A.sfx('shot', null, 1.1); A.level('whine', 0.035, 0.02); later(0.5, () => A.level('whine', 0, 1.2)); flash = opt.fl ? 0.12 : 0.9; g.shake = 1; g.gl = 0.7; g.noiseAt(30); g.pitch = Math.min(1.3, g.pitch + 0.13); g.yaw += (Math.random() - 0.5) * 0.07; let hit = false; for (const e of [aby, cent, golden, clones]) { if (hit || e.state === 'away') continue; const d = D(e, g.p), dot = ((e.x - g.p.x) * g.fwd.x + (e.z - g.p.z) * g.fwd.z) / d; if (dot > (d < 3 ? 0.8 : 0.955) && los(g.p.x, g.p.z, e.x, e.z)) hit = e.shot(g); } if (hit && hit !== true) hit = true; if (g.finale) g.finale.stun = 3; if (g.ammo === 0) g.hint(null, 'SIN BALAS. YA NO QUEDA NADA QUE LAS DETENGA.'); } else { A.sfx('dry'); cyl += Math.PI / 3; } }
   recoil = Math.max(0, recoil - dt * 2.2); scanner(dt);
 }
-// Un solo botón táctil: hace lo que toque según lo que tengas delante
-let btn = null, held = null;
-function context() {
-  if (g.hidden) return aby.state !== 'away' && D(aby, g.p) < 10 ? ['hold', 'AGUANTAR'] : ['use', 'SALIR'];
-  const aim = (e, r) => { const d = D(e, g.p); return d < r && ((e.x - g.p.x) * g.fwd.x + (e.z - g.p.z) * g.fwd.z) / d > (d < 3 ? 0.8 : 0.955) && los(g.p.x, g.p.z, e.x, e.z); };
-  if (g.hasGun && g.ammo && ((aby.state !== 'away' && aby.stun <= 0 && aim(aby, 11)) || (['crawl', 'lunge'].includes(cent.state) && cent.stun <= 0 && aim(cent, 6)) || (clones.state === 'turn' && aim(clones, 4)))) return ['fire', 'DISPARAR', 1];
-  if (g.hasScan && clones.state === 'stand' && aim(clones, 9)) return ['fire', 'ESCANEAR', 2];
-  if (cur) return ['use', cur.door ? (cur.door.lock ? 'USAR' : cur.door.want ? 'CERRAR' : 'ABRIR') : 'USAR'];
-  if (g.hasScan && ((g.tapes.has('algo') && !g.sec.suit && aim(bodies[3], 6)) || (g.sec.file && !g.sec.self && g.pitch < -0.95))) return ['fire', 'ESCANEAR', 2];
-  return g.act > 0 && g.bat < 0.6 ? ['crank', 'DINAMO'] : null;
-}
+// Botones táctiles
+const setT = (b, t) => { const e = b.lastElementChild; if (e.textContent !== t) e.textContent = t; };
 {
-  const b = $('act'), up = () => { if (held) K[held[0]] = 0; held = null; b.classList.remove('on'); };
-  b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.setPointerCapture(e.pointerId); b.classList.add('on'); held = g.mode === 'prologue' ? ['use'] : btn; if (!held) return; if (held[2]) g.wep = held[2]; K[held[0]] = 1; press[held[0]] = 1; });
-  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, up);
+  const hold = (id, f) => { const b = $(id); let k = null; const up = () => { if (k) K[k] = 0; k = null; b.classList.remove('on'); };
+    b.addEventListener('pointerdown', (e) => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch { /* sin captura */ } b.classList.add('on'); k = f(); if (k) { K[k] = 1; press[k] = 1; } }); for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, up); };
+  hold('act', () => 'use'); hold('bFire', () => (g.hidden ? 'hold' : 'fire')); hold('bLight', () => 'light'); hold('bCrank', () => 'crank'); hold('bTapes', () => 'tape'); hold('bSwap', () => (g.wep === 1 ? 'w2' : 'w1'));
+  const tog = (id, f) => $(id).addEventListener('pointerdown', (e) => { e.preventDefault(); f(); });
+  tog('bRun', () => { runT = runT ? 0 : 1; K.run = runT; if (runT) K.crouch = 0; }); tog('bCrouch', () => { K.crouch = K.crouch ? 0 : 1; if (K.crouch) runT = K.run = 0; });
   $('tp').addEventListener('pointerdown', (e) => { e.preventDefault(); pause(true); });
+}
+function pads() {
+  const p = g.mode === 'play', c = (id, k, v) => $(id).classList.toggle(k, !!v), h = p && g.hidden, scan = g.wep === 2, seen = p && !h && clones.state === 'stand' && D(clones, g.p) < 8 && los(g.p.x, g.p.z, clones.x, clones.z);
+  c('bFire', 'off', !p || !(g.hasGun || g.hasScan)); c('bFire', 'scan', scan && !h); c('bFire', 'hold', h); setT($('bFire'), h ? 'AGUANTAR' : scan ? 'ESCANEAR' : 'DISPARAR'); c('bFire', 'dim', p && !h && !scan && !g.ammo);
+  c('bSwap', 'off', !p || h || !(g.hasGun && g.hasScan)); setT($('bSwap'), scan ? 'REVÓLVER' : 'ESCÁNER'); c('bSwap', 'hot', seen && !scan);
+  c('bLight', 'off', !p || !g.act); c('bLight', 'on', g.light); c('bCrank', 'off', !p || !g.act); c('bCrank', 'hot', g.bat < 0.3); c('bRun', 'off', !p || h); c('bCrouch', 'off', !p || h); c('bRun', 'on', K.run); c('bCrouch', 'on', K.crouch); c('bTapes', 'off', !p || !g.last); c('bTapes', 'on', board.k);
+  const sk = g.mode === 'prologue' && store.get('seen', 0); c('act', 'off', !p && !sk); c('act', 'go', p && (h || cur)); c('act', 'dim', p && !h && !cur); setT($('act'), sk ? 'SALTAR' : h ? 'SALIR' : cur?.door && !cur.door.lock ? (cur.door.want ? 'CERRAR' : 'ABRIR') : 'USAR');
 }
 function scanner(dt) {
   const on = g.wep === 2 && K.fire && !g.hidden; let tgt = null;
@@ -193,10 +205,23 @@ function scanner(dt) {
     if (scan.n === 'clone') { clones.expose(); g.san = Math.min(1, g.san + 0.08); } if (scan.n === 'suit' && !g.sec.suit) { g.sec.suit = 1; sub('El traje está vacío. Y tiene pulso.', 4); if (g.tapes.has('algo')) checkpoint(); } if (scan.n === 'self' && !g.sec.self) { g.sec.self = 1; subs = [['Cero pulsaciones.', 3], ['Llevas sin respirar desde las 03:17.', 4], ['En la cápsula hay otra palanca.', 4]]; subT = 0; g.gl = 1; A.sfx('drone', null, 1.5); checkpoint(); } } }
   if (g.wep === 2 && (g.frame & 3) === 0) { const { g: c, w, h } = scanV.tex.userData; c.fillStyle = 'rgba(2,20,9,.7)'; c.fillRect(0, 0, w, h); c.fillStyle = c.strokeStyle = scan?.r?.[3] === 'bad' ? '#ff5a3c' : '#66ffa0'; c.lineWidth = 3; c.font = 'bold 26px monospace'; c.fillText('BIO-SCAN', 12, 32); if (scan?.done) { c.font = 'bold 56px monospace'; c.fillText(scan.r[0], 12, 104); c.font = '21px monospace'; c.fillText(scan.r[1], 12, 146); c.font = 'bold 42px monospace'; c.fillText(scan.r[2], 12, 210); } else { c.beginPath(); for (let x = 0; x < w; x += 4) { const q = ((x / w) * 3 + g.t * 1.3) % 1; c.lineTo(x, 130 + (scan ? (q > 0.45 && q < 0.55 ? Math.sin(q * 62) * 34 : 0) * (scan.n === 'suit' ? 1 : 0.18) : 0) + (Math.random() - 0.5) * 5); } c.stroke(); c.font = '22px monospace'; c.fillText(on ? (tgt ? 'LEYENDO ' + Math.floor((scan?.k || 0) * 100) + '%' : 'SIN OBJETIVO') : 'EN ESPERA', 12, 226); } scanV.tex.needsUpdate = true; }
 }
+/* Flecha guía: primer tramo del camino al objetivo */
+let navT = 0, navP = null, navD = 0;
+function target() {
+  const P = (o) => ({ x: o.position.x, z: o.position.z }), i = W.items; if (g.finale || g.hidden) return null; if (!g.hasGun) return P(i.gun); if (!g.hasScan) return P(i.scanner);
+  if (g.tapes.size === 4) return g.sec.suit && !g.sec.file ? { x: 35.3, z: 8.6 } : { x: 54.6, z: 44 };
+  const L = []; if (!g.tapes.has('kreek')) L.push(P(i.tape_kreek)); if (!g.tapes.has('speed')) L.push(g.steam ? { x: 51.5, z: 30.2 } : P(i.tape_speed)); if (!g.tapes.has('algo')) L.push({ x: 30, z: 52.6 }); if (!g.tapes.has('joe')) L.push(g.power ? P(i.tape_joe) : { x: 51.5, z: g.steam ? 30.2 : 35.8 });
+  let b = null, bd = 1e9; for (const t of L) { const d = path(g.p.x, g.p.z, t.x, t.z).length || 90; if (d < bd) { bd = d; b = t; } } return b;
+}
+function guide(dt) {
+  navT -= dt; if (navT <= 0) { navT = 0.4; const t = opt.nav && target(); navP = null; if (t) { const l = path(g.p.x, g.p.z, t.x, t.z); navD = l.length * 2; if (l.length < 3) { navP = t; navD = Math.hypot(t.x - g.p.x, t.z - g.p.z); } else for (const q of l.slice(0, 7)) if (!navP || los(g.p.x, g.p.z, q[0], q[1])) navP = { x: q[0], z: q[1] }; } $('nav').style.opacity = navP && $('tape').hidden ? 1 : 0; if (navP) set($('nav').lastElementChild, Math.round(navD) + ' m'); }
+  if (navP) $('nav').firstElementChild.style.transform = `rotate(${angDiff(g.yaw, Math.atan2(-(navP.x - g.p.x), -(navP.z - g.p.z)))}rad)`;
+}
 function play(dt) {
+  guide(dt); if (press.tape) { if (board.k) board.stop(); else if (g.last) playTape(g.last); else g.hint(null, 'AÚN NO TIENES NINGUNA GRABACIÓN.'); }
+  if (picT > 0) { picT -= dt; if (picT <= 0 || (picT < 6.4 && press.use) || D(picAt, g.p) > 0.8) { picT = 0; $('pic').hidden = true; press.use = 0; } }
   move(dt); tools(dt);
   cur = g.hidden ? null : findI(); if (cur) { if (cur.hold) { if (K.use) { holdT += dt; cur.tick?.(dt); if (holdT >= cur.hold) { holdT = 0; K.use = 0; cur.fn(); } } else holdT = 0; } else if (press.use) cur.fn(); } else holdT = 0;
-  btn = touch ? context() : null;
   // Amenazas
   golden.update(dt, g); cent.update(dt, g); aby.update(dt, g); clones.update(dt, g); if (g.mode !== 'play') return; if (golden.state === 'face' && !frozen && frz > 0) { frz -= dt; if (frz <= 0) frozen = 1.05; }
   const prox = (e, r) => (e.state === 'away' ? 0 : clamp(1 - D(e, g.p) / r)); thr = Math.max(prox(golden, 12) * 0.7, prox(cent, 9), prox(aby, 13), prox(clones, 7) * 0.5, g.finale ? 0.7 : 0); g.danger = Math.max(prox(aby, 24) > 0 && aby.state === 'chase' ? 1 : 0, prox(aby, 12), prox(cent, 7));
@@ -205,12 +230,12 @@ function play(dt) {
   if (g.steam && Math.abs(g.p.z - 31.4) < 1.15 && Math.abs(g.p.x - 55) < 1.4) { g.hint('steam', 'VAPOR A 400°. BUSCA LA VÁLVULA.'); g.gl = Math.max(g.gl, 0.3); } W.steams.wall.material.uniforms.uOn.value = damp(W.steams.wall.material.uniforms.uOn.value, g.steam ? 1 : 0, 1.5, dt);
   // Ambiente
   creakT -= dt; if (creakT <= 0) { creakT = 9 + Math.random() * 20; const a = Math.random() * 6.28, q = { x: g.p.x + Math.cos(a) * 9, y: 2.6, z: g.p.z + Math.sin(a) * 9 }; A.sfx(pick(['creak', 'creak', 'duct', 'thud']), q, 0.7); }
-  if (g.act >= 2 && !g.finale) { cabT -= dt; if (cabT <= 0) { const i = W.cabins.findIndex((c) => D(c, g.p) < 7.5); cabT = 5; if (i >= 0) { cabT = 45; A.sfx('bang', W.cabins[i], 0.5); setTimeout(() => A.voice(['m_joe', 'm_speed', 'm_kreek'][i], { pos: W.cabins[i], g: 1.8, main: false }), 700); g.hint('cab', 'TÚ YA VISTE SU CUERPO. NO ABRAS.'); } } }
+  if (g.act >= 2 && !g.finale) { cabT -= dt; if (cabT <= 0) { const i = W.cabins.findIndex((c) => D(c, g.p) < 7.5); cabT = 5; if (i >= 0) { cabT = 45; A.sfx('bang', W.cabins[i], 0.5); A.voice('knock', { pos: W.cabins[i], g: 2, main: false }); setTimeout(() => A.voice(['m_joe', 'm_speed', 'm_kreek'][i], { pos: W.cabins[i], g: 1.8, main: false }), 700); g.hint('cab', 'TÚ YA VISTE SU CUERPO. NO ABRAS.'); } } }
   if (!g.sec.walk && g.act >= 1 && g.p.z > 15 && g.p.z < 17 && g.p.x > 41) { g.sec.walk = 1; W.walker.visible = true; A.sfx('drone', null, 1.2); g.gl = 0.6; later(13, () => { g.flick = 0.5; W.walker.visible = false; }); } if (W.walker.visible) { W.walker.rotation.y = damp(W.walker.rotation.y, Math.atan2(g.p.x - 48, g.p.z - 6), 1, dt); }
   if (g.finale) finale(dt);
 }
 function die(by, e) {
-  g.mode = 'dead'; dead = 0; killBy = by; killer = e?.m || (by === 'golden' ? golden.m : null); g.hidden = null; A.stopVoice(); subs = []; A.sfx('sting', null, 1.2); A.sfx('munch', null, 1.5); A.level('rumble', 0.2); A.musicBox(0); flash = opt.fl ? 0 : 0.4; g.gl = 1; hintQ.length = 0;
+  g.mode = 'dead'; dead = 0; killBy = by; killer = e?.m || (by === 'golden' ? golden.m : null); g.hidden = null; board.stop(); $('pic').hidden = true; subs = []; A.sfx('sting', null, 1.2); A.sfx('munch', null, 1.5); A.level('rumble', 0.2); A.musicBox(0); flash = opt.fl ? 0 : 0.4; g.gl = 1; hintQ.length = 0;
 }
 function dying(dt) {
   dead += dt; const c = cam.position, k = smooth(0.1, 0.9, dead); g.eye = lerp(g.eye, 0.13, k * 0.25); g.roll = 1.25 * k + Math.sin(dead * 16) * 0.05 * (1 - k); g.pitch = lerp(g.pitch, 0.22, k * 0.1);
@@ -226,9 +251,9 @@ function finale(dt) {
 }
 const typed = []; let fedT = 0, fedI = 0, fedB = 0;
 function ending(secret) {
-  if (g.mode === 'end') return; g.mode = 'end'; fin = secret; A.level('static', 0, 0.02); A.level('rumble', 0.25); A.musicBox(secret ? 0.7 : 0.25); A.sfx('powerdown', null, 0.7); $('hud').hidden = $('touch').hidden = true; $('big').textContent = ''; subs = []; hintQ.length = 0; const f = $('fed'); f.hidden = false; f.textContent = ''; fedI = 0; fedT = -1.5; fedB = 3; typed.length = 0; W.setMode('off'); aby.away(999); g.finale = 0; if (!store.get('ends')) store.set('ends', {}); store.set('ends', { ...store.get('ends', {}), [secret ? 'b' : 'a']: 1 }); store.set('save', null); save = null; document.exitPointerLock?.();
+  if (g.mode === 'end') return; g.mode = 'end'; fin = secret; board.stop(); $('pic').hidden = true; A.level('static', 0, 0.02); A.level('rumble', 0.25); A.musicBox(secret ? 0.7 : 0.25); A.sfx('powerdown', null, 0.7); $('hud').hidden = $('touch').hidden = true; $('big').textContent = ''; subs = []; hintQ.length = 0; const f = $('fed'); f.hidden = false; f.textContent = ''; fedI = 0; fedT = -1.5; fedB = 3; typed.length = 0; W.setMode('off'); aby.away(999); g.finale = 0; if (!store.get('ends')) store.set('ends', {}); store.set('ends', { ...store.get('ends', {}), [secret ? 'b' : 'a']: 1 }); store.set('save', null); save = null; document.exitPointerLock?.();
   typed.push(...(secret ? [['b', 'TAPE NOT RECOVERED'], ['b', '15 YEARS LATER'], ['p', '14 AGO 2026 — ARCHIVO DE INCIDENTES // ODYSSEY-9\n'], ['p', 'La cápsula se soltó a las 04:02 UTC y cayó a Júpiter con las cuatro cintas, las llaves y el comandante.\n'], ['p', 'Tripulantes que regresaron a la Tierra: 0.'], ['p', 'Clones que regresaron a la Tierra: 0.\n'], ['v', 'secret'], ['p', 'Especialista #04, '], ['u', 'MATEO █████ █████'], ['p', ', presenta 72 pulsaciones por minuto desde 2011. Nadie sabe dónde.\n'], ['e', 'FINAL SECRETO: O. ALGO']]
-    : [['b', 'COVERED UP BY FEDS'], ['b', '15 YEARS LATER'], ['p', '14 AGO 2026 — TRANSMISIÓN INTERCEPTADA // CLASIFICADO\n'], ['v', 'feds'], ['p', 'Esta cinta fue recuperada en 2011. Se ordenó su encubrimiento. Las familias recibieron cartas.\n'], ['p', 'Quince años después, la tripulación de la Odyssey-9 volvió a casa:\n'], ['p', '   J. BART ........... en su casa. Sin pulso.'], ['p', '   D. «SPEED» ........ en su casa. Sin pulso.'], ['p', '   KREEKCRAFT ........ en su casa. Sin pulso.'], ['p', '   CDTE. CASEOH ...... en su casa. Sin pulso.'], ['p', '   ESP. #04 .......... '], ['u', 'REDACTED REDACTED'], ['p', '\nSi alguien que conoces estuvo ahí, no lo mires a la cara. No abras la puerta.\n'], ['e', '>> LA PUERTA DE TU CABINA ACABA DE CEDER <<']]));
+    : [['b', 'COVERED UP BY FEDS'], ['b', '15 YEARS LATER'], ['p', '14 AGO 2026 — TRANSMISIÓN INTERCEPTADA // CLASIFICADO\n'], ['p', '"Out of the 5 crew members on the ship, only 1 made it back alive. Captain Case Owen Baker managed to get into an escape pod and launched back toward Earth."\n'], ['v', 'feds'], ['p', 'Esta cinta fue recuperada en 2011. Se ordenó su encubrimiento. Las familias recibieron cartas.\n'], ['p', 'Quince años después, la tripulación de la Odyssey-9 volvió a casa:\n'], ['p', '   J. BARTOLOZZI ..... en su casa. Sin pulso.'], ['p', '   D. WATKINS JR. .... en su casa. Sin pulso.'], ['p', '   F. WALDRON ........ en su casa. Sin pulso.'], ['p', '   CPT. C. O. BAKER .. en su casa. Sin pulso.'], ['p', '   M. O ALGO ......... '], ['u', 'REDACTED REDACTED'], ['p', '\nSi alguien que conoces estuvo ahí, no lo mires a la cara. No abras la puerta.\n'], ['e', '>> LA PUERTA DE TU CABINA ACABA DE CEDER <<']]));
 }
 function ended(dt) {
   fedT += dt; fedB -= dt; if (!fin && fedB <= 0 && fedI < typed.length) { fedB = 1.4 + Math.random() * 2.4; A.sfx('bang', { x: g.p.x - 3, z: g.p.z }, 1 + fedI * 0.13); }
@@ -240,11 +265,11 @@ function ended(dt) {
 const uv3 = V3(), uq = new THREE.Quaternion();
 let agc = 1, night = 1; const aim = () => { let d = 0.6; const x = g.p.x, z = g.p.z; while (d < 10 && los(x, z, x + g.fwd.x * d, z + g.fwd.z * d)) d += 0.5; for (const e of [golden, cent, aby, clones]) if (e.m?.visible) { const q = Math.hypot(e.m.position.x - x, e.m.position.z - z); if (q < d && (e.m.position.x - x) * g.fwd.x + (e.m.position.z - z) * g.fwd.z > q * 0.9) d = q; } return Math.min(d, g.eye / Math.max(0.05, -Math.sin(g.pitch))); }; // ganancia automática de videocámara
 function rig(dt) {
-  agc = damp(agc, lerp(0.26, 1.5, smooth(0.4, 8, aim())), 5, dt);
+  agc = damp(agc, lerp(0.24, 1.7, smooth(0.4, 8, aim())), 5, dt);
   g.shake = damp(g.shake, 0, 3.2, dt); const s = g.shake * (opt.fl ? 0.35 : 1), br = Math.sin(g.t * 1.15) * 0.006 * (g.holding ? 0 : 1), by = Math.sin(bob) * 0.028 * clamp(vel / 2);
   cam.position.set(g.p.x + Math.cos(g.yaw) * Math.cos(bob / 2) * 0.018 * clamp(vel / 2), g.eye + by + br + (Math.random() - 0.5) * s * 0.05, g.p.z); cam.rotation.set(g.pitch + (Math.random() - 0.5) * s * 0.05 + (g.act >= 3 && g.san < 0.5 ? Math.sin(g.t * 0.8) * 0.02 : 0), g.yaw + (Math.random() - 0.5) * s * 0.05, (g.roll || 0) + Math.cos(bob / 2) * 0.005 + (g.mode === 'prologue' && pro > 27.5 && pro < 34 ? Math.sin((pro - 27.5) * 0.48) * 0.13 : 0)); cam.updateMatrixWorld();
   cam.getWorldDirection(g.look); g.fwd.set(-Math.sin(g.yaw), 0, -Math.cos(g.yaw));
-  flV.lerp(g.look, 1 - Math.exp(-dt * 13)).normalize(); flashL.position.set(0.16, -0.05, 0.7).applyMatrix4(cam.matrixWorld); flashL.target.position.copy(flashL.position).addScaledVector(flV, 6); flashL.target.updateMatrixWorld(); const k = flashL.userData.k ?? 0; flashL.intensity = 62 * agc * k * lerp(0.65, 1, smooth(0, 0.3, g.bat)); flashL.visible = true; kLight.intensity = recoil > 0.86 ? 90 : golden.state === 'face' || (g.mode === 'dead' && dead < 3.4) ? 2.4 : g.mode === 'play' ? (g.light ? 2.6 : 1.5) : 0; kLight.position.copy(cam.position).addScaledVector(g.look, recoil > 0.86 ? 0.8 : g.mode === 'play' && golden.state !== 'face' ? -0.7 : 0.12); kLight.position.y += recoil > 0.86 ? 0 : g.mode === 'play' && golden.state !== 'face' ? 0.75 : -0.2;
+  flV.lerp(g.look, 1 - Math.exp(-dt * 13)).normalize(); flashL.position.set(0.16, -0.05, 0.7).applyMatrix4(cam.matrixWorld); flashL.target.position.copy(flashL.position).addScaledVector(flV, 6); flashL.target.updateMatrixWorld(); const k = flashL.userData.k ?? 0; flashL.intensity = 40 * agc * k * lerp(0.65, 1, smooth(0, 0.3, g.bat)); flashL.visible = true; kLight.intensity = recoil > 0.86 ? 90 : golden.state === 'face' || (g.mode === 'dead' && dead < 3.4) ? 2.4 : g.mode === 'play' ? (g.light ? 2.6 : 1.5) : 0; kLight.position.copy(cam.position).addScaledVector(g.look, recoil > 0.86 ? 0.8 : g.mode === 'play' && golden.state !== 'face' ? -0.7 : 0.12); kLight.position.y += recoil > 0.86 ? 0 : g.mode === 'play' && golden.state !== 'face' ? 0.75 : -0.2;
   const v = view, sw = Math.sin(bob / 2) * 0.009 * clamp(vel / 2), sb = Math.abs(Math.cos(bob / 2)) * 0.009 * clamp(vel / 2); v.visible = g.mode === 'play' && !g.hidden; gunV.visible = g.wep === 1; scanV.g.visible = g.wep === 2; const rc = recoil ** 2; gunV.position.set(0.17 + sw, -0.175 - sb + rc * 0.05, -0.4 + rc * 0.13); gunV.rotation.set(rc * 0.85, 0.045, rc * 0.12); gunV.userData.cyl.rotation.z = damp(gunV.userData.cyl.rotation.z, cyl, 18, dt); const sc = K.fire ? 1 : 0; view.userData.s = damp(view.userData.s || 0, sc, 9, dt); const q = view.userData.s; scanV.g.position.set(lerp(0.17, 0.1, q) + sw, lerp(-0.17, -0.105, q) - sb, lerp(-0.4, -0.33, q)); scanV.g.rotation.set(-0.25, -0.22, 0.03);
   const u = post.mAO.uniforms; u.uFlash.value = k; uv3.copy(flV).transformDirection(cam.matrixWorldInverse); u.uFD.value.copy(uv3); W.pool.forEach((l, i) => { uv3.copy(l.position).applyMatrix4(cam.matrixWorldInverse); u.uL.value[i].set(uv3.x, uv3.y, uv3.z, l.intensity); u.uLC.value[i].copy(l.color); }); W.uDu.uF.value.copy(flV); W.uDu.uL.value = k; A.listener(cam.position, g.look);
 }
@@ -252,9 +277,10 @@ const mm = (s) => String(Math.floor(s)).padStart(2, '0'); let hudT = 0; const se
 function hud(dt) {
   if (g.mode === 'dead' && dead > 3.4) tc = Math.max(862, tc - dt * 60); else tc += dt; subT += dt; if (subs.length && subT > subs[0][1]) { subs.shift(); subT = 0; } set($('sub'), subs[0]?.[0] || ''); if (bigT > 0 && (bigT -= dt) <= 0) $('big').textContent = '';
   hintT -= dt; if (hintT <= 0) { if (hintQ.length) { set($('hint'), hintQ.shift()); $('hint').style.opacity = 1; hintT = 5.2; } else $('hint').style.opacity = 0; }
-  if (touch) { const l = held?.[1] || (g.mode === 'prologue' ? (store.get('seen', 0) ? 'SALTAR' : '') : g.mode === 'play' ? btn?.[1] : '') || ''; set($('act'), l || 'USAR'); $('act').classList.toggle('dim', !l); }
+  if (board.k && !board.tick()) { $('tape').hidden = true; if (clueK && g.mode === 'play') g.hint(null, CLUE[clueK]); clueK = null; }
+  if (touch) pads();
   hudT -= dt; $('ring').style.opacity = holdT > 0 || g.holding || g.air < 0.98 ? 1 : 0; $('ring').firstElementChild.style.width = (holdT > 0 && cur ? holdT / cur.hold : g.air) * 100 + '%'; $('hud').style.transform = g.gl > 0.45 ? `translateX(${(Math.random() - 0.5) * g.gl * 26}px)` : ''; if (hudT > 0) return; hudT = 0.1;
-  const p = g.mode === 'play'; set($('tc'), `[${mm(tc / 3600)}:${mm((tc / 60) % 60)}:${mm(tc % 60)}]`); set($('prompt'), p && g.hidden ? (touch ? '' : '[E] SALIR') : p && cur ? (cur.door?.lock ? '' : cur.hold ? (touch ? 'MANTÉN: ' : '[E] MANTÉN: ') : touch ? '' : '[E] ') + cur.s : ''); set($('tapes'), p && g.act ? `PLAY ►  CINTAS ${g.tapes.size}/4` : ''); const bar = (v, n = 8) => '█'.repeat(Math.ceil(v * n)) + '░'.repeat(n - Math.ceil(v * n));
+  const p = g.mode === 'play'; set($('tc'), `[${mm(tc / 3600)}:${mm((tc / 60) % 60)}:${mm(tc % 60)}]`); set($('prompt'), picT > 0 ? '' : p && g.hidden ? (touch ? '' : '[E] SALIR') : p && cur ? (cur.door?.lock ? '' : cur.hold ? (touch ? 'MANTÉN: ' : '[E] MANTÉN: ') : touch ? '' : '[E] ') + cur.s : ''); set($('tapes'), p && g.act ? `${board.k ? 'PLAY ►' : 'SP ■'}  CINTAS ${g.tapes.size}/4` : ''); const bar = (v, n = 8) => '█'.repeat(Math.ceil(v * n)) + '░'.repeat(n - Math.ceil(v * n));
   set($('bat'), p && g.act ? `BATT ${bar(g.bat)}` : ''); set($('trk'), p && g.act ? `TRACKING ${bar(g.san)}${g.hurt ? '  HERIDO' : ''}` : ''); set($('amm'), p && g.wep === 1 ? `.38 ${'●'.repeat(g.ammo)}${'○'.repeat(6 - g.ammo)}` : p && g.wep === 2 ? 'BIO-SCAN' : ''); set($('obj'), p ? objective() : ''); $('cross').hidden = !p;
 }
 const CR = Array.from({ length: 60 }, (_, i) => [((i * 7.31) % 1.0 + (i * 0.618) % 1) * 22 - 20, ((i * 0.377) % 1) * 22 - 14, 0.25 + ((i * 0.733) % 1) ** 3 * 1.7]);
@@ -285,12 +311,19 @@ setTimeout(() => {
   { // entorno para reflejos especulares
     const s = new THREE.Scene(), b = (c, i, x, y, z, w, h, d) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(i) })); m.position.set(x, y, z); s.add(m); }; const rm = new THREE.Mesh(new THREE.BoxGeometry(12, 8, 12), new THREE.MeshBasicMaterial({ color: 0x0c1014, side: THREE.BackSide })); s.add(rm); b(0x9fc4e0, 9, 0, 3.8, 0, 1, 0.1, 5); b(0xe0a050, 7, 0, 0.5, -5.8, 4, 1.6, 0.1); b(0xff3010, 4, 5.8, 1, 2, 0.1, 1, 2); b(0x6f8fa0, 4, -5.8, 1.6, 0, 0.1, 0.5, 5); const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(s, 0.03).texture; pm.dispose(); }
   W = new World(scene, tx, post); const add = (m) => { m.rotation.order = 'YXZ'; scene.add(m); return m; };
-  golden = new Golden(add(buildGolden(tx))); golden.m.userData.mat.emissive = new THREE.Color(0x120b03); cent = new Centipede(add(buildMonster(tx, false))); aby = new Abyssal(add(buildMonster(tx, true))); clones = new Clones([['JOE BART', 0x2a1a10, 0x7d7a5c], ['SPEED', 0x070605, 0x8c4a2e], ['KREEKCRAFT', 0x3a2614, 0x5b7470]].map((a) => add(buildClone(tx, ...a))));
+  golden = new Golden(add(buildGolden(tx))); golden.m.userData.mat.emissive = new THREE.Color(0x120b03); cent = new Centipede(add(buildMonster(tx, false))); aby = new Abyssal(add(buildMonster(tx, true))); clones = new Clones([['BARTOLOZZI', 0x8a6a3c, 0xa9a596], ['WATKINS JR.', 0x070605, 0xa9a596], ['WALDRON', 0x7a5426, 0xa9a596]].map((a) => add(buildClone(tx, ...a))));
   flashL = new THREE.SpotLight(0xdcecff, 0, 30, 0.56, 0.85, 0.75); flashL.castShadow = true; flashL.shadow.mapSize.set(1024, 1024); flashL.shadow.camera.near = 1.0; flashL.shadow.bias = -0.0015; flashL.shadow.normalBias = 0.02; flashL.shadow.radius = 3; scene.add(flashL, flashL.target); kLight = new THREE.PointLight(0xffd9a0, 0, 9, 1.6); scene.add(kLight);
   scene.traverse((o) => { if (o.isMesh && o.material.isMeshStandardMaterial) o.receiveShadow = true; }); // sin esto el sol atraviesa el casco
-  view = new THREE.Group(); gunV = buildGun(tx); scanV = buildScanner(tx); const gl = new THREE.MeshStandardMaterial({ ...tx.fabric, color: 0x1d1e1f }); const hand = (y, z) => { const h = new THREE.Group(); const a = new THREE.Mesh(new THREE.CapsuleGeometry(0.036, 0.3, 6, 12), gl); a.rotation.x = 1.15; a.position.set(0.02, y - 0.085, z + 0.19); h.add(a); for (let i = 0; i < 4; i++) { const f = new THREE.Mesh(new THREE.CapsuleGeometry(0.0125, 0.05, 4, 8), gl); f.rotation.z = Math.PI / 2; f.position.set(-0.004, y + 0.028 - i * 0.022, z - 0.022 + i * 0.008); h.add(f); } const p = new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 10), gl); p.scale.set(0.8, 1.2, 0.85); p.position.set(0.024, y, z + 0.018); h.add(p); return h; };
-  gunV.add(hand(-0.06, 0.08)); scanV.g.add(hand(-0.13, 0.0)); view.add(gunV, scanV.g); view.traverse((o) => { o.castShadow = false; o.receiveShadow = false; if (o.isMesh && o.material.isMeshStandardMaterial) o.receiveShadow = true; o.frustumCulled = false; }); cam.add(view);
+  view = new THREE.Group(); gunV = buildGun(tx); scanV = buildScanner(tx); const gl = new THREE.MeshStandardMaterial({ ...tx.fabric, color: 0x8d8a80 }), gd = new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.75 }), gr = new THREE.MeshStandardMaterial({ color: 0x8c9196, roughness: 0.35, metalness: 0.9 });
+  const cap = (a, b, r, m) => { const A1 = V3(...a), B = V3(...b), o = new THREE.Mesh(new THREE.CapsuleGeometry(r, A1.distanceTo(B), 6, 14), m); o.position.copy(A1).add(B).multiplyScalar(0.5); o.quaternion.setFromUnitVectors(V3(0, 1, 0), B.sub(A1).normalize()); return o; };
+  const hand = (y, z) => { // guante de astronauta: dorso, dedos articulados, pulgar, aro metálico y manga
+    const h = new THREE.Group(), P = new THREE.Mesh(new THREE.SphereGeometry(0.04, 20, 16), gl); P.scale.set(0.72, 1.18, 0.95); P.position.set(0.028, y + 0.002, z + 0.022); h.add(P);
+    for (let i = 0; i < 4; i++) { const Y = y + 0.032 - i * 0.021, Z = z + i * 0.006, r = 0.0118 - (i === 3 ? 0.0015 : 0); h.add(cap([0.036, Y, Z + 0.004], [0.03, Y, Z - 0.03], r, gl), cap([0.03, Y, Z - 0.03], [0.002, Y - 0.001, Z - 0.036], r, gl), cap([0.002, Y - 0.001, Z - 0.036], [-0.02, Y - 0.002, Z - 0.022], r * 0.94, gd)); }
+    h.add(cap([0.01, y + 0.036, z + 0.03], [-0.017, y + 0.046, z + 0.006], 0.0125, gl), cap([-0.017, y + 0.046, z + 0.006], [-0.022, y + 0.044, z - 0.018], 0.0115, gd));
+    const w0 = [0.036, y - 0.03, z + 0.055], w1 = [0.075, y - 0.13, z + 0.2], w2 = [0.13, y - 0.27, z + 0.42], ring = (p, r, t, m) => { const o = new THREE.Mesh(new THREE.TorusGeometry(r, t, 10, 28), m); o.position.set(...p); o.quaternion.setFromUnitVectors(V3(0, 0, 1), V3(w1[0] - w0[0], w1[1] - w0[1], w1[2] - w0[2]).normalize()); return o; };
+    h.add(cap(w0, w1, 0.037, gl), cap(w1, w2, 0.056, gl), ring(w0, 0.037, 0.006, gd), ring([0.054, y - 0.077, z + 0.123], 0.043, 0.0085, gr), ring([0.06, y - 0.092, z + 0.146], 0.045, 0.0055, gr), ring(w1, 0.054, 0.006, gd)); return h; };
+  gunV.add(hand(-0.06, 0.08)); scanV.g.add(hand(-0.13, 0.0)); view.add(gunV, scanV.g); view.traverse((o) => { o.castShadow = false; o.receiveShadow = false; if (o.isMesh && o.material.isMeshStandardMaterial) o.receiveShadow = true; o.frustumCulled = false; if (o.isMesh && o.material.isMeshStandardMaterial && !o.material.userData.v) { const m = o.material; m.userData.v = 1; m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight*=.34; outgoingLight/=1.+max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b))*1.7;\n#include <opaque_fragment>'); }; } }); cam.add(view); // comprime la luz: la linterna está pegada a la mano
   bodies = [{ x: 41, z: 8.4, n: 'cad' }, { x: 58.2, z: 36.2, n: 'cad' }, { x: 6.2, z: 30.2, n: 'cad' }, { x: 30, z: 53.6, n: 'suit' }]; setup(); buildTitle(); resize(); W.setMode('normal');
   for (const o of [golden.m, cent.m, aby.m, ...clones.ms, W.walker]) o.visible = true; post.reflect(scene, cam, []); renderer.setRenderTarget(post.main); renderer.render(scene, cam); for (const o of [golden.m, cent.m, aby.m, ...clones.ms, W.walker]) o.visible = false; W.sun.shadow.needsUpdate = true;
-  $('play').disabled = false; $('play').textContent = 'Reproducir cinta'; $('cont').hidden = !save; window.__ody = { g, W, golden, cent, aby, clones, step, cam, scene, renderer, post, load, ending, K, press, opt, A, startFinale, setPro: (v) => (pro = v), show, lv: () => lv }; requestAnimationFrame((t) => { last = t; frame(t); });
+  $('play').disabled = false; $('play').textContent = 'Reproducir cinta'; $('cont').hidden = !save; window.__ody = { g, W, golden, cent, aby, clones, step, cam, scene, renderer, post, load, ending, K, press, board, playTape, showPic, pads, opt, A, startFinale, setPro: (v) => (pro = v), show, lv: () => lv }; requestAnimationFrame((t) => { last = t; frame(t); });
 }, 30);

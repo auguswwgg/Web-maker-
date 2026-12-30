@@ -1,8 +1,9 @@
-import V from './voices.js';
+import VO from './voices.js';
+import { REC } from './media.js';
 import { clamp, pick } from './util.js';
 
 // Todo el sonido (salvo las voces) se sintetiza en vivo con WebAudio.
-let ac, master, dry, rev, voiceBus, noiseBuf, brownBuf; const voices = {}; const loops = {};
+let ac, master, dry, rev, voiceBus, noiseBuf, brownBuf; const voices = {}, recs = {}; const loops = {};
 export const ready = () => !!ac;
 export const now = () => (ac ? ac.currentTime : 0);
 let vol = 0.9;
@@ -22,7 +23,7 @@ export function init() {
   for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let l = 0; for (let i = 0; i < d.length; i++) { const t = i / sr, k = Math.min(1, 0.12 + t * 0.25); l += ((Math.random() * 2 - 1) - l) * (1 - k); d[i] = l * Math.exp(-t * 2.4) * (i < sr * 0.012 ? 0 : 1); } }
   const cv = ac.createConvolver(); cv.buffer = ir; rev = ac.createGain(); rev.gain.value = 0.55; rev.connect(cv); cv.connect(master);
   voiceBus = ac.createGain(); voiceBus.connect(master);
-  for (const k in V) { const s = atob(V[k]), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); ac.decodeAudioData(u.buffer, (b) => (voices[k] = b), () => {}); }
+  for (const [V, to] of [[REC, recs], [VO, voices]]) for (const k in V) { const s = atob(V[k]), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); ac.decodeAudioData(u.buffer, (b) => { to[k] = b; }, () => {}); }
   bed();
 }
 const G = (v, to) => { const g = ac.createGain(); g.gain.value = v; if (to) g.connect(to); return g; };
@@ -84,12 +85,19 @@ const S = {
 export function sfx(name, pos, g = 1, arg) { if (!ac || ac.state !== 'running') return; const p = pan(pos, 0.55); p.gain.value = g; S[name](p, arg); }
 
 let cur;
+/** Tramo de una grabación original. Devuelve un asa para leer el tiempo de reproducción. */
+export function tape(b, from, dur) {
+  if (!ac) return null; stopVoice(); const h = { t0: 0 }; let tries = 0; const go = () => { if (h.dead) return; if (!recs[b]) { if (tries++ < 80) setTimeout(go, 100); return; } const s = ac.createBufferSource(), e = G(1.15, voiceBus); s.buffer = recs[b]; s.connect(e); e.connect(G(0.06, rev)); s.start(0, from, dur); h.t0 = ac.currentTime; cur = s; }; cur = { stop() { h.dead = 1; } }; go(); return h;
+}
+export const tapeTime = (h) => (h && ac ? (h.t0 ? ac.currentTime - h.t0 : 0) : null);
+// Frases sueltas de las grabaciones, para los clones, los camarotes y las llaves
+const CLIP = { m_joe: [['box', 26.85, 1.1], ['box', 28.4, 1], ['box', 34.05, 1.9], ['j67', 3.3, 1.4]], m_speed: [['box', 109.4, 1.2], ['box', 115.1, 0.85], ['box', 116.45, 0.8]], m_kreek: [['box', 41.7, 1.2], ['box', 44.6, 1.2]], chant: [['box', 5.6, 1.9], ['box', 96.7, 0.95]], knock: [['box', 14.5, 1.6]] };
 export function stopVoice() { if (cur) { try { cur.stop(); } catch { /* ya terminó */ } cur = null; } }
 /** Reproduce una voz; devuelve la duración en segundos. Con pos es posicional (mimics). */
 export function voice(name, { pos, g = 1, rate = 1, main = true } = {}) {
-  const b = voices[name]; if (!ac || !b) return 0; if (main) stopVoice();
+  const c = CLIP[name] && pick(CLIP[name]), b = c ? recs[c[0]] : voices[name]; if (!ac || !b) return 0; if (main) stopVoice();
   const s = ac.createBufferSource(); s.buffer = b; s.playbackRate.value = rate; const e = G(g, pos ? pan(pos, 1.1) : voiceBus); if (!pos) e.connect(G(0.12, rev));
-  s.connect(e); s.start(); if (main) cur = s; return b.duration / rate;
+  s.connect(e); c ? s.start(0, c[1], c[2]) : s.start(); if (main) cur = s; return (c ? c[2] : b.duration) / rate;
 }
 function loop(name, buf, chain) { const s = ac.createBufferSource(); s.buffer = buf; s.loop = true; const g = G(0, master); s.connect(chain ? chain(g) : g); s.start(); loops[name] = g; }
 function bed() {

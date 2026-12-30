@@ -14,7 +14,7 @@ Terror analógico en primera persona (Three.js / WebGL). Abre `index.html` con d
 | 1 / 2 + clic | Revólver .38 / escáner |
 | Esc | Pausa |
 
-En celular: palanca a la izquierda (estírala para correr), deslizar a la derecha para mirar y un solo botón que cambia según lo que tengas delante (usar, abrir, escanear, disparar, aguantar la respiración, dinamo).
+En celular: palanca a la izquierda (estírala para correr), deslizar a la derecha para mirar y botones para usar, disparar o escanear, cambiar de arma, linterna, dinamo, correr, agacharte y repetir la última cinta; al esconderte aparece «Aguantar».
 
 ## Cómo sobrevivir
 
@@ -41,3 +41,7 @@ En celular: palanca a la izquierda (estírala para correr), deslizar a la derech
 ## Créditos
 
 Three.js (MIT). Voces sintéticas de Piper (`rhasspy/piper-voices`), no imitan a personas reales. La melodía de la caja de música es original. Ficción y parodia de fans, sin aval de los creadores mencionados.
+
+## Grabaciones y fotos
+
+Las cintas usan el audio y los subtítulos originales en inglés de los videos «Jupiter 2011 Incident (Recovered Audio)» y «Joseph Bartolozzi (2167)», y los retratos y la foto grupal que aportó el dueño del proyecto (`src/media.js`; tiempos y subtítulos en `src/tapes.js`). Se escuchan al recoger cada grabadora y completas en el menú «Grabaciones y fotos». Las voces de la nave son sintéticas (`tools/voces.py`). Es ficción y parodia de fans; ese material pertenece a sus autores, así que pide permiso antes de publicar el juego.
