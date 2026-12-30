@@ -32,18 +32,19 @@
     <div class="row"><label for="num">Número de puerta</label><input id="num" inputmode="numeric" maxlength="2"><button id="rnd" class="sec">Al azar</button></div>
   </div>
   <div class="pane" id="p-mod" role="tabpanel" hidden>
-    <div class="hoc"><h3>Tus estampas <span id="imn"></span></h3><button class="sec" data-oc="oc-est"></button></div>
-    <div data-ocs="oc-est"><div id="iml"></div></div>
-    <label class="btn">Agregar imágenes o video<input type="file" id="imf" accept="image/*,video/*" multiple></label><p id="ime" role="status"></p>
+    <div class="hoc es"><h3>Tus estampas <span id="imn"></span></h3><button class="sec" data-oc="oc-est"></button></div>
+    <div class="es" data-ocs="oc-est"><div id="iml"></div></div>
+    <label class="btn es">Agregar imágenes o video<input type="file" id="imf" accept="image/*,video/*" multiple></label><p id="ime" class="es" role="status"></p>
     <div class="chips" id="sinz"><button id="sinc">Ocultar carrocería</button><button id="efx2">Quitar motor y efectos</button></div>
+    <div class="row pvr"><label for="efv2">Volumen de motor y efectos</label><input type="range" id="efv2" min="0" max="1" step=".05"></div>
     <label class="ck"><input type="checkbox" id="pla"> Carrocería lisa: sin líneas, manijas ni tomas de aire</label>
-    <div id="aiz"><h3>Estampa con IA</h3><input id="ait" maxlength="200" aria-label="Cómo la quieres" placeholder="Cómo la quieres (opcional)"><button id="aib">Elegir imagen y hacer estampa</button><button id="aix" class="sec" hidden>Cancelar</button><p id="aie" role="status"></p><div id="aio"></div><p>Al tocar el botón, tu imagen se manda a Claude y usa tu cuenta. La primera vez te pide permiso.</p></div>
-    <div data-ocs="oc-est"><div id="imo" hidden>
+    <div id="aiz" class="es"><h3>Estampa con IA</h3><input id="ait" maxlength="200" aria-label="Cómo la quieres" placeholder="Cómo la quieres (opcional)"><button id="aib">Elegir imagen y hacer estampa</button><button id="aix" class="sec" hidden>Cancelar</button><p id="aie" role="status"></p><div id="aio"></div><p>Al tocar el botón, tu imagen se manda a Claude y usa tu cuenta. La primera vez te pide permiso.</p></div>
+    <div class="es" data-ocs="oc-est"><div id="imo" hidden>
       <p>Toca una estampa o un video en el coche y arrástralo a donde quieras. Usa dos dedos para el zoom.</p>
       <div class="chips" id="imp" role="group" aria-label="Lugar"></div>
       <div class="chips" id="imm" role="group" aria-label="Movimiento de la figura" hidden></div>
       <div class="chips" id="iml2" role="group" aria-label="Qué lado ajustar"><button>Juntos</button><button>Solo izquierdo</button><button>Solo derecho</button></div>
-      <div class="chips" id="imfz"><button id="imf2">Quitar fondo</button></div><button id="imw" hidden>Sonido del video: no</button><button id="imwp" hidden>Probar sonido</button><div id="vz" hidden><h3>Voz del video</h3><button id="vzb">Separar la voz con IA</button><button id="vzx" hidden>Cancelar</button><p id="vzt" role="status"></p><div class="chips" id="vzc"></div><p id="vzh">O corta solo una frase:</p><div id="vzl"></div></div><p id="imf3" role="status"></p>
+      <div class="chips" id="imfz"><button id="imf2">Quitar fondo</button></div><button id="imw" hidden>Sonido del video: no</button><button id="imwp" hidden>Probar sonido</button><div class="row" id="imvr"><label for="imvo">Volumen</label><input type="range" id="imvo" min="0" max="2" step=".05"></div><div id="vz" hidden><h3>Voz del video</h3><button id="vzb">Separar la voz con IA</button><button id="vzx" hidden>Cancelar</button><p id="vzt" role="status"></p><div class="chips" id="vzc"></div><p id="vzh">O corta solo una frase:</p><div id="vzl"></div></div><p id="imf3" role="status"></p>
       <div class="row"><label for="ims">Tamaño</label><input type="range" id="ims" min=".15" max="2" step=".05"></div>
       <div class="row"><label for="imb">Brillo</label><input type="range" id="imb" min=".3" max="3" step=".05"></div>
       <div class="row" id="imgr" hidden><label for="img">Volumen 3D</label><input type="range" id="img" min=".3" max="2" step=".1"></div>
@@ -73,7 +74,8 @@
     <p class="hint">Arrastra la vista para mirar alrededor.</p>
     <h3>Vista</h3><div class="chips" id="cis"></div>
     <label class="ck"><input type="checkbox" id="cic"> Correr desde la cabina</label>
-    <h3>Pantalla de la cabina</h3><div class="imr"><label class="btn">Poner video o imagen<input type="file" id="pvf" accept="image/*,video/*"></label><button id="pvx" class="sec" hidden>Quitar</button></div><p id="pvt" role="status"></p><div id="pvo" hidden><p>O usa un video que ya está en tu coche:</p><div id="pvl"></div></div>
+    <div class="es"><h3>Pantalla de la cabina</h3><div class="imr"><label class="btn">Poner video o imagen<input type="file" id="pvf" accept="image/*,video/*"></label><button id="pvx" class="sec" hidden>Quitar</button></div><div class="row pvr" id="pvr"><label for="pvv">Volumen</label><input type="range" id="pvv" min="0" max="2" step=".05"></div><p id="pvt" class="pvt" role="status"></p><div id="pvo" class="pvo" hidden><p>O usa un video que ya está en tu coche:</p><div id="pvl" class="pvl"></div></div>
+    <h3>Pantalla de abajo</h3><div class="imr"><label class="btn">Poner video o imagen<input type="file" id="pvf1" accept="image/*,video/*"></label><button id="pvx1" class="sec" hidden>Quitar</button></div><div class="row pvr" id="pvr1"><label for="pvv1">Volumen</label><input type="range" id="pvv1" min="0" max="2" step=".05"></div><p id="pvt1" class="pvt" role="status"></p><div id="pvo1" class="pvo" hidden><p>O usa un video que ya está en tu coche:</p><div id="pvl1" class="pvl"></div></div></div>
     <h3>Agregar a la cabina</h3><div class="chips" id="cin"></div>
     <div class="imr"><label class="btn">Poner mi foto<input type="file" id="pif" accept="image/*"></label><button id="pix" class="sec" hidden>Quitar</button></div><p id="pie" role="status"></p>
     <h3>Color del interior</h3><div class="sw" id="cit"></div>
@@ -101,6 +103,8 @@
   </div>
   <div class="pane" id="p-opt" role="tabpanel" hidden>
     <div class="chips"><button id="mus"></button><button id="efx"></button></div>
+    <div class="row pvr"><label for="efv">Volumen de motor y efectos</label><input type="range" id="efv" min="0" max="1" step=".05"></div>
+    <label class="ck"><input type="checkbox" id="noest"> Ocultar dónde están mis estampas, fotos y videos (en el coche se siguen viendo)</label>
     <h3>Jugar en la tele</h3><p class="hint">Con computadora: ábrelo ahí y en tu celular con el mismo enlace y la misma cuenta. Con AirPlay: usa el modo tele.</p><div class="imr"><button id="rTv">Esta es la pantalla</button><button id="rCt">Este es el control</button></div><p id="rSt" role="status"></p>
     <label class="ck"><input type="checkbox" id="telc"> Modo tele: sin botones en pantalla y números grandes</label><p class="hint" id="telh" hidden>Pulgar izquierdo: desliza para girar. Pulgar derecho: mantén para acelerar, desliza abajo para frenar y arriba para disparar. Dos toques a la izquierda: volver al camino.</p>
     <h3 id="foT">Cómo conducir</h3><div class="chips" id="ctl"></div>

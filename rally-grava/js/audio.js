@@ -1,7 +1,7 @@
 'use strict';
 /* Sonido sintetizado con WebAudio + copiloto por voz del navegador */
 class Sound{
-  constructor(){this.ctx=null;this.vol=store.get('vol',.7);this.voice=store.get('voz',true);this.music=store.get('mus',true);this.efe=store.get('efe',true);this.mood='menu';
+  constructor(){this.ctx=null;this.vol=store.get('vol',.7);this.voice=store.get('voz',true);this.music=store.get('mus',true);this.efe=store.get('efe',true);this.efv=clamp(+store.get('efv',1)||1,.05,1);this.mood='menu';
     // el navegador solo deja sonar tras un toque, y puede volver a pausar al cambiar de app
     const dedo=matchMedia('(pointer:coarse)').matches;document.addEventListener('visibilitychange',()=>{if(!document.hidden&&this.ctx&&dedo)this.vuelta=true});
     const w=()=>{if(this.ctx&&(this.malo>=3||this.vuelta))this.renace();this.start();if(this.sil?.paused)this.sil.play().catch(()=>{})};for(const e of['click','touchend','keydown'])addEventListener(e,w,true);
@@ -14,7 +14,7 @@ class Sound{
   start(){if(this.ctx){if(this.ctx.state!='running'&&!document.hidden)this.ctx.resume();return}
     // en iPhone, sonar aunque el interruptor esté en silencio
     try{if(navigator.audioSession)navigator.audioSession.type='playback';else if(/iP(hone|ad|od)/.test(navigator.userAgent)){const b=new Uint8Array(44+8000),v=new DataView(b.buffer),s=(o,t)=>[...t].forEach((c,i)=>b[o+i]=c.charCodeAt());s(0,'RIFF');v.setUint32(4,8036,true);s(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);s(36,'data');v.setUint32(40,8000,true);b.fill(128,44);const a=this.sil=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));a.loop=true;a.play().catch(()=>{})}}catch(e){}
-    try{const A=this.ctx=new(window.AudioContext||window.webkitAudioContext)();const sal=this.out=A.createGain();sal.gain.value=this.vol;/* motor, choques, avisos y terror van por fx; los videos y la música, directo a la salida */const out=this.fx=A.createGain();out.gain.value=this.efe?1:0;out.connect(sal);const cp=A.createDynamicsCompressor();const mk=A.createGain();mk.gain.value=1.7;sal.connect(cp).connect(mk).connect(A.destination);A.resume();
+    try{const A=this.ctx=new(window.AudioContext||window.webkitAudioContext)();const sal=this.out=A.createGain();sal.gain.value=this.vol;/* motor, choques, avisos y terror van por fx; los videos y la música, directo a la salida */const out=this.fx=A.createGain();out.gain.value=this.efe?this.efv:0;out.connect(sal);const cp=A.createDynamicsCompressor();const mk=A.createGain();mk.gain.value=1.7;sal.connect(cp).connect(mk).connect(A.destination);A.resume();
       const nb=A.createBuffer(1,A.sampleRate*2,A.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;this.nb=nb;
       const noise=(type,f,Q)=>{const s=A.createBufferSource();s.buffer=nb;s.loop=true;const b=A.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=Q;const g=A.createGain();g.gain.value=0;s.connect(b).connect(g).connect(out);s.start(0,Math.random());return{b,g}};
       const re=new Float32Array(24),im=new Float32Array(24);[0,.5,1,.35,.8,.25,.55,.2,.42,.16,.3,.12,.22,.1,.15,.08,.1,.06].forEach((v,i)=>im[i]=v);const pw=A.createPeriodicWave(re,im);
@@ -29,7 +29,9 @@ class Sound{
       while(this.nt<A.currentTime+.3){const s=this.stp++,t=this.nt,k=s%16,r=R[(s>>4)%8];this.nt+=60/(race?146:112)/4;
         if(k%4==0){const o=note('sine',130,t,.22,.8,g);o.frequency.exponentialRampToValueAtTime(42,t+.12)}if(k%8==4)hiss(1400,t,.16,.34);if(k%2==0||race)hiss(7500,t,.035,k%4==2?.16:.07);
         if([0,3,6,8,11,14].includes(k))note('sawtooth',r*(k==14?2:1)*2,t,.17,.32);if((s>>5)%2||race)note('square',r*8*arp[k%8],t,.12,.05);if(k==0)for(const q of[4,6,8])note('sawtooth',r*q*1.003,t,60/112*3.6,.045)}},90)}
-  setEfe(v){this.efe=v;store.set('efe',v);if(this.fx)this.fx.gain.value=v?1:0;if(!v)this.hush()}
+  setEfe(v){this.efe=v;store.set('efe',v);if(this.fx)this.fx.gain.value=v?this.efv:0;if(!v)this.hush()}
+  /* volumen de los efectos; en cero quedan apagados y se recuerda el último */
+  setEfv(x){if(x>0){this.efv=x;store.set('efv',x)}this.setEfe(x>0)}
   setMusic(v){this.music=v;store.set('mus',v)}
   tick_(){this.beep(720,.05)}
   setVol(v){this.vol=v;store.set('vol',v);if(this.out)this.out.gain.value=v}
@@ -45,7 +47,7 @@ class Sound{
   hit(k){this.burst(500+k*500,.25+k*.6,.28+k*.2)}
   beep(f,d=.16){if(!this.ctx)return;const A=this.ctx,t=A.currentTime,o=A.createOscillator(),g=A.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(this.fx);o.start(t);o.stop(t+d)}
   tone(f,d=.3,v=.06,ty='triangle'){if(!this.ctx)return;const A=this.ctx,t=A.currentTime,o=A.createOscillator(),g=A.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.03);g.gain.setValueAtTime(v,t+d*.7);g.gain.linearRampToValueAtTime(0,t+d);o.connect(g).connect(this.fx);o.start(t);o.stop(t+d)}
-  say(s,rate=1.35,pitch=1){if(!this.voice||!this.efe||this.vol<=0||!window.speechSynthesis)return;try{const u=new SpeechSynthesisUtterance(s);u.lang='es-MX';const v=speechSynthesis.getVoices().find(v=>/^es[-_](MX|US|419)/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^es/i.test(v.lang));if(v)u.voice=v;u.rate=rate;u.pitch=pitch;u.volume=Math.min(1,this.vol+.2);if(speechSynthesis.pending)speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+  say(s,rate=1.35,pitch=1){if(!this.voice||!this.efe||this.vol<=0||!window.speechSynthesis)return;try{const u=new SpeechSynthesisUtterance(s);u.lang='es-MX';const v=speechSynthesis.getVoices().find(v=>/^es[-_](MX|US|419)/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^es/i.test(v.lang));if(v)u.voice=v;u.rate=rate;u.pitch=pitch;u.volume=Math.min(1,this.vol+.2)*this.efv;if(speechSynthesis.pending)speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
   hush(){try{speechSynthesis.cancel()}catch(e){}}
 }
 

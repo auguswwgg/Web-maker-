@@ -330,7 +330,7 @@ class CarModel{
     // pantalla central: mapa, velocidad y marcha en vivo
     this.scr=own(canvasTex(384,232,(c,w,h)=>{c.fillStyle='#07090c';c.fillRect(0,0,w,h)}));face(G,.3,.181,lit(this.scr,1),-.06,E.y-.355,E.z+.682,.12);this.scrP=[-.06,E.y-.355,E.z+.682];
     // palanca y freno de mano
-    const lev=(x,z,l,m,k)=>{const g=new THREE.Group();g.position.set(x,E.y-.61,z);G.add(g);put(g,cyl(.011,l),mt,0,l/2,0);put(g,k?new THREE.SphereGeometry(.027,18,14):cyl(.019,.1),m,0,l+(k?0:-.03),0);return g};this.lvG=lev(.02,E.z+.5,.17,M('#e9e5da',.35),1);this.lvH=lev(-.07,E.z+.34,.25,M('#c9221a',.6),0);
+    const lev=(x,z,l,m,k)=>{const g=new THREE.Group();g.position.set(x,E.y-.61,z);G.add(g);put(g,cyl(.011,l),mt,0,l/2,0);put(g,k?new THREE.SphereGeometry(.027,18,14):cyl(.019,.1),m,0,l+(k?0:-.03),0);return g};this.lvG=lev(.02,E.z+.5,.17,M('#e9e5da',.35),1);this.lvY=this.lvG.position.y;this.lvH=lev(-.07,E.z+.34,.25,M('#c9221a',.6),0);
     // espejo
     const my=f(E.z+.52,3)-.115,mz=E.z+.52;put(G,Bx(.27,.08,.03,.02),dk,0,my,mz);face(G,.25,.062,M('#9fb0bf',.04,1),0,my,mz-.017);put(G,cyl(.01,.09),dk,0,my+.06,mz+.02);
     this.sp_=[0,0,0,0,0,0];
