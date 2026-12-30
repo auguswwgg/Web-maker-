@@ -158,7 +158,7 @@ html:not([data-state=race]) #hud{display:none}#hud button{pointer-events:auto}
 /* minimapa arriba, junto al reloj: nada lo tapa */
 html:not(.duo) #hud #map{top:142px;bottom:auto;left:20px}html.touch:not(.duo) #hud #map{width:104px;height:104px}
 @media(max-width:760px){html:not(.duo) #hud #map{left:12px;top:162px}}
-@media(max-height:480px){html:not(.duo) #hud #map{left:205px;top:12px;width:84px;height:84px}html:not(.duo) #hud #tip{top:102px}}
+@media(max-height:480px){html:not(.duo) #hud #map{left:205px;top:12px;width:84px;height:84px}html:not(.duo) #hud #tip{top:102px;bottom:auto}}
 @media(max-height:480px) and (max-width:760px){html:not(.duo) #hud #map{left:166px;top:50px}}
 @media(max-height:480px){html.arena:not(.duo) #hud #map{left:12px;top:132px;width:78px;height:78px}}
 .retro #fps{display:none}.retro #trick{top:205px}.retro #tip{top:200px!important}@media(max-height:480px){.retro #trick{top:124px}}@media(max-height:480px){.retro #tip{top:130px!important}}@media(max-width:759px) and (min-height:481px){.retro #tip{top:64px!important}}
@@ -205,3 +205,8 @@ body .vid{width:16px;height:16px;opacity:.02}
 .pvr{margin-top:8px}.pvr input{width:190px}
 .sinest .es{display:none!important}
 #clp{margin:8px 0 10px}
+
+#tzC{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:0 20px;background:#000c;animation:tzc 5.2s both}#tzC[hidden]{display:none}#tzC span{font-size:20px;font-weight:600;color:#c9c9c4}#tzC b{font:italic 900 clamp(46px,11vw,104px)/.95 var(--f);color:#fff;text-wrap:balance}#tzC em{font-style:normal;font-size:22px;font-weight:600;color:var(--r)}@keyframes tzc{0%{opacity:0}14%{opacity:1}74%{opacity:1}100%{opacity:0}}
+@media(max-height:520px){#tzT{top:66px;font-size:19px;line-height:1.2;width:min(560px,72vw)}}@media(max-height:520px) and (max-width:760px){#tzT{top:104px}}
+#tz::before{content:'';position:absolute;inset:0;background:linear-gradient(#5b7fae00 0,#ffb070 46%,#ff8a4a00 78%);opacity:0;transition:opacity 7s ease-in}#tz.alba::before{opacity:.5}
+@media(max-height:480px){html.terror:not(.duo) #hud #tip{top:122px;bottom:auto}}
