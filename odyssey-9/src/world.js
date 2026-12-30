@@ -47,6 +47,10 @@ export class World {
       }
     }
     V.ceil = ceil;
+    { // tiras de guía luminosas al pie de los pasillos
+      this.strip = new THREE.MeshBasicMaterial({ color: 0 }); const l = []; for (const [q, a] of inst) if (/^[abc]\|/.test(q)) for (const m of a) { const e = m.elements, [x, y] = cellOf(e[12] + e[8] * 0.9, e[14] + e[10] * 0.9); if (grid[idx(x, y)] === 100) l.push(m); }
+      const o = new THREE.InstancedMesh(box(1.5, 0.022, 0.02, 0, 0.33, 0.115), this.strip, l.length); l.forEach((m, i) => o.setMatrixAt(i, m)); this.scene.add(o);
+    }
     for (const [q, l] of inst) { const [k] = q.split('|'); V[k].forEach((g, i) => { const o = new THREE.InstancedMesh(g, i ? this.mats.dark : this.mats.wall, l.length); l.forEach((m, j) => o.setMatrixAt(j, m)); o.castShadow = o.receiveShadow = true; o.computeBoundingSphere(); this.scene.add(o); }); }
     // Suelo mojado con reflejo planar
     const fg = boxUV(mergeGeometries(fl), 0.31), fm = new THREE.MeshStandardMaterial({ ...this.tx.floor, roughness: 1, metalness: 1, envMapIntensity: 0.25 });
@@ -61,7 +65,7 @@ export class World {
     // Luminarias
     const L = [[15, 2], [13, 4], [17, 4], [15, 7], [18, 8], [22, 8], [26, 8], [9, 3], [9, 7], [8, 10], [12, 10], [15, 10], [19, 10], [23, 10], [7, 14], [7, 18], [23, 14], [23, 18], [23, 21], [9, 20], [12, 20], [15, 20], [19, 20], [13, 14], [17, 16], [15, 15], [2, 13], [4, 16], [28, 12], [26, 14], [29, 14], [28, 17], [3, 20], [3, 23], [7, 24], [13, 23], [17, 23], [15, 26], [27, 22], [20, 3], [27, 9]];
     this.lampMat = new THREE.MeshBasicMaterial({ color: 0xffffff }); const lm = new THREE.InstancedMesh(mergeGeometries([box(0.5, 0.05, 0.16), box(0.12, 0.09, 0.12)].map(flat)), this.lampMat, L.length), cg = new THREE.InstancedMesh(M([box(0.6, 0.04, 0.24, 0, 0.03, 0), box(0.02, 0.08, 0.2, -0.15), box(0.02, 0.08, 0.2, 0.15)]), this.mats.dark, L.length);
-    L.forEach(([x, y], i) => { const m = new THREE.Matrix4().setPosition(x * T, H - 0.15, y * T); lm.setMatrixAt(i, m); cg.setMatrixAt(i, m); this.lamps.push({ x: x * T, y: H - 0.35, z: y * T, ph: r() * 6.28, dead: r() < 0.12 && i > 3, i }); }); this.scene.add(lm, cg); this.lampMesh = lm;
+    L.forEach(([x, y], i) => { const m = new THREE.Matrix4().setPosition(x * T, H - 0.15, y * T); lm.setMatrixAt(i, m); cg.setMatrixAt(i, m); this.lamps.push({ x: x * T, y: H - 0.35, z: y * T, ph: r() * 6.28, dead: false, cold: i % 5 !== 0 && i % 2 === 1, i }); }); this.scene.add(lm, cg); this.lampMesh = lm;
   }
 
   doors() {
@@ -164,9 +168,9 @@ export class World {
     this.walker = buildWalker(); this.walker.scale.setScalar(1.7); this.walker.position.set(48, -2.2, 6); this.walker.visible = false; this.walker.traverse((o) => { o.castShadow = false; }); this.scene.add(this.walker);
   }
   lights() {
-    this.hemi = new THREE.HemisphereLight(0x5b7688, 0x1a1512, 0.5); this.scene.add(this.hemi); this.scene.fog = new THREE.FogExp2(0x070b0f, 0.045);
+    this.hemi = new THREE.HemisphereLight(0x7b98ac, 0x3a322c, 0.5); this.scene.add(this.hemi); this.scene.fog = new THREE.FogExp2(0x0b1218, 0.026);
     const d = (this.sun = new THREE.DirectionalLight(0xe0a050, 3.2)), c = V3(31, 0, 28); d.position.copy(c).add(V3(-0.22, 0.34, -1).normalize().multiplyScalar(70)); d.target.position.copy(c); d.castShadow = true; const k = d.shadow.camera; k.left = -36; k.right = 36; k.top = 26; k.bottom = -26; k.near = 5; k.far = 140; d.shadow.mapSize.set(2048, 2048); d.shadow.bias = -0.0006; d.shadow.normalBias = 0.05; d.shadow.autoUpdate = false; d.shadow.needsUpdate = true; this.scene.add(d, d.target);
-    this.pool = [0, 1, 2, 3].map(() => { const l = new THREE.PointLight(0xffffff, 0, 11, 1.7); this.scene.add(l); return l; });
+    this.pool = [0, 1, 2, 3].map(() => { const l = new THREE.PointLight(0xffffff, 0, 14, 1.35); this.scene.add(l); return l; });
     this.core = this.lamps.length; this.lamps.push({ x: 55, y: 1.4, z: 28, ph: 0, core: true, i: -1 });
   }
   steam() {
@@ -180,7 +184,7 @@ export class World {
     const o = new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: this.uDu, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: 'uniform float uT,uL;uniform vec3 uF;varying float vA;void main(){vec3 q=position+vec3(sin(uT*.2+position.y*3.)*.3+uT*.03,uT*.045+cos(uT*.17+position.x*2.)*.2,sin(uT*.13+position.x)*.3);q=mod(q-cameraPosition+4.,8.)-4.;float d=length(q);vA=smoothstep(.93,.985,dot(q/d,uF))*uL*smoothstep(.3,.9,d)*smoothstep(4.,2.,d)+.05*smoothstep(4.,2.,d);vec4 v=viewMatrix*vec4(q+cameraPosition,1.);gl_Position=projectionMatrix*v;gl_PointSize=clamp(5./d,1.,5.);}', fragmentShader: 'varying float vA;void main(){gl_FragColor=vec4(vec3(.8,.9,1.)*vA*.55*smoothstep(.5,.1,length(gl_PointCoord-.5)),1.);}' })); o.frustumCulled = false; this.scene.add(o); this.noReflect.push(o);
   }
   /** mode: normal | off | red */
-  setMode(m) { this.mode = m; this.lampMat.color.set(m === 'normal' ? 0xdfeeff : m === 'red' ? 0xff1a0a : 0x050505); this.hemi.intensity = m === 'normal' ? 0.8 : m === 'red' ? 1.25 : 0.25; this.scene.environmentIntensity = m === 'normal' ? 0.8 : 0.4; for (const b of this.btnMats) b.emissiveIntensity = m === 'off' ? 0 : m === 'red' ? 0.12 : 0.4; for (const k in this.crtMat) this.crtMat[k].color.set(m === 'off' ? 0x000000 : 0xc8c8c8); }
+  setMode(m) { this.mode = m; this.lampMat.color.set(m === 'off' ? 0x050505 : 0xffffff); { const c = new THREE.Color(); for (const l of this.lamps) if (!l.core) this.lampMesh.setColorAt(l.i, c.set(m === 'normal' || l.cold ? 0xdff0ff : 0xff1a0a)); this.lampMesh.instanceColor.needsUpdate = true; } this.strip.color.set(m === 'off' ? 0 : m === 'red' ? 0xd87a28 : 0x9fc8e0); this.hemi.intensity = m === 'normal' ? 2 : m === 'red' ? 5.2 : 0.35; this.scene.environmentIntensity = m === 'normal' ? 1.2 : 1.1; for (const b of this.btnMats) b.emissiveIntensity = m === 'off' ? 0 : m === 'red' ? 0.12 : 0.4; for (const k in this.crtMat) this.crtMat[k].color.set(m === 'off' ? 0x000000 : 0xc8c8c8); }
 
   update(dt, t, p, threat) {
     wave.uT.value = t; this.uJ.uT.value = t;
@@ -188,7 +192,7 @@ export class World {
     const near = this.lamps.map((l) => [Math.hypot(l.x - p.x, l.z - p.z), l]).sort((a, b) => a[0] - b[0]); const used = this.pool.map((q) => q.userData.l), want = near.slice(0, 4).map((x) => x[1]);
     this.pool.forEach((q) => { if (q.userData.l && !want.includes(q.userData.l)) q.userData.l = null; }); for (const w of want) if (!used.includes(w)) { const q = this.pool.find((z) => !z.userData.l); if (q) { q.userData.l = w; q.userData.k = 0; q.position.set(w.x, w.y, w.z); } }
     for (const q of this.pool) { const l = q.userData.l; if (!l) { q.intensity = 0; continue; } q.userData.k = damp(q.userData.k, 1, 3, dt); let I = 0; const fl = Math.sin(t * 13 + l.ph * 9) * Math.sin(t * 5.3 + l.ph) > 0.82 - threat * 0.75 ? 0.15 : 1;
-      if (l.core) { q.color.set(0xff3a10); I = this.mode === 'off' ? 0 : 7 + 3 * Math.sin(t * 1.3); } else if (this.mode === 'normal') { q.color.set(0xcfe4ff); I = 13; } else if (this.mode === 'red' && !l.dead) { q.color.set(0xff1c0c); I = (6 + 9 * Math.max(0, Math.sin(t * 1.9 + l.ph * 0.3)) ** 2) * fl; } q.intensity = I * q.userData.k; }
+      if (l.core) { q.color.set(0xff3a10); I = this.mode === 'off' ? 0 : 7 + 3 * Math.sin(t * 1.3); } else if (this.mode === 'normal') { q.color.set(0xcfe4ff); I = 20; } else if (this.mode === 'red' && !l.dead) { q.color.set(l.cold ? 0xa9d2ea : 0xff2a14); I = l.cold ? 17 * fl : (11 + 10 * Math.max(0, Math.sin(t * 1.9 + l.ph * 0.3)) ** 2) * fl; } q.intensity = I * q.userData.k; }
     this.coreMat.color.setRGB(0.9 + 0.5 * Math.sin(t * 1.3), 0.16, 0.03).multiplyScalar(this.mode === 'off' ? 0 : 1.2);
     for (const k in this.steams) { const s = this.steams[k]; s.visible = s.material.uniforms.uOn.value > 0.01 && s.userData.c.distanceToSquared(p) < 200; }
   }

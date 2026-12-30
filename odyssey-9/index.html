@@ -25,9 +25,7 @@
 <div id="fed" hidden></div>
 <div id="touch" hidden>
   <div id="stick"><i></i></div>
-  <button data-k="use" class="t1">USAR</button><button data-k="fire" class="t2">ACCIÓN</button><button data-k="light" class="t3">LUZ</button>
-  <button data-k="crank" class="t4">DINAMO</button><button data-k="hold" class="t5">AIRE</button><button data-k="run" class="t6">CORRER</button><button data-k="crouch" class="t7">BAJAR</button>
-  <button data-k="swap" class="t8">1 / 2</button><button data-k="pause" class="t9">II</button>
+  <button id="act" class="dim">USAR</button><button id="tp" aria-label="Pausa">II</button>
 </div>
 <main id="menu">
   <div id="title">
@@ -45,6 +43,7 @@
     <label>Reducir destellos <input id="oFl" type="checkbox"></label>
     <button class="back">Volver</button></section>
   <section id="ctl" hidden><h2>Controles</h2>
+    <p class="ct">Izquierda de la pantalla: moverte (estira la palanca para correr).<br>Derecha: mirar.<br>El botón cambia solo: usar, abrir, esconderte, escanear, disparar, aguantar la respiración o girar el dinamo. La linterna se apaga sola al esconderte.</p>
     <dl><dt>W A S D</dt><dd>Moverte</dd><dt>Ratón</dt><dd>Mirar</dd><dt>Shift</dt><dd>Correr (hace ruido)</dd><dt>C</dt><dd>Agacharte</dd><dt>E</dt><dd>Usar, abrir, esconderte (mantén en algunas acciones)</dd><dt>F</dt><dd>Linterna</dd><dt>R (mantener)</dt><dd>Girar el dinamo (hace ruido)</dd><dt>Espacio (mantener)</dt><dd>Contener la respiración</dd><dt>1 / 2</dt><dd>Revólver / escáner</dd><dt>Clic</dt><dd>Disparar / escanear (mantener)</dd><dt>Esc</dt><dd>Pausa</dd></dl>
     <button class="back">Volver</button></section>
   <section id="pau" hidden><h2>❚❚ PAUSA</h2><button id="res">Reanudar</button><button id="pOpt">Ajustes</button><button id="pCtl">Controles</button><button id="quit">Expulsar cinta</button></section>

@@ -14,7 +14,7 @@ Terror analógico en primera persona (Three.js / WebGL). Abre `index.html` con d
 | 1 / 2 + clic | Revólver .38 / escáner |
 | Esc | Pausa |
 
-En celular aparecen palanca y botones táctiles.
+En celular: palanca a la izquierda (estírala para correr), deslizar a la derecha para mirar y un solo botón que cambia según lo que tengas delante (usar, abrir, escanear, disparar, aguantar la respiración, dinamo).
 
 ## Cómo sobrevivir
 

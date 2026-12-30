@@ -23,7 +23,7 @@ export class Post {
         if(uAO>.5 && -p.z<30.){ vec2 px=1./uRes; vec3 r=vp(vUv+vec2(px.x,0.))-p, l=p-vp(vUv-vec2(px.x,0.)), u=vp(vUv+vec2(0.,px.y))-p, d=p-vp(vUv-vec2(0.,px.y));
           vec3 n=normalize(cross(abs(r.z)<abs(l.z)?r:l, abs(u.z)<abs(d.z)?u:d)); float a=h2(gl_FragCoord.xy)*6.283, occ=0., R=clamp(.42/-p.z,.01,.16);
           for(int i=0;i<10;i++){ float f=(float(i)+.5)/10.; a+=2.4; vec3 q=vp(vUv+vec2(cos(a),sin(a)*uRes.x/uRes.y)*R*f)-p; float L=length(q); occ+=max(0.,dot(n,q)/(L+.001)-.12)*smoothstep(.9,.15,L); }
-          ao=clamp(1.-occ/10.*1.6,.08,1.); }
+          ao=clamp(1.-occ/10.*1.35,.2,1.); }
         vec3 rd=p/max(dist,.001), vol=vec3(0.); float md=min(dist,16.);
         for(int i=0;i<4;i++){ vec3 q=uL[i].xyz; float b=dot(q,rd), h=sqrt(max(dot(q,q)-b*b,.02)); float I=(atan((md-b)/h)-atan(-b/h))/h; vol+=uLC[i]*I*uL[i].w*smoothstep(3.6,.2,h); }
         vol*=.0036*uFog;
@@ -40,9 +40,9 @@ export class Post {
       void main(){ vec2 uv=vUv, c=uv-.5; float asp=uRes.x/uRes.y, r2=dot(c*vec2(asp,1.),c*vec2(asp,1.));
         uv=.5+c*(.9+.17*r2); // ojo de pez
         float ln=floor(vUv.y*240.), fr=floor(uTime*24.);
-        float wob=(vn(vec2(ln*.09,uTime*3.))-.5)*.0022; // inestabilidad de base de tiempos
+        float wob=(vn(vec2(ln*.09,uTime*3.))-.5)*.0034+(vn(vec2(ln*.7,uTime*9.))-.5)*.0011+smoothstep(.93,1.,vUv.y)*(vn(vec2(ln*.25,uTime*5.))-.5)*.02; // inestabilidad de base de tiempos
         float hs=step(.86,vn(vec2(floor(vUv.y*14.),fr*.7)))*uGl; wob+=hs*(h1(floor(vUv.y*14.)+fr)-.5)*.22+uGl*(h1(ln+fr)-.5)*.022;
-        float tr=fract(vUv.y*.9+uTime*.045), trk=smoothstep(.965,.99,tr)*step(.45,h1(floor(uTime*.045)+3.)); wob+=trk*(h1(ln+fr)-.5)*.05;
+        float tr=fract(vUv.y*.9+uTime*.045), trk=smoothstep(.965,.99,tr)*step(.2,h1(floor(uTime*.045)+3.)); wob+=trk*(h1(ln+fr)-.5)*.05;
         float hsw=smoothstep(.022,.0,vUv.y); wob+=hsw*(.03+.02*h1(ln+fr)); // conmutación de cabezas
         uv.x+=wob; uv.y=mix(uv.y,fract(uv.y+uGl*step(.93,h1(fr*.31))*.35+uRew*uTime*2.3),step(.001,uGl+uRew)); uv=clamp(uv,.002,.998);
         // desenfoque de movimiento por reproyección
@@ -50,21 +50,21 @@ export class Post {
         vec3 col=vec3(0.); float jt=h2(gl_FragCoord.xy+fr)-.5; for(int i=0;i<5;i++) col+=scene(uv-vel*((float(i)+jt)/5.));
         col/=5.;
         // croma de baja resolución desplazado + aberración radial
-        float ca=.0022+.0045*r2+uGl*.012; vec2 o=vec2(ca,0.);
-        vec3 cr=vec3(0.); for(int i=-2;i<3;i++){ vec2 k=vec2(float(i)*.0028+.0022,0.); cr+=vec3(scene(uv+k+o+c*ca).r,scene(uv+k).g,scene(uv+k-o-c*ca).b); } cr/=5.;
+        float ca=.0026+.005*r2+uGl*.012; vec2 o=vec2(ca,0.);
+        vec3 cr=vec3(0.); for(int i=-2;i<3;i++){ vec2 k=vec2(float(i)*.0034+.0032,0.); cr+=vec3(scene(uv+k+o+c*ca).r,scene(uv+k).g,scene(uv+k-o-c*ca).b); } cr/=5.;
         col=aces(col*uExp); cr=aces(cr*uExp); const vec3 W=vec3(.299,.587,.114); float Y=dot(col,W); vec3 ch=cr-dot(cr,W);
-        float sh=dot(aces(scene(uv+vec2(1.6/uRes.x,0.))*uExp),W); Y+=(Y-sh)*.45; // realce de borde típico de cinta
-        col=Y+ch*1.12;
-        col=mix(col,vec3(Y),.12+.5*uSan); col*=mix(vec3(1.),uTint,.8); col+=vec3(.0,.006,.013)*(1.-uBW); // sombras frías
+        float sh=dot(aces(scene(uv+vec2(1.6/uRes.x,0.))*uExp),W); Y+=(Y-sh)*.6; float gh=dot(aces(scene(uv-vec2(.011,0.))*uExp),W); Y+=(Y-gh)*.07; // realce de borde típico de cinta
+        float ph=(vn(vec2(vUv.y*3.,uTime*.6))-.5)*.35; ch=ch*cos(ph)+cross(vec3(.57735),ch)*sin(ph); col=Y+ch*1.38; // deriva de fase del color
+        col=mix(col,vec3(Y),.35*uSan); col*=mix(vec3(1.),uTint,.8); col+=vec3(.012,.014,.03)*(1.-uBW); // sombras frías
         if(uBW>.01){ float g=smoothstep(.02,.72,Y); col=mix(col,vec3(g*1.12),uBW); }
-        col*=1.-.62*smoothstep(.16,.62,r2)*(1.+uSan*.7);
+        col*=1.-.36*smoothstep(.2,.75,r2)*(1.+uSan*.7);
         if(uHide>.5){ float s=smoothstep(.13,.22,abs(fract(vUv.y*7.)-.5)); float w=smoothstep(.36,.3,abs(vUv.x-.5))*smoothstep(.45,.4,abs(vUv.y-.53)); col*=s*w*.95; }
-        float gr=h2(gl_FragCoord.xy*.7+fract(uTime*7.13)*917.), g2=vn(vec2(vUv.x*uRes.x*.35,ln*1.3+fr*17.)); col+=((gr-.5)*.07+(g2-.5)*.06)*(1.+uGl*2.+uSan);
+        float gr=h2(floor(gl_FragCoord.xy*720./uRes.y)*.7+fract(uTime*7.13)*917.), g2=vn(vec2(vUv.x*300.,ln*1.3+fr*17.)); col+=((gr-.5)*.05+(g2-.5)*.075)*(1.+uGl*2.+uSan);
         col+=step(.9986,h1(floor(vUv.x*42.+h1(ln)*9.)*12.9898+ln*78.233+mod(fr,97.)*3.117))*.4*(.35+uGl*3.); // drop-outs
-        col+=trk*vec3(g2*.34); col=mix(col,vec3(gr),hsw*.4);
+        col+=trk*vec3(g2*.6); col+=smoothstep(.93,.965,tr)*(1.-trk)*step(.2,h1(floor(uTime*.045)+3.))*step(.8,g2)*.3; { float cy=fract(uTime*.021+.3), cs=step(.55,h1(floor(uTime*.021+.3)+9.)); col+=cs*smoothstep(.006,0.,abs(vUv.y-cy-(vn(vec2(vUv.x*9.,fr))-.5)*.004))*(.25+.5*g2); } col=mix(col,vec3(gr),hsw*.4);
         float sn=h2(vec2(floor(vUv.x*uRes.x*.5),ln)+fract(uTime*3.7)*511.); col=mix(col,vec3(sn*.85+.05),uSt);
         if(uRew>.01){ float b=step(.62,vn(vec2(vUv.y*9.+uTime*13.,fr))); col=mix(col,vec3(Y)*.8,.6*uRew); col+=b*step(.4,h2(vec2(floor(vUv.x*90.),ln+fr)))*.75*uRew; }
-        col*=.9+.1*sin(gl_FragCoord.y*3.14159*.5*uCrt); col*=1.-.05*h1(fr);
+        col*=.93+.09*sin(vUv.y*3.14159*2.*270.); col*=1.+.02*sin(vUv.y*9.-uTime*5.); col*=1.-.05*h1(fr);
         col=col*uFade*uDark+uFlashW; gl_FragColor=vec4(pow(max(col,0.),vec3(1./1.12)),1.); }`,
     { t: v(null), tD: v(null), tA: v(null), tB: v(null), uRe: v(new THREE.Matrix4()), uRes: v(new THREE.Vector2()), uGl: v(0), uSt: v(0), uRew: v(0), uBW: v(0), uBlur: v(0.5), uFlashW: v(0), uHide: v(0), uExp: v(1.25), uFade: v(1), uSan: v(0), uDark: v(1), uCrt: v(1), uTint: v(new THREE.Color(0.86, 0.98, 1.1)) });
     this.u = this.mV.uniforms; this.prev = new THREE.Matrix4(); this.vp = new THREE.Matrix4();
@@ -72,7 +72,8 @@ export class Post {
     this.refl = rt({ depthBuffer: true }); this.rc = new THREE.PerspectiveCamera(); this.refM = { value: new THREE.Matrix4() };
     this.q = { ao: true, refl: true };
   }
-  size(w, h) {
+  size(w, h, aa = 0) {
+    if (this.main.samples !== aa) { this.main.samples = aa; this.main.dispose(); }
     this.w = w; this.h = h; this.main.setSize(w, h); const a = (t, k) => t.setSize(Math.max(2, (w * k) | 0), Math.max(2, (h * k) | 0)); a(this.ao, 0.5); a(this.b1, 0.25); a(this.b2, 0.25); a(this.refl, 0.4);
     this.mAO.uniforms.uRes.value.set(this.ao.width, this.ao.height); this.u.uRes.value.set(w, h);
   }
