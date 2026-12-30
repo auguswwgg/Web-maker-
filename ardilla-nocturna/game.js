@@ -9,14 +9,14 @@ const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- Datos ---------- */
-const FURS = [['Café', '#5a3a26', 0], ['Carbón', '#33363b', 60], ['Musgo', '#4f7040', 120], ['Óxido', '#b5512a', 180], ['Hielo', '#a9d3dc', 260], ['Rosa', '#d0628f', 340], ['Oro', '#d9a520', 700]];
+const FURS = [['Rojiza', '#a8502a', 0], ['Carbón', '#33363b', 60], ['Musgo', '#4f7040', 120], ['Avellana', '#8a6040', 180], ['Hielo', '#a9d3dc', 260], ['Rosa', '#d0628f', 340], ['Oro', '#d9a520', 700]];
 const HATS = [['Ninguno', 0], ['Casco', 90], ['Gorro', 150], ['Corona', 500]];
 const KILLERS = [
   { n: 'Huesudo', lvl: 1, speed: 7.2, reach: 2.5, skin: '#cfc5a8', eye: '#ff3b2a', bulk: .8 },
   { n: 'Óxido', lvl: 3, speed: 7.6, reach: 2.3, skin: '#7a4630', eye: '#ffd34d', bulk: 1 },
   { n: 'Mazo', lvl: 5, speed: 6.9, reach: 3.3, skin: '#4d5a4a', eye: '#7dffcf', bulk: 1.35 }
 ];
-// # muro · W ventana · D puerta de riesgo · C caja · H pozo · R reciclador · K tarjeta · L oro · G diamante · S inicio · l lámpara
+// # muro · W ventana · D puerta de riesgo · C caja · H pozo · R despensa · K tarjeta · L bellota · G ámbar · S inicio · l lámpara
 const MAPS = {
   base: [
     '#####################',
@@ -137,7 +137,7 @@ try {
   if (!T) throw new Error('three');
   R = new T.WebGLRenderer({ canvas: $('view'), antialias: false, powerPreference: 'high-performance' });
 } catch (e) {
-  $('menu').innerHTML = '<h1>Simio Nocturno</h1><p>Este navegador no pudo iniciar los gráficos 3D. Actívalos (WebGL) o abre el juego en Chrome o Safari actualizados.</p>';
+  $('menu').innerHTML = '<h1>Ardilla Nocturna</h1><p>Este navegador no pudo iniciar los gráficos 3D. Actívalos (WebGL) o abre el juego en Chrome o Safari actualizados.</p>';
   throw e;
 }
 let ratio = Math.min(devicePixelRatio || 1, 1.75);
@@ -178,7 +178,8 @@ const M = {
   glass: new T.MeshLambertMaterial({ color: '#9fe0d6', transparent: true, opacity: .32, depthWrite: false }),
   lamp: new T.MeshBasicMaterial({ color: '#e9ffe9' }),
   gold: lam({ color: '#ffc02e', emissive: '#7a4a00' }),
-  gem: lam({ color: '#8ff4ff', emissive: '#1b8fa8' }),
+  gem: lam({ color: '#ff7a3c', emissive: '#a02c08' }),
+  cap: lam({ color: '#6b4222' }),
   card: lam({ color: '#ff4636', emissive: '#8a130a' }),
   water: new T.MeshLambertMaterial({ color: '#2c7f7a', transparent: true, opacity: .78, map: tex((g, s) => { g.fillStyle = '#9ab'; g.fillRect(0, 0, s, s); for (let i = 0; i < 40; i++) { g.strokeStyle = `rgba(255,255,255,${rnd(.05, .4)})`; g.beginPath(); const x = rnd(0, s), y = rnd(0, s); g.moveTo(x, y); g.quadraticCurveTo(x + 14, y - 8, x + 28, y); g.stroke(); } }) })
 };
@@ -251,7 +252,8 @@ class World {
     this.floors.push(F); return F;
   }
   addLoot(kind, x, y, z) {
-    const m = this.mesh(kind === 'gold' ? new T.BoxGeometry(.46, .16, .22) : new T.OctahedronGeometry(.2), M[kind], x, y + .35, z);
+    const m = this.mesh(kind === 'gold' ? new T.SphereGeometry(.17, 10, 8) : new T.OctahedronGeometry(.2), M[kind], x, y + .35, z);
+    if (kind === 'gold') { m.scale.y = 1.25; const cap = new T.Mesh(new T.SphereGeometry(.19, 10, 5, 0, 7, 0, 1.5), M.cap); cap.position.y = .05; const stem = new T.Mesh(new T.CylinderGeometry(.02, .03, .1, 5), M.cap); stem.position.y = .27; m.add(cap, stem); }
     this.loot.push({ kind, m, t: 0, val: kind === 'gold' ? 10 : 30 });
   }
   burst(pos, color, n = 14) {
@@ -301,15 +303,18 @@ const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const geoS = new T.SphereGeometry(1, 12, 9), geoC = new T.CylinderGeometry(1, .8, 1, 8), geoB = new T.BoxGeometry(1, 1, 1), geoK = new T.ConeGeometry(1, 1, 8);
 function part(parent, geo, mat, x, y, z, sx, sy = sx, sz = sx) { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); parent.add(m); return m; }
 function limb(parent, mat, x, y, z, len, r, hand) { const g = new T.Group(); g.position.set(x, y, z); part(g, geoC, mat, 0, -len / 2, 0, r, len, r); part(g, geoS, hand || mat, 0, -len, 0, r * 1.5); parent.add(g); return g; }
-function ape(color, hat = 0) {
-  const g = new T.Group(), fur = lam({ color }), skin = lam({ color: '#c79a78' }), dark = lam({ color: '#15110f' }), white = lam({ color: '#fff' });
-  part(g, geoS, fur, 0, .5, 0, .3, .34, .25); part(g, geoS, skin, 0, .48, .1, .2, .23, .18);
-  const h = new T.Group(); h.position.set(0, .92, .04); g.add(h);
-  part(h, geoS, fur, 0, 0, 0, .23); part(h, geoS, skin, 0, -.05, .12, .17, .14, .13);
-  for (const s of [-1, 1]) { part(h, geoS, skin, s * .23, .02, 0, .08, .09, .04); part(h, geoS, white, s * .08, .05, .19, .055); part(h, geoS, dark, s * .08, .05, .235, .027); }
-  part(h, geoS, dark, 0, -.1, .235, .06, .015, .02);
-  g.arms = [-1, 1].map(s => limb(g, fur, s * .3, .7, 0, .58, .075, skin)); g.legs = [-1, 1].map(s => limb(g, fur, s * .14, .28, 0, .2, .08, skin));
-  const tail = part(g, new T.TorusGeometry(.2, .035, 6, 14, 4), fur, 0, .4, -.38, 1); tail.rotation.y = Math.PI / 2;
+function ardilla(color, hat = 0) {
+  const g = new T.Group(), fur = lam({ color }), belly = lam({ color: '#f3dfc0' }), dark = lam({ color: '#15110f' }), pink = lam({ color: '#c9756b' }), white = lam({ color: '#fff' });
+  part(g, geoS, fur, 0, .44, 0, .25, .33, .23); part(g, geoS, belly, 0, .43, .09, .17, .25, .16);
+  const h = new T.Group(); h.position.set(0, .86, .06); g.add(h);
+  part(h, geoS, fur, 0, 0, 0, .2, .19, .21); part(h, geoS, belly, 0, -.06, .15, .12, .085, .13); part(h, geoS, pink, 0, -.025, .275, .03, .024, .022);
+  for (const s of [-1, 1]) {
+    part(h, geoS, belly, s * .1, -.05, .1, .09, .08, .09); part(h, geoS, dark, s * .125, .05, .145, .052, .062, .04); part(h, geoS, white, s * .125, .075, .18, .015);
+    const e = part(h, geoK, fur, s * .13, .24, -.03, .065, .2, .045); e.rotation.z = -s * .2; part(h, geoK, dark, s * .155, .36, -.03, .022, .13, .02).rotation.z = -s * .25; part(h, geoB, white, s * .016, -.125, .25, .026, .05, .012);
+  }
+  g.arms = [-1, 1].map(s => limb(g, fur, s * .22, .62, .06, .32, .05, belly)); g.legs = [-1, 1].map(s => { part(g, geoS, fur, s * .17, .24, .02, .12, .16, .16); return limb(g, fur, s * .15, .2, .06, .15, .06, belly); });
+  // cola esponjosa en S
+  for (const [y, z, r] of [[.2, -.26, .1], [.34, -.4, .15], [.56, -.47, .19], [.8, -.46, .21], [1.02, -.42, .2], [1.18, -.5, .16], [1.22, -.63, .1]]) part(g, geoS, fur, 0, y, z, r * .85, r, r);
   g.hat = new T.Group(); h.add(g.hat); g.fur = fur; dress(g, color, hat); return g;
 }
 function dress(g, color, hat) {
@@ -372,8 +377,8 @@ class Agent {
 
 /* ---------- Jugador ---------- */
 const P = { pos: V(), vel: V(), yaw: 0, pitch: 0, r: .34, h: .95, eye: .82, ground: false, wall: null, climbing: false, noise: 0, stride: 0, water: false, dead: 0, jumpBuf: 0, coyote: 0 };
-const hands = [-1, 1].map(s => { const g = new T.Group(), fur = lam({ color: '#5a3a26' }), skin = lam({ color: '#c79a78' }); const a = part(g, geoC, fur, 0, 0, .3, .05, .62, .05); a.rotation.x = Math.PI / 2 - .25; part(g, geoS, skin, 0, .06, -.04, .075, .05, .09); for (let i = -1; i < 3; i++) part(g, geoC, skin, i * .034 - .016, .06, -.14, .017, .1, .017).rotation.x = Math.PI / 2; g.fur = fur; g.side = s; g.off = V(); g.position.set(s * .3, -.34, -.5); cam.add(g); return g; });
-const inp = { x: 0, y: 0, jump: false, climb: false, strokes: [], grip: [false, false] };
+const hands = [-1, 1].map(s => { const g = new T.Group(), fur = lam({ color: '#a8502a' }), skin = lam({ color: '#d9b48c' }), claw = lam({ color: '#3a2a22' }); const a = part(g, geoC, fur, 0, 0, .3, .05, .62, .05); a.rotation.x = Math.PI / 2 - .25; part(g, geoS, fur, 0, .065, -.03, .078, .05, .09); part(g, geoS, skin, 0, .045, -.05, .07, .04, .08); for (let i = -1; i < 3; i++) { part(g, geoS, skin, i * .036 - .018, .055, -.12, .02, .02, .05); part(g, geoK, claw, i * .036 - .018, .055, -.185, .009, .05, .009).rotation.x = -Math.PI / 2; } g.fur = fur; g.side = s; g.off = V(); g.position.set(s * .3, -.34, -.5); cam.add(g); return g; });
+const inp = { x: 0, y: 0, glide: false, climb: false, strokes: [], grip: [false, false] };
 const hit = (s, p) => p.x + P.r > s.x0 && p.x - P.r < s.x1 && p.z + P.r > s.z0 && p.z - P.r < s.z1 && p.y + P.h > s.y0 && p.y < s.y1;
 function slide(ax, d) {
   const p = P.pos; p[ax] += d;
@@ -408,14 +413,15 @@ function movePlayer(dt) {
   }
   P.climbT = (P.climbT || 0) - dt;
   if (P.climbing) {
-    P.climbUp = arms ? 0 : my;
+    P.glide = false; P.climbUp = arms ? 0 : my;
     if (!arms) { const face = -sin * P.wall.x - cos * P.wall.z; v.y = 3.9 * my * (face > -.3 ? 1 : -1); const tx = -P.wall.z, tz = P.wall.x, sg = tx * cos - tz * sin > 0 ? 1 : -1; v.x = tx * mx * 2.6 * sg + P.wall.x * (my > 0 ? 1.8 : .4); v.z = tz * mx * 2.6 * sg + P.wall.z * (my > 0 ? 1.8 : .4); if (mag > .3) makeNoise(2.5); }
     else if (P.climbT <= 0) { v.x *= .7; v.z *= .7; v.y *= .8; }
   } else {
     const ax = P.ground ? 14 : P.water ? 5 : 4;
     if (!arms) { const k = Math.min(1, ax * dt), tx = (cos * mx - sin * my) * top, tz = (-sin * mx - cos * my) * top; if (P.ground || P.water || mag > .1) { v.x += (tx - v.x) * k; v.z += (tz - v.z) * k; } }
     else { const f = Math.exp(-(P.ground ? 2.6 : .5) * dt); v.x *= f; v.z *= f; }
-    v.y -= 13 * dt;
+    P.glide = inp.glide && !mon && !P.water && !P.ground && P.coyote <= 0 && v.y < 0;
+    v.y -= 13 * dt; if (P.glide) v.y = Math.max(v.y, -1.7);
     if (P.water) { const want = clamp((-.5 - P.pos.y) * 5, -2, 2.5); v.y += (want - v.y) * Math.min(1, dt * 7); }
   }
   if (P.jumpBuf > 0) {
@@ -437,13 +443,14 @@ function viewPlayer(dt) {
   for (const h of hands) {
     h.visible = !G.playerMon; const a = P.stride + (h.side > 0 ? Math.PI : 0), k = P.ground ? clamp(sp / 5, 0, 1) : .2; const t = V(h.side * (cam.aspect < 1 ? .2 : .3), -.34, -.5);
     if (P.climbing) { const c = Math.sin(G.time * 7 * (Math.hypot(inp.x, inp.y) > .2 ? 1 : 0) + (h.side > 0 ? Math.PI : 0)); t.set(h.side * .26, .02 + c * .14, -.5); }
+    else if (P.glide) t.set(h.side * (cam.aspect < 1 ? .27 : .55), -.12 + Math.sin(G.time * 9) * .01, -.55);
     else { t.y += Math.max(0, Math.sin(a)) * .16 * k - .05 * k; t.z += Math.cos(a) * .22 * k; }
     t.add(h.off); h.position.lerp(t, Math.min(1, dt * 16));
   }
 }
 
 /* ---------- Interfaz ---------- */
-const G = window.SIMIO = { state: 'menu', mode: null, time: 0, P, inp };
+const G = window.ARDILLA = { state: 'menu', mode: null, time: 0, P, inp };
 const SCREENS = ['menu', 'caza', 'tienda', 'ajustes', 'pausa', 'fin'];
 let setFrom = 'menu', msgT = 0;
 function show(id) { for (const s of SCREENS) $(s).hidden = s !== id; $('hud').hidden = !!id; if (id) { releaseAll(); refresh(); } }
@@ -452,7 +459,7 @@ function refresh() {
   $('wallet').textContent = `${save.coins} monedas · Nivel ${level()}${save.best ? ` · Récord en el agua: ronda ${save.best}` : ''}`;
   $('shopCoins').textContent = `Tienes ${save.coins} monedas`;
   document.querySelectorAll('.seg[data-key] button').forEach(b => b.setAttribute('aria-pressed', save[b.parentNode.dataset.key] === b.dataset.v));
-  $('ctrlHelp').textContent = save.ctrl === 'stick' ? 'Palanca para moverte: inclínala poco para ir en silencio. Desliza en el resto de la pantalla para mirar. Mantén Trepar junto a un muro.' : 'Como en VR: desliza hacia abajo en cada mano para empujarte, y hacia arriba para retroceder. Contra un muro, desliza abajo para subir y mantén para colgarte. Mira deslizando fuera de las manos.';
+  $('ctrlHelp').textContent = save.ctrl === 'stick' ? 'Palanca para moverte: inclínala poco para ir en silencio. Desliza en el resto de la pantalla para mirar. Mantén Trepar junto a un muro. En el aire, mantén Saltar para planear.' : 'Como en VR: desliza hacia abajo en cada pata para empujarte, y hacia arriba para retroceder. Contra un muro, desliza abajo para subir y mantén para colgarte. Mira deslizando fuera de las patas. En el aire, mantén Saltar para planear.';
   $('sens').value = save.sens; $('vol').value = save.vol;
   document.body.className = save.ctrl;
   const L = level(); if (KILLERS[save.killer].lvl > L) save.killer = 0;
@@ -461,7 +468,7 @@ function refresh() {
   $('furs').innerHTML = FURS.map((f, i) => item(save.furs.includes(i), save.fur === i, f[0], f[2], i, `<i style="background:${f[1]}"></i>`)).join('');
   $('hats').innerHTML = HATS.map((f, i) => item(save.hats.includes(i), save.hat === i, f[0], f[1], i, '')).join('');
   hands.forEach(h => h.fur.color.set(FURS[save.fur][1]));
-  if (G.menuApe) dress(G.menuApe, FURS[save.fur][1], save.hat);
+  if (G.menuSq) dress(G.menuSq, FURS[save.fur][1], save.hat);
 }
 function shop(listId, own, eq, costs) { $(listId).addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; const i = +b.dataset.i; if (!save[own].includes(i)) { if (save.coins < costs[i]) return; save.coins -= costs[i]; save[own].push(i); snd.coin(); } save[eq] = i; store(); refresh(); }); }
 shop('furs', 'furs', 'fur', FURS.map(f => f[2])); shop('hats', 'hats', 'hat', HATS.map(h => h[1]));
@@ -488,7 +495,7 @@ function endTouch(id) {
   if (t.role === 'stick') { inp.x = inp.y = 0; const s = $('stick'); s.firstElementChild.style.transform = ''; s.style.cssText = ''; }
   if (t.role === 'arm') { inp.grip[t.i] = false; hands[t.i].off.set(0, 0, 0); $(t.i ? 'padR' : 'padL').classList.remove('grip'); }
 }
-function releaseAll() { for (const id of [...touches.keys()]) endTouch(id); kb.k.clear(); kb.any = false; inp.x = inp.y = 0; inp.climb = false; inp.strokes.length = 0; $('bClimb').classList.remove('on'); }
+function releaseAll() { for (const id of [...touches.keys()]) endTouch(id); kb.k.clear(); kb.any = false; inp.x = inp.y = 0; inp.climb = inp.glide = false; inp.strokes.length = 0; $('bClimb').classList.remove('on'); }
 const inside = (id, x, y) => { const r = $(id).getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; };
 const view = $('view');
 view.addEventListener('pointerdown', e => {
@@ -524,9 +531,9 @@ function hold(id, down, up) {
 const act = () => { if (G.act) G.act.fn(); };
 let shoutT = 0;
 function shout() { if (shoutT > 0 || G.playerMon) return; shoutT = 1.5; snd.tone(300, 620, .22, .3, 'sawtooth'); setTimeout(() => snd.tone(620, 260, .3, .3, 'sawtooth'), 180); makeNoise(26); }
-hold('bJump', () => { P.jumpBuf = .15; }); hold('bClimb', () => { inp.climb = true; }, () => { inp.climb = false; }); hold('bAct', act); hold('bShout', shout);
+hold('bJump', () => { P.jumpBuf = .15; inp.glide = true; }, () => { inp.glide = false; }); hold('bClimb', () => { inp.climb = true; }, () => { inp.climb = false; }); hold('bAct', act); hold('bShout', shout);
 const KEYS = { KeyW: 1, KeyA: 1, KeyS: 1, KeyD: 1, ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1, Space: 1, ShiftLeft: 1 };
-function keys() { const h = (...a) => a.some(k => kb.k.has(k)) ? 1 : 0; kb.any = [...kb.k].some(k => KEYS[k]); inp.x = h('KeyD', 'ArrowRight') - h('KeyA', 'ArrowLeft'); inp.y = h('KeyW', 'ArrowUp') - h('KeyS', 'ArrowDown'); inp.climb = !!h('ShiftLeft'); }
+function keys() { const h = (...a) => a.some(k => kb.k.has(k)) ? 1 : 0; kb.any = [...kb.k].some(k => KEYS[k]); inp.x = h('KeyD', 'ArrowRight') - h('KeyA', 'ArrowLeft'); inp.y = h('KeyW', 'ArrowUp') - h('KeyS', 'ArrowDown'); inp.climb = !!h('ShiftLeft'); inp.glide = !!h('Space'); }
 addEventListener('keydown', e => {
   if (e.code === 'Escape') { if (G.state === 'play') pause(); else if (G.state === 'pause' && !$('pausa').hidden) $('resume').click(); return; }
   if (G.state !== 'play') return; if (e.code === 'Space') e.preventDefault(); if (e.repeat) return;
@@ -538,7 +545,7 @@ addEventListener('keyup', e => { if (kb.k.delete(e.code)) keys(); });
 let agents = [], extras = [];
 function reset() {
   if (W) W.dispose(); for (const a of agents) freeModel(a.g); for (const m of extras) freeModel(m); agents = []; extras = [];
-  Object.assign(G, { act: null, hear: null, tick: null, playerMon: false, time: 0, spect: null, menuApe: null, scare: null, respawn: () => {} }); $('hud').classList.remove('spect');
+  Object.assign(G, { act: null, hear: null, tick: null, playerMon: false, time: 0, spect: null, menuSq: null, scare: null, respawn: () => {} }); $('hud').classList.remove('spect');
   P.vel.set(0, 0, 0); P.pitch = 0; P.yaw = 0; P.noise = 0; P.h = .95; P.eye = .82; P.r = .34; P.jumpBuf = 0; P.ground = false; P.climbing = false; shoutT = 0; W = new World();
   scene.fog.far = 30; scene.fog.color.set('#0b1a17'); scene.background = scene.fog.color; hemi.intensity = .5; torch.visible = true; $('flash').style.opacity = 0; $('msg').style.opacity = 0; msgT = 0;
 }
@@ -548,13 +555,13 @@ function start(mode) {
 function toMenu() {
   reset(); G.state = 'menu'; if (snd.hum) snd.hum.gain.value = .08;
   W.grid(MAPS.base, 0, { items: true }); W.finish(); torch.visible = false; hemi.intensity = 1.1;
-  const a = G.menuApe = ape(FURS[save.fur][1], save.hat); a.position.set(6.4, 0, 21.2); a.rotation.y = -1.25; scene.add(a); extras.push(a);
+  const a = G.menuSq = ardilla(FURS[save.fur][1], save.hat); a.position.set(6.4, 0, 21.2); a.rotation.y = -1.25; scene.add(a); extras.push(a);
   const m = ciego(); m.position.set(13.6, 0, 23.1); m.rotation.y = -1.57; scene.add(m); extras.push(m); G.menuMon = m; show('menu');
 }
 function menuCam(dt) {
   const s = !$('tienda').hidden, port = innerWidth < innerHeight; const p = s ? V(4.9, .85, 21.7) : V(3.4, .95, 22.1), t = s ? V(6.4, port ? .15 : .7, port ? 21.2 : 20.7) : V(9, port ? .9 : 1.25, port ? 21.9 : 19.6);
   if (s && !port) t.z = 20.3; cam.position.lerp(p, Math.min(1, dt * 4)); cam.lookAt(t); for (const h of hands) h.visible = false;
-  stride(G.menuApe, G.time * 2, .1); stride(G.menuMon, G.time * 1.3, .12); G.menuMon.head.rotation.y = Math.sin(G.time * .7) * .35;
+  stride(G.menuSq, G.time * 2, .1); stride(G.menuMon, G.time * 1.3, .12); G.menuMon.head.rotation.y = Math.sin(G.time * .7) * .35;
 }
 function jumpscare(model, then) {
   if (G.scare) return; releaseAll(); P.vel.set(0, 0, 0); snd.scare(); G.scare = { model, then, t: save.scare === 'soft' ? .7 : 1.15, y: P.yaw }; $('flash').style.opacity = save.scare === 'soft' ? .15 : .4;
@@ -580,20 +587,20 @@ function playBase() {
   W.box('rock', 20 * C, -1, 14 * C, 21 * C, 0, 15 * C); // borde del pozo
   P.pos.copy(up.spawn); P.yaw = -2.4;
   const A = new Agent(up, ciego(), centre(up, 11 * up.w + 15)), B = new Agent(low, maniqui(), centre(low, 1 * low.w + 14)); A.heavy = true; A.mode = 'patrol'; agents.push(A, B);
-  const pals = [FURS[2][1], FURS[4][1]].map((c, i) => { const b = new Agent(up, ape(c, i + 1), centre(up, up.w * 3 + 3 + i)); b.pal = true; b.back = 0; agents.push(b); return b; });
+  const pals = [FURS[2][1], FURS[4][1]].map((c, i) => { const b = new Agent(up, ardilla(c, i + 1), centre(up, up.w * 3 + 3 + i)); b.pal = true; b.back = 0; agents.push(b); return b; });
   G.hear = (pos, rad) => { if (pos.y > -1.5 && flat(pos, A.pos) < rad && !A.eat) { A.goto(pos); if (A.mode === 'patrol') snd.growl(A.pos); A.mode = 'hunt'; A.lose = 7; A.heardP = pos === P.pos; } };
   const spawn = () => { P.pos.copy(up.spawn); P.vel.set(0, 0, 0); P.yaw = -2.4; P.pitch = 0; A.pos.copy(centre(up, 11 * up.w + 15)); A.path = []; A.mode = 'patrol'; B.pos.copy(centre(low, low.w + 14)); B.path = []; B.awake = false; };
   G.respawn = spawn;
   const caught = ag => jumpscare(ag.g, () => { const n = bag.length; bag = []; spawn(); say(n ? `Te atraparon. Perdiste ${n} ${n > 1 ? 'piezas' : 'pieza'}.` : 'Te atraparon.', 4); });
-  say('Junta oro y diamantes y llévalos al reciclador. El Ciego no ve: te oye.', 6);
+  say('Junta bellotas de oro y ámbar y llévalas a la despensa. El Ciego no ve: te oye.', 6);
   G.tick = dt => {
     for (const l of W.loot) {
       if (l.t > 0) { l.t -= dt; if (l.t <= 0) l.m.visible = true; continue; } l.m.rotation.y += dt * 1.5;
-      if (l.m.position.distanceTo(P.pos) < 1.15) { if (bag.length < 5) { bag.push(l); l.t = 60; l.m.visible = false; snd.coin(); makeNoise(3); if (bag.length === 5) say('Llevas todo lo que puedes. Vuelve al reciclador.'); } else if (tip <= 0) { say('No puedes cargar más. Ve al reciclador.', 2); tip = 4; } }
+      if (l.m.position.distanceTo(P.pos) < 1.15) { if (bag.length < 5) { bag.push(l); l.t = 60; l.m.visible = false; snd.coin(); makeNoise(3); if (bag.length === 5) say('Llevas todo lo que puedes. Vuelve a la despensa.'); } else if (tip <= 0) { say('No puedes cargar más. Ve a la despensa.', 2); tip = 4; } }
     } tip -= dt;
     if (W.card.visible) { W.card.rotation.y += dt; if (W.card.position.distanceTo(P.pos) < 1.4) { W.card.visible = false; card = true; snd.coin(); say('Tarjeta de acceso. Abre la puerta de riesgo, al sur.', 4); } }
     let a = windowsAct();
-    if (bag.length && P.pos.y > -1 && flat(P.pos, W.recycler) < 2.6) a = { t: 'Reciclar', fn: () => { const v = bag.reduce((s, l) => s + l.val, 0); if (!v) return; total += v; earn(v); bag = []; snd.coin(); snd.tone(120, 70, .8, .2, 'square'); makeNoise(8); say(`+${v} monedas`); } };
+    if (bag.length && P.pos.y > -1 && flat(P.pos, W.recycler) < 2.6) a = { t: 'Guardar', fn: () => { const v = bag.reduce((s, l) => s + l.val, 0); if (!v) return; total += v; earn(v); bag = []; snd.coin(); snd.tone(120, 70, .8, .2, 'square'); makeNoise(8); say(`+${v} monedas`); } };
     for (const d of W.doors) if (P.pos.y > -1 && flat(P.pos, d.pos) < 2.8) a = card ? { t: 'Abrir', fn: () => { if (!W.doors.includes(d)) return; W.doors.splice(W.doors.indexOf(d), 1); W.drop(d.s); d.open = true; d.F.block[d.id] = d.F.opaque[d.id] = d.F.hard[d.id] = 0; opening = d; snd.noise(240, 1.2, .6); makeNoise(20); } } : { t: 'Cerrada', fn: () => say('Necesitas la tarjeta de acceso.', 2) };
     if (opening && opening.m.position.y < 7) opening.m.position.y += dt * 2.5; else if (opening) { opening.m.visible = false; opening = null; }
     G.act = a;
@@ -627,7 +634,7 @@ function settle(a) { // tras embestir fuera de ruta, vuelve a una celda libre
 function flee(b, from) { const F = b.F, dm = bfs(F, cellOf(F, from)), ds = bfs(F, cellOf(F, b.pos)); let best = null, s = -1e9; for (let i = 0; i < 14; i++) { const n = pick(F.free); if (ds[n] < 0) continue; const v = dm[n] - ds[n] * .45 + Math.random() * 2; if (v > s) { s = v; best = n; } } if (best !== null) b.goto(centre(F, best)); }
 
 function playWater() {
-  const N = 5, S = 5.4, L = N * S + 4; W.pool = true; scene.fog.far = 38; hemi.intensity = .75;
+  const N = 5, S = 6.3, L = N * S + 4; W.pool = true; scene.fog.far = 42; hemi.intensity = .75;
   W.box('floor', 0, -4.5, 0, L, -4, L); W.box('ceil', 0, 9, 0, L, 9.3, L);
   // paredes lisas: no se pueden trepar
   const wl = (a, b, c, d) => { W.box('wall', a, -4, b, c, 9, d, false); walls.push([a, b, c, d]); }; const walls = [];
@@ -639,10 +646,10 @@ function playWater() {
   const mid = plats[12]; P.pos.set(mid.x, mid.y + .01, mid.z);
   const F = abisal(); scene.add(F); extras.push(F); const fp = V(3, -.9, 3); let fd = 0, round = 1, left = 22, warn = false, got = 0, splash = false, dead = false;
   const coins = []; const coin = () => { const o = plats.filter(p => p.up && !p.sink && !coins.some(c => c.p === p)); if (o.length) { const p = pick(o), m = W.mesh(new T.CylinderGeometry(.24, .24, .06, 14), M.gold, p.x, p.y + .7, p.z); m.rotation.x = Math.PI / 2; coins.push({ p, m }); } }; coin(); coin(); coin();
-  const bots = [0, 1, 2].map(i => { const g = ape(FURS[1 + i * 2][1], i), p = plats[[6, 8, 16][i]]; scene.add(g); extras.push(g); g.position.set(p.x, p.y, p.z); return { g, p, t: rnd(1, 3), jump: null, alive: true }; });
+  const bots = [0, 1, 2].map(i => { const g = ardilla(FURS[1 + i * 2][1], i), p = plats[[6, 8, 16][i]]; scene.add(g); extras.push(g); g.position.set(p.x, p.y, p.z); return { g, p, t: rnd(1, 3), jump: null, alive: true }; });
   G.respawn = () => { P.pos.set(mid.x, 2, mid.z); }; const sink = p => { p.sink = 2.6; snd.noise(200, 1.4, .4); };
   const end = () => { dead = true; const pay = got * 6 + (round - 1) * 15; earn(pay); if (round > save.best) save.best = round; store(); finish('Salpicaste', `Llegaste a la ronda ${round} y ganas ${pay} monedas.`); };
-  say('No toques el agua. Cada ronda se hunden plataformas y nada más rápido.', 5);
+  say('No toques el agua. Mantén Saltar en el aire para planear.', 5);
   G.tick = dt => {
     M.water.map.offset.set(G.time * .02, G.time * .013); water.position.y = Math.sin(G.time * 1.2) * .04;
     for (const [a, b, c, d] of walls) { if (c === 0 && a < 0) P.pos.x = Math.max(P.pos.x, P.r + .01); if (a >= L) P.pos.x = Math.min(P.pos.x, L - P.r - .01); if (d === 0) P.pos.z = Math.max(P.pos.z, P.r + .01); if (b >= L) P.pos.z = Math.min(P.pos.z, L - P.r - .01); }
@@ -657,7 +664,7 @@ function playWater() {
     for (const b of bots) if (b.alive) {
       if (b.jump) { const j = b.jump; j.t += dt / .85; const k = Math.min(1, j.t); b.g.position.set(j.a.x + (j.b.x - j.a.x) * k, j.a.y + (j.b.y - j.a.y) * k + Math.sin(k * Math.PI) * 1.5, j.a.z + (j.b.z - j.a.z) * k); stride(b.g, k * 6, 1); if (k >= 1) { b.jump = null; b.t = rnd(1.5, 5); if (j.fail) b.wet = true; } }
       else if (b.wet) { b.g.position.y = -.5; b.g.position.x += Math.sin(G.time * 6 + b.t) * dt; }
-      else { b.g.position.y = b.p.sink ? Math.min(b.p.y, b.p.m.position.y + 3) : b.p.y; b.t -= dt; if (!b.p.up) b.wet = true; else if (b.t <= 0 || b.p.sink && b.p.sink < 2) { const o = plats.filter(p => p !== b.p && p.up && !p.sink && Math.hypot(p.x - b.p.x, p.z - b.p.z) < 6.6); if (o.length) { const p = pick(o), fail = Math.random() < .02 + round * .012, a = b.g.position.clone(); b.jump = { a, b: fail ? V((a.x + p.x) / 2, -.4, (a.z + p.z) / 2) : V(p.x, p.y, p.z), t: 0, fail }; b.p = p; b.g.rotation.y = Math.atan2(p.x - a.x, p.z - a.z); } else b.t = 1; } stride(b.g, G.time * 2, .08); }
+      else { b.g.position.y = b.p.sink ? Math.min(b.p.y, b.p.m.position.y + 3) : b.p.y; b.t -= dt; if (!b.p.up) b.wet = true; else if (b.t <= 0 || b.p.sink && b.p.sink < 2) { const o = plats.filter(p => p !== b.p && p.up && !p.sink && Math.hypot(p.x - b.p.x, p.z - b.p.z) < 7.8); if (o.length) { const p = pick(o), fail = Math.random() < .02 + round * .012, a = b.g.position.clone(); b.jump = { a, b: fail ? V((a.x + p.x) / 2, -.4, (a.z + p.z) / 2) : V(p.x, p.y, p.z), t: 0, fail }; b.p = p; b.g.rotation.y = Math.atan2(p.x - a.x, p.z - a.z); } else b.t = 1; } stride(b.g, G.time * 2, .08); }
     }
     const prey = P.water ? P.pos : (bots.find(b => b.alive && b.wet) || { g: {} }).g.position; if (P.water && !splash) { splash = true; snd.noise(900, .6, .5); W.burst(V(P.pos.x, .1, P.pos.z), '#d6fff6', 20); say('¡Sal del agua!', 1.5); snd.growl(fp); } if (!P.water) splash = false;
     const sp = prey ? Math.min(17, 7.5 + round * 1.3) : 3 + round * .3, target = prey || V(L / 2 + Math.cos(G.time * .22) * L * .42, 0, L / 2 + Math.sin(G.time * .31) * L * .42); const d = flat(fp, target); if (d > .2) { fp.x += (target.x - fp.x) / d * Math.min(d, sp * dt); fp.z += (target.z - fp.z) / d * Math.min(d, sp * dt); const a = Math.atan2(target.x - fp.x, target.z - fp.z) - fd; fd += Math.atan2(Math.sin(a), Math.cos(a)) * Math.min(1, dt * 6); }
@@ -674,7 +681,7 @@ function playHunt() {
   const K = KILLERS[save.killer], far = p => { const d = bfs(F, cellOf(F, p)); return F.free.filter(i => d[i] > 6); }; let left = 120, ping = 45, pingT = 0, cool = 0, caughtN = 0, over = false; const marks = [];
   const reach = bfs(F, cellOf(F, F.spawn)); F.free = F.free.filter(i => reach[i] >= 0);
   let H = null, meDead = false; G.playerMon = mon;
-  const bots = []; const total = mon ? 5 : 4; for (let i = 0; i < total; i++) { const b = new Agent(F, ape(FURS[(i + 1) % 7][1], i % 4), centre(F, pick(mon ? far(F.spawn) : F.free))); b.hide = Math.random() < .3; bots.push(b); agents.push(b); }
+  const bots = []; const total = mon ? 5 : 4; for (let i = 0; i < total; i++) { const b = new Agent(F, ardilla(FURS[(i + 1) % 7][1], i % 4), centre(F, pick(mon ? far(F.spawn) : F.free))); b.hide = Math.random() < .3; bots.push(b); agents.push(b); }
   if (mon) { P.pos.copy(F.spawn); P.h = 2; P.eye = 1.85; P.r = .4; P.yaw = -2.4; scene.fog.far = 34; hemi.intensity = .7; $('bShout').hidden = $('bClimb').hidden = true; torch.color.set('#ffb3a0'); }
   else { H = new Agent(F, cazador(K), F.spawn); H.heavy = true; H.rest = 6; agents.push(H); P.pos.copy(centre(F, pick(far(F.spawn)))); P.yaw = rnd(0, 6); }
   const mark = (p, y) => { const m = new T.Mesh(geoS, new T.MeshBasicMaterial({ color: '#ff4a3a', depthTest: false, transparent: true, fog: false })); m.scale.set(.3, .5, .3); m.position.set(p.x, y, p.z); m.renderOrder = 9; scene.add(m); extras.push(m); marks.push(m); };
