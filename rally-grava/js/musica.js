@@ -4,7 +4,7 @@ const Musica=(()=>{const $=i=>document.getElementById(i);let G=null,a=null,url='
   const say=t=>$('mue').textContent=t,modo=()=>G.cfg.mum?1:0;
   function carga(b){suelta();url=URL.createObjectURL(b);a=document.createElement('video');a.className='vid';a.playsInline=true;a.preload='auto';a.src=url;document.body.append(a);a.onended=()=>{oye=false;ui()};return new Promise((ok,no)=>{const t=setTimeout(no,15000);a.onloadedmetadata=()=>{clearTimeout(t);ok()};a.onerror=()=>{clearTimeout(t);no()};a.load()})}
   function suelta(){if(!a)return;a.pause();a.remove();nodo?.disconnect();ga?.disconnect();URL.revokeObjectURL(url);a=nodo=ga=null;oye=false;if(G)G.snd.propia=false}
-  function cable(){const s=G.snd;if(!a||!s.ctx)return false;if(!nodo){nodo=s.ctx.createMediaElementSource(a);ga=s.ctx.createGain();nodo.connect(ga).connect(s.out)}ga.gain.value=G.cfg.muv??.6;return true}
+  function cable(){const s=G.snd;if(!a||!s.ctx)return false;if(!nodo){nodo=s.ctx.createMediaElementSource(a);ga=s.ctx.createGain();nodo.connect(ga).connect(s.out)}ga.gain.value=(G.cfg.muv??.6)*(modo()?s.clv:1);return true}
   const toca=()=>{if(cable())a.play().catch(()=>{})};
   function claxon(){if(!a||!modo()||!cable())return false;a.loop=false;a.currentTime=0;toca();return true}
   /* la música sigue al juego: calla en pausa, en el modo de terror y si se apaga la música */

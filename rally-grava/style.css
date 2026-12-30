@@ -204,3 +204,4 @@ body .vid{width:16px;height:16px;opacity:.02}
 .pvo[hidden],#pvx[hidden],#pvx1[hidden],.pvt:empty{display:none}.pvl{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:9px}.pvl button{padding:3px;background:#0002;min-height:0}.pvl canvas{width:100%;display:block}
 .pvr{margin-top:8px}.pvr input{width:190px}
 .sinest .es{display:none!important}
+#clp{margin:8px 0 10px}

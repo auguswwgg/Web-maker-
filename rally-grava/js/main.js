@@ -190,7 +190,8 @@ function pause(){if(state!='race'||sub=='done'||sub=='replay'||!$('dlg').hidden)
 function photo(s){sub='pause';photoBack=s||'run';orbit={a:Math.atan2(cam.position.x-rP.x,cam.position.z-rP.z),e:.25,d:6};setState('photo')}
 let photoBack='run',keyT=0,hornT=0;
 /* claxon de la Llave parlante: tecla H, botón o cruceta arriba */
-function horn(){if(state=='race'&&!demo&&$('dlg').hidden)if(Musica.claxon())return;else isKey()?snd.llave(1+hornT++%3):claxon(snd,cfg.cla&&wallet.lvl('h'+cfg.cla)&&CLAX['h'+cfg.cla]?'h'+cfg.cla:spec().horn)}
+function toot(){if(Musica.claxon())return;else isKey()?snd.llave(1+hornT++%3):claxon(snd,cfg.cla&&wallet.lvl('h'+cfg.cla)&&CLAX['h'+cfg.cla]?'h'+cfg.cla:spec().horn)}
+function horn(){if(state=='race'&&!demo&&$('dlg').hidden)toot()}
 function unphoto(){setState('race');sub=photoBack;last=performance.now();cut=true}
 
 /* dos jugadores: avance de cada quien, regreso al camino y final */
@@ -425,7 +426,7 @@ function ui(){
   Editor.init({saved:id=>{cfg.stage=id;if(!okSt(STAGES.find(s=>s.id==id))||EV||isAr()||kd()=='terror')cfg.mode='rally';syncEv();save();stageUI();refresh();loadStage().then(toMenu)},gone:()=>{if(/^mia/.test(cfg.stage))cfg.stage='bosque';save();stageUI();refresh();loadStage().then(toMenu)}});$('edn').onclick=()=>{if(Editor.slots().length>=3){toast('Ya tienes tres pistas. Edita o borra una');return}Editor.open(Editor.slots().length)};$('ede').onclick=()=>{const s=STAGES.find(s=>s.id==cfg.stage);if(s?.mine)Editor.open(s.mine-1)};
   // estampas con imágenes propias; ver() gira la cámara hacia el lugar elegido
   Panel.init(snd,t=>$('ime').textContent=t);ocultables();Fotos.init();Musica.init({cfg,save,snd,horn});Estampas.init({cfg,save,paint,ver:z=>{const v=[[1,.35,.14],[1,.35,.14],[-1,.35,.14],[.35,1,.62],[.4,-1,.68],null,[-.55,-1,.3],[.25,-1,.2],[1,-.35,.22],[1,.15,.2]][z];if(!v||state!='menu')return;const d=V3(v[0],0,v[1]).applyQuaternion(car.group.quaternion);orbit.a=Math.atan2(d.x,d.z);orbit.e=v[2];if((z==6||z>7)&&!orbit.z)orbit.d=Math.max(orbit.d,8.6);orbit.hold=12}});
-  $('cai').checked=cfg.cai!==0;$('cai').onchange=e=>{cfg.cai=e.target.checked?1:0;save();if(cfg.cai)claxon(snd,spec().horn)};
+  $('cai').checked=cfg.cai!==0;$('cai').onchange=e=>{cfg.cai=e.target.checked?1:0;save();if(cfg.cai)toot()};$('clv').value=snd.clv;$('clv').oninput=e=>snd.setClv(+e.target.value);$('clv').onchange=()=>toot();$('clp').onclick=()=>toot();
   for(const b of[$('efv'),$('efv2')])b.oninput=e=>{snd.setEfv(+e.target.value);efeUI()};{const u=()=>root.classList.toggle('sinest',!!cfg.noest);$('noest').checked=!!cfg.noest;$('noest').onchange=e=>{cfg.noest=e.target.checked?1:0;save();u()};u()}
   $('sinc').onclick=()=>{cfg.sinc=cfg.sinc?0:1;save();car?.look(look());refresh()};for(const b of[$('efx'),$('efx2')])b.onclick=()=>{snd.setEfe(!snd.efe);efeUI()};efeUI();
   $('pla').onchange=e=>{cfg.plano=e.target.checked;save();newCar()};
