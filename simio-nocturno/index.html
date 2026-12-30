@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Simio Nocturno</title>
+<meta name="claude:search" content="Juego 3D de terror en primera persona para pantalla táctil. Eres un simio que corre, trepa y salta por una base subterránea, junta oro y diamantes y huye de criaturas que oyen o ven. Tres modos: La Base, No salpiques y Caza. Inspirado en los juegos VR de simios como GILLA. Aspecto oscuro, verde azulejo con rojo de alarma.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#071210">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@800&family=Barlow:wght@500;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="flash"></div>
+
+<div id="hud" hidden>
+  <div id="stats"></div>
+  <button id="bPause" aria-label="Pausa"><i></i><i></i></button>
+  <div id="noise"><span>Ruido</span><b><i id="noiseBar"></i></b></div>
+  <p id="msg" role="status"></p>
+  <div id="cross"></div>
+  <div id="controls">
+    <div id="stick"><i></i></div>
+    <div id="padL" class="pad"><span>Mano izq.</span></div>
+    <div id="padR" class="pad"><span>Mano der.</span></div>
+    <button id="bAct" class="btn" hidden></button>
+    <button id="bJump" class="btn">Saltar</button>
+    <button id="bClimb" class="btn">Trepar</button>
+    <button id="bShout" class="btn small">Gritar</button>
+  </div>
+</div>
+
+<main id="menu" class="screen">
+  <header><h1>Simio Nocturno</h1><p id="wallet"></p></header>
+  <nav>
+    <button data-go="base"><b>La Base</b><span>Junta oro, llévalo al reciclador y no hagas ruido.</span></button>
+    <button data-go="agua"><b>No salpiques</b><span>Salta entre plataformas. Algo nada debajo.</span></button>
+    <button data-go="caza"><b>Caza</b><span>Dos minutos: un monstruo contra todos.</span></button>
+  </nav>
+  <footer><button data-go="tienda">Tienda</button><button data-go="ajustes">Controles y ajustes</button></footer>
+</main>
+
+<section id="caza" class="screen panel" hidden>
+  <h2>Caza</h2>
+  <h3>Mapa</h3><div class="seg" data-key="map"><button data-v="azar">Al azar</button><button data-v="base">La Base</button><button data-v="almacen">Almacén</button></div>
+  <h3>Tu papel</h3><div class="seg" data-key="role"><button data-v="azar">Al azar</button><button data-v="sim">Superviviente</button><button data-v="mon">Monstruo</button></div>
+  <h3>Monstruo</h3><div class="seg" id="killers"></div>
+  <div class="row"><button data-go="menu">Volver</button><button class="main" id="startCaza">Empezar</button></div>
+</section>
+
+<section id="tienda" class="screen panel side" hidden>
+  <h2>Tienda</h2><p id="shopCoins"></p>
+  <h3>Pelaje</h3><div class="shop" id="furs"></div>
+  <h3>Sombrero</h3><div class="shop" id="hats"></div>
+  <div class="row"><button data-go="menu">Volver</button></div>
+</section>
+
+<section id="ajustes" class="screen panel" hidden>
+  <h2>Controles y ajustes</h2>
+  <h3>Movimiento</h3><div class="seg" data-key="ctrl"><button data-v="stick">Joystick</button><button data-v="arms">Brazos</button></div>
+  <p id="ctrlHelp"></p>
+  <h3><label for="sens">Sensibilidad al mirar</label></h3><input id="sens" type="range" min="0.4" max="2.2" step="0.1">
+  <h3><label for="vol">Volumen</label></h3><input id="vol" type="range" min="0" max="1" step="0.05">
+  <h3>Sustos</h3><div class="seg" data-key="scare"><button data-v="full">Completos</button><button data-v="soft">Suaves</button></div>
+  <div class="row"><button class="main" id="setBack">Listo</button></div>
+</section>
+
+<section id="pausa" class="screen panel" hidden>
+  <h2>Pausa</h2>
+  <div class="col"><button class="main" id="resume">Seguir</button><button id="pSet">Controles y ajustes</button><button id="quit">Salir al menú</button></div>
+</section>
+
+<section id="fin" class="screen panel" hidden>
+  <h2 id="finT"></h2><p id="finP"></p>
+  <div class="row"><button id="finMenu">Menú</button><button class="main" id="again">Otra vez</button></div>
+</section>
+
+<script src="lib/three.min.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
