@@ -1,0 +1,43 @@
+# Odyssey-9: cinta 03:17
+
+Terror analógico en primera persona (Three.js / WebGL). Abre `index.html` con doble clic o sube la carpeta a cualquier hosting: solo hacen falta `index.html`, `style.css` y `game.js`.
+
+## Controles
+
+| Tecla | Acción |
+| --- | --- |
+| WASD / ratón | Moverse / mirar |
+| Shift / C | Correr (ruido) / agacharse |
+| E | Usar, abrir, esconderse (mantener en algunas acciones) |
+| F / R | Linterna / girar el dinamo (ruido) |
+| Espacio | Contener la respiración |
+| 1 / 2 + clic | Revólver .38 / escáner |
+| Esc | Pausa |
+
+En celular aparecen palanca y botones táctiles.
+
+## Cómo sobrevivir
+
+- **Golden Key**: sostenle la mirada con la luz encendida unos 6 segundos. Si apartas la vista, aparece en tu cara.
+- **Centipede Key**: ilumínala de frente. La oscuridad y el ruido la atraen.
+- **Abyssal Master Key**: taquilla o mesa, linterna apagada y Espacio.
+- **Clones**: escanéalos antes de acercarte.
+- **Final secreto**: escanea el traje vacío de la esclusa, lee el expediente #04 en el puente, escanéate apuntando a tus pies y ve a la cápsula con las 4 cintas.
+
+## Desarrollo
+
+`npm install && npm run build` empaqueta `src/` en `game.js`.
+
+| Archivo | Contenido |
+| --- | --- |
+| `src/main.js` | Jugador, historia, interfaz y bucle |
+| `src/ai.js` | Comportamiento de los enemigos |
+| `src/entities.js` | Modelos de llaves, clones y tripulación |
+| `src/world.js`, `src/map.js` | Nave, luces, colisiones y rutas |
+| `src/post.js` | VHS, SSAO, volumétricos, desenfoque y reflejo planar |
+| `src/audio.js`, `src/voices.js` | Audio procedural y voces |
+| `tools/voces.py` | Regenera las voces con Piper TTS |
+
+## Créditos
+
+Three.js (MIT). Voces sintéticas de Piper (`rhasspy/piper-voices`), no imitan a personas reales. La melodía de la caja de música es original. Ficción y parodia de fans, sin aval de los creadores mencionados.
