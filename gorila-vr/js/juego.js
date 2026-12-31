@@ -177,7 +177,8 @@ function senas(h, m, dt, ahora) {
   if (m.disparo) { m.disparo = false; h.culata = 1; if (h.tiene?.arma) { if (h.tiene.tipo !== 'bomba') { h.cad = Math.min(h.cad, 0); usar(h, true); } } else if (!h.tiene) { J.cosas.bala('laser', h.P[8].clone().addScaledVector(h.mira, 0.05), h.mira, 34); son('laser'); vibra(20); } }
   else if (m.gatillo && h.tiene?.arma) usar(h, false);
   // Telaraña
-  if (s === 'rock' && nueva && !h.gancho) { let g = rayo(h.pos, h.mira, 40); for (let k = 1; k <= 24 && !g; k++) g = rayo(h.pos, b.set(Math.sin(k * 2.4), Math.cos(k * 2.4), 0).multiplyScalar(k * 0.02).applyQuaternion(J.qCab).add(h.mira).normalize().clone(), 40); if (g) { h.gancho = g.p; son('gancho'); vibra(25); suelta(); } else son('mal'); }
+  if (nueva) h.telaLista = true;
+  if (s === 'rock' && h.telaLista && h.tSena > 0.14 && !h.gancho) { h.telaLista = false; const lejos = d => { const q = rayo(h.pos, d, 40); return q && q.t > 1.3 ? q : null; }; let g = lejos(h.mira); for (let k = 1; k <= 24 && !g; k++) g = lejos(b.set(Math.sin(k * 2.4), Math.cos(k * 2.4), 0).multiplyScalar(k * 0.02).applyQuaternion(J.qCab).add(h.mira).normalize().clone()); if (g) { h.gancho = g.p; son('gancho'); vibra(25); suelta(); } else son('mal'); }
   // Señalar: los monos hacen caso
   if (s === 'senalar') { let mejor = null, k = 0.2; for (const o of J.monos.l) { a.copy(o.p).sub(h.pos); const q = a.angleTo(h.mira); if (a.length() < 30 && q < k) { k = q; mejor = o; } } if (mejor && mejor === h.vio) { h.tVio += dt; if (h.tVio > 0.55 && !(mejor.llamado > 0)) { mejor.llamado = 6; mejor.v.y = 3; son('boton'); J.aviso('¡Te vio! Ahí viene', 1.6); } } else { h.vio = mejor; h.tVio = 0; } }
   if (h.tSena > 0.45 && !(h.cdSena > ahora)) {
