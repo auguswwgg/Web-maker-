@@ -11,27 +11,29 @@ Terror analógico en primera persona (Three.js / WebGL). Abre `index.html` con d
 | E | Usar, abrir, esconderse (mantener en algunas acciones) |
 | F / R | Linterna / girar el dinamo (ruido) |
 | Espacio | Contener la respiración |
-| 1 / 2 + clic | Revólver .38 / escáner |
+| 1 / 2 + clic | Metralleta / escáner |
 | Esc | Pausa |
 
 En celular: palanca a la izquierda (estírala para correr), deslizar a la derecha para mirar y botones para usar, disparar o escanear, cambiar de arma, linterna, dinamo, correr, agacharte y repetir la última cinta; al esconderte aparece «Aguantar».
 
 ## Historia
 
-1. **Todos a bordo**: los cinco están vivos. Hablas con Forrest, Darren, Mateo y Joe, se toman la foto y Joe te enseña la señal.
-2. **El apagón**: Mateo mete la llave a la nave y muere el primero. Darren queda atrapado en el reactor.
-3. **Uno por uno**: Joe, Forrest y Darren mueren en directo, sincronizados con las grabaciones originales.
-4. **Encubrimiento federal**: llevas las cuatro cintas a la cápsula.
+Se juega en unos minutos, sin tiempos muertos:
 
-Entre escena y escena, un director de sustos (`src/story.js`) elige apagones, pasos, golpes y figuras cuando nada te persigue. «Reducir destellos» en Ajustes quita el parpadeo de las escenas. En la pausa, «Saltar al apagón» aparece si ya viste el primer acto.
+1. **Todos a bordo**: foto del equipo en el puente, Joe te enseña la señal y Mateo mete la llave. Es el primero en morir.
+2. **El apagón**: tomas la metralleta y llega la primera oleada.
+3. **Uno por uno**: Joe, Forrest y Darren mueren en directo, en el momento clave de cada grabación original. Tras cada cinta, otra oleada.
+4. **Que vengan todas**: resistes en la cápsula, acabas con la Abyssal Master Key y la nave se estrella en Júpiter. En 2167, Joe sale de los restos.
+
+Entre combates, un director de sustos (`src/story.js`) elige apagones, pasos y figuras. «Reducir destellos» en Ajustes quita el parpadeo. En la pausa, «Saltar al apagón» aparece si ya viste el primer acto.
 
 ## Cómo sobrevivir
 
-- **Golden Key**: sostenle la mirada con la luz encendida unos 6 segundos. Si apartas la vista, aparece en tu cara.
-- **Centipede Key**: ilumínala de frente. La oscuridad y el ruido la atraen.
-- **Abyssal Master Key**: taquilla o mesa, linterna apagada y Espacio.
+- **Metralleta**: mantén el disparo; recarga sola cada 40 balas y la puntería ayuda un poco.
+- **Vida**: el traje se repara solo si pasas unos segundos sin recibir golpes.
+- **Golden Key**: sostenle la mirada con la luz encendida, o dispárale.
 - **Clones**: escanéalos antes de acercarte.
-- **Final secreto**: escanea el traje vacío de la esclusa, lee el expediente #04 en el puente, escanéate apuntando a tus pies y ve a la cápsula con las 4 cintas.
+- **Final secreto**: revisa el traje vacío del puente con el escáner, lee el expediente #04, escanéate apuntando a tus pies y suelta los anclajes en la cápsula con las 4 cintas.
 
 ## Desarrollo
 
@@ -43,6 +45,8 @@ Entre escena y escena, un director de sustos (`src/story.js`) elige apagones, pa
 | `src/ai.js` | Comportamiento de los enemigos |
 | `src/entities.js` | Modelos de llaves, clones y tripulación |
 | `src/world.js`, `src/map.js` | Nave, luces, colisiones y rutas |
+| `src/combat.js` | Metralleta, chispas y oleadas |
+| `src/crash.js` | Cinemática: caída en Júpiter y Joe en 2167 |
 | `src/post.js` | VHS, SSAO, volumétricos, desenfoque y reflejo planar |
 | `src/story.js` | Capítulos, diálogos, muertes y sustos |
 | `src/audio.js`, `src/voices.js` | Audio procedural y voces |

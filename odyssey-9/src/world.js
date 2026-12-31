@@ -4,6 +4,7 @@ import { T, H, cells, open, DOORS, ROOMS, solids, cellOf, grid, idx, roomAt } fr
 import { boxUV, flat, buildSuit, buildWalker, buildGubby, wave, glowTex } from './entities.js';
 import { canvasTex, signTex, bloodTex, smokeTex } from './textures.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { buildSMG } from './combat.js';
 import { IMG } from './media.js';
 import { rng, clamp, lerp, damp } from './util.js';
 
@@ -169,7 +170,7 @@ export class World {
     const cg = M([box(1, 1, 1), box(1.04, 0.1, 0.1, 0, 0.47, 0.47), box(1.04, 0.1, 0.1, 0, -0.47, 0.47), box(1.04, 0.1, 0.1, 0, 0.47, -0.47), box(0.1, 1.02, 0.1, 0.47, 0, 0.47), box(0.1, 1.02, 0.1, -0.47, 0, 0.47), box(0.1, 1.02, 0.1, 0.47, 0, -0.47), box(0.1, 1.02, 0.1, -0.47, 0, -0.47)]), C = [[24.2, 47, 1.2], [25.4, 47.1, 1], [24.3, 47, 1, 1.2], [27, 50.6, 1.3], [28.2, 50.7, 1], [27.1, 50.6, 0.9, 1.3], [33.2, 46.9, 1.3], [34.4, 47, 1.1], [33.3, 46.9, 1, 1.3], [35.9, 50.8, 1.3], [35.9, 52, 1.1], [35.8, 50.9, 1, 1.3], [24, 53.6, 1.2], [32.6, 51.2, 1.2]];
     const im = new THREE.InstancedMesh(cg, this.mats.crate, C.length), q = new THREE.Quaternion(); C.forEach(([x, z, s, y = 0], i) => { q.setFromAxisAngle(V3(0, 1, 0), (r() - 0.5) * 0.3); im.setMatrixAt(i, new THREE.Matrix4().compose(V3(x, y + s / 2, z), q, V3(s, s, s))); if (!y) this.solid(x, z, s * 1.04, s * 1.04); }); im.castShadow = im.receiveShadow = true; im.computeBoundingSphere(); this.scene.add(im);
     this.put('door', M([box(4, 2.4, 0.2, 0, 1.25, 0), cyl(0.5, 0.3, 0, 1.3, -0.1, 'z', 24), cyl(0.36, 0.42, 0, 1.3, -0.1, 'z', 6)]), 30, 0, 54.85); this.sign('ESCLUSA EXTERIOR — VACÍO', '', 30, 55, Math.PI, 2.85);
-    const mt = buildSuit(tx, 'O ALGO', 'hang', 0xd6d2c4); mt.position.set(30, 0.02, 53.6); mt.rotation.y = Math.PI; this.scene.add(mt); this.items.suit = mt; this.items.suit2 = new THREE.Group(); this.put('dark', M([box(1, 0.08, 0.1, 0, 2.18, 0), cyl(0.03, 0.6, 0, 2.45, 0), box(0.08, 2.2, 0.08, -0.6, 1.1, 0.2), box(0.08, 2.2, 0.08, 0.6, 1.1, 0.2)]), 30, 0, 53.75); this.solid(30, 53.8, 1.1, 0.7); this.tape('algo', 30, 1.38, 53.3, 0); this.items.tape_algo.visible = false;
+    const mt = buildSuit(tx, 'O ALGO', 'hang', 0xd6d2c4); mt.position.set(32.1, 0.02, 10.2); mt.rotation.y = Math.PI; this.scene.add(mt); this.items.suit = mt; this.items.suit2 = new THREE.Group(); this.put('dark', M([box(1, 0.08, 0.1, 0, 2.18, 0), cyl(0.03, 0.6, 0, 2.45, 0), box(0.08, 2.2, 0.08, -0.6, 1.1, 0.2), box(0.08, 2.2, 0.08, 0.6, 1.1, 0.2)]), 32.1, 0, 10.35); this.solid(32.1, 10.4, 1.1, 0.7); this.tape('algo', 32.1, 1.38, 9.9, 0); this.items.tape_algo.visible = false;
     this.locker(23.45, 50, Math.PI / 2); this.locker(36.55, 44.3, -Math.PI / 2); this.blood(29.6, 48.5, 2.2, 9);
     /* Cápsula */
     this.console_(56.5, 44, 3.6, -Math.PI / 2); for (const [k, z] of [['sig', 43], ['file', 44], ['log', 45]]) this.monitor(k, 56.5, 1.2, z, -Math.PI / 2, 0.95); this.chair(55.2, 45.6, -1.2); this.locker(50.5, 41.45, 0); this.sign('SOLO TRANSMITIR LA VERDAD', '', 53, 47, Math.PI);
@@ -180,7 +181,7 @@ export class World {
     this.cabins = [[20, 41, Math.PI, 'CABIN — J. BARTOLOZZI'], [38, 19, 0, 'CABIN — D. WATKINS JR.'], [13, 38, Math.PI / 2, 'CABIN — F. WALDRON']].map(([x, z, ry, n]) => { this.put('door', M([box(1.3, 2.2, 0.12, 0, 1.1, 0.12), box(0.06, 2.2, 0.2, 0, 1.1, 0.1), box(1.5, 0.12, 0.3, 0, 2.25, 0.1), box(0.12, 2.3, 0.3, -0.7, 1.15, 0.1), box(0.12, 2.3, 0.3, 0.7, 1.15, 0.1)]), x, 0, z, ry); const s = this.sign(n, '', x, z, ry, 2.0); s.position.x += Math.sin(ry) * 0.05; s.position.z += Math.cos(ry) * 0.05; return { x: x + Math.sin(ry) * 0.3, z: z + Math.cos(ry) * 0.3 }; });
     this.blood(20, 40, 1.4, 10); this.blood(24, 20, 1.8, 11); this.blood(46, 30, 1.9, 12); this.blood(6, 44, 2, 13); this.blood(14, 47.4, 1.5, 14); this.blood(47, 38, 1.5, 15, -Math.PI / 2); this.blood(40, 15.6, 1.6, 16);
     /* Objetos del prólogo: revólver, escáner y objetos que flotan */
-    const gun = buildGun(tx); gun.scale.setScalar(1.15); gun.rotation.set(0, 1.1, Math.PI / 2); gun.position.set(33.95, 0.88, 9.55); this.scene.add(gun); this.items.gun = gun; const sc = buildScanner(tx).g; sc.rotation.set(-Math.PI / 2, 0, 0.5); sc.position.set(34.55, 0.88, 9.5); this.scene.add(sc); this.items.scanner = sc;
+    const gun = buildSMG(tx); gun.scale.setScalar(1.25); gun.rotation.set(0, 1.1, Math.PI / 2); gun.position.set(34.0, 0.88, 9.55); this.scene.add(gun); this.items.gun = gun; const sc = buildScanner(tx).g; sc.rotation.set(-Math.PI / 2, 0, 0.5); sc.position.set(34.55, 0.88, 9.5); this.scene.add(sc); this.items.scanner = sc;
     const FO = [() => cyl(0.045, 0.1, 0, 0, 0, 'y', 14), () => box(0.21, 0.012, 0.29), () => cyl(0.007, 0.15, 0, 0, 0, 'x', 6), () => box(0.1, 0.03, 0.14), () => box(0.08, 0.05, 0.02)], cs = [0xb8b4a6, 0xcfc8ae, 0x9a2218, 0x23282a, 0x7d8a48];
     for (let i = 0; i < 22; i++) { const k = i % 5, m = new THREE.Mesh(FO[k](), new THREE.MeshStandardMaterial({ color: cs[k], roughness: 0.6 })); const p = V3(27.2 + r() * 5.6, 0.98, 2.15 + r() * 0.35); if (Math.abs(p.x - 30) > 0.95 && r() < 0.6) p.x = 30 + (r() - 0.5) * 1.9; m.position.copy(p); m.rotation.y = r() * 3; m.castShadow = true; this.scene.add(m); this.floats.push({ m, v: V3((r() - 0.5) * 0.16, 0.12 + r() * 0.26, 0.02 + r() * 0.2), w: V3(r() - 0.5, r() - 0.5, r() - 0.5).multiplyScalar(2.4), base: p.clone() }); }
   }
@@ -222,7 +223,7 @@ export class World {
 
   update(dt, t, p, threat) {
     wave.uT.value = t; this.uJ.uT.value = t;
-    for (const d of DOORS) { d.open = clamp(d.open + (d.want ? dt * 1.6 : -dt * 1.8)); const s = d.open * 0.9; d.leaf[0].position.x = s; d.leaf[1].position.x = -s; for (const l of d.leds) l.material = d.lock ? this.ledR : this.ledG; }
+    for (const d of DOORS) { d.open = clamp(d.open + (d.want ? dt * 3.2 : -dt * 3)); const s = d.open * 0.9; d.leaf[0].position.x = s; d.leaf[1].position.x = -s; for (const l of d.leds) l.material = d.lock ? this.ledR : this.ledG; }
     const near = this.lamps.map((l) => [Math.hypot(l.x - p.x, l.z - p.z), l]).sort((a, b) => a[0] - b[0]); const used = this.pool.map((q) => q.userData.l), want = near.slice(0, 4).map((x) => x[1]);
     this.pool.forEach((q) => { if (q.userData.l && !want.includes(q.userData.l)) q.userData.l = null; }); for (const w of want) if (!used.includes(w)) { const q = this.pool.find((z) => !z.userData.l); if (q) { q.userData.l = w; q.userData.k = 0; q.position.set(w.x, w.y, w.z); } }
     for (const q of this.pool) { const l = q.userData.l; if (!l) { q.intensity = 0; continue; } q.userData.k = damp(q.userData.k, 1, 3, dt); let I = 0; const fl = Math.sin(t * 13 + l.ph * 9) * Math.sin(t * 5.3 + l.ph) > 0.82 - threat * 0.75 ? 0.15 : 1;

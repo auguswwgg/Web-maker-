@@ -39,15 +39,15 @@ const el = (t, c, s) => { const e = document.createElement(t); if (c) e.classNam
 /** Tablero sincronizado: fichas con foto, estado y [VOX], como el video original. */
 export class Board {
   constructor(root) { this.root = root; this.k = null; }
-  play(k) {
-    this.stop(); const T = TAPE[k]; this.k = k; this.T = T; this.root.textContent = ''; this.root.hidden = false; this.root.classList.toggle('one', T.who.length === 1);
+  play(k, from) {
+    this.stop(); const T = TAPE[k]; this.k = k; this.T = T; this.a = from ?? T.a; this.root.textContent = ''; this.root.hidden = false; this.root.classList.toggle('one', T.who.length === 1);
     const hd = el('header'); hd.append(el('b', '', T.t), el('span', '', T.s)); this.root.append(hd); const gr = el('div', 'cards'); this.root.append(gr);
     this.cards = T.who.map((w) => { const c = el('article'), im = el('img'), tx = el('div'), q = CREW[w]; im.src = IMG[w]; im.alt = ''; const o = { w, c, st: el('small'), vx: el('p'), v: null, s: null }; tx.append(el('b', '', q ? q.n : 'Joseph Bartolozzi'), el('small', '', 'ROLE: ' + (q ? q.r : 'UNKNOWN')), o.st, o.vx); c.append(im, tx); gr.append(c); return o; });
-    this.t0 = performance.now(); this.h = A.tape(T.b, T.a - T.o, T.z - T.a); this.tick(); return T.z - T.a;
+    this.t0 = performance.now(); this.h = A.tape(T.b, this.a - T.o, T.z - this.a); this.tick(); return T.z - this.a;
   }
   /** Devuelve false cuando la cinta termina. */
   tick(paused) {
-    if (!this.k) return false; const T = this.T; let e = A.tapeTime(this.h); if (e === null) { if (paused) this.t0 += 16; e = (performance.now() - this.t0) / 1000; } const t = T.a + e; this.p = Math.min(1, e / (T.z - T.a));
+    if (!this.k) return false; const T = this.T; let e = A.tapeTime(this.h); if (e === null) { if (paused) this.t0 += 16; e = (performance.now() - this.t0) / 1000; } const t = this.a + e; this.p = Math.min(1, e / (T.z - T.a));
     for (const o of this.cards) { const q = CREW[o.w], off = q && t >= q.end, v = off ? '[VOX]: OFFLINE' : '[VOX]: ' + (C[o.w].find((x) => t >= x[0] && t < x[1])?.[2] || ''), s = 'STATUS: ' + (q ? (off ? q.st : 'ACTIVE') : t > 19.2 ? 'SIGNAL LOST' : 'ACTIVE'); if (v !== o.v) { o.vx.textContent = o.v = v; o.c.classList.toggle('talk', v.length > 7 && !off); } if (s !== o.s) { o.st.textContent = o.s = s; o.c.classList.toggle('off', !!off); } }
     if (t < T.z) return true; this.k = null; return false;
   }
