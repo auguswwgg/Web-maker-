@@ -239,7 +239,7 @@ export class Tierra {
   revela(dt, D) {
     const P = this.p, n = this.rv, q = this.qui[0]; this.rv += dt; const at = (k) => n < k && this.rv >= k; if (at(2.4)) { A.hush(4); this.dark(2.3); } if (at(3.1)) this.say('ze', D);
     if (at(4.5)) { D.fall = 0; D.hide(); let dx = D.x - P.x, dz = D.z - P.z, d = Math.hypot(dx, dz) || 1; const r = Math.max(4, Math.min(d, 9)); q.put(clamp(P.x + (dx / d) * r, -9, 9), clamp(P.z + (dz / d) * r, this.zmin + 1, G1 - 2)); q.yaw = Math.atan2(P.x - q.x, P.z - q.z); q.wake = 1; q.cd = 2.5; q.set(1); A.sfx('crack', q, 1.6); this.api.hint('NO ERA DARREN'); }
-    if (this.rv > 6 && (!q.on || this.rv > 13)) { this.rv = 0; this.stage = 3; this.tk = 3.2; this.swarm.go(-8, P.z - 9, 28); A.sfx('clatter', { x: -8, y: 1, z: P.z - 9 }, 2); this.api.hint('LAS PEQUEÑAS HUYEN DE LA LUZ: ALÚMBRALAS'); }
+    if (this.rv > 6 && (!q.on || this.rv > 11)) { if (q.on) { this.dark(0.7); q.off(); } this.rv = 0; this.stage = 3; this.tk = 3.2; this.swarm.go(-8, P.z - 9, 22); A.sfx('clatter', { x: -8, y: 1, z: P.z - 9 }, 2); this.api.hint('LAS PEQUEÑAS HUYEN DE LA LUZ: ALÚMBRALAS'); }
   }
   /** El traje de Forrest estaba lleno de llaves pequeñas */
   vacio(dt, F) {
