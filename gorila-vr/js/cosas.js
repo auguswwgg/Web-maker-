@@ -70,7 +70,7 @@ export class Cosas {
       if (e.tipo === 'barril' && e.mecha === undefined) e.mecha = 0.12 + azar(0.2);
       if (e.tipo === 'bomba' && e.viva) e.mecha = Math.min(e.mecha, 0.15);
     }
-    for (const m of J.monos.l) if (empuja(m.p, m.v)) J.monos.noquear(m);
+    for (const m of J.monos.l) if (!m.ia && empuja(m.p, m.v)) { J.monos.noquear(m); if (Math.random() < 0.55) { const e = J.monos.arrancar(m, ['cabeza', 'b0', 'b1'][Math.random() * 3 | 0]); if (e) e.v.copy(m.v).add(n.set(azar(-3, 3), 3, azar(-3, 3))); } }
     for (const d of this.dron) if (!d.muerto && d.p.distanceTo(p) < radio) this.pegaDron(d, 3);
     empuja(J.cab, J.jug.v, 1); if (J.cab.distanceTo(p) < radio) J.jug.empujado = 0.4;
   }
@@ -108,16 +108,16 @@ export class Cosas {
       }
       if (e.mano) continue;
       if (e.exhibe !== undefined) { e.p.copy(PEDESTALES[e.exhibe]); e.p.y += Math.sin(t * 2 + e.exhibe) * 0.04; e.o.rotation.set(0.15, t * 0.7 + e.exhibe, 0); continue; }
-      if (e.vuela) { a.copy(e.vuela.pos).sub(e.p); const d = a.length(); if (d < 0.3 || e.tv > 1.2) { const m = e.vuela; e.vuela = null; J.tomar(m, e); } else { e.tv += dt; e.p.addScaledVector(a, Math.min(1, dt * (7 + e.tv * 14))); e.o.rotation.y += dt * 9; } continue; }
+      if (e.vuela) { a.copy(e.vuela.pos).sub(e.p); const d = a.length(), q = e.vuela; if (q.rastro && (!q.act || q.abre > 0.35)) { e.vuela = null; q.viene = null; if (e.lugar !== undefined) e.exhibe = e.lugar; continue; } if (d < 0.35 || e.tv > 0.8) { const m = e.vuela; e.vuela = null; J.tomar(m, e); } else { e.tv += dt; e.p.addScaledVector(a, Math.min(1, dt * (11 + e.tv * 26))); e.o.rotation.y += dt * 9; } continue; }
+      if (e.arma && !e.viva) { e.libre = (e.libre || 0) + dt; if (e.libre > 3.5 && e.lugar !== undefined) { e.libre = 0; e.exhibe = e.lugar; e.v.set(0, 0, 0); e.duerme = false; this.chispas(PEDESTALES[e.lugar], '#ffd23f', 6, 1.5, 0.04); continue; } }
       if (e.duerme) continue;
       this.fisica(e, dt);
       const s = e.v.length();
       if (e.suelo) { e.w.set(e.v.z / e.r, 0, -e.v.x / e.r); if (e.impacto > 2.5) son('palma', Math.min(1, e.impacto / 14)); e.impacto = 0; }
       const w = e.w.length(); if (w > 0.01) e.o.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(n.copy(e.w).divideScalar(w), w * dt));
       if (s < 0.25 && e.suelo) { e.quieto += dt; if (e.quieto > 0.6 && e.tipo !== 'pelota') { e.duerme = true; e.quieto = 0; } } else e.quieto = 0;
-      if (s > 4.5) for (const m of J.monos.l) if (!m.ko && !m.mano && m.p.distanceTo(e.p) < e.r + 0.42 && e.lanzo) { m.v.addScaledVector(e.v, 0.7); m.v.y += 2; J.monos.noquear(m); e.v.multiplyScalar(-0.3); }
+      if (s > 4.5) for (const m of J.monos.l) if (!m.ia && !m.ko && !m.mano && m.p.distanceTo(e.p) < e.r + 0.42 && e.lanzo) { m.v.addScaledVector(e.v, 0.7); m.v.y += 2; J.monos.noquear(m); e.v.multiplyScalar(-0.3); }
       if (e.tipo === 'barril' && e.lanzo && e.suelo && s > 3) e.mecha = 0.01;
-      if (e.arma && !e.viva) { e.libre = (e.libre || 0) + dt; if (e.libre > 10 && e.lugar !== undefined) { e.libre = 0; e.exhibe = e.lugar; e.v.set(0, 0, 0); } }
       if (e.p.y < -8 || e.p.length() > 75) { if (e.casa) { e.p.copy(e.casa); e.v.set(0, 0, 0); } else if (e.lugar !== undefined && !e.viva) e.exhibe = e.lugar; else this.quita(e); }
     }
     // balas
@@ -130,7 +130,7 @@ export class Cosas {
         if (h) { fin = true; b.p.copy(h.p); if (h.forma.relieve) J.cine.golpe(h.p, b.tipo === 'goma' ? 0.8 : 1.1, 0.3); if (!boom) this.chispas(b.p, b.tipo === 'laser' ? '#5bf0c8' : b.tipo === 'goma' ? '#ff5d8f' : '#ffd23f', 4, 2.5, 0.04); break; }
         b.p.copy(a); if (J.portales.cruzar(b.p, b.v, b.r)) son('cruzar');
         if (b.tipo === 'goma') { if (b.p.distanceTo(J.cab) < 0.5) { J.jug.v.addScaledVector(b.v, 0.45); J.jug.v.y += 2.5; J.jug.empujado = 0.3; son('golpe'); fin = true; } continue; }
-        for (const m of J.monos.l) if (m.p.distanceTo(b.p) < 0.48) { fin = true; if (!boom) { m.v.addScaledVector(b.v, b.tipo === 'perdigon' ? 0.09 : 0.1); m.v.y += 1.2; J.monos.danar(m, b.tipo === 'perdigon' ? 0.5 : 0.34); } break; }
+        for (const m of J.monos.l) if (!m.ia && m.p.distanceTo(b.p) < 0.48) { fin = true; if (!boom) { m.v.addScaledVector(b.v, b.tipo === 'perdigon' ? 0.09 : 0.1); m.v.y += 1.2; J.monos.danar(m, b.tipo === 'perdigon' ? 0.5 : 0.34); } break; }
         if (!fin) for (const d of this.dron) if (!d.muerto && d.p.distanceTo(b.p) < 0.5) { fin = true; if (!boom) this.pegaDron(d, b.tipo === 'perdigon' ? 0.6 : 1); break; }
         if (!fin) for (const e of this.l) if (!e.mano && e.exhibe === undefined && e.p.distanceTo(b.p) < e.r + 0.08) { fin = true; e.duerme = false; e.v.addScaledVector(b.v, 0.12); if (e.tipo === 'barril' || e.viva) e.mecha = Math.min(e.mecha ?? 9, 0.05); break; }
       }

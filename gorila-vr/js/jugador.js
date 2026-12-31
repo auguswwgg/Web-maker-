@@ -34,12 +34,13 @@ class Mano {
 }
 
 export class Jugador {
-  constructor(escena, J) { this.J = J; this.manos = [new Mano(escena, 0), new Mano(escena, 1)]; this.v = new V(); this.hist = []; this.empujado = 0; this.salto = 1.25; }
+  constructor(escena, J) { this.J = J; this.manos = [new Mano(escena, 0), new Mano(escena, 1)]; this.v = new V(); this.hist = []; this.empujado = 0; this.salto = 1.25; this.quiere = new V(); this.tPiso = 9; }
+  brincar(f = 5.2) { if (this.tPiso > 0.18 && !this.muro) return false; this.v.y = Math.max(this.v.y, f * this.salto / 1.25); if (this.muro && !this.piso) this.v.addScaledVector(this.muro, 3); this.tPiso = 9; this.empujado = 0.15; son('palma', 0.8); vibra(25); return true; }
   reiniciar() { this.J.cab.copy(INICIO); this.J.yaw = 0; this.v.set(0, 0, 0); this.hist = []; for (const h of this.manos) { h.toca = false; h.gracia = 0.3; } }
 
   // Mueve cabeza + torso respetando paredes. Devuelve lo que sí se movió.
   cuerpo(d) {
-    const c = this.J.cab, ini = b.copy(c).clone(), pasos = Math.max(1, Math.ceil(d.length() / 0.12)); this.piso = false; this.pared = null;
+    const c = this.J.cab, ini = b.copy(c).clone(), pasos = Math.max(1, Math.ceil(d.length() / 0.12)); this.piso = false; this.muro = null;
     for (let i = 0; i < pasos; i++) {
       c.addScaledVector(d, 1 / pasos);
       for (let k = 0; k < 3; k++) {
@@ -50,7 +51,7 @@ export class Jugador {
           const vn = this.v.dot(n), f = n.y > 0.6 && dist(a) < 1 ? this.ultimaForma(a) : null;
           if (f?.rebote && vn < -0.5) { this.v.addScaledVector(n, -vn + f.rebote); this.empujado = 0.5; son('rebote'); vibra(40); }
           else if (vn < 0) this.v.addScaledVector(n, -vn);
-          if (n.y > 0.6) this.piso = true;
+          if (n.y > 0.6) this.piso = true; else if (Math.abs(n.y) < 0.45) this.muro = n.clone();
         }
         if (libre) break;
       }
@@ -82,9 +83,12 @@ export class Jugador {
         let t = 0; a.set(0, 0, 0); for (const [d, m] of this.hist) { t += d; a.add(m); } a.divideScalar(Math.max(t, 0.016));
         const s = a.length(); if (s > 0.6) { this.v.copy(a).setLength(Math.min(s * this.salto, 11)); if (tactil) this.v.addScaledVector(nSuelta, Math.min(s * 0.55, 4.2)); } this.hist = [];
       }
-      this.v.y -= 9.8 * dt; if (this.v.length() > 24) this.v.setLength(24);
+      // Caminar (joystick, braceo o pasos reales): acelera hacia la velocidad pedida; contra una pared, trepa
+      const w = this.quiere, quiere = w.lengthSq() > 0.02;
+      if (quiere) { const k = Math.min(1, dt * (this.piso ? 11 : 3.5)); this.v.x += (w.x - this.v.x) * k; this.v.z += (w.z - this.v.z) * k; }
+      this.v.y -= 9.8 * dt; if (quiere && this.muro && w.dot(this.muro) < -0.45 * w.length()) this.v.y = Math.max(this.v.y, 2.7); if (this.v.length() > 24) this.v.setLength(24);
       this.cuerpo(a.copy(this.v).multiplyScalar(dt).clone());
-      this.empujado -= dt; if (this.piso && this.empujado <= 0) { const k = Math.exp(-5 * dt); this.v.x *= k; this.v.z *= k; }
+      this.tPiso = this.piso ? 0 : this.tPiso + dt; this.empujado -= dt; if (!quiere && this.piso && this.empujado <= 0) { const k = Math.exp(-(this.J.modo === 'tactil' ? 12 : 5) * dt); this.v.x *= k; this.v.z *= k; }
     }
     // Portales
     a.copy(c); a.y -= 0.22; const P = this.J.portales, vAntes = this.v.clone(); if (toques) vAntes.copy(mov).divideScalar(Math.max(dt, 0.008)).clampLength(0, 8);

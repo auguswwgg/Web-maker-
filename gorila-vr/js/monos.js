@@ -2,40 +2,74 @@
 import * as T from 'three';
 import { fundir, M, rayo, azar } from './mundo.js';
 import { son, vibra } from './audio.js';
+import { malla } from './npcia.js';
 const V = T.Vector3, E = (r, d = 1) => new T.IcosahedronGeometry(r, d), a = new V(), b = new V();
 const PELO = [['#7b5cd6', '#e8c7a0'], ['#2f7fc1', '#f0d2ad'], ['#d64f7f', '#f3d9bd'], ['#3a9d6b', '#f0d2ad'], ['#8a5a34', '#edc9a0'], ['#4a4f63', '#d9b48f']];
 
 export class Monos {
-  constructor(escena, J, n = 5) { this.escena = escena; this.J = J; this.l = []; this.geos = new Map(); this.trae = null; this.cool = 0; this.juego = true; for (let i = 0; i < n; i++) this.nuevo(); this.trae = this.l[0]; }
+  constructor(escena, J, n = 5) { this.escena = escena; this.J = J; this.l = []; this.partes = []; this.geos = new Map(); this.trae = null; this.cool = 0; this.juego = true; for (let i = 0; i < n; i++) this.nuevo(); this.trae = this.l[0]; }
   geo(i) {
     if (!this.geos.has(i)) {
       const [p, c] = PELO[i], C = (r, h, r2) => new T.CylinderGeometry(r2, r, h, 7);
       this.geos.set(i, [fundir([
         [E(0.27, 2), p, M(0, 0.02, 0.02, 0, 0, 0, 1, 0.95, 0.9)], [E(0.2, 1), c, M(0, 0, -0.11, 0, 0, 0, 0.95, 1, 0.8)],
-        [E(0.23, 2), p, M(0, 0.36, -0.06)], [E(0.17, 1), c, M(0, 0.33, -0.15, 0, 0, 0, 1.05, 0.95, 0.75)], [E(0.1, 1), c, M(0, 0.27, -0.25, 0, 0, 0, 1.2, 0.75, 0.8)],
-        ...[-1, 1].flatMap(s => [[E(0.075, 1), c, M(s * 0.24, 0.38, -0.04)], [E(0.052, 1), '#fffaf0', M(s * 0.075, 0.41, -0.265)], [E(0.028, 1), '#1c1620', M(s * 0.07, 0.41, -0.31)], [E(0.09, 1), p, M(s * 0.14, -0.22, 0.04, 0, 0, 0, 1, 0.8, 1.2)]]),
-        [new T.BoxGeometry(0.24, 0.04, 0.07), p, M(0, 0.475, -0.25)]]),
-      fundir([[E(0.09, 1), p], [C(0.06, 0.42, 0.075), p, M(0, -0.2, 0)], [E(0.095, 1), c, M(0, -0.44, -0.01, 0, 0, 0, 1, 0.75, 1.15)]])]);
+        [E(0.1, 1), '#fff3dc', M(0, 0.22, -0.04, 0, 0, 0, 1, 0.5, 1)], ...[-1, 1].flatMap(s => [[E(0.07, 1), '#fff3dc', M(s * 0.22, 0.12, 0)], [E(0.09, 1), p, M(s * 0.14, -0.22, 0.04, 0, 0, 0, 1, 0.8, 1.2)]])]),
+      fundir([[E(0.09, 1), p], [C(0.06, 0.42, 0.075), p, M(0, -0.2, 0)], [E(0.095, 1), c, M(0, -0.44, -0.01, 0, 0, 0, 1, 0.75, 1.15)]]),
+      fundir([[E(0.23, 2), p], [E(0.17, 1), c, M(0, -0.03, -0.09, 0, 0, 0, 1.05, 0.95, 0.75)], [E(0.1, 1), c, M(0, -0.09, -0.19, 0, 0, 0, 1.2, 0.75, 0.8)],
+        ...[-1, 1].flatMap(s => [[E(0.075, 1), c, M(s * 0.24, 0.02, 0.02)], [E(0.052, 1), '#fffaf0', M(s * 0.075, 0.05, -0.205)], [E(0.028, 1), '#1c1620', M(s * 0.07, 0.05, -0.25)]]),
+        [new T.BoxGeometry(0.24, 0.04, 0.07), p, M(0, 0.115, -0.19)]])]);
     }
     return this.geos.get(i);
   }
+  // NPC hecho por la IA con una foto o video. Son amistosos: ni se les dispara ni se desarman (pueden ser personas reales)
+  nuevoIA(at, x, z) {
+    if (this.l.length >= 12) this.quitar(this.l.find(m => !m.ia && !m.mano) || this.l[0]);
+    const o = new T.Group(), c = new T.Group(), cuerpo = malla(at); cuerpo.position.y = -0.34; c.add(cuerpo); o.add(c); o.position.set(x, 1.2, z); this.escena.add(o);
+    const m = { o, c, br: [], cuerpo, ia: at, mat: { emissive: new T.Color() }, p: o.position, v: new V(), r: 0.34, rebote: 0.35, ko: 0, vida: 1, salto: 1, yaw: 0, fase: azar(6), agarrable: true, tipo: 'mono', meta: new V(), tm: 0, falta: {}, crece: {}, tq: 0 };
+    this.l.push(m); return m;
+  }
+  // ---------- Quitar y poner piezas ----------
+  donde(m, k, out) { return m.c.localToWorld(out.copy(k === 'cabeza' ? b.set(0, 0.38, -0.06) : b.set(k === 'b0' ? -0.3 : 0.3, -0.05, 0))); }
+  pieza(m, k) { return k === 'cabeza' ? m.cab : m.br[+k[1]]; }
+  ver(m, k, si) { this.pieza(m, k).visible = si; }
+  arrancar(m, k) {
+    if (m.ia || m.falta[k]) return null; m.o.updateMatrixWorld(true); const p = this.donde(m, k, new V()); const geo = this.pieza(m, k).geometry; m.falta[k] = true; this.ver(m, k, false);
+    const e = this.J.cosas.crea('parte', geo, p, 0.2, new T.MeshLambertMaterial({ vertexColors: true })); e.geo = geo; if (k !== 'cabeza') e.o.geometry = geo.clone().translate(0, 0.2, 0);
+    Object.assign(e, { agarrable: true, k, de: m, t: 0, rebote: 0.5 }); e.o.quaternion.copy(m.o.quaternion); this.partes.push(e); m.salto = 0.5; m.v.y += 2.5; m.susto = 1.2;
+    this.J.cosas.chispas(p, '#fff3dc', 9, 3, 0.05); this.J.cosas.chispas(p, '#ffd23f', 6, 3, 0.05); son('rebote'); vibra(40); return e;
+  }
+  poner(m, e) {
+    const k = e.k; m.falta[k] = false; delete m.crece[k]; this.pieza(m, k).geometry = e.geo; if (m !== e.de) e.de.crece[k] = 7; this.ver(m, k, true); m.v.y = 3; son('agarrar'); this.J.cosas.chispas(this.donde(m, k, a), '#5bf0c8', 8, 2.5, 0.05);
+    if (m !== e.de) this.J.aviso(k === 'cabeza' ? '¡Cambio de cabeza!' : '¡Brazo prestado!', 1.8); this.J.cosas.quita(e);
+  }
+  tickPartes(dt) {
+    for (const e of [...this.partes]) {
+      const m = e.de, vivo = this.l.includes(m); if (e.fuera) { this.partes.splice(this.partes.indexOf(e), 1); if (vivo && m.falta[e.k] && !(m.crece[e.k] > 0)) m.crece[e.k] = 1; continue; }
+      if (!vivo) { if (!e.mano) this.J.cosas.quita(e); continue; } if (e.vuela) continue; if (e.mano) { e.t = 0; continue; }
+      e.t += dt; if (e.t < 0.35) continue;
+      const o = this.l.find(o => o.falta[e.k] && !o.mano && this.donde(o, e.k, a).distanceTo(e.p) < 0.6); if (o && (o !== m || e.t > 0.8)) { this.poner(o, e); continue; }
+      if (e.t > 12) { this.donde(m, e.k, a); e.p.lerp(a, Math.min(1, dt * 5)); e.v.set(0, 0, 0); } // la pieza vuelve sola
+    }
+    for (const m of this.l) for (const k in m.crece) { m.crece[k] -= dt; if (m.crece[k] <= 0) { delete m.crece[k]; m.falta[k] = false; this.pieza(m, k).geometry = m.g0[k === 'cabeza' ? 2 : 1]; this.ver(m, k, true); } }
+  }
   nuevo() {
     if (this.l.length >= 12) this.quitar(this.l[0]);
-    const [gc, gb] = this.geo(this.n = ((this.n ?? -1) + 1) % PELO.length), mat = new T.MeshLambertMaterial({ vertexColors: true });
-    const o = new T.Group(), c = new T.Mesh(gc, mat), br = [-1, 1].map(s => { const m = new T.Mesh(gb, mat); m.position.set(s * 0.26, 0.12, 0); c.add(m); return m; }); o.add(c); this.escena.add(o);
+    const G0 =  this.geo(this.n = ((this.n ?? -1) + 1) % PELO.length), [gc, gb, gh] = G0, mat = new T.MeshLambertMaterial({ vertexColors: true });
+    const o = new T.Group(), c = new T.Mesh(gc, mat), br = [-1, 1].map(s => { const m = new T.Mesh(gb, mat); m.position.set(s * 0.26, 0.12, 0); c.add(m); return m; }), cab = new T.Mesh(gh, mat); cab.position.set(0, 0.36, -0.06); c.add(cab); o.add(c); this.escena.add(o);
     const an = azar(6.28), R = azar(6, 13); o.position.set(Math.cos(an) * R, 2, Math.sin(an) * R - 2);
-    this.l.push({ o, c, br, mat, p: o.position, v: new V(), r: 0.34, rebote: 0.35, ko: 0, vida: 1, salto: azar(1), yaw: 0, fase: azar(6), agarrable: true, tipo: 'mono', meta: new V(), tm: 0 });
+    this.l.push({ o, c, br, cab, g0: G0, falta: {}, crece: {}, mat, p: o.position, v: new V(), r: 0.34, rebote: 0.35, ko: 0, vida: 1, salto: azar(1), yaw: 0, fase: azar(6), agarrable: true, tipo: 'mono', meta: new V(), tm: 0 });
   }
   quitar(m) { this.escena.remove(m.o); this.l.splice(this.l.indexOf(m), 1); if (this.trae === m) this.trae = this.l[0] || null; }
   danar(m, k) { m.golpe = 0.12; m.vida -= k; son('golpe'); if (m.vida <= 0) this.noquear(m); }
-  noquear(m) { if (!m.ko) { this.J.punto('mono'); this.J.cosas.chispas(b.copy(m.p).setY(m.p.y + 0.5), '#ffd23f', 7, 2.5, 0.06); son('golpe'); } m.ko = 3.2; m.vida = 1; }
+  noquear(m) { if (m.ia) return; if (!m.ko) { this.J.punto('mono'); this.J.cosas.chispas(b.copy(m.p).setY(m.p.y + 0.5), '#ffd23f', 7, 2.5, 0.06); son('golpe'); } m.ko = 3.2; m.vida = 1; }
   tocarJugador(m) { this.trae = 'yo'; this.cool = 2.5; son('tag'); vibra(120); this.J.aviso('¡Las traes! Toca a un mono para pasarla', 3); }
   pasar(m) { this.trae = m; this.cool = 2.5; m.salto = 1.6; son('tag'); vibra(50); this.J.punto('tag'); this.J.aviso('¡Se la pegaste! Ahora corre', 2); }
   tick(dt, t) {
-    const J = this.J; this.cool -= dt;
+    const J = this.J; this.cool -= dt; this.tickPartes(dt);
     for (const m of [...this.l]) {
       const la = this.juego && this.trae === m;
       m.golpe = (m.golpe || 0) - dt; m.mat.emissive.set(m.golpe > 0 ? '#884422' : la ? '#d93a00' : '#000'); if (la && m.golpe <= 0) m.mat.emissiveIntensity = 0.75 + 0.25 * Math.sin(t * 8);
+      if (m.ia) { m.tq += dt * 8; const N = m.ia.N, q = N > 1 ? Math.floor(m.tq) % (2 * N - 2) : 0, U = m.cuerpo.material.uniforms; U.k.value = q < N ? q : 2 * N - 2 - q; U.tinte.value.set(m.golpe > 0 ? 0x552211 : la ? 0x7a2400 : 0).multiplyScalar(la ? 0.75 + 0.25 * Math.sin(t * 8) : 1); U.paso.value = m.suelo ? U.paso.value * 0.8 : U.paso.value + dt * 13; }
       if (m.mano) { m.o.position.copy(m.mano.pos).y -= 0.35; m.fase += dt * 18; m.br.forEach((x, i) => { x.rotation.set(Math.sin(m.fase + i * 3), 0, (i ? 1 : -1) * 1.9); }); continue; }
       J.cosas.fisica(m, dt, m.ko > 0 ? 2.5 : 5);
       if (m.p.y < -8 || m.p.length() > 60) { m.p.set(azar(-6, 6), 6, azar(-8, 2)); m.v.set(0, 0, 0); }
@@ -48,7 +82,9 @@ export class Monos {
         if (d < 7) { m.meta.copy(m.p).sub(q).setY(0).normalize().multiplyScalar(6).add(m.p); if (m.meta.length() > 32) m.meta.multiplyScalar(0.3); vel = 3.4; }
         else if (m.tm < 0) { m.tm = azar(2, 5); const r = azar(6.28); m.meta.set(Math.cos(r), 0, Math.sin(r)).multiplyScalar(azar(2, 6)).add(Math.random() < 0.5 && dj < 25 ? J.cab : m.p); if (m.meta.length() > 34) m.meta.multiplyScalar(0.4); }
       }
-      if (m.llamado > 0 && !la) { m.meta.copy(J.cab); vel = 3.4; }
+      if (m.falta.cabeza) { if (m.tm < 1) { m.tm = 1.6; const r = azar(6.28); m.loco = new V(Math.cos(r) * 5, 0, Math.sin(r) * 5); } if (m.loco) m.meta.copy(m.loco).add(m.p); if (m.meta.length() > 32) m.loco.multiplyScalar(-1); vel = 3.6; }
+      if (m.falta.b0 && m.falta.b1) vel *= 0.55;
+      if (m.llamado > 0 && !la && !m.falta.cabeza) { m.meta.copy(J.cab); vel = 3.4; }
       if (m.fiesta > 0) m.meta.copy(m.p);
       a.copy(m.meta).sub(m.p).setY(0); const lejos = a.length(); if (lejos > 0.01) a.divideScalar(lejos);
       if (m.suelo && m.salto <= 0) {
@@ -58,15 +94,16 @@ export class Monos {
           m.v.x = a.x * vel; m.v.z = a.z * vel; m.v.y = alto; m.salto = azar(0.45, 0.75); m.dir = Math.atan2(-a.x, -a.z);
         } else { m.salto = m.fiesta > 0 ? 0.1 : azar(0.5, 1.4); m.dir = Math.atan2(-(J.cab.x - m.p.x), -(J.cab.z - m.p.z)); if (m.fiesta > 0 || Math.random() < 0.4) m.v.y = m.fiesta > 0 ? 4 : 2.6; }
       }
+      if (m.ia && dj < 14 && m.suelo) m.dir = Math.atan2(-(J.cab.x - m.p.x), -(J.cab.z - m.p.z)); // que se le vea la cara
       const dy = Math.atan2(Math.sin((m.dir || 0) - m.yaw), Math.cos((m.dir || 0) - m.yaw)); m.yaw += dy * Math.min(1, dt * 9); m.o.rotation.y = m.yaw;
       const aire = m.suelo ? 0 : 1; m.anim = (m.anim || 0) + ((aire ? (m.v.y > 0 ? 0.9 : -1.1) : 0.15) - (m.anim || 0)) * Math.min(1, dt * 11);
       m.br.forEach((x, i) => { x.rotation.set(-m.anim, 0, (i ? 1 : -1) * (0.25 + Math.abs(m.anim) * 0.2)); }); m.c.rotation.x = -m.anim * 0.22; m.c.position.y = 0.08;
       // pasar "las traes"
-      if (this.juego && la && this.cool <= 0) {
+      if (this.juego && la && this.cool <= 0 && !(m.falta.b0 && m.falta.b1)) {
         if (b.copy(J.cab).setY(J.cab.y - 0.2).distanceTo(m.p) < 0.8) this.tocarJugador(m);
         else for (const o of this.l) if (o !== m && !o.ko && !o.mano && o.p.distanceTo(m.p) < 0.8) { this.trae = o; this.cool = 1.6; o.salto = 1; break; }
       }
     }
-    if (this.juego && this.trae === 'yo' && this.cool <= 0) for (const h of J.jug.manos) if (h.act) for (const m of this.l) if (m.p.distanceTo(h.pos) < 0.55) { this.pasar(m); return; }
+    if (this.juego && this.trae === 'yo' && this.cool <= 0) for (const h of J.jug.manos) if (h.act || J.modo === 'tactil') for (const m of this.l) if (m.p.distanceTo(h.pos) < (h.act ? 0.55 : 0.75)) { this.pasar(m); return; }
   }
 }

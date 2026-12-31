@@ -6,13 +6,14 @@ import { Monos } from './monos.js';
 import { Jugador, RM } from './jugador.js';
 import { Rastreo, Giro, SENAS } from './manos.js';
 import { Cine } from './video3d.js';
+import { abrir as abrirNPC } from './npcia.js';
 import { encender, son, vibra } from './audio.js';
 
 const V = T.Vector3, Y = new V(0, 1, 0), $ = i => document.getElementById(i), a = new V(), b = new V();
 const LEJOS = 1e6;
 
 // ---------- Ajustes ----------
-const aj = { brazos: 1.6, salto: 1.25, lentes: 0, calidad: 1, frontal: false, puntos: true, giro: 1 };
+const aj = { brazos: 1.6, salto: 1.25, lentes: 0, calidad: 1, frontal: false, puntos: true, giro: 1, camina: true };
 try { Object.assign(aj, JSON.parse(localStorage.getItem('gorila-lab') || '{}')); } catch {}
 for (const k of Object.keys(aj)) { const e = $('aj-' + k); if (!e) continue; e.type === 'checkbox' ? e.checked = aj[k] : e.value = aj[k]; e.oninput = () => { aj[k] = e.type === 'checkbox' ? e.checked : +e.value; J.jug.salto = aj.salto; J.jug.colorear(aj.puntos); medida(); try { localStorage.setItem('gorila-lab', JSON.stringify(aj)); } catch {} }; }
 
@@ -37,21 +38,22 @@ for (const x of bananas) { x.o = new T.Mesh(gBan, new T.MeshLambertMaterial({ ve
 
 // Sombras redondas de los monos, cuerdas de gancho
 const gSom = new T.CircleGeometry(0.3, 16), mSom = new T.MeshBasicMaterial({ color: '#1a1020', transparent: true, opacity: 0.32, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 });
+for (const h of manos) { h.aro = new T.Mesh(new T.RingGeometry(0.88, 1, 30), new T.MeshBasicMaterial({ color: '#fff36b', transparent: true, opacity: 0.95, depthTest: false, side: T.DoubleSide, fog: false })); h.aro.renderOrder = 97; h.aro.visible = false; escena.add(h.aro); }
 const cuerda = manos.map(() => { const m = new T.Mesh(new T.CylinderGeometry(0.012, 0.012, 1, 5), new T.MeshBasicMaterial({ color: '#ffe9d6' })); m.visible = false; escena.add(m); return m; });
 
 // ---------- Textos dentro del mundo ----------
 function lona(w, h, pinta) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; const f = (...k) => { x.clearRect(0, 0, w, h); pinta(x, ...k); t.needsUpdate = true; }; return { t, f }; }
 const F = (p, t) => `${p} ${t}px Nunito, system-ui, sans-serif`, FT = t => `${t}px "Lilita One", Nunito, sans-serif`;
 const AYUDA = {
-  cam: [['Moverte', 'Palma abierta en el piso y jala. Suelta rápido para saltar.'], ['Girar', 'Cierra el puño (sin arma) y muévelo a los lados.'], ['Agarrar', 'Pellizca o cierra el puño. Abre la mano y se suelta.'], ['Disparar', 'Con el arma: estira el índice y dóblalo, como gatillo.'], ['Señalar', 'Sólo el índice. Si señalas a un mono, viene.'], ['Telaraña', 'Índice y meñique arriba: te cuelgas y te jala.'], ['Trucos', 'Dos dedos: cámara lenta. Pulgar arriba: fiesta.'], ['Video', 'Tócalo, dispárale o pellizca algo para sacarlo.']],
-  tac: [['Moverte', 'Pon un dedo sobre el piso y arrástralo hacia abajo. Suelta rápido para saltar.'], ['Escalar', 'Toca la pared o el árbol y arrastra hacia abajo.'], ['Girar', 'Arrastra en la mitad de arriba, o usa las flechas de la izquierda.'], ['Agarrar', 'Acércate o mira un arma y toca Agarrar.'], ['Portales', 'Apunta con el centro y dispara dos veces.']],
+  cam: [['Moverte', 'Jala el aire con las palmas, o camina de verdad.'], ['Saltar', 'Manotazo fuerte hacia abajo.'], ['Girar', 'Cierra el puño (sin arma) y muévelo a los lados.'], ['Agarrar', 'Cierra la mano en lo que tenga el aro amarillo.'], ['Disparar', 'Con el arma: estira el índice y dóblalo, como gatillo.'], ['Señalar', 'Sólo el índice. Si señalas a un mono, viene.'], ['Telaraña', 'Índice y meñique arriba: te cuelgas y te jala.'], ['Monos', 'Jálales la cabeza o los brazos y pónselos a otro.'], ['Video', 'Tócalo, dispárale o pellizca algo para sacarlo.']],
+  tac: [['Moverte', 'Joystick a la izquierda. Botón Saltar para brincar.'], ['Escalar', 'Empuja el joystick contra una pared o un árbol y trepas.'], ['Girar', 'Arrastra en cualquier parte del lado derecho.'], ['Agarrar', 'Mira algo: con el aro amarillo, toca Agarrar. A los monos les quitas piezas.'], ['Portales', 'Apunta con el centro y dispara dos veces.']],
 };
 const letrero = lona(1380, 690, (x, tipo) => {
   x.fillStyle = '#fff3dc'; x.beginPath(); x.roundRect(0, 0, 1380, 690, 34); x.fill();
   x.fillStyle = '#e8551f'; x.beginPath(); x.roundRect(0, 0, 1380, 118, [34, 34, 0, 0]); x.fill();
   x.fillStyle = '#fff3dc'; x.font = FT(72); x.fillText('Gorila Lab', 44, 84); x.font = F(800, 38); x.textAlign = 'right';
   x.fillText(`Bananas ${J.comidas}/${bananas.length}   Derribos ${J.puntos.derribos}   Pasadas ${J.puntos.tags}`, 1336, 75); x.textAlign = 'left';
-  if (AYUDA[tipo].length > 6) return AYUDA[tipo].forEach(([t, d], i) => { const y = 186 + i * 66; x.fillStyle = '#c23f12'; x.font = FT(46); x.fillText(t, 44, y); x.fillStyle = '#35220f'; x.font = F(700, 36); x.fillText(d, 290, y - 3); });
+  if (AYUDA[tipo].length > 6) return AYUDA[tipo].forEach(([t, d], i) => { const y = 176 + i * 59; x.fillStyle = '#c23f12'; x.font = FT(46); x.fillText(t, 44, y); x.fillStyle = '#35220f'; x.font = F(700, 36); x.fillText(d, 290, y - 3); });
   AYUDA[tipo].forEach(([t, d], i) => {
     const y = 190 + i * 104; x.fillStyle = '#c23f12'; x.font = FT(50); x.fillText(t, 44, y); x.fillStyle = '#35220f'; x.font = F(700, 37);
     let li = '', yy = y - 6; for (const p of d.split(' ')) { if (x.measureText(li + p).width > 1030) { x.fillText(li, 300, yy); yy += 42; li = ''; } li += p + ' '; } x.fillText(li, 300, yy);
@@ -85,36 +87,43 @@ document.fonts?.ready.then(() => { ayuda(); BOT.forEach(x => x.L.f()); }); Promi
 
 // ---------- Agarrar, disparar, soltar ----------
 function buscar(h) {
-  const tac = !h.rastro, de = tac ? J.cab : h.pos, cerca = tac ? 1.5 : 0.42, d = tac ? new V(0, 0, -1).applyQuaternion(J.qCab) : h.mira; let mejor = null, m = 1e9;
+  const tac = !h.rastro, de = tac ? J.cab : h.pos, cerca = tac ? 1.9 : 0.6, d = tac ? new V(0, 0, -1).applyQuaternion(J.qCab) : h.mira; let mejor = null, m = 1e9;
   for (const e of [...J.cosas.l, ...J.monos.l]) {
     if (!e.agarrable || e.mano || e.vuela) continue;
     a.copy(e.p).sub(de); const L = a.length(); let k = 1e9;
     if (L < cerca + e.r) k = L * (tac ? 1 - 0.5 * a.dot(d) / L : 1);
-    else if (L < 10 && e.tipo !== 'mono') { const ang = a.angleTo(d); if (ang < (tac ? 0.2 : 0.16)) k = 10 + ang * 20 + L * 0.2; }
+    else if (L < (e.tipo === 'mono' ? 8 : 12)) { const ang = a.angleTo(d); if (ang < (e.tipo === 'mono' ? 0.09 + 0.4 / L : tac ? 0.3 : 0.36)) k = 10 + ang * 20 + L * 0.2; }
     if (k === 1e9) continue; if (e.arma) k *= 0.8; if (k < m) { m = k; mejor = e; }
   }
   return [mejor, m];
 }
-J.agarrar = (h, soloCerca) => {
-  if (h.tiene) return; let [e, m] = buscar(h);
-  if (!(e && m <= 6) && cine.listo) { // sacar algo del video
+// ¿Qué parte del mono estoy tocando o señalando? null = el mono completo
+function parteDe(h, m) {
+  const cerca = h.rastro && h.pos.distanceTo(m.p) < 1, o = h.rastro ? h.pos : J.cab, d = h.rastro ? h.mira : new V(0, 0, -1).applyQuaternion(J.qCab); let mejor = null, k = cerca ? h.pos.distanceTo(m.p) * 0.9 : a.copy(m.p).sub(o).angleTo(d);
+  m.o.updateMatrixWorld(true); for (const q of m.ia ? [] : ['cabeza', 'b0', 'b1']) { if (m.falta[q]) continue; J.monos.donde(m, q, a); const x = cerca ? h.pos.distanceTo(a) : a.sub(o).angleTo(d); if (x < k) { k = x; mejor = q; } }
+  return mejor;
+}
+J.agarrar = (h, puno, repite) => {
+  if (h.tiene) return; let [e, m] = buscar(h), soloCerca = puno && m > 13.5;
+  if (!repite && !(e && m <= 6) && cine.listo) { // sacar algo del video
     const o = h.rastro ? h.pos : J.cab, d = h.rastro ? h.mira : new V(0, 0, -1).applyQuaternion(J.qCab), g = rayo(o, d, 18);
     if (g?.forma.relieve && (!soloCerca || g.t < 0.5) && (!e || g.t < e.p.distanceTo(o))) { const t = cine.sacar(g.p); if (t) { e = t; m = 9; soloCerca = false; J.aviso('¡Lo sacaste del video!', 1.8); } }
   }
   if (!e || (soloCerca && m > 6)) return false;
+  if (e.tipo === 'mono') { const q = parteDe(h, e), x = q && J.monos.arrancar(e, q); if (x) { if (J.monos.juego && J.monos.trae === 'yo') J.monos.pasar(e); e = x; J.aviso(q === 'cabeza' ? '¡Le quitaste la cabeza! Devuélvesela o pónsela a otro' : '¡Le quitaste un brazo! Devuélveselo o pónselo a otro', 2.6); } }
   if (m > 6 || (!h.rastro && e.p.distanceTo(h.pos) > 0.6)) { e.vuela = h; e.tv = 0; e.exhibe = undefined; e.duerme = false; h.viene = e; son('gancho'); } else J.tomar(h, e);
   return true;
 };
 J.tomar = (h, e) => {
-  if (h.tiene || e.fuera) return; h.viene = null; h.tiene = e; e.mano = h; e.exhibe = undefined; e.duerme = false; e.libre = 0; h.listo = false; h.tAbre = 0; h.cad = 0.15; son('agarrar'); vibra(25);
+  h.viene = null; if (h.tiene || e.fuera) return; h.tTiene = 0; if (e.tipo === 'parte') e.o.scale.setScalar(0.55); h.tiene = e; e.mano = h; e.exhibe = undefined; e.duerme = false; e.libre = 0; h.listo = false; h.tAbre = 0; h.cad = 0.15; son('agarrar'); vibra(25);
   if (e.arma) J.aviso(`${e.arma.nombre}. ${e.arma.uso}`, 3.2);
   if (e.tipo === 'bomba' && e.lugar !== undefined) { const i = e.lugar; e.lugar = undefined; setTimeout(() => { if (!J.cosas.l.some(x => x.lugar === i)) J.cosas.arma('bomba', i); }, 1200); }
   if (e.tipo === 'mono') { e.ko = 0; if (J.monos.juego && J.monos.trae === 'yo') J.monos.pasar(e); }
 };
 J.soltar = (h, mudo) => {
-  const e = h.tiene; if (!e) return; h.tiene = null; e.mano = null; h.gancho = null; e.duerme = false; e.libre = 0;
+  const e = h.tiene; if (!e) return; h.tiene = null; e.mano = null; if (e.tipo === 'parte') e.o.scale.setScalar(1); h.gancho = null; e.duerme = false; e.libre = 0;
   if (mudo) return;
-  if (h.rastro) { e.v.copy(h.vel).multiplyScalar(1.7).add(J.jug.v); if (h.vel.length() > 1.2) e.v.y += 1.6; e.v.clampLength(0, 17); }
+  if (h.rastro) { const pico = h.pico || h.vel; e.v.copy(pico).multiplyScalar(1.7).add(J.jug.v); if (pico.length() > 1.2) e.v.y += 1.6; e.v.clampLength(0, 17); }
   else { e.v.set(0, 0, -1).applyQuaternion(J.qCab).multiplyScalar(e.arma && e.tipo !== 'bomba' ? 2 : 10.5).add(J.jug.v); e.v.y += 2.6; }
   if (e.v.length() > 3) e.lanzo = true; if (e.tipo === 'mono') { e.p.y += 0.2; if (e.v.length() > 5) J.monos.noquear(e); }
   if (e.tipo === 'bomba') { e.viva = true; e.mecha ??= 2.4; }
@@ -149,20 +158,22 @@ function manosCamara(dt, ahora) {
       a.set(m.pos.x * g, m.pos.y * g - 0.17, m.pos.z * g * 0.95).addScaledVector(m.velp, g * 0.7 * Math.min(0.07, (ahora - m.tCap) / 1000)).applyQuaternion(m.q);
       if (m.nueva || !h.act) { h.off.copy(a); h.vel.set(0, 0, 0); h.gracia = 0.06; m.nueva = false; h.act = true; }
       else { b.copy(h.off); h.off.lerp(a, 1 - Math.exp(-dt * 26)); h.vel.lerp(a.copy(h.off).sub(b).divideScalar(dt).applyQuaternion(yawQ), Math.min(1, dt * 18)); }
-      const cierra = m.pellizco || m.puno; h.abre = cierra ? 0 : (h.abre || 0) + dt;
+      h.pico ||= new V(); if (h.vel.lengthSq() > h.pico.lengthSq()) h.pico.copy(h.vel); else h.pico.multiplyScalar(Math.exp(-5 * dt)); h.tTiene = (h.tTiene || 0) + dt;
+      const cierra = m.pellizco || m.puno; h.abre = cierra ? 0 : (h.abre || 0) + dt; h.tCierra = cierra ? (h.tCierra || 0) + dt : 0;
       if (cierra && !h.cerr) { h.cerr = true; if (!h.tiene && !h.viene) J.agarrar(h, m.puno); else if (h.listo) usar(h, true); }
       else if (cierra && h.listo) usar(h, false);
+      else if (cierra && !h.tiene && !h.viene && !h.gira && h.tCierra < 0.7) J.agarrar(h, m.puno, true); // sigue intentando mientras aprietas
       senas(h, m, dt, ahora);
-      if (h.abre > 0.09) { h.cerr = false; h.listo = true; if (!m.gatillo && m.sena !== 'rock') h.gancho = null; if (h.tiene && (!h.tiene.arma || h.tiene.tipo === 'bomba')) J.soltar(h); }
+      if (h.abre > 0.09) { h.cerr = false; h.listo = true; if (!m.gatillo && m.sena !== 'rock') h.gancho = null; if (h.abre > 0.17 && h.tTiene > 0.35 && h.tiene && (!h.tiene.arma || h.tiene.tipo === 'bomba')) J.soltar(h); }
       // El arma sólo se queda mientras la mano aprieta: al abrir los dedos se cae
-      h.tAbre = !cierra && m.ext?.filter(Boolean).length >= 3 ? (h.tAbre || 0) + dt : 0;
-      if (h.tAbre > 0.13 && h.tiene) { J.soltar(h); h.gancho = null; }
+      h.tAbre = !cierra && m.ext?.filter(Boolean).length >= 3 && m.pz > 0.75 ? (h.tAbre || 0) + dt : 0;
+      if (h.tAbre > 0.22 && h.tTiene > 0.6 && h.tiene) { J.soltar(h); h.gancho = null; }
     } else if (h.act) { h.act = false; h.libre = false; h.gira = null; h.cartel.visible = false; h.gancho = null; if (h.tiene && (!h.tiene.arma || h.tiene.tipo === 'bomba') && h.vel.length() > 1.6) J.soltar(h); }
     else { a.set(h.lado * 0.3, -0.42, -0.28).applyAxisAngle(Y, J.mirada); h.off.lerp(a, Math.min(1, dt * 5)); }
   });
   sinManos = vistas ? 0 : sinManos + dt; if (sinManos > 5) { J.aviso('No veo tus manos: ponlas frente a la cámara, con luz', 2.5); sinManos = -4; }
   if (rastreo.tAnt !== tPinta) { tPinta = rastreo.tAnt; if (J.modo !== 'vr') rastreo.pintar($('puntos')); }
-  $('estado').textContent = vistas ? manos.map((h, i) => h.act ? `${i ? 'Der' : 'Izq'}: ${SENAS[rastreo.manos[i].sena]}` : '').filter(Boolean).join('  ·  ') : `Sin manos  ·  ${Math.round(rastreo.fps)} lecturas/s`;
+  $('estado').textContent = vistas ? (J.jug.quiere.lengthSq() > 0.1 ? 'Avanzando  ·  ' : '') + manos.map((h, i) => h.act ? `${i ? 'Der' : 'Izq'}: ${SENAS[rastreo.manos[i].sena]}` : '').filter(Boolean).join('  ·  ') : `Sin manos  ·  ${Math.round(rastreo.fps)} lecturas/s`;
 }
 let tPinta = 0;
 
@@ -179,7 +190,7 @@ function senas(h, m, dt, ahora) {
     if (h.gira && h.tSena > 0.12) { J.yaw -= (an - h.gira[0]) * 3.2 * aj.giro; if (!giro.activo || rastreo.frontal) J.pitch = T.MathUtils.clamp(J.pitch + (al - h.gira[1]) * 2 * aj.giro, -1.45, 1.45); }
     h.gira = [an, al];
   } else h.gira = null;
-  h.libre = LIBRES.has(s) || !!h.gira;
+  h.libre = LIBRES.has(s) || !!h.gira || !!h.viene || (s === 'pellizco' && !h.toca);
   // Pistola: bajar el pulgar dispara, con arma o con el puro dedo
   if (m.disparo) { m.disparo = false; h.culata = 1; if (h.tiene?.arma) { if (h.tiene.tipo !== 'bomba') { h.cad = Math.min(h.cad, 0); usar(h, true); } } else if (!h.tiene) { J.cosas.bala('laser', h.P[8].clone().addScaledVector(h.mira, 0.05), h.mira, 34); son('laser'); vibra(20); } }
   else if (m.gatillo && h.tiene?.arma) usar(h, false);
@@ -194,40 +205,69 @@ function senas(h, m, dt, ahora) {
   }
 }
 
-// ---------- Manos táctiles ----------
-const dedos = new Map(), rayC = new T.Raycaster();
+// ---------- Táctil: joystick a la izquierda, mirar en el resto ----------
+const dedos = new Map(), joy = { x: 0, y: 0, d: null }, frente = new V(), lado = new V();
 const lz = $('lienzo'); lz.oncontextmenu = e => e.preventDefault();
 lz.onpointerdown = e => {
-  if (!J.modo) return;
-  try { lz.setPointerCapture(e.pointerId); } catch {}
+  if (!J.modo) return; try { lz.setPointerCapture(e.pointerId); } catch {}
   const d = { x: e.clientX, y: e.clientY, ux: e.clientX, uy: e.clientY }; dedos.set(e.pointerId, d);
-  if (J.modo !== 'tactil' || e.button === 2 || e.clientY < innerHeight * 0.45) { d.mira = true; return; }
-  const h = manos[e.clientX > innerWidth / 2 ? 1 : 0]; if ([...dedos.values()].some(o => o.h === h)) { d.mira = true; return; }
-  d.h = h; h.act = true; h.dedo = d;
-  rayC.setFromCamera(new T.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), cam); const D = rayC.ray.direction.clone();
-  let g = rayo(J.cab, D, 1.7), p;
-  if (!g) { a.copy(D).setY(0).normalize().multiplyScalar(0.55).add(J.cab); g = rayo(a.clone(), new V(0, -1, 0), 1.15); }
-  if (g) { p = g.p.clone().addScaledVector(g.n, RM - 0.012); d.n = g.n.clone(); } else { p = J.cab.clone().addScaledVector(D, 0.85); d.n = null; }
-  const n = d.n || new V(0, 0, 1).applyQuaternion(J.qCab), up = new V(0, 0.6, -1).applyQuaternion(J.qCab); d.u = up.addScaledVector(n, -up.dot(n)).normalize(); d.r = new V(1, 0, 0).applyQuaternion(J.qCab); d.r.addScaledVector(n, -d.r.dot(n)).normalize();
-  qT.copy(yawQ).invert(); h.off.copy(p).sub(J.cab).applyQuaternion(qT); d.u.applyQuaternion(qT); d.r.applyQuaternion(qT); h.pos.copy(p).addScaledVector(n, 0.05); h.gracia = 0; h.vel.set(0, -3, 0);
+  if (J.modo === 'tactil' && !joy.d && e.button !== 2 && e.clientX < innerWidth * 0.42 && e.clientY > innerHeight * 0.4) { joy.d = d; d.joy = true; const b = $('joy'); b.style.left = e.clientX + 'px'; b.style.top = e.clientY + 'px'; b.classList.add('on'); }
 };
-lz.onpointermove = e => { const d = dedos.get(e.pointerId); if (!d) return; const dx = e.clientX - d.ux, dy = e.clientY - d.uy; d.ux = e.clientX; d.uy = e.clientY; if (d.mira) girar(dx, dy); else { const k = 2.1 / innerHeight; d.h.off.addScaledVector(d.r, dx * k).addScaledVector(d.u, -dy * k); } };
-lz.onpointerup = lz.onpointercancel = e => { const d = dedos.get(e.pointerId); dedos.delete(e.pointerId); if (d && J.modo === 'vr' && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 9) $('barra').classList.toggle('ver'); if (d?.h) { d.h.act = false; d.h.dedo = null; } };
-function girar(dx, dy) { const k = 2.6 * aj.giro / Math.max(innerHeight, 400); J.yaw += dx * k * -1; if (!giro.activo) J.pitch = T.MathUtils.clamp(J.pitch - dy * k, -1.45, 1.45); }
+lz.onpointermove = e => {
+  const d = dedos.get(e.pointerId); if (!d) return; const dx = e.clientX - d.ux, dy = e.clientY - d.uy; d.ux = e.clientX; d.uy = e.clientY; if (!d.joy) return girar(dx, dy);
+  const R = 52, x = e.clientX - d.x, y = e.clientY - d.y, L = Math.hypot(x, y), k = L > R ? R / L : 1; joy.x = x * k / R; joy.y = y * k / R; $('joy-p').style.transform = `translate(${x * k}px,${y * k}px)`;
+};
+lz.onpointerup = lz.onpointercancel = e => {
+  const d = dedos.get(e.pointerId); dedos.delete(e.pointerId); if (!d) return;
+  if (d.joy) { joy.d = null; joy.x = joy.y = 0; soltarJoy(); }
+  if (J.modo === 'vr' && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 9) $('barra').classList.toggle('ver');
+};
+const soltarJoy = () => { const b = $('joy'); b.classList.remove('on'); b.style.left = b.style.top = ''; $('joy-p').style.transform = ''; };
+function girar(dx, dy) { const k = 2.6 * aj.giro / Math.max(innerHeight, 400); J.yaw -= dx * k; if (!giro.activo) J.pitch = T.MathUtils.clamp(J.pitch - dy * k, -1.45, 1.45); }
+const ejes = () => { const y = J.yaw + J.mirada; frente.set(-Math.sin(y), 0, -Math.cos(y)); lado.set(-frente.z, 0, frente.x); };
+let faseP = 0;
 function manosTactil(dt) {
+  ejes(); const t = (a, b) => (teclas.has(a) ? 1 : 0) - (teclas.has(b) ? 1 : 0), x = joy.x + t('KeyD', 'KeyA'), y = joy.y + t('KeyS', 'KeyW'), L = Math.hypot(x, y), q = J.jug.quiere;
+  q.set(0, 0, 0); if (L > 0.12) q.addScaledVector(lado, x).addScaledVector(frente, -y).multiplyScalar(4.4 / Math.max(1, L));
+  // las manos caminan solas, estilo gorila
+  const anda = L > 0.12 && (J.jug.tPiso < 0.2 || J.jug.muro), an = faseP; if (anda) { faseP += dt * (4 + 6 * Math.min(L, 1)); if (Math.floor(an / Math.PI) !== Math.floor(faseP / Math.PI)) son('palma', 0.25); }
   for (const h of manos) {
-    h.rastro = null; h.libre = false; if (h.dedo) continue;
-    a.set(h.lado * (h.tiene ? 0.3 : 0.27), -0.3, h.tiene ? -0.48 : -0.42).applyQuaternion(J.qLoc); h.off.lerp(a, Math.min(1, dt * 9));
+    h.rastro = null; h.libre = false; h.act = false; const f = faseP + h.i * Math.PI;
+    if (h.tiene || !anda) a.set(h.lado * (h.tiene ? 0.3 : 0.27), -0.3, h.tiene ? -0.48 : -0.42).applyQuaternion(J.qLoc);
+    else a.set(h.lado * 0.27, -0.36 + Math.max(0, Math.cos(f)) * 0.17 + (J.jug.muro ? 0.3 : 0), -0.45 + Math.sin(f) * 0.27).applyAxisAngle(Y, J.mirada);
+    h.off.lerp(a, Math.min(1, dt * 14));
   }
+}
+
+// ---------- Cámara: braceo y pasos reales ----------
+const pasos = { g: 9.8, alto: false, t: 0, hasta: 0, n: 0 };
+addEventListener('devicemotion', e => {
+  const c = e.accelerationIncludingGravity; if (!c || c.x === null || !J.modo || J.modo === 'tactil') return;
+  const m = Math.hypot(c.x, c.y, c.z), t = performance.now(); pasos.g += (m - pasos.g) * 0.04; pasos.s = (pasos.s || 0) + (m - pasos.g - (pasos.s || 0)) * 0.35;
+  if (!pasos.alto && pasos.s > 1.15) { pasos.alto = true; const d = t - pasos.t; pasos.t = t; pasos.n = d > 260 && d < 1100 ? pasos.n + 1 : 0; if (pasos.n >= 2) pasos.hasta = t + 700; } // tres sacudidas con ritmo = caminar
+  else if (pasos.alto && pasos.s < 0.2) pasos.alto = false;
+});
+J.pasos = pasos; let braceo = 0, cdSalto = 0;
+function andarCamara(dt, ahora) {
+  ejes(); const q = J.jug.quiere; q.set(0, 0, 0); cdSalto -= dt; if (!aj.camina) return;
+  const ok = manos.filter(h => h.act && !h.libre && !h.toca && !h.gancho), P = J.jug; let empuje = 0; a.set(0, 0, 0);
+  for (const h of ok) { const atras = -h.vel.dot(frente); if (atras > 0.55) { empuje = Math.max(empuje, atras); a.addScaledVector(frente, atras).addScaledVector(lado, -h.vel.dot(lado) * 0.5); } }
+  // brazada: jalar el aire hacia ti empuja como si tocaras el piso
+  if (empuje) { a.setLength(Math.min(empuje * 1.7, 5.5)); braceo = 0.4; J.dirB = (J.dirB || new V()).lerp(a, Math.min(1, dt * 14)); }
+  else if (ok.length === 2 && ok[0].vel.y * ok[1].vel.y < -0.16) { braceo = 0.4; J.dirB = (J.dirB || new V()).lerp(a.copy(frente).multiplyScalar(3.4), Math.min(1, dt * 9)); } // correr en el lugar
+  braceo -= dt; if (braceo > 0 && J.dirB) q.copy(J.dirB); else J.dirB?.multiplyScalar(0.9);
+  if (ahora < pasos.hasta && q.length() < 2.6) q.copy(frente).multiplyScalar(2.8);
+  // manotazo hacia abajo = salto
+  if (cdSalto <= 0 && ok.length && P.tPiso < 0.15) { const y = Math.min(...ok.map(h => h.vel.y)), otra = Math.max(...ok.map(h => h.vel.y)); if (y < -2.3 && otra < 0.6) { P.brincar(Math.min(-y * 1.8, 7)); suelta(); cdSalto = 0.55; } }
 }
 const teclas = new Set(); for (const [id, k] of [['b-izq', 'ArrowLeft'], ['b-der', 'ArrowRight']]) { const e = $(id); e.onpointerdown = q => { q.preventDefault(); e.setPointerCapture?.(q.pointerId); teclas.add(k); }; e.onpointerup = e.onpointercancel = () => teclas.delete(k); } let fuego = false;
 const disparar = v => { fuego = v; if (v) { let algo = false; for (const h of manos) if (h.tiene) { algo = true; if (!h.tiene.arma || h.tiene.tipo === 'bomba') J.soltar(h); else usar(h, true); } if (!algo) J.aviso('Primero agarra un arma', 1.5); } else for (const h of manos) h.gancho = null; };
 const tomarBtn = () => { const h = [manos[1], manos[0]].find(x => !x.tiene && !x.viene); if (!h) return J.aviso('Manos llenas: suelta algo', 1.5); if (!J.agarrar(h)) J.aviso('Acércate o mira algo para agarrarlo', 1.6); };
 const soltarBtn = () => { J.soltar(manos[1].tiene ? manos[1] : manos[0]); };
 const mant = (id, f) => { const e = $(id); e.onpointerdown = k => { k.preventDefault(); e.setPointerCapture?.(k.pointerId); f(true); }; e.onpointerup = e.onpointercancel = () => f(false); };
-mant('b-fuego', disparar); $('b-tomar').onclick = tomarBtn; $('b-soltar').onclick = soltarBtn;
-onkeydown = e => { if (!J.modo || e.repeat) return; teclas.add(e.code); if (e.code === 'Space') { e.preventDefault(); disparar(true); } if (e.code === 'KeyE') tomarBtn(); if (e.code === 'KeyQ') soltarBtn(); if (e.code === 'KeyR') centrar(); };
-onkeyup = e => { teclas.delete(e.code); if (e.code === 'Space') disparar(false); };
+mant('b-fuego', disparar); mant('b-salto', v => { if (v) J.jug.brincar(); }); $('b-tomar').onclick = tomarBtn; $('b-soltar').onclick = soltarBtn;
+onkeydown = e => { if (!J.modo || e.repeat) return; teclas.add(e.code); if (e.code === 'Space') { e.preventDefault(); J.jug.brincar(); } if (e.code === 'KeyF') disparar(true); if (e.code === 'KeyE') tomarBtn(); if (e.code === 'KeyQ') soltarBtn(); if (e.code === 'KeyR') centrar(); };
+onkeyup = e => { teclas.delete(e.code); if (e.code === 'KeyF') disparar(false); };
 
 // ---------- Bucle ----------
 let ant = 0, tj = 0, tl = 0, lento = 0;
@@ -235,16 +275,16 @@ function tick(ahora) {
   requestAnimationFrame(tick); const real = Math.min((ahora - ant) / 1000, 0.25); ant = ahora; const dt = Math.min(Math.max(real, 0.004), 0.034); tj += dt;
   if (!J.modo) { portada(dt); return; }
   const gx = (teclas.has('ArrowLeft') ? 1 : 0) - (teclas.has('ArrowRight') ? 1 : 0), gy = (teclas.has('ArrowUp') ? 1 : 0) - (teclas.has('ArrowDown') ? 1 : 0); J.yaw += gx * dt * 2 * aj.giro; J.pitch = T.MathUtils.clamp(J.pitch + gy * dt * 1.4, -1.45, 1.45);
-  orientar(); J.modo === 'tactil' ? manosTactil(dt) : manosCamara(dt, performance.now());
+  orientar(); J.modo === 'tactil' ? manosTactil(dt) : (manosCamara(dt, performance.now()), andarCamara(dt, performance.now()));
   J.enganchado = manos.some(h => h.gancho);
   for (const h of manos) if (h.gancho) { a.copy(h.gancho).sub(h.pos); const L = a.length(); if (L < 0.9) { h.gancho = null; continue; } J.jug.v.addScaledVector(a.divideScalar(L), 34 * dt).multiplyScalar(Math.exp(-1.5 * dt)); J.jug.v.y += 7 * dt; }
-  const pre = J.yaw; J.jug.mover(dt, yawQ, J.modo === 'tactil'); if (J.yaw !== pre) orientar();
+  const pre = J.yaw; J.jug.mover(dt, yawQ, false); if (J.yaw !== pre) orientar();
   if (J.cab.y < -6 || Math.hypot(J.cab.x, J.cab.z) > 62) { J.jug.reiniciar(); J.aviso('De vuelta al claro'); }
   for (const h of manos) apuntar(h, dt);
   if (J.modo === 'tactil' && fuego) for (const h of manos) usar(h, false);
   J.lento = Math.max(0, (J.lento || 0) - dt); const dl = J.lento > 0 ? dt * 0.28 : dt; tl += dl; J.cosas.tick(dl, tl); J.monos.tick(dl, tl); cine.tick(dt);
   for (const x of bananas) if (x.viva) { x.o.rotation.y += dt * 2; if (x.p.distanceTo(J.cab) < 1.1 || manos.some(h => h.act && h.pos.distanceTo(x.p) < 0.5)) { x.viva = false; x.o.visible = false; J.comidas++; son('banana'); vibra(80); J.cosas.chispas(x.p, '#ffd23f', 16, 4); J.aviso(J.comidas === bananas.length ? '¡Todas las bananas! Eres leyenda' : `Banana ${J.comidas} de ${bananas.length}`, 2.5); ayuda(); } }
-  for (const x of BOT) { x.cd -= dt; x.o.scale.y += ((x.cd > 0.7 ? 0.35 : 1) - x.o.scale.y) * Math.min(1, dt * 14); if (x.ver && x.cd <= 0 && manos.some(h => h.act && (h.pos.distanceTo(x.p) < 0.28 || [4, 8, 12, 16, 20].some(k => h.P[k].distanceTo(x.p) < 0.21)))) { x.cd = 1.1; son('boton'); vibra(40); x.fn(); } }
+  for (const x of BOT) { x.cd -= dt; x.o.scale.y += ((x.cd > 0.7 ? 0.35 : 1) - x.o.scale.y) * Math.min(1, dt * 14); if (x.ver && x.cd <= 0 && manos.some(h => h.act && (h.pos.distanceTo(x.p) < 0.28 || [4, 8, 12, 16, 20].some(k => h.P[k].distanceTo(x.p) < 0.21)) || J.modo === 'tactil' && Math.hypot(x.p.x - J.cab.x, x.p.z - J.cab.z) < 0.55 && Math.abs(x.p.y - J.cab.y) < 1)) { x.cd = 1.1; son('boton'); vibra(40); x.fn(); } }
   J.jug.dibujar(dt, h => h.rastro ? qT.copy(yawQ).multiply(h.rastro.q) : posar(h), J.monos.juego && J.monos.trae === 'yo');
   sombras(); avisoT -= dt; avisoM.visible = avisoT > 0; avisoM.position.set(0, J.modo === 'vr' ? -0.2 : 0.3, -1.25).applyQuaternion(J.qCab).add(J.cab); avisoM.quaternion.copy(J.qCab); avisoM.material.opacity = Math.min(1, avisoT * 4);
   dibujar(dt);
@@ -264,12 +304,15 @@ function apuntar(h, dt) {
   const dedo = h.rastro && !h.tiene && (h.sena === 'pistola' || h.sena === 'senalar' || h.sena === 'rock');
   if (h.tiene ? ['blaster', 'escopeta', 'cohetes'].includes(h.tiene.tipo) : dedo && h.sena !== 'rock') { let m = 0.11, mejor; for (const p of [...J.monos.l.filter(x => !x.mano).map(x => x.p), ...J.cosas.dron.filter(x => !x.muerto).map(x => x.p), ...J.cosas.l.filter(x => x.tipo === 'barril' && !x.mano).map(x => x.p)]) { a.copy(p).sub(h.pos); if (a.length() > 28) continue; const k = a.angleTo(d); if (k < m) { m = k; mejor = a.clone(); } } if (mejor) d.copy(mejor.normalize()); }
   h.mira.lerp(d, Math.min(1, dt * suave)).normalize();
-  const e = h.tiene; h.punto.visible = false; const i = h.i;
+  const e = h.tiene; h.punto.visible = false; const i = h.i; if (e?.tipo === 'mono') h.aro.visible = false;
   if (e && e.tipo !== 'mono') {
     e.p.copy(h.pos); if (e.arma && e.tipo !== 'bomba') { e.p.addScaledVector(h.mira, -0.06 * h.culata); e.o.quaternion.setFromRotationMatrix(mB.lookAt(a.set(0, 0, 0), h.mira, Y)); e.o.rotateX(h.culata * 0.35); const g = rayo(h.pos, h.mira, 60); if (g) { h.punto.visible = true; h.punto.position.copy(g.p); h.punto.scale.setScalar(0.012 + g.t * 0.0055); h.punto.material.color.set(e.tipo === 'portal' ? ((J.sigPortal ?? 1) ? '#2aa7ff' : '#ff8a1f') : '#ffffff'); } }
     else { e.p.y += 0.06; e.o.quaternion.copy(J.qCab); }
   }
   if (dedo) { const g = rayo(h.pos, h.mira, 60); if (g) { h.punto.visible = true; h.punto.position.copy(g.p); h.punto.scale.setScalar(0.014 + g.t * 0.006); h.punto.material.color.set(h.sena === 'pistola' ? '#ff5d3a' : h.sena === 'rock' ? '#ffffff' : '#ffd23f'); } }
+  // Anillo sobre lo que agarrarías si cierras la mano ahora
+  h.tAro = (h.tAro || 0) - dt; if (h.tAro <= 0) { h.tAro = 0.08; h.blanco = !h.tiene && !h.viene && (h.act || J.modo === 'tactil' && h.i === (manos[1].tiene ? 0 : 1)) ? buscar(h)[0] : null; }
+  const bl = h.blanco && !h.blanco.fuera && !h.blanco.mano ? h.blanco : null; h.aro.visible = !!bl; if (bl) { h.aro.position.copy(bl.p); if (bl.tipo === 'mono') { const q = parteDe(h, bl); if (q) J.monos.donde(bl, q, h.aro.position); } h.aro.quaternion.copy(J.qCab); h.aro.scale.setScalar(Math.max(0.2, bl.tipo === 'mono' ? 0.24 : bl.r * 1.3) + 0.02 * Math.sin(tj * 8)); }
   const c = cuerda[i]; c.visible = !!h.gancho; if (h.gancho) { a.copy(h.gancho).sub(h.pos); const L = a.length(); c.position.copy(h.pos).addScaledVector(a, 0.5); c.scale.set(1, L, 1); c.quaternion.setFromUnitVectors(Y, a.divideScalar(L)); }
 }
 const som = [];
@@ -297,7 +340,7 @@ function portada(dt) {
 const centrar = () => { giro.centrar(); J.pitch = 0; J.jug.reiniciar(); J.aviso('Recentrado', 1); };
 $('b-centrar').onclick = centrar; $('b-salir').onclick = () => salir();
 let candado;
-function salir() { cine.v?.pause(); J.modo = null; J.lento = 0; giro.parar(); rastreo.parar(); candado?.release?.(); for (const h of manos) { J.soltar(h, true); h.act = false; h.rastro = null; h.gancho = null; h.cerr = false; h.libre = false; h.cartel.visible = false; } dedos.clear(); J.cosas.reponer(); document.body.className = ''; $('inicio').hidden = false; $('carga').hidden = true; if (document.fullscreenElement) document.exitFullscreen(); medida(); }
+function salir() { cine.v?.pause(); J.modo = null; J.lento = 0; giro.parar(); rastreo.parar(); candado?.release?.(); for (const h of manos) { J.soltar(h, true); h.act = false; h.rastro = null; h.gancho = null; h.cerr = false; h.libre = false; h.cartel.visible = false; h.aro.visible = false; h.viene = null; } J.jug.quiere.set(0, 0, 0); joy.d = null; joy.x = joy.y = 0; soltarJoy(); dedos.clear(); J.cosas.reponer(); document.body.className = ''; $('inicio').hidden = false; $('carga').hidden = true; if (document.fullscreenElement) document.exitFullscreen(); medida(); }
 const estadoP = {};
 const permisos = window.claude?.use ? Promise.race([window.claude.use('permissions'), new Promise(r => setTimeout(r, 4000, null))]).catch(() => null) : null; let permisosYa = null; permisos?.then(async p => { permisosYa = p; if (p) for (const k of ['camera', 'motion']) try { estadoP[k] = await p.state(k); } catch {} });
 const paso = t => { $('carga').hidden = false; $('falla').hidden = true; $('girando').hidden = false; $('carga-t').textContent = t; };
@@ -324,8 +367,8 @@ async function empezar(modo) {
   J.modo = modo; J.jug.reiniciar(); verCine(cine.listo); if (cine.listo) { J.yaw = Math.PI; cine.play(); } J.pitch = cine.listo ? 0.2 : modo === 'tactil' ? -0.12 : 0; J.comidas = 0; for (const x of bananas) { x.viva = true; x.o.visible = true; } J.puntos = { derribos: 0, tags: 0 };
   for (const h of manos) for (const m of [h.nudos, h.huesos, h.palma, h.brazo]) m.visible = true;
   document.body.className = 'jugando ' + modo + (rastreo.frontal ? ' espejo' : ''); $('inicio').hidden = true; $('carga').hidden = true; medida(); ayuda();
-  J.aviso(modo === 'tactil' ? 'Arrastra el piso hacia ti para avanzar' : 'Pon las manos frente a la cámara', 4);
-  setTimeout(() => { if (J.modo === modo && yo === turno) J.aviso(cine.listo ? (modo === 'tactil' ? 'Apunta a algo del video y toca Agarrar' : 'Señala algo del video y pellizca para sacarlo') : modo === 'tactil' ? 'Arrastra arriba para girar la cámara' : giro.activo && !rastreo.frontal ? 'Mueve el celular para mirar. Puño cerrado: girar más' : 'Sin giroscopio: gira con el puño cerrado o arrastrando la pantalla', 4.5); }, 4600);
+  J.aviso(modo === 'tactil' ? 'Joystick para moverte, arrastra a la derecha para mirar' : 'Pon las manos frente a la cámara', 4);
+  setTimeout(() => { if (J.modo === modo && yo === turno) J.aviso(cine.listo ? (modo === 'tactil' ? 'Apunta a algo del video y toca Agarrar' : 'Señala algo del video y pellizca para sacarlo') : modo === 'tactil' ? 'Apunta a algo: con el aro amarillo, toca Agarrar' : giro.activo && !rastreo.frontal ? 'Jala el aire con las palmas para avanzar, o camina' : 'Sin giroscopio: gira con el puño cerrado o arrastrando la pantalla', 4.5); }, 4600);
   try { candado = await navigator.wakeLock?.request('screen'); } catch {}
 }
 for (const m of ['vr', 'camara', 'tactil']) $('m-' + m).onclick = () => empezar(m);
@@ -337,5 +380,12 @@ $('archivo').onchange = async e => {
   try { await cine.convertir(f, (t, q) => { paso(t); $('avance').value = q; }); $('carga').hidden = true; $('m-video').querySelector('b').textContent = 'Video listo'; $('m-video').querySelector('span').textContent = 'Elige un modo para entrar: puedes tocarlo, dispararle y sacar cosas de él. Toca aquí para cambiarlo.'; }
   catch (err) { cine.quitar(); if (err.message === 'cancelado') $('carga').hidden = true; else { console.error(err); falla(`No se pudo convertir: ${err.message}.`); } }
   $('b-cancelar').hidden = true; $('avance').hidden = true;
+};
+// ---------- NPC con IA ----------
+const npcs = [];
+$('m-npc').onclick = () => $('archivo-npc').click();
+$('archivo-npc').onchange = e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return; encender();
+  abrirNPC(f, at => { const n = npcs.length; J.monos.nuevoIA(at, (n % 3 - 1) * 1.3, 4.9 - (n / 3 | 0) * 0.4 - 1.7); npcs.push(at); son('banana'); $('m-npc').querySelector('span').textContent = `${npcs.length === 1 ? 'Ya hay 1 en el mundo' : `Ya hay ${npcs.length} en el mundo`}. Elige un modo para verlo, o crea otro.`; });
 };
 J.empezar = empezar; ayuda(); requestAnimationFrame(tick);

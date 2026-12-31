@@ -30,7 +30,7 @@ export function leerSena(W, m, t) {
   const cerrados = [8, 12, 16, 20].every(k => d(k, 0) < d(k - 2, 0) * (m.puno ? 1.08 : 0.97)), sube = W[4].y < W[2].y - 0.6 * d(2, 4) && W[4].y < Math.min(W[6].y, W[10].y);
   const pulgar = !I && !M && !A && !P && sep > 0.54 && sube;
   m.puno = cerrados && !pulgar;
-  const pz = d(4, 8) / palma; m.pellizco = !m.puno && !pulgar && pz < (m.pellizco ? 0.58 : 0.36);
+  const pz = d(4, 8) / palma; m.pellizco = !m.puno && !pulgar && pz < (m.pellizco ? 0.72 : 0.44); m.pz = pz;
   const s = m.pellizco ? 'pellizco' : pulgar ? 'pulgar' : m.puno ? 'puno' : I && !M && !A && !P ? (m.arriba ? 'pistola' : 'senalar') : I && M && !A && !P ? 'paz' : I && !M && !A && P ? 'rock' : I && M && A ? 'abierta' : 'suelta';
   if (s !== m.cand) { m.cand = s; m.tCand = t; m.nCand = 1; } else m.nCand++;
   const antes = m.sena; if (s === 'pellizco' || s === 'puno' || (m.nCand >= 2 && t - m.tCand > 70)) m.sena = s;
