@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Castaway: The Last Island</title>
+<meta name="claude:search" content="Videojuego 3D de supervivencia en mundo abierto que se juega en el navegador, en español. Tras un accidente de avioneta exploras una isla, recoges y colocas cada material para hacer fuego y refugios, pescas, cocinas, y convives con Jake y Mandy, dos supervivientes con voz, memoria y relaciones propias, hasta uno de varios finales. Aspecto realista de selva, playa y océano en primera o tercera persona.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Big+Shoulders+Stencil:opsz,wght@10..72,700;10..72,900&display=swap">
+<link rel="stylesheet" href="css/game.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head>
+<body><canvas id="gl"></canvas>
+<div id="vig"></div><div id="lt"></div><div id="lb"></div>
+<div id="hud" hidden>
+ <div id="compass"><canvas id="cmp" width="640" height="56"></canvas></div>
+ <div id="obj"><b></b><span></span></div><div id="logs" aria-live="polite"></div>
+ <div id="dot"></div><div id="prompt"></div><div id="hint"></div><div id="mini"><span></span><div id="mtrack"><i id="mzone"></i><i id="mval"></i></div><div id="mprog"><i></i></div></div>
+ <div id="needs"></div><div id="slots"></div><div id="stam"><i></i></div><div id="air"><i></i></div>
+</div>
+<div id="toast" aria-live="polite"></div><div id="sub"></div><div id="chapter"><p></p><h2></h2></div>
+<div id="touch" hidden><div id="stick"><i></i></div><div id="look"></div><div id="tb"></div></div>
+<div id="choice" hidden></div><div id="panel" hidden></div><div id="paper" hidden></div><div id="end" hidden></div>
+<main id="title"><h1>Castaway</h1><p id="tag">The Last Island</p>
+ <div id="load"><p id="loadt">Cargando la isla</p><div><i id="loadb"></i></div></div>
+ <nav id="menu" hidden></nav><div id="sheet" hidden></div>
+</main>
+<div id="fade"></div>
+<script type="module" src="js/main.js"></script></body></html>
