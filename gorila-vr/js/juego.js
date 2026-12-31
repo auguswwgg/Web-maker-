@@ -1,4 +1,6 @@
 import * as T from 'three';
+import { listo } from './director.js';
+import { medida as aMedida } from './medida.js';
 import { formas, crearMundo, rayo, bananas, BOTONES, INICIO, fundir, M, dist } from './mundo.js';
 import { Portales } from './portales.js';
 import { Cosas } from './cosas.js';
@@ -256,7 +258,7 @@ addEventListener('devicemotion', e => {
 });
 J.pasos = pasos; let braceo = 0, cdSalto = 0;
 function andarCamara(dt, ahora) {
-  ejes(); const q = J.jug.quiere; q.set(0, 0, 0); cdSalto -= dt; if (!aj.camina || exp.on && !['deporte', 'mascota', 'paisaje', 'escalar'].includes(exp.tipo)) return; // ahí los brazos juegan, no caminan
+  ejes(); const q = J.jug.quiere; q.set(0, 0, 0); cdSalto -= dt; if (!aj.camina || exp.on && !exp.camina && !['deporte', 'mascota', 'paisaje', 'escalar'].includes(exp.tipo)) return; // ahí los brazos juegan, no caminan
   const ok = manos.filter(h => h.act && !h.libre && !h.toca && !h.gancho), P = J.jug; let empuje = 0; a.set(0, 0, 0);
   for (const h of ok) { const atras = -h.vel.dot(frente); if (atras > 0.55) { empuje = Math.max(empuje, atras); a.addScaledVector(frente, atras).addScaledVector(lado, -h.vel.dot(lado) * 0.5); } }
   // brazada: jalar el aire hacia ti empuja como si tocaras el piso
@@ -386,7 +388,7 @@ async function empezar(modo, conExp = false) {
   for (const h of manos) for (const m of [h.nudos, h.huesos, h.palma, h.brazo]) m.visible = true;
   if (conExp) { for (const x of bananas) x.viva = false; exp.montar(tipoExp); }
   document.body.className = 'jugando ' + modo + (conExp ? ' exp-' + tipoExp : '') + (rastreo.frontal ? ' espejo' : ''); $('inicio').hidden = true; $('carga').hidden = true; medida(); ayuda();
-  if (conExp) { J.aviso(TIPOS[tipoExp][1], 5); if (tipoExp === 'mascota' && modo === 'tactil') setTimeout(() => J.aviso('Acércate y toca Acariciar. Lánzale la pelota', 4), 5200); if (tipoExp === 'viaje' && modo !== 'tactil') setTimeout(() => J.aviso('Gira la cabeza para moverte de lado', 4), 5200); try { candado = await navigator.wakeLock?.request('screen'); } catch {} return; }
+  if (conExp) { if (tipoExp !== 'medida') J.aviso(TIPOS[tipoExp][1], 5); if (tipoExp === 'mascota' && modo === 'tactil') setTimeout(() => J.aviso('Acércate y toca Acariciar. Lánzale la pelota', 4), 5200); if (tipoExp === 'viaje' && modo !== 'tactil') setTimeout(() => J.aviso('Gira la cabeza para moverte de lado', 4), 5200); try { candado = await navigator.wakeLock?.request('screen'); } catch {} return; }
   J.aviso(modo === 'tactil' ? 'Joystick para moverte, arrastra a la derecha para mirar' : 'Pon las manos frente a la cámara', 4);
   setTimeout(() => { if (J.modo === modo && yo === turno) J.aviso(cine.listo ? (modo === 'tactil' ? 'Apunta a algo del video y toca Agarrar' : 'Señala algo del video y pellizca para sacarlo') : modo === 'tactil' ? 'Apunta a algo: con el aro amarillo, toca Agarrar' : giro.activo && !rastreo.frontal ? 'Jala el aire con las palmas para avanzar, o camina' : 'Sin giroscopio: gira con el puño cerrado o arrastrando la pantalla', 4.5); }, 4600);
   try { candado = await navigator.wakeLock?.request('screen'); } catch {}
@@ -401,24 +403,33 @@ $('archivo').onchange = async e => {
   $('b-cancelar').hidden = true; $('avance').hidden = true;
 };
 // ---------- Experiencia según el video ----------
-let tipoExp = 'baile';
+Object.assign(Experiencia.prototype, aMedida); let tipoExp = 'baile';
 const eligeTipo = k => { tipoExp = k; for (const b of $('exp-tipos').children) { if (b.dataset.k) b.setAttribute('aria-pressed', b.dataset.k === k); } $('exp-d').textContent = TIPOS[k][1]; if (exp.datos) quienes(); };
+const misiones = () => { const G = exp.datos.guion; $('exp-d').textContent = 'Tus misiones: ' + G.personas[G.yo].misiones.map((m, i) => `${i + 1}. ${m.texto}`).join('   '); };
 for (const k in TIPOS) { const b = document.createElement('button'); b.dataset.k = k; b.textContent = TIPOS[k][0]; b.onclick = () => eligeTipo(k); $('exp-tipos').append(b); }
-const panelExp = () => { const D = exp.datos; $('exp-t').textContent = D.vio; eligeTipo(D.tipo); for (const b of $('exp-tipos').children) { b.classList.toggle('sug', b.dataset.k === D.tipo); b.hidden = !!b.dataset.k && !D.orden.slice(0, 4).includes(b.dataset.k); if (!b.dataset.k) b.hidden = false; } D.orden.forEach(k => $('exp-tipos').append(document.querySelector(`[data-k=${k}]`))); $('exp-tipos').append(todas); quienes(); $('exp').hidden = false; };
-const todas = document.createElement('button'); todas.textContent = 'Ver todas'; todas.onclick = () => { for (const b of $('exp-tipos').children) b.hidden = b === todas; }; $('exp-tipos').append(todas);
+const panelExp = () => { const D = exp.datos; $('exp-t').textContent = D.guion ? D.guion.resumen : D.vio; $('exp-ia').hidden = !D.hojas; $('exp-por').textContent = D.guion ? '¿No es eso? Dile a Claude qué pasa en el video y lo corrige.' : `${D.porque} Usé la IA del teléfono, que sólo conoce algunas actividades.${D.nunca ? '' : ' Puedes contarle a Claude de qué trata y volver a intentar.'}`.trim(); $('exp-hazlo').parentNode.hidden = !!D.nunca; $('exp-hazlo').textContent = D.guion ? 'Corregir' : 'Intentar con Claude'; eligeTipo(D.tipo); for (const b of $('exp-tipos').children) { b.classList.toggle('sug', b.dataset.k === D.tipo); b.hidden = !!b.dataset.k && !D.orden.slice(0, D.guion ? 3 : 4).includes(b.dataset.k); if (!b.dataset.k) b.hidden = false; } D.orden.forEach(k => $('exp-tipos').append(document.querySelector(`[data-k=${k}]`))); $('exp-tipos').append(todas); quienes(); $('exp').hidden = false; };
+const todas = document.createElement('button'); todas.textContent = 'Ver todas'; todas.onclick = () => { for (const b of $('exp-tipos').children) b.hidden = b === todas || b.dataset.k === 'medida' && !exp.datos.guion; }; $('exp-tipos').append(todas);
 // ¿Quién quieres ser? Una tarjeta por cada persona del video
 const quienes = () => {
-  const D = exp.datos, q = $('exp-quien'), n = D.gente.length; q.hidden = n < 2 && tipoExp !== 'pelea' || !['pelea', 'baile', 'imita'].includes(tipoExp); q.replaceChildren(); if (q.hidden) return; const p = document.createElement('p'); p.textContent = '¿Quién quieres ser?'; q.append(p);
+  const D = exp.datos, q = $('exp-quien'), n = D.gente.length; if (tipoExp === 'medida') {
+    const P = D.guion.personas; misiones(); q.hidden = P.length < 2; q.replaceChildren(); const p = document.createElement('p'); p.textContent = '¿Quién quieres ser?'; q.append(p);
+    P.forEach((g, i) => { const b = document.createElement('button'), s = document.createElement('span'), m = document.createElement('small'); s.textContent = g.quien[0].toUpperCase() + g.quien.slice(1); m.textContent = g.hace; s.append(m); if (g.foto) b.append(g.foto); b.append(s); b.setAttribute('aria-pressed', i === D.guion.yo); b.onclick = () => { exp.papel(D, i); quienes(); }; q.append(b); }); return;
+  } q.hidden = n < 2 && tipoExp !== 'pelea' || !['pelea', 'baile', 'imita'].includes(tipoExp); q.replaceChildren(); if (q.hidden) return; const p = document.createElement('p'); p.textContent = '¿Quién quieres ser?'; q.append(p);
   if (n < 2) { D.rol ||= 'pega'; for (const [k, t, d] of [['pega', 'Quien pega', 'Más golpes que lanzar'], ['recibe', 'Quien se defiende', 'Más golpes que cubrir']]) { const b = document.createElement('button'), s = document.createElement('span'), m = document.createElement('small'); s.textContent = t; m.textContent = d; s.append(m); b.append(s); b.className = 'solo'; b.setAttribute('aria-pressed', D.rol === k); b.onclick = () => { D.rol = k; quienes(); }; q.append(b); } return; }
   D.gente.forEach((g, i) => { const b = document.createElement('button'), s = document.createElement('span'), m = document.createElement('small'); s.textContent = n === 2 ? ['La de la izquierda', 'La de la derecha'][i] : ['La de la izquierda', 'La de en medio', 'La de la derecha'][i]; m.textContent = tipoExp === 'pelea' ? (g.golpes.length ? `Lanza ${g.golpes.length} ${g.golpes.length === 1 ? 'golpe' : 'golpes'}` : 'Se defiende') : g.mov > 0.6 ? 'Se mueve mucho' : 'Se mueve poco'; s.append(m); b.append(g.foto, s); b.setAttribute('aria-pressed', i === D.yo); b.onclick = () => { exp.elige(D, i); quienes(); }; q.append(b); });
 };
 $('m-exp').onclick = () => exp.datos ? panelExp() : $('archivo-exp').click(); $('exp-otro').onclick = () => $('archivo-exp').click(); $('exp-no').onclick = () => { $('exp').hidden = true; };
 for (const m of ['vr', 'camara', 'tactil']) $('exp-' + m).onclick = () => { $('exp').hidden = true; const v = exp.datos.v; v.muted = false; v.play().then(() => { if (!exp.on) v.pause(); }).catch(() => {}); empezar(m, true); };
 $('archivo-exp').onchange = async e => {
-  const f = e.target.files[0]; e.target.value = ''; if (!f) return; encender(); $('exp').hidden = true; const parte = await elegirParte(f, 30); if (!parte) return; $('b-cancelar').onclick = () => { exp.cancelado = true; }; $('b-cancelar').hidden = false; $('avance').hidden = false;
-  try { await exp.analizar(f, parte.ini, parte.fin, (t, q) => { paso(t); $('avance').value = q; }); $('carga').hidden = true; panelExp(); $('m-exp').querySelector('b').textContent = 'Experiencia lista'; $('m-exp').querySelector('span').textContent = 'Toca para entrar, cambiarla o usar otro video.'; }
-  catch (err) { if (err.message === 'cancelado') $('carga').hidden = true; else { console.error(err); falla(`No se pudo crear la experiencia: ${err.message}.`); } }
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return; encender(); $('exp').hidden = true; $('parte-que').value = ''; listo.then(si => { $('parte-ia').hidden = !si || $('parte').hidden; }); const parte = await elegirParte(f, 30); $('parte-ia').hidden = true; if (!parte) return; $('b-cancelar').onclick = () => { exp.cancelar(); }; exp.pide = { usa: $('parte-usa').checked, texto: $('parte-que').value.trim().slice(0, 300) }; $('b-cancelar').hidden = false; $('avance').hidden = false;
+  try { await exp.analizar(f, parte.ini, parte.fin, (t, q) => { paso(t); $('avance').value = q; }); $('carga').hidden = true; $('carga-d').textContent = ''; panelExp(); $('m-exp').querySelector('b').textContent = 'Experiencia lista'; $('m-exp').querySelector('span').textContent = 'Toca para entrar, cambiarla o usar otro video.'; }
+  catch (err) { if (err.message === 'cancelado') $('carga').hidden = true; else { console.error(err); $('carga-d').textContent = ''; falla(`No se pudo crear la experiencia: ${err.message}.`); } }
   $('b-cancelar').hidden = true; $('avance').hidden = true;
+};
+exp.dice = t => { $('carga-d').textContent = 'Claude: ' + t; };
+$('exp-hazlo').onclick = async () => {
+  const D = exp.datos, t = $('exp-di').value.trim().slice(0, 300); $('exp').hidden = true; paso('Claude está viendo otra vez tu video…'); $('carga-d').textContent = ''; $('b-cancelar').hidden = false; $('b-cancelar').onclick = () => exp.corta?.abort();
+  const ok = await exp.corregir(t); $('b-cancelar').hidden = true; $('carga').hidden = true; $('carga-d').textContent = ''; if (exp.datos !== D) return; if (ok) $('exp-di').value = ''; panelExp(); if (!ok && D.guion && D.porque) $('exp-por').textContent = D.porque + ' Sigue listo el juego anterior.';
 };
 for (const k in PERS) $('npc-p').append(new Option(PERS[k][0], k));
 // ---------- NPC con IA ----------

@@ -53,10 +53,13 @@ export const juegos = {
 
   // ---------- Haz lo mismo ----------
   pon_imita() {
-    const J = this.J, D = this.datos, C = D.color; this.coro([[0, 0, 1.4, 1.15, C.uno], [-2, 0, 0.6, 0.9, C.dos], [2, 0, 0.6, 0.9, C.dos]].slice(0, 1 + Math.min(2, this.otros().length))); J.cab.z = 5.2; this.ev = []; const P = D.pasos, N = P.length;
+    const J = this.J, D = this.datos, C = D.color; this.coro([[0, 0, 1.4, 1.15, C.uno], [-2, 0, 0.6, 0.9, C.dos], [2, 0, 0.6, 0.9, C.dos]].slice(0, 1 + Math.min(2, this.otros().length))); J.cab.z = 5.2; this.ev = []; this.pasosDe(); this.haceAros(); this.marca('Haz lo mismo');
+  },
+  pasosDe() {
+    const D = this.datos, P = D.pasos, N = P.length;
     // momentos en que cada mano termina un movimiento claro
     for (const i of [0, 1]) { const w = i ? 15 : 16; let ini = 0, u = -9; for (let k = 1; k < N - 1; k++) { const v0 = P[k].J[w].distanceTo(P[k - 1].J[w]), v1 = P[k + 1].J[w].distanceTo(P[k].J[w]), rec = P[k].J[w].distanceTo(P[ini].J[w]); if (rec > 0.17 && v1 <= v0 && P[k].t > 0.6 && P[k].t - u > 0.6) { this.ev.push({ t: P[k].t, i, p: this.blanco(P[k].J, i, k) }); u = P[k].t; ini = k; } } }
-    if (this.ev.length < D.dur / 2.5) { const s = 0.95; let k = 0; for (let t = 0.8; t < D.dur - 0.1; t += s, k++) if (!this.ev.some(e => Math.abs(e.t - t) < 0.55)) { const L = this.cuerpo(t, []); this.ev.push({ t, i: k % 2, p: this.blanco(L, k % 2, k) }); } } this.ev.sort((p, q) => p.t - q.t); this.haceAros(); this.marca('Haz lo mismo');
+    if (this.ev.length < D.dur / 2.5) { const s = 0.95; let k = 0; for (let t = 0.8; t < D.dur - 0.1; t += s, k++) if (!this.ev.some(e => Math.abs(e.t - t) < 0.55)) { const L = this.cuerpo(t, []); this.ev.push({ t, i: k % 2, p: this.blanco(L, k % 2, k) }); } } this.ev.sort((p, q) => p.t - q.t);
   },
   tick_imita(dt, t) { const L = this.cuerpo(t, this.L ||= []); this.baila(L, dt, t); this.ritmica(dt, t, L); },
 
