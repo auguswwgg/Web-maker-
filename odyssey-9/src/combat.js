@@ -1,4 +1,5 @@
 // Combate: metralleta, chispas y oleadas de llaves menores
+import { buildZancudas } from './llaves.js';
 import * as THREE from 'three';
 import * as A from './audio.js';
 import { cells, collide, los, path, T } from './map.js';
@@ -31,35 +32,44 @@ export class Sparks {
 }
 
 class Minion extends Walker {
-  constructor(m, h) { super(m); this.h = h; this.hp = 0; this.ph = Math.random() * 9; }
+  constructor(q, h) { super(q.m); this.q = q; this.h = h; this.hp = 0; this.ph = Math.random() * 9; }
   shot(g, n = 1) {
-    if (this.state === 'away') return false; this.hp -= n; this.slow = 0.12; this.h.fx.burst(this.x, 1.45, this.z, 5, 3, [2, 0.25, 0.12]);
-    if (this.hp <= 0) { this.away(0); this.h.fx.burst(this.x, 1.4, this.z, 34, 5.5, [2.2, 0.5, 0.15]); A.sfx('shriek', this, 1); A.sfx('keys', this, 1.6); g.kills = (g.kills || 0) + 1; } return true;
+    if (this.state === 'away') return false; this.hp -= n; this.slow = 0.14; this.h.fx.burst(this.x, 1.25, this.z, 5, 3, [0.9, 0.12, 0.06]);
+    if (this.hp <= 0) { this.away(0); this.h.fx.burst(this.x, 1.1, this.z, 40, 5, [1.4, 0.2, 0.08]); A.sfx('shriek', this, 1); A.sfx('crack', this, 1.6); g.kills = (g.kills || 0) + 1; } return true;
   }
 }
-/** Oleadas: pocas a la vez, siempre desde donde no miras o desde los puntos dados. */
+/** Llaves con patas dentro de la nave: pocas, siempre desde donde no miras. Se agachan, embisten y se echan para atrás. */
 export class Horde {
-  constructor(protos, scene, fx, noReflect) {
-    this.fx = fx; this.left = 0; this.cd = 0; this.max = 4; this.list = Array.from({ length: 5 }, (_, i) => { const s = protos[i % 5 === 4 ? 1 : 0], u = s.userData; s.userData = {}; const m = s.clone(); s.userData = u; m.traverse((o) => { o.castShadow = false; }); m.rotation.order = 'YXZ'; m.visible = false; scene.add(m); noReflect.push(m); return new Minion(m, this); });
-  }
+  constructor(tx, scene, fx, noReflect) { this.fx = fx; this.left = 0; this.cd = 0; this.max = 2; const { legs, zan } = buildZancudas(tx, scene, 5, (i) => 0.66 + i * 0.03); this.legs = legs; noReflect.push(...legs.im); this.list = zan.map((q) => { noReflect.push(q.m); return new Minion(q, this); }); legs.flush(zan); }
   get alive() { return this.list.filter((e) => e.state !== 'away'); }
   get busy() { return this.left > 0 || this.alive.length > 0; }
-  clear() { this.left = 0; for (const e of this.list) e.away(0); }
-  spawn(n, o = {}) { this.left = n; this.cd = o.delay ?? 0.6; this.pts = o.pts; this.max = o.max || 3; this.hp = o.hp || 6; A.sfx('growl', null, 1.2); }
+  clear() { this.left = 0; for (const e of this.list) e.away(0); this.legs.flush(this.list.map((e) => e.q)); }
+  spawn(n, o = {}) { this.left = n; this.cd = o.delay ?? 0.6; this.pts = o.pts; this.max = o.max || 2; this.hp = o.hp || 10; A.sfx('skitter', null, 1); }
   place(g) {
-    if (this.pts) return pick(this.pts); const C = cells.map(([x, y]) => ({ x: x * T, z: y * T })); for (let i = 0; i < 50; i++) { const c = pick(C), d = D(c, g.p); if (d < 5 || d > 17 || (d < 9 && los(g.p.x, g.p.z, c.x, c.z))) continue; const l = path(c.x, c.z, g.p.x, g.p.z).length; if (l > 1 && l < 13) return c; } return null;
+    if (this.pts) return pick(this.pts); const C = cells.map(([x, y]) => ({ x: x * T, z: y * T })); for (let i = 0; i < 50; i++) { const c = pick(C), d = D(c, g.p); if (d < 6 || d > 17 || (d < 11 && los(g.p.x, g.p.z, c.x, c.z))) continue; const l = path(c.x, c.z, g.p.x, g.p.z).length; if (l > 1 && l < 13) return c; } return null;
   }
   update(dt, g) {
-    this.fx.update(dt); if (!this.busy) return; this.cd -= dt; const al = this.alive;
-    if (this.left > 0 && al.length < this.max && this.cd <= 0) { const e = this.list.filter((q) => q.state === 'away').sort(() => Math.random() - 0.5)[0], c = e && this.place(g); if (c) { this.left--; this.cd = 0.8; e.put({ x: c.x + Math.random() * 0.8 - 0.4, z: c.z + Math.random() * 0.8 - 0.4 }); e.state = 'rush'; e.hp = this.hp; e.bt = 0; e.slow = 0; A.sfx('duct', e, 1.2); } else this.cd = 0.3; }
-    this.dr = (this.dr || 0) - dt; if (this.dr <= 0) { this.dr = 0.44; this.bt = ((this.bt | 0) + 1) % 4; A.sfx('drum', null, this.bt === 0 ? 0.75 : 0.45); }
-    for (const e of al) {
-      const d = D(e, g.p), L = d < 9 && los(e.x, e.z, g.p.x, g.p.z); e.slow = Math.max(0, e.slow - dt); e.bt -= dt; const sp = (e.slow ? 1.1 : 3.7) * (e.bt > 0.5 ? -0.5 : 1);
-      if (L) { const a = Math.atan2(g.p.x - e.x, g.p.z - e.z) + Math.sin(g.t * 3 + e.ph) * 0.45 * clamp(d / 4); if (d > 0.95 || sp < 0) { e.x += Math.sin(a) * sp * dt; e.z += Math.cos(a) * sp * dt; } e.yaw = Math.atan2(g.p.x - e.x, g.p.z - e.z); } else e.go(dt, g.p, Math.max(1, sp));
-      for (const o of al) if (o !== e) { const q = D(o, e); if (q < 0.9 && q > 0.01) { e.x += ((e.x - o.x) / q) * dt * 1.6; e.z += ((e.z - o.z) / q) * dt * 1.6; } } collide(e, 0.28);
-      if (d < 1.2 && e.bt <= 0 && !g.hidden) { e.bt = 1.1; g.bite(11, 'horda', e); } if (g.hidden && d < 2) { g.p.x = g.back.x; g.p.z = g.back.z; g.hidden = null; g.light = true; }
-      const w = Math.sin(g.t * 11 + e.ph); e.m.position.set(e.x + (e.slow ? (Math.random() - 0.5) * 0.07 : 0), 1.32 + Math.abs(w) * 0.07, e.z); e.m.rotation.set(0.12, e.yaw, w * 0.1); e.m.scale.setScalar(0.8 + (e.ph % 1) * 0.12);
-    }
+    this.fx.update(dt); if (!this.busy) { if (this.was) { this.was = 0; this.legs.flush(this.list.map((e) => e.q)); } return; } this.was = 1; this.cd -= dt; const al = this.alive;
+    if (this.left > 0 && al.length < this.max && this.cd <= 0) { const e = this.list.filter((q) => q.state === 'away').sort(() => Math.random() - 0.5)[0], c = e && this.place(g); if (c) { this.left--; this.cd = 1.6; e.put({ x: c.x + Math.random() * 0.8 - 0.4, z: c.z + Math.random() * 0.8 - 0.4 }); e.state = 'rush'; e.hp = this.hp; e.bt = 0; e.slow = 0; e.cr = 0; const q = e.q; q.x = e.x; q.z = e.z; q.st = 'stalk'; q.pose(0, 1); A.sfx('creak', e, 1.4); A.sfx('skitter', e, 1.6); } else this.cd = 0.3; }
+    let near = 20; for (const e of al) {
+      const d = D(e, g.p), L = d < 11 && los(e.x, e.z, g.p.x, g.p.z), q = e.q; near = Math.min(near, d); e.slow = Math.max(0, e.slow - dt); e.bt -= dt; if (L && !e.cr) { e.cr = 0.75; A.sfx('growl', e, 1.5); } const hold = e.cr > 0.01 && L; if (hold) e.cr = Math.max(0.01, e.cr - dt); const sp = hold && e.cr > 0.02 ? 0 : (e.slow ? 1.4 : L ? 5 : 3.2) * (e.bt > 0.4 ? -0.9 : 1);
+      if (L) { const a = Math.atan2(g.p.x - e.x, g.p.z - e.z) + Math.sin(g.t * 4 + e.ph) * 0.5 * clamp(d / 5); if (d > 0.95 || sp < 0) { e.x += Math.sin(a) * sp * dt; e.z += Math.cos(a) * sp * dt; } e.yaw = Math.atan2(g.p.x - e.x, g.p.z - e.z); } else e.go(dt, g.p, Math.max(1, sp));
+      for (const o of al) if (o !== e) { const r = D(o, e); if (r < 1.2 && r > 0.01) { e.x += ((e.x - o.x) / r) * dt * 1.6; e.z += ((e.z - o.z) / r) * dt * 1.6; } } collide(e, 0.34);
+      if (d < 1.25 && e.bt <= 0 && !g.hidden) { e.bt = 1.5; e.cr = 0; g.bite(17, 'horda', e); } if (g.hidden && d < 2) { g.p.x = g.back.x; g.p.z = g.back.z; g.hidden = null; g.light = true; }
+      if ((e.sk = (e.sk || 0) - dt * Math.abs(sp)) <= 0) { e.sk = 2.2; A.sfx('skitter', e, L ? 1.3 : 1.9); } q.x = e.x; q.z = e.z; q.yaw = e.yaw; q.sp = Math.abs(sp); q.sl = e.slow; q.st = L ? 'rush' : 'stalk'; q.t = sp ? 1 : 0.2; q.pose(dt); e.m.visible = true;
+    } this.hb = (this.hb || 0) - dt; if (this.hb <= 0) { this.hb = 0.4 + clamp(near / 16) * 0.7; A.sfx('hb', null, 1, 1.1 - clamp(near / 16) * 0.7); } this.legs.flush(this.list.map((e) => e.q));
+  }
+}
+/** La Quieta de la nave: te sigue por los pasillos y solo camina cuando no la alumbras */
+export class Acecho extends Walker {
+  constructor(q) { super(q.m); this.q = q; this.cd = 12; q.wake = 1; q.stun = 0; }
+  shot(g, n = 1) { if (this.state === 'away') return false; this.hp -= n; this.stun = 1.4; g.fx.burst(this.x, 1.5, this.z, 5, 3, [0.9, 0.12, 0.06]); if (this.hp <= 0) { A.sfx('moan', this, 1.6); A.sfx('clatter', this, 1.6); g.fx.burst(this.x, 1.4, this.z, 50, 5, [1.2, 0.3, 0.12]); this.away(45); } return true; }
+  show(x, z, g, k = 1) { const q = this.q; q.x = this.x = x; q.z = this.z = z; q.yaw = Math.atan2(g.p.x - x, g.p.z - z); q.set(k); this.m.visible = true; }
+  update(dt, g, calm) {
+    if (this.state === 'away') { if (!calm || (this.cd -= dt) > 0) return; const C = cells.map(([x, y]) => ({ x: x * T, z: y * T })); for (let i = 0; i < 40; i++) { const c = pick(C), d = D(c, g.p); if (d < 7 || d > 15 || ((c.x - g.p.x) * g.fwd.x + (c.z - g.p.z) * g.fwd.z) / d > 0.2) continue; const l = path(c.x, c.z, g.p.x, g.p.z).length; if (l < 2 || l > 11) continue; this.put(c); this.state = 'stalk'; this.hp = 26; this.stun = 0; this.look = 0; this.k = 1; this.sk = 0; A.sfx('moan', c, 1.8); g.hint('quieta', 'HAY ALGO DETRÁS DE TI. SOLO CAMINA SI NO LA ALUMBRAS.'); break; } return; }
+    const d = D(this, g.p), dot = ((this.x - g.p.x) * g.fwd.x + (this.z - g.p.z) * g.fwd.z) / (d || 1), L = los(g.p.x, g.p.z, this.x, this.z), seen = d < 15 && dot > 0.62 && L && g.lightOn; this.stun = Math.max(0, this.stun - dt); if (g.hidden && d < 4) return this.away(25); if (!calm && !seen) return this.away(25);
+    if (seen) { this.look += dt; if (this.mv) { this.mv = 0; if (d < 5) { A.sfx('sting', this, 1.2); g.gl = Math.max(g.gl, 0.5); g.shake = 0.4; } } g.san -= dt * 0.01; if (this.look > 5.5) { g.flick = 0.6; A.sfx('scrape', this, 1.6); this.away(24 + Math.random() * 14); } this.q.stun = this.stun; return; }
+    if (this.stun) return; this.mv = 1; if (L && d < 3) { const a = Math.atan2(g.p.x - this.x, g.p.z - this.z); this.x += Math.sin(a) * dt * 2.8; this.z += Math.cos(a) * dt * 2.8; this.yaw = a; } else this.go(dt, g.p, 2.9); collide(this, 0.3); this.sk -= dt; if (this.sk <= 0) { this.sk = 0.6; A.sfx('scrape', this, 1.7); } this.show(this.x, this.z, g, clamp((d - 1.5) / 5)); if (d < 1.15 && !g.hidden) { g.bite(34, 'quieta', this); this.away(32); }
   }
 }
 

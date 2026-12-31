@@ -52,10 +52,10 @@ export class Story {
     const { later } = this.c; if (ch === 3) this.say('p1'); if (ch === 6) later(0.8, () => this.say('k4')); if (ch === 9) later(1.2, () => this.joe());
   }
   /** Primera oleada nada más tomar el arma */
-  armed() { const { later, big, horde } = this.c; later(0.7, () => { this.c.g.sec.arm = 1; this.c.boardStop(); big('¡VIENEN!'); horde.spawn(4, { delay: 0.1, pts: [{ x: 30, z: 14 }, { x: 22, z: 6 }], max: 2, hp: 5 }); doorById.bridge.want = doorById.bridgeW.want = true; A.sfx('bang', { x: 30, z: 12 }, 2); }); }
+  armed() { const { later, big, horde } = this.c; later(0.7, () => { this.c.g.sec.arm = 1; this.c.boardStop(); this.dark(1.1); horde.spawn(2, { delay: 1.4, pts: [{ x: 30, z: 14 }, { x: 22, z: 6 }], max: 1, hp: 8 }); doorById.bridge.want = doorById.bridgeW.want = true; A.sfx('bang', { x: 30, z: 12 }, 2); }); }
   took(k) {
-    const { later, big, g, horde } = this.c, wave = (n, t) => later(t, () => { if (!this.sc && g.ch === (k === 'joe' ? 10 : k === 'kreek' ? 11 : 12)) { big('¡VIENEN MÁS!'); horde.spawn(n, { max: 3 }); } }); this.doors();
-    if (k === 'joe') { later(1, () => this.say('k5')); wave(5, 6); } if (k === 'kreek') { later(1, () => this.say('s4')); this.c.W.bodies.joe.m.visible = false; wave(6, 5); } if (k === 'speed') { later(3, () => { this.say('w1'); this.c.W.bodies.kreek.m.visible = false; }); wave(5, 6); }
+    const { later, big, g, horde } = this.c, wave = (n, t) => later(t, () => { if (!this.sc && g.ch === (k === 'joe' ? 10 : k === 'kreek' ? 11 : 12)) { this.mode('off'); A.sfx('powerdown', null, 0.8); A.sfx('skitter', this.back(5), 2); later(1.2, () => this.mode('red')); horde.spawn(n, { max: n > 2 ? 2 : 1, delay: 1.4 }); } }); this.doors();
+    if (k === 'joe') { later(1, () => this.say('k5')); wave(2, 6); } if (k === 'kreek') { later(1, () => this.say('s4')); this.c.W.bodies.joe.m.visible = false; wave(3, 5); } if (k === 'speed') { later(3, () => { this.say('w1'); this.c.W.bodies.kreek.m.visible = false; }); wave(3, 6); }
   }
   /* ---- Interacciones propias ---- */
   setup(it) {
@@ -132,11 +132,17 @@ export class Story {
     if (g.ch === 6 && g.hasGun && !g.sec.fl) { g.sec.fl = 1; this.fl = 0; } if (g.ch === 6 && g.sec.arm && g.tapes.has('algo') && !this.c.horde.busy) this.go(9);
     if (g.ch === 10 && !this.busy && g.tapes.has('joe') && g.p.x < 10.6 && g.p.z > 24 && g.p.z < 35 && D(g.p, C.kreek) < 6.5) this.forrest();
     if (g.ch === 11 && g.tapes.has('kreek') && !this.busy && g.p.x > 23 && g.p.x < 37 && g.p.z > 25 && g.p.z < 35 && D(g.p, C.speed) < 5.5) { this.busy = true; this.say('s5'); this.c.later(1.4, () => { this.busy = false; this.darren(); }); }
-    this.director(dt);
+    if ((g.ch === 3 || g.ch === 4) && !this.busy && !g.sec['om' + g.ch] && this.t > (g.ch === 3 ? 3 : 1.5) && Math.hypot(g.p.x - 30, g.p.z - 6) > 4) this.omen(g.ch);
+    this.c.foes.acecho.update(dt, g, g.ch >= 10 && !this.busy && !this.fx && !this.c.horde.busy && !g.finale && !this.c.boardOn() && g.danger < 0.6); this.director(dt);
   }
   float(dt) { // la gravedad falla al volver al puente
     if (this.fl < 0) return; const a = this.fl; this.fl += dt; const { W } = this.c; for (const f of W.floats) { if (!a) f.y = f.v.clone(); if (this.fl < 7) { f.m.position.addScaledVector(f.y, dt); f.y.multiplyScalar(1 - dt * 0.12); f.m.rotation.x += f.w.x * dt; f.m.rotation.y += f.w.y * dt; if (f.m.position.y > 2.5) f.y.y = -0.02; } else { f.y.y -= 9 * dt; f.m.position.addScaledVector(f.y, dt); const fl = f.m.position.z > 2.55 ? 0.03 : f.base.y; if (f.m.position.y < fl) { f.m.position.y = fl; f.y.set(0, 0, 0); f.m.rotation.x = f.m.rotation.z = 0; } } }
     if (a < 7.6 && this.fl >= 7.6) A.sfx('clatter', { x: 30, y: 0.9, z: 2.6 }, 1.6); if (this.fl > 9.5) this.fl = -1;
+  }
+  /** Presagio: la luz parpadea y, por un instante, hay alguien al fondo */
+  omen(ch) {
+    const { g, foes, later } = this.c, q = foes.acecho, c = cells.map(([x, y]) => ({ x: x * T, z: y * T })).filter((c) => { const d = D(c, g.p); return d > 4.5 && d < 13 && ((c.x - g.p.x) * g.fwd.x + (c.z - g.p.z) * g.fwd.z) / d > 0.93 && los(g.p.x, g.p.z, c.x, c.z); }).sort((a, b) => D(a, g.p) - D(b, g.p))[ch === 3 ? 1 : 0]; if (!c) return; g.sec['om' + ch] = 1; this.mode('off'); A.sfx('sw', null, 1); A.level('hum', 0, 0.02);
+    later(0.7, () => { q.show(c.x, c.z, g, ch === 3 ? 1 : 0.3); this.mode('normal'); A.sfx('sting', c, 0.9); A.sfx('drone', null, 1.2); g.gl = 0.4; }); later(1.15, () => { this.mode('off'); q.m.visible = false; }); later(1.75, () => { this.mode('normal'); this.c.bed(); });
   }
   /* ---- Director de sustos: cuando nada te persigue, algo pasa ---- */
   back(d) { const { g } = this.c; return { x: g.p.x - g.fwd.x * d, y: 1.4, z: g.p.z - g.fwd.z * d }; }
@@ -144,7 +150,7 @@ export class Story {
   behind(i) { const m = this.figure(i); if (m) this.fx = { k: 'behind', m, t: 0, s: 0 }; }
   director(dt) {
     const { g, foes, later } = this.c; if (this.fx) return this.effect(dt); if (g.ch < 6 || g.finale || g.mode !== 'play') return; const calm = g.danger < 0.25 && foes.golden.state === 'away' && foes.aby.state === 'away' && foes.cent.state === 'away' && !this.c.horde.busy && clear(foes.clones, g);
-    if (!calm || g.hidden || this.c.boardOn()) return; this.dt -= dt; if (this.dt > 0) return; this.dt = lerp(16, 9, clamp((g.ch - 6) / 6)) * (0.7 + Math.random() * 0.7);
+    if (!calm || g.hidden || this.c.boardOn()) return; this.dt -= dt; if (this.dt > 0) return; this.dt = lerp(11, 6, clamp((g.ch - 6) / 6)) * (0.7 + Math.random() * 0.7);
     const O = ['steps', 'black', 'door', 'peek', 'bangs', ...(g.ch >= 7 ? ['radio', 'behind'] : [])].filter((k) => k !== this.lastS), k = pick(O); this.scare(k);
   }
   scare(k) {

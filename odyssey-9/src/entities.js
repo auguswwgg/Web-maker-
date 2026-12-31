@@ -18,7 +18,7 @@ export function boxUV(g, s = 0.5) {
   }
   g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); return g;
 }
-const paint = (g, c) => { const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set(c, i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
+export const paint = (g, c) => { const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set(c, i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
 export const flat = (g) => { const r = g.index ? g.toNonIndexed() : g; for (const k in r.attributes) if (!['position', 'normal', 'uv', 'color', 'aT', 'aP'].includes(k)) r.deleteAttribute(k); r.morphAttributes = {}; return r; };
 /** Superficie de altura: fn(s,t) -> {x,y,z,c} */
 function sheet(nx, ny, fn) {
@@ -101,13 +101,13 @@ function arms(sc, thick, seed) {
   }
   return [mergeGeometries(tubes), mergeGeometries(teeth)];
 }
-const eyeTex = (iris, vein) => canvasTex(256, 256, (g) => {
+export const eyeTex = (iris, vein) => canvasTex(256, 256, (g) => {
   g.fillStyle = '#cfc4b4'; g.fillRect(0, 0, 256, 256); const r = rng(5); g.strokeStyle = vein; g.lineWidth = 1.3;
   for (let i = 0; i < 70; i++) { let a = r() * 6.28, d = 120; g.beginPath(); g.moveTo(128 + Math.cos(a) * d, 128 + Math.sin(a) * d); while (d > 46) { d -= 9; a += (r() - 0.5) * 0.3; g.lineTo(128 + Math.cos(a) * d, 128 + Math.sin(a) * d); } g.stroke(); }
   const q = g.createRadialGradient(128, 128, 8, 128, 128, 44); q.addColorStop(0, iris[0]); q.addColorStop(0.75, iris[1]); q.addColorStop(1, '#0a0605'); g.fillStyle = q; g.beginPath(); g.arc(128, 128, 44, 0, 7); g.fill();
   g.fillStyle = '#000'; g.beginPath(); g.arc(128, 128, 13, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.arc(113, 112, 6, 0, 7); g.fill();
 });
-const eyeball = (R, tex, o = {}) => { const g = new THREE.SphereGeometry(R, 28, 20), p = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, 0.5 + (p.getX(i) / R) * 0.5, 0.5 + (p.getY(i) / R) * 0.5); return new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: tex, color: 0x6e6a66, roughness: 0.12, metalness: 0, envMapIntensity: 0.4, ...o })); };
+export const eyeball = (R, tex, o = {}) => { const g = new THREE.SphereGeometry(R, 28, 20), p = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, 0.5 + (p.getX(i) / R) * 0.5, 0.5 + (p.getY(i) / R) * 0.5); return new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: tex, color: 0x6e6a66, roughness: 0.12, metalness: 0, envMapIntensity: 0.4, ...o })); };
 
 /* ---------- Centipede / Abyssal ---------- */
 let at; const abyTex = () => at || (at = canvasTex(128, 128, (g) => { const q = g.createRadialGradient(64, 64, 6, 64, 64, 64); q.addColorStop(0, '#000'); q.addColorStop(0.12, '#ff9060'); q.addColorStop(0.34, '#ff2010'); q.addColorStop(0.42, '#200000'); q.addColorStop(1, '#5a0a06'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); }));

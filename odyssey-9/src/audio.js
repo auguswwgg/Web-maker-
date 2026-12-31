@@ -87,6 +87,9 @@ const S = {
   spin(o) { tone(o, { f: 70, f2: 460, d: 0.4, g: 0.35 }); burst(o, { f: 900, f2: 3200, q: 3, d: 0.4, g: 0.25 }); },
   spinoff(o) { tone(o, { f: 440, f2: 60, d: 0.8, g: 0.25 }); burst(o, { f: 2600, f2: 500, q: 3, d: 0.8, g: 0.18 }); },
   drum(o) { tone(o, { f: 96, f2: 36, d: 0.24, g: 1 }); burst(o, { f: 220, type: 'lowpass', d: 0.1, g: 0.5 }); },
+  skitter(o) { for (let i = 0; i < 16; i++) { const t = i * 0.042 + Math.random() * 0.02; burst(o, { t, f: 2300 + Math.random() * 2600, q: 7, d: 0.018, g: 0.9 }); tone(o, { t, f: 900 + Math.random() * 1300, d: 0.05, g: 0.05, type: 'triangle' }); } },
+  scrape(o) { burst(o, { f: 1900 + Math.random() * 900, f2: 1100, q: 14, a: 0.12, d: 0.4, g: 0.9 }); tone(o, { f: 760 + Math.random() * 200, f2: 610, a: 0.1, d: 0.4, g: 0.05, type: 'sawtooth' }); burst(o, { f: 170, q: 2, a: 0.05, d: 0.3, g: 0.5 }); },
+  moan(o) { for (const [f, d] of [[146, 0], [149, 7], [219, -9]]) tone(o, { f, f2: f * 0.72, a: 0.9, d: 2.4, g: 0.1, det: d, type: 'triangle' }); burst(o, { f: 700, f2: 420, q: 5, a: 0.9, d: 2.2, g: 0.35 }); },
   gasp(o) { burst(o, { f: 900, f2: 1900, q: 1.5, a: 0.25, d: 0.3, g: 0.55 }); },
 };
 export function sfx(name, pos, g = 1, arg) { if (!ac || ac.state !== 'running') return; const p = pan(pos, 0.55); p.gain.value = g; S[name](p, arg); }
