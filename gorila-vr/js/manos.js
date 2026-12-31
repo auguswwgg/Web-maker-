@@ -17,7 +17,7 @@ class Euro {
 export const COLORES = ['#ffffff', '#ffd23f', '#ff5d3a', '#3ad29f', '#4aa8ff', '#c77dff']; // muñeca, pulgar, índice, medio, anular, meñique
 export const dedoDe = k => k ? Math.floor((k - 1) / 4) + 1 : 0;
 const UNE = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11], [11, 12], [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [17, 18], [18, 19], [19, 20], [0, 17]];
-export const SENAS = { abierta: 'Palma', puno: 'Puño', pellizco: 'Pellizco', pistola: 'Pistola', senalar: 'Señalar', paz: 'Dos dedos', rock: 'Telaraña', pulgar: 'Pulgar arriba', suelta: 'Mano' };
+export const SENAS = { abierta: 'Palma', puno: 'Puño', pellizco: 'Pellizco', pistola: 'Pistola', senalar: 'Señalar', paz: 'Dos dedos', rock: 'Telaraña', pulgar: 'Pulgar arriba', abajo: 'Pulgar abajo', llamar: 'Meñique', suelta: 'Mano' };
 
 // Lee la forma de la mano a partir de los ángulos de cada dedo.
 export function leerSena(W, m, t) {
@@ -26,12 +26,13 @@ export function leerSena(W, m, t) {
   m.ext ||= [false, false, false, false];
   for (let i = 0; i < 4; i++) { const k = 5 + i * 4, largo = d(k + 3, 0) / d(k + 1, 0), r = rec(k, k + 1, k + 3); m.ext[i] = m.ext[i] ? r > 0.3 && largo > 1.02 : r > 0.6 && largo > 1.12; }
   const [I, M, A, P] = m.ext, sep = d(4, 5) / palma;
-  m.arriba = m.arriba ? sep > 0.5 : sep > 0.63;
+  m.arriba = m.arriba ? sep > (m.armado ? 0.36 : 0.44) : sep > (m.armado ? 0.46 : 0.56); // con un arma en la mano es más fácil
   const cerrados = [8, 12, 16, 20].every(k => d(k, 0) < d(k - 2, 0) * (m.puno ? 1.08 : 0.97)), sube = W[4].y < W[2].y - 0.6 * d(2, 4) && W[4].y < Math.min(W[6].y, W[10].y);
   const pulgar = !I && !M && !A && !P && sep > 0.54 && sube;
-  m.puno = cerrados && !pulgar;
-  const pz = d(4, 8) / palma; m.pellizco = !m.puno && !pulgar && pz < (m.pellizco ? 0.72 : 0.44); m.pz = pz;
-  const s = m.pellizco ? 'pellizco' : pulgar ? 'pulgar' : m.puno ? 'puno' : I && !M && !A && !P ? (m.arriba ? 'pistola' : 'senalar') : I && M && !A && !P ? 'paz' : I && !M && !A && P ? 'rock' : I && M && A ? 'abierta' : 'suelta';
+  const abajo = !m.armado && !I && !M && !A && !P && sep > 0.54 && W[4].y > W[2].y + 0.6 * d(2, 4) && W[4].y > Math.max(W[6].y, W[10].y, W[18].y);
+  m.puno = cerrados && !pulgar && !abajo;
+  const pz = d(4, 8) / palma; m.pellizco = !m.puno && !pulgar && !abajo && !(P && !I && !M && !A) && pz < (m.pellizco ? 0.72 : 0.44); m.pz = pz;
+  const s = m.pellizco ? 'pellizco' : pulgar ? 'pulgar' : abajo ? 'abajo' : m.puno ? 'puno' : I && !M && !A && !P ? (m.arriba ? 'pistola' : 'senalar') : I && M && !A && !P ? 'paz' : !I && !M && !A && P ? 'llamar' : I && !M && !A && P ? 'rock' : I && M && A ? 'abierta' : 'suelta';
   if (s !== m.cand) { m.cand = s; m.tCand = t; m.nCand = 1; } else m.nCand++;
   const antes = m.sena; if (s === 'pellizco' || s === 'puno' || (m.nCand >= 2 && t - m.tCand > 70)) m.sena = s;
   if (m.sena !== antes) m.tSena = t;

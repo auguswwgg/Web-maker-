@@ -52,7 +52,7 @@ const cuerda = manos.map(() => { const m = new T.Mesh(new T.CylinderGeometry(0.0
 function lona(w, h, pinta) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; const f = (...k) => { x.clearRect(0, 0, w, h); pinta(x, ...k); t.needsUpdate = true; }; return { t, f }; }
 const F = (p, t) => `${p} ${t}px Nunito, system-ui, sans-serif`, FT = t => `${t}px "Lilita One", Nunito, sans-serif`;
 const AYUDA = {
-  cam: [['Moverte', 'Jala el aire con las palmas, o camina de verdad.'], ['Saltar', 'Manotazo fuerte hacia abajo.'], ['Girar', 'Cierra el puño (sin arma) y muévelo a los lados.'], ['Agarrar', 'Cierra la mano en lo que tenga el aro amarillo.'], ['Disparar', 'Con el arma: estira el índice y dóblalo, como gatillo.'], ['Señalar', 'Sólo el índice: el mono viene. Si sigues, cambia de carácter.'], ['Telaraña', 'Índice y meñique arriba: te cuelgas y te jala.'], ['Monos', 'Jálales la cabeza o los brazos y pónselos a otro.'], ['Video', 'Tócalo, dispárale o pellizca algo para sacarlo.']],
+  cam: [['Moverte', 'Jala el aire con las palmas, o camina de verdad.'], ['Saltar', 'Manotazo fuerte hacia abajo.'], ['Girar', 'Cierra el puño (sin arma) y muévelo a los lados.'], ['Agarrar', 'Cierra la mano en lo que tenga el aro amarillo.'], ['Disparar', 'Haz una pistola con la mano, con o sin arma.'], ['Llamar', 'Señala a un mono y viene. Con el meñique vienen todos.'], ['Telaraña', 'Índice y meñique arriba: te cuelgas y te jala.'], ['Monos', 'Jálales la cabeza o los brazos y pónselos a otro.'], ['Video', 'Tócalo, dispárale o pellizca algo para sacarlo.']],
   tac: [['Moverte', 'Joystick a la izquierda. Botón Saltar para brincar.'], ['Escalar', 'Empuja el joystick contra una pared o un árbol y trepas.'], ['Girar', 'Arrastra en cualquier parte del lado derecho.'], ['Agarrar', 'Mira algo: con el aro amarillo, toca Agarrar. A los monos les quitas piezas.'], ['Carácter', 'Apunta a un mono y toca Carácter: miedoso, enojón, flojo…']],
 };
 const letrero = lona(1380, 690, (x, tipo) => {
@@ -172,7 +172,7 @@ function manosCamara(dt, ahora) {
       else if (cierra && h.listo) usar(h, false);
       else if (cierra && !h.tiene && !h.viene && !h.gira && h.tCierra < 0.7) J.agarrar(h, m.puno, true); // sigue intentando mientras aprietas
       senas(h, m, dt, ahora);
-      if (h.abre > 0.09) { h.cerr = false; h.listo = true; if (!m.gatillo && m.sena !== 'rock') h.gancho = null; if (h.abre > 0.17 && h.tTiene > 0.35 && h.tiene && (!h.tiene.arma || h.tiene.tipo === 'bomba')) J.soltar(h); }
+      if (h.abre > 0.09) { h.cerr = false; h.listo = true; if (!m.gatillo && m.sena !== 'rock' && !(m.sena === 'pistola' && h.tiene?.tipo === 'gancho')) h.gancho = null; if (h.abre > 0.17 && h.tTiene > 0.35 && h.tiene && (!h.tiene.arma || h.tiene.tipo === 'bomba')) J.soltar(h); }
       // El arma sólo se queda mientras la mano aprieta: al abrir los dedos se cae
       h.tAbre = !cierra && m.ext?.filter(Boolean).length >= 3 && m.pz > 0.75 ? (h.tAbre || 0) + dt : 0;
       if (h.tAbre > 0.22 && h.tTiene > 0.6 && h.tiene) { J.soltar(h); h.gancho = null; }
@@ -186,11 +186,12 @@ function manosCamara(dt, ahora) {
 let tPinta = 0;
 
 // ---------- Señas ----------
-const LIBRES = new Set(['pistola', 'senalar', 'paz', 'rock', 'pulgar']);
+const LIBRES = new Set(['pistola', 'senalar', 'paz', 'rock', 'pulgar', 'abajo', 'llamar']);
+const HACE = { puno: 'Girar', pellizco: 'Agarrar', pistola: '¡Pum!', senalar: 'Señala a un mono', paz: 'Cámara lenta', rock: 'Telaraña', pulgar: 'Fiesta', abajo: 'Al piso', llamar: 'Vengan' };
 for (const h of manos) { h.lona = lona(420, 84, (x, s) => { x.font = FT(50); const w = x.measureText(s).width + 50; x.fillStyle = 'rgba(38,20,8,.85)'; x.beginPath(); x.roundRect(210 - w / 2, 4, w, 76, 38); x.fill(); x.fillStyle = '#ffd23f'; x.textAlign = 'center'; x.fillText(s, 210, 59); }); h.cartel = new T.Mesh(new T.PlaneGeometry(0.36, 0.072), new T.MeshBasicMaterial({ map: h.lona.t, transparent: true, depthTest: false, fog: false })); h.cartel.visible = false; h.cartel.renderOrder = 98; escena.add(h.cartel); }
 function senas(h, m, dt, ahora) {
   const s = m.sena, nueva = s !== h.sena; h.sena = s; h.tSena = nueva ? 0 : (h.tSena || 0) + dt;
-  if (nueva && SENAS[s] && s !== 'suelta' && s !== 'abierta') { h.lona.f(SENAS[s]); h.tCartel = 1.1; }
+  if (nueva && SENAS[s] && s !== 'suelta' && s !== 'abierta') { h.lona.f(h.tiene && (s === 'puno' || s === 'pellizco') ? 'Agarrado' : HACE[s] || SENAS[s]); h.tCartel = 1.1; }
   h.tCartel = (h.tCartel || 0) - dt; h.cartel.visible = h.tCartel > 0; h.cartel.position.copy(h.pos); h.cartel.position.y += 0.2; h.cartel.quaternion.copy(J.qCab);
   // Puño vacío: agarra la vista y la gira
   if (s === 'puno' && !h.tiene && !h.viene) {
@@ -199,8 +200,13 @@ function senas(h, m, dt, ahora) {
     h.gira = [an, al];
   } else h.gira = null;
   h.libre = LIBRES.has(s) || !!h.gira || !!h.viene || (s === 'pellizco' && !h.toca);
-  // Pistola: bajar el pulgar dispara, con arma o con el puro dedo
-  if (m.disparo) { m.disparo = false; h.culata = 1; if (h.tiene?.arma) { if (h.tiene.tipo !== 'bomba') { h.cad = Math.min(h.cad, 0); usar(h, true); } } else if (!h.tiene) { J.cosas.bala('laser', h.P[8].clone().addScaledVector(h.mira, 0.05), h.mira, 34); son('laser'); vibra(20); } }
+  // Pistola: hacer la seña dispara y sigue disparando mientras la dejes; bajar el pulgar da un tiro extra
+  m.armado = !!h.tiene?.arma && h.tiene.tipo !== 'bomba'; h.cadDedo = (h.cadDedo || 0) - dt; const lanza = exp.on && exp.tipo === 'medida' && exp.m?.verbo === 'lanzar'; if (nueva) h.yaPum = false;
+  if (s === 'pistola' && h.tSena > 0.1 && !lanza) {
+    if (m.armado) { const k = h.tiene.tipo, una = k === 'portal' || k === 'gancho'; if (h.cad <= 0 && !(una && h.yaPum)) { h.yaPum = true; usar(h, true); if (k === 'escopeta' || k === 'cohetes') h.cad = Math.max(h.cad, 0.9); } }
+    else if (!h.tiene && !h.viene && h.cadDedo <= 0) { h.cadDedo = 0.38; m.disparo = true; }
+  }
+  if (lanza) m.disparo = false; else if (m.disparo) { m.disparo = false; h.culata = 1; if (h.tiene?.arma) { if (h.tiene.tipo !== 'bomba') { h.cad = Math.min(h.cad, 0); usar(h, true); } } else if (!h.tiene) { J.cosas.bala('laser', h.P[8].clone().addScaledVector(h.mira, 0.05), h.mira, 34); son('laser'); vibra(20); } }
   else if (m.gatillo && h.tiene?.arma) usar(h, false);
   // Telaraña
   if (nueva) h.telaLista = true;
@@ -208,6 +214,8 @@ function senas(h, m, dt, ahora) {
   // Señalar: los monos hacen caso
   if (s === 'senalar') { let mejor = null, k = 0.2; for (const o of J.monos.l) { a.copy(o.p).sub(h.pos); const q = a.angleTo(h.mira); if (a.length() < 30 && q < k) { k = q; mejor = o; } } if (mejor && mejor === h.vio) { h.tVio += dt; if (h.tVio > 0.55 && !(mejor.llamado > 0)) { mejor.llamado = 6; mejor.v.y = 3; son('boton'); J.aviso('¡Te vio! Ahí viene', 1.6); } if (h.tVio > 2.4) { h.tVio = 0.6; J.monos.cambiar(mejor); } } else { h.vio = mejor; h.tVio = 0; } }
   if (h.tSena > 0.45 && !(h.cdSena > ahora)) {
+    if (s === 'abajo' && !exp.on) { h.cdSena = ahora + 4000; let n = 0; for (const o of [...J.monos.l]) if (!o.mano) { if (o.ia) { o.v.y = 5; J.cosas.onda(o.p, 1, '#ffd23f'); } else J.monos.noquear(o); n++; } son('golpe'); vibra(90); J.aviso(n ? '¡Todos al piso!' : 'No hay monos cerca', 1.6); }
+    if (s === 'llamar') { h.cdSena = ahora + 3500; for (const o of J.monos.l) { o.llamado = 7; o.v.y = 3; } son('boton'); J.aviso(J.monos.l.length ? '¡Vienen todos los monos!' : 'No hay monos cerca', 1.6); }
     if (s === 'paz') { h.cdSena = ahora + 2500; J.lento = J.lento > 0 ? 0 : 6; son('cruzar'); J.aviso(J.lento ? 'Cámara lenta' : 'Velocidad normal', 1.4); }
     if (s === 'pulgar') { h.cdSena = ahora + 3500; for (const o of J.monos.l) { o.fiesta = 3; J.cosas.chispas(b.copy(o.p).setY(o.p.y + 0.7), ['#ffd23f', '#ff8fab', '#5bf0c8'][o.fase * 9 % 3 | 0], 7, 3, 0.06); } son('banana'); J.aviso('¡Fiesta de monos!', 1.6); }
   }
