@@ -62,3 +62,16 @@ export class Horde {
     }
   }
 }
+
+/** Minigun de seis cañones: apunta a -z; `rotor` gira y `muzzle` marca la boca */
+export function buildMinigun(tx) {
+  const b = (w, h, d, x = 0, y = 0, z = 0) => flat(new THREE.BoxGeometry(w, h, d).translate(x, y, z)), c = (r, l, x, y, z, s = 20) => flat(new THREE.CylinderGeometry(r, r, l, s).rotateX(Math.PI / 2).translate(x, y, z));
+  const G = new THREE.Group(), m = new THREE.MeshStandardMaterial({ ...tx.dark, color: 0xc4c8cc, roughness: 0.55, metalness: 1, envMapIntensity: 1.1 }), k = new THREE.MeshStandardMaterial({ color: 0x26282b, roughness: 0.75 }), brass = new THREE.MeshStandardMaterial({ color: 0xc08a35, roughness: 0.32, metalness: 0.9 }), paint = new THREE.MeshStandardMaterial({ color: 0x8a2a12, roughness: 0.6, metalness: 0.3 });
+  const add = (l, q, p = G) => { const o = new THREE.Mesh(boxUV(mergeGeometries(l), 5), q); p.add(o); return o; }, rotor = new THREE.Group(); rotor.position.set(0, 0.03, 0); G.add(rotor);
+  const B = [], H = []; for (let i = 0; i < 6; i++) { const a = i * 1.0472, x = Math.cos(a) * 0.036, y = Math.sin(a) * 0.036; B.push(c(0.0115, 0.5, x, y, -0.33, 14), c(0.0145, 0.03, x, y, -0.575, 14)); H.push(c(0.0075, 0.004, x, y, -0.592, 12)); }
+  B.push(c(0.055, 0.022, 0, 0, -0.52), c(0.055, 0.022, 0, 0, -0.33), c(0.058, 0.05, 0, 0, -0.11), c(0.012, 0.46, 0, 0, -0.32)); add(B, m, rotor); add(H, new THREE.MeshBasicMaterial({ color: 0x000000 }), rotor);
+  add([c(0.068, 0.17, 0, 0.03, 0, 28), c(0.058, 0.09, 0, 0.03, 0.125, 28), b(0.05, 0.06, 0.12, 0, -0.045, 0.03), c(0.026, 0.13, 0.062, 0.075, 0.03), b(0.016, 0.075, 0.016, 0, 0.115, -0.05), b(0.016, 0.075, 0.016, 0, 0.115, 0.09)], m);
+  add([flat(new THREE.CylinderGeometry(0.013, 0.013, 0.19, 14).rotateX(Math.PI / 2).translate(0, 0.156, 0.02)), b(0.032, 0.11, 0.036, 0, -0.1, 0.15), b(0.03, 0.03, 0.09, 0, -0.045, 0.13)], k); add([c(0.0695, 0.018, 0, 0.03, -0.055, 28), c(0.0695, 0.01, 0, 0.03, 0.06, 28)], paint);
+  add([b(0.1, 0.13, 0.15, -0.15, -0.14, 0.03)], new THREE.MeshStandardMaterial({ color: 0x4a4e38, roughness: 0.7, metalness: 0.2 })); const L = []; for (let i = 0; i < 11; i++) { const t = i / 10, x = -0.14 + t * 0.085, y = -0.075 + Math.sin(t * Math.PI * 0.62) * 0.1; L.push(c(0.0075, 0.062, x, y, 0.02, 10), c(0.004, 0.024, x, y, -0.02, 8)); } const belt = add(L, brass);
+  const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: 0xffa030, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); f.scale.setScalar(0.34); f.position.set(0, 0.035, -0.64); f.visible = false; G.add(f); G.userData = { rotor, belt, muzzle: f }; return G;
+}
