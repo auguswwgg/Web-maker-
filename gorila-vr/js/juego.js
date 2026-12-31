@@ -265,7 +265,13 @@ const disparar = v => { fuego = v; if (v) { let algo = false; for (const h of ma
 const tomarBtn = () => { const h = [manos[1], manos[0]].find(x => !x.tiene && !x.viene); if (!h) return J.aviso('Manos llenas: suelta algo', 1.5); if (!J.agarrar(h)) J.aviso('Acércate o mira algo para agarrarlo', 1.6); };
 const soltarBtn = () => { J.soltar(manos[1].tiene ? manos[1] : manos[0]); };
 const mant = (id, f) => { const e = $(id); e.onpointerdown = k => { k.preventDefault(); e.setPointerCapture?.(k.pointerId); f(true); }; e.onpointerup = e.onpointercancel = () => f(false); };
-mant('b-fuego', disparar); mant('b-salto', v => { if (v) J.jug.brincar(); }); $('b-tomar').onclick = tomarBtn; $('b-soltar').onclick = soltarBtn;
+mant('b-fuego', disparar); mant('b-salto', v => { if (v) J.jug.brincar(); }); for (const id of ['b-fuego', 'b-salto', 'b-tomar', 'b-soltar']) { // arrastrar desde un botón también mueve la cámara
+  let u = null; const b = $(id);
+  b.addEventListener('pointerdown', e => { u = [e.pointerId, e.clientX, e.clientY]; try { b.setPointerCapture(e.pointerId); } catch {} });
+  b.addEventListener('pointermove', e => { if (!u || u[0] !== e.pointerId || J.modo !== 'tactil') return; girar(e.clientX - u[1], e.clientY - u[2]); u[1] = e.clientX; u[2] = e.clientY; });
+  for (const t of ['pointerup', 'pointercancel']) b.addEventListener(t, () => { u = null; });
+}
+$('b-tomar').onclick = tomarBtn; $('b-soltar').onclick = soltarBtn;
 onkeydown = e => { if (!J.modo || e.repeat) return; teclas.add(e.code); if (e.code === 'Space') { e.preventDefault(); J.jug.brincar(); } if (e.code === 'KeyF') disparar(true); if (e.code === 'KeyE') tomarBtn(); if (e.code === 'KeyQ') soltarBtn(); if (e.code === 'KeyR') centrar(); };
 onkeyup = e => { teclas.delete(e.code); if (e.code === 'KeyF') disparar(false); };
 
@@ -353,7 +359,7 @@ async function empezar(modo) {
     const faltan = ['camera', 'motion'].filter(k => estadoP[k] !== 'granted' && estadoP[k] !== 'denied' && estadoP[k] !== 'unavailable'); // sin esperas si ya hay permiso: iOS exige pedir el giroscopio en el toque
     if (faltan.length) try { paso('Pidiendo permiso para la cámara y el movimiento…'); await permisosYa.request(faltan); for (const k of faltan) estadoP[k] = await permisosYa.state(k); } catch {}
   }
-  const g = giro.pedir().catch(() => false);
+  const g = modo === 'tactil' ? Promise.resolve(false) : giro.pedir().catch(() => false); // en táctil la cámara es sólo del dedo
   try {
     if (modo !== 'tactil') {
       paso('Abriendo la cámara…'); await g; await rastreo.abrirCamara(modo !== 'vr' && aj.frontal, modo === 'vr');
