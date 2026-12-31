@@ -107,7 +107,7 @@ export class Colgada {
   set(t, yaw = 0) { this.m.position.set(this.x, this.y, this.z); this.m.rotation.set(0, yaw, PI + Math.sin(t * 2.2 + this.z) * 0.1); this.ch.position.set(this.x, this.y + 1.5, this.z); this.ch.scale.y = Math.max(0.1, 8.2 - this.y - 1.5); }
   update(dt, w) {
     if (!this.on) return; const P = w.p; this.t += dt; const d = Math.hypot(P.x - this.x, P.z - this.z);
-    if (!this.st) { this.x = damp(this.x, clamp(P.x, -6, 6), 1.6, dt); if (P.z < this.z + 2.4 && P.z > this.z - 1 && w.look.z < -0.2) { this.st = 1; this.t = 0; this.x = P.x + w.look.x * 1.5; A.sfx('shriek', null, 1.3); A.sfx('sting', null, 1.2); A.sfx('keys', this, 2); w.api.g.shake = 1; w.api.g.gl = 0.8; } }
+    if (!this.st) { this.x = damp(this.x, clamp(P.x, -6, 6), 1.6, dt); if (P.z < this.z + 2.4 && P.z > this.z - 1 && w.look.z < -0.2) { this.st = 1; this.t = 0; this.x = P.x + w.look.x * 1.5; A.scare(0.9); A.sfx('keys', this, 2); w.api.g.shake = 1; w.api.g.gl = 0.8; } }
     else if (this.st === 1) { this.y = lerp(5.6, 1.72, smooth(0, 0.16, this.t)) + Math.sin(this.t * 14) * 0.12 * Math.exp(-this.t * 3); if (this.t > 0.45 && d < 1.25 && !this.bit) { this.bit = 1; w.bite(12, this); } if (this.t > 1.9) { this.st = 2; this.t = 0; A.sfx('skitter', this, 1); } } else { this.y = Math.min(6.6, this.y + dt * 5); if (this.t > 5) { this.st = 3; } }
     this.set(this.t, Math.atan2(P.x - this.x, P.z - this.z)); this.eye.rotation.x = Math.sin(this.t * 3) * 0.1;
   }
@@ -133,6 +133,7 @@ export class Enjambre {
 /** Zancudas sueltas: devuelve la lista y sus patas */
 export function buildZancudas(tx, s, n, k = (i) => 0.86 + i * 0.07) { const mt = mat(tx), legs = new Patas(s, tx, n); return { legs, zan: Array.from({ length: n }, (_, i) => new Zancuda(s, geo('c', bodyGeo), mt, legs, i, k(i))) }; }
 export const buildQuieta = (tx, s) => new Quieta(s, geo('q', quietaGeo), geo('a', brazoGeo), mat(tx));
+export const buildColgada = (tx, s) => new Colgada(s, geo('c', bodyGeo), mat(tx), 0);
 /** Fila de Quietas inmóviles, en un solo dibujo */
 export function filaQuietas(tx, s, n) { const L = [geo('q', quietaGeo).clone()]; for (const q of [-1, 1]) L.push(geo('a', brazoGeo).clone().translate(q * 0.25, 1.82, 0)); const o = new THREE.InstancedMesh(mergeGeometries(L), mat(tx), n); o.frustumCulled = false; o.castShadow = true; s.add(o); return o; }
 /** Crea a todas las llaves del capítulo 3 */

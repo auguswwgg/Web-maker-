@@ -54,8 +54,11 @@ Entre combates, un director de sustos (`src/story.js`) elige apagones, pasos y f
 | `src/crash.js` | Cinemática: caída en Júpiter y Joe en 2167 |
 | `src/post.js` | VHS, SSAO, volumétricos, desenfoque y reflejo planar |
 | `src/story.js` | Capítulos, diálogos, muertes y sustos |
-| `src/audio.js`, `src/voices.js` | Audio procedural y voces |
+| `src/audio.js`, `src/voices.js` | Mezcla, espacio, miedo y voces |
+| `src/sonidos.js` | Banco de 74 sonidos (generado) |
+| `src/paranoia.js` | Susurros, cuadros subliminales y pantalla que miente |
 | `tools/voces.py` | Regenera las voces con Piper TTS |
+| `tools/sonidos.py` | Regenera el banco de sonidos (numpy, ffmpeg y las voces de Piper) |
 
 ## Créditos
 

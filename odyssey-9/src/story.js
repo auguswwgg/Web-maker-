@@ -25,7 +25,7 @@ const LIVE = { algo: 2.9, joe: 24.9, kreek: 44.9, speed: 115.2 }; // en directo 
 
 export class Story {
   constructor(c) { this.c = c; this.sc = null; this.q = 0; this.reset(); }
-  reset() { this.busy = false; this.sc = null; this.on = null; this.dt = 14; this.lastS = ''; this.fx = null; this.t = 0; this.fl = -1; this.alarm = 0; this.c.g.scene = false; this.c.g.scare = 0; }
+  reset() { if (this.c.colg) { this.c.colg.off(); this.c.foes.acecho.m.visible = false; } this.busy = false; this.sc = null; this.on = null; this.dt = 9; this.hist = []; this.next = 'corr'; this.fx = null; this.t = 0; this.fl = -1; this.alarm = 0; this.c.g.scene = false; this.c.g.scare = 0; }
   /* ---- Utilidades ---- */
   say(k) { const [w, s] = LINES[k], d = A.voice(k) || s.length * 0.07; this.c.sub(s, d + 0.4, w); if (this.c.g.ch < 6 || w === null) return d; return d; }
   seq(ks, end) { let t = 0; const go = (i) => { if (i === ks.length) return end?.(); const d = this.say(ks[i]); this.c.later(d + 0.35, () => go(i + 1)); }; go(0); return t; }
@@ -102,7 +102,7 @@ export class Story {
       steps: [[15.3, bang(0.9)], [15.9, bang(1)], [16.4, bang(1.2)], [19.6, () => (g.flick = 0.6)], [22, () => A.sfx('growl', { x: 42, z: 6 }, 1.4)], [26.6, () => { d.lock = null; d.want = true; A.sfx('door', { x: 38, z: 6 }, 1.3); }], [31.6, () => { this.mode('off'); g.flick = 0.8; A.level('rumble', 0.05, 0.05); }], [32.6, () => { this.hit(J); J.pose = 'panic'; }], [36.9, () => { d.want = false; A.sfx('bang', { x: 38, z: 6 }, 2.2); g.shake = 0.8; }], [37.6, () => { J.hide(); E.m.visible = false; }]],
       tick: (t, dt) => { const [x, z] = kf(t, [[26.8, 40.8, 6.4], [28, 39.5, 6], [32.8, 39.5, 6], [34.6, 39.7, 6], [36.9, 42, 6.2]]), up = smooth(32.6, 33.1, t); J.x = x; J.z = z; J.y = up * 0.55; J.yaw = -Math.PI / 2 + Math.sin(t * 0.9) * 0.35 * (1 - up); J.tilt = -up * 0.35; if (J.m.visible) J.anim(dt, t > 26.8 && t < 28 ? 1.4 : 0);
         if (t > 31.8 && t < 37.6) this.put(E.m, lerp(41.6, 40.35, smooth(31.8, 32.7, t)) + (t > 34.6 ? x - 39.7 : 0), 1.5, z, -Math.PI / 2, 0.1, Math.sin(t * 7) * 0.08 * up); if (t > 32.6 && t < 37) { this.strobe(t, 2.2, 0.55); g.shake = Math.max(g.shake, 0.18); } },
-      end: () => { E.away(40); this.dark(1.1, () => { this.go(10); d.want = false; this.c.big('ACTO 3', 'Uno por uno'); this.c.later(0.6, () => { d.want = true; A.sfx('door', { x: 38, z: 6 }, 1.4); }); }); } });
+      end: () => { E.away(40); this.dark(1.1, () => { this.go(10); this.next = 'corr'; this.dt = 4; d.want = false; this.c.big('ACTO 3', 'Uno por uno'); this.c.later(0.6, () => { d.want = true; A.sfx('door', { x: 38, z: 6 }, 1.4); }); }); } });
   }
   forrest() {
     const { g, W, crew: { kreek: K }, foes: { cent: E } } = this.c, B = W.gubby; K.yaw = Math.atan2(B.position.x - K.x, B.position.z - K.z); E.x = 6.4; E.z = 28.6; E.yaw = -0.5; E.h = 1;
@@ -111,7 +111,7 @@ export class Story {
       tick: (t, dt) => { const f = smooth(49.6, 50.1, t); if (t < 47.1) B.position.y = 0.16 + Math.abs(Math.sin(t * 4)) * 0.06; else if (t < 49.6) { const s = 1 + smooth(47.1, 49.5, t) * 2.6; B.scale.set(s, s * 1.2, s); }
         K.tilt = -f * 1.45; K.y = f * 0.16; if (K.m.visible) K.anim(dt, 0); if (t > 47.6 && t < 54) { E.m.visible = true; if (t < 49.6) E.state = 'crawl'; else { E.x = damp(E.x, 5.9, 6, dt); E.z = damp(E.z, 29.1, 6, dt); } E.yaw = Math.atan2(K.x - E.x, K.z - E.z); E.pose(dt, g); if (t > 50.2) E.m.position.y = 1.0 + Math.sin(t * 15) * 0.1; }
         if (t > 47.1 && t < 54) this.strobe(t, 2, 0.6); if (t >= 54) this.mode('off'); },
-      end: () => { E.away(34); this.dark(1.1, () => this.go(11)); } });
+      end: () => { E.away(34); this.dark(1.1, () => { this.go(11); this.next = 'techo'; this.dt = 4; }); } });
   }
   darren() {
     const { g, crew: { speed: S }, foes: { aby: E, clones } } = this.c, C = clones.ms, st = (i, x, z) => { const m = C[i]; m.visible = true; m.position.set(x, 0, z); m.rotation.y = Math.atan2(g.p.x - x, g.p.z - z); m.userData.head.rotation.set(0, 0, 0.35); };
@@ -150,12 +150,15 @@ export class Story {
   behind(i) { const m = this.figure(i); if (m) this.fx = { k: 'behind', m, t: 0, s: 0 }; }
   director(dt) {
     const { g, foes, later } = this.c; if (this.fx) return this.effect(dt); if (g.ch < 6 || g.finale || g.mode !== 'play') return; const calm = g.danger < 0.25 && foes.golden.state === 'away' && foes.aby.state === 'away' && foes.cent.state === 'away' && !this.c.horde.busy && clear(foes.clones, g);
-    if (!calm || g.hidden || this.c.boardOn()) return; this.dt -= dt; if (this.dt > 0) return; this.dt = lerp(11, 6, clamp((g.ch - 6) / 6)) * (0.7 + Math.random() * 0.7);
-    const O = ['steps', 'black', 'door', 'peek', 'bangs', ...(g.ch >= 7 ? ['radio', 'behind'] : [])].filter((k) => k !== this.lastS), k = pick(O); this.scare(k);
+    if (!calm || g.hidden || this.c.boardOn()) return; this.dt -= dt; if (this.dt > 0) return; this.dt = lerp(9, 5, clamp((g.ch - 6) / 6)) * (0.7 + Math.random() * 0.7);
+    const free = foes.acecho.state === 'away', O = [...(free ? ['corr', 'esp'] : []), 'techo', 'steps', 'black', 'door', 'peek', 'bangs', ...(g.ch >= 7 ? ['radio', 'behind'] : [])].filter((k) => !this.hist.includes(k)), k = this.next && free ? this.next : pick(O); this.next = null; this.scare(k);
   }
   scare(k) {
-    const { g, later } = this.c; this.lastS = k; A.sfx('riser', null, 0.7);
+    const { g, later } = this.c; this.hist = [...this.hist, k].slice(-4); if (k !== 'corr' && k !== 'esp') A.sfx('riser', null, 0.7);
     if (k === 'steps') { for (let i = 0; i < 7; i++) later(1.6 + i * 0.42, () => A.sfx('step', this.back(6 - i * 0.8), 1.5 + i * 0.5, 1.6)); later(5, () => { A.voice(pick(['w2', 'w3', 'm_dear']), { pos: this.back(0.7), g: 1.5, main: false }); g.gl = 0.4; }); }
+    else if (k === 'corr') { let d = 9; while (d > 1 && !los(g.p.x, g.p.z, g.p.x + g.fwd.x * d, g.p.z + g.fwd.z * d)) d -= 0.5; if (d < 4) return this.scare('techo'); this.fx = { k, t: 0, s: 0, q: this.c.foes.acecho }; }
+    else if (k === 'techo') this.fx = { k, t: 0, s: 0, q: this.c.colg };
+    else if (k === 'esp') this.fx = { k, t: 0, s: 0, q: this.c.foes.acecho };
     else if (k === 'bangs') { const s = Math.random() < 0.5 ? 1 : -1, rx = Math.cos(g.yaw) * 2 * s, rz = -Math.sin(g.yaw) * 2 * s; for (let i = 0; i < 5; i++) later(1 + i * 0.5, () => { const b = this.back(5 - i * 2.4); A.sfx('bang', { x: b.x + rx, z: b.z + rz }, 1 + i * 0.3); g.shake = 0.15 + i * 0.08; }); }
     else if (k === 'door') { const d = DOORS.filter((q) => !q.lock && Math.hypot(q.wx - g.p.x, q.wz - g.p.z) < 14 && Math.hypot(q.wx - g.p.x, q.wz - g.p.z) > 2).sort(() => Math.random() - 0.5)[0]; if (!d) return this.scare('steps'); later(1.5, () => { d.want = !d.want; A.sfx('door', { x: d.wx, z: d.wz }, 1.8); }); later(2.4, () => { d.want = !d.want; A.sfx('bang', { x: d.wx, z: d.wz }, 2); g.shake = 0.3; }); }
     else if (k === 'radio') { A.level('static', 0.05, 0.05); later(1.2, () => this.say(pick(['w1', 'w2', 'w3']))); later(4.5, () => A.level('static', 0, 0.05)); }
@@ -166,9 +169,25 @@ export class Story {
   effect(dt) {
     const f = this.fx, { g } = this.c, m = f.m, end = () => { if (m) m.visible = false; this.fx = null; }; f.t += dt; g.scare = 0;
     if (f.k === 'peek') { const d = D(f.c, g.p); m.rotation.y = Math.atan2(g.p.x - f.c.x, g.p.z - f.c.z); if (f.t > 1.2) m.userData.head.rotation.z = Math.min(1.3, (f.t - 1.2) * 0.9); g.scare = 0.3; if (d < 6 || f.t > 5) { g.flick = 0.5; A.sfx('crack', f.c, 1.6); end(); } }
-    else if (f.k === 'black') { g.flick = Math.max(g.flick, 0.1); if (f.t > 1 && f.s < 1) { f.s = 1; A.sfx('click', this.back(2), 1.5); } const on = f.t > 2.3 && f.t < 2.65; if (on && f.s < 2) { f.s = 2; let d = 2.6; while (d > 1 && !los(g.p.x, g.p.z, g.p.x + g.fwd.x * d, g.p.z + g.fwd.z * d)) d -= 0.4; if (m) { this.at(m, g.p.x + g.fwd.x * d, g.p.z + g.fwd.z * d); m.userData.inner.visible = true; m.userData.halves[0].rotation.y = -1; m.userData.halves[1].rotation.y = 1; } this.mode('red'); g.flick = 0; A.sfx('boom', null, 1.1); A.sfx('shriek', null, 1.1); g.gl = 0.8; g.shake = 0.6; g.san -= 0.05; } if (f.t > 2.65 && f.s < 3) { f.s = 3; if (m) m.visible = false; this.mode('off'); g.flick = 0.9; } if (f.t > 3.5) { this.mode('red'); this.c.bed(); end(); } }
+    else if (f.k === 'corr') { // el pasillo se apaga lámpara por lámpara, hacia ti
+      const R = [15, 11.5, 8.5, 6, 3.8, 2], q = f.q, put = (d, k) => { while (d > 0.7 && !los(g.p.x, g.p.z, g.p.x + g.fwd.x * d, g.p.z + g.fwd.z * d)) d -= 0.3; q.show(g.p.x + g.fwd.x * d, g.p.z + g.fwd.z * d, g, k); }; g.scare = 0.4 + Math.min(6, f.s) * 0.09;
+      if (f.s < 6 && f.t > 0.4 + f.s * 0.62) { const r = R[f.s++]; this.c.W.kill(r, g.p); A.sfx('bang', { x: g.p.x + g.fwd.x * r, y: 2.6, z: g.p.z + g.fwd.z * r }, 1.1 + f.s * 0.25); A.sfx('sw', null, 0.9); g.shake = 0.12 * f.s; if (f.s > 1) { put(r * 0.95 + 1.2, 1); g.flick = 0.14; } }
+      if (f.s === 6 && f.t > 4.1) { f.s = 7; this.mode('off'); q.m.visible = false; g.flick = 1.4; A.hush(2); } if (f.s === 7) { g.flick = Math.max(g.flick, 0.1); if (f.t > 4.8 && !f.b) { f.b = 1; A.sfx('rattle', this.back(-0.8), 1.8); } }
+      if (f.s === 7 && f.t > 5.9) { f.s = 8; g.flick = 0; g.light = true; g.bat = Math.max(g.bat, 0.3); put(0.95, 0.05); A.scare(1.1); g.gl = 0.35; g.shake = 0.8; g.san -= 0.1; } if (f.s === 8) { put(lerp(0.95, 0.62, smooth(5.9, 6.3, f.t)), 0); q.m.position.y -= 0.58; q.m.rotation.z = Math.sin(f.t * 47) * 0.022; if (f.t > 6.55) { f.s = 9; q.m.visible = false; q.m.rotation.z = 0; g.flick = 0.8; } } if (f.t > 7.4) { this.mode('red'); this.c.bed(); this.fx = null; }
+    }
+    else if (f.k === 'techo') { // algo camina por los ductos, se detiene arriba de ti… y cae
+      const q = f.q, P = [[0.2, 6], [0.8, 3.2], [1.4, 0.5]]; g.scare = 0.4; if (f.s < 3 && f.t > P[f.s][0]) { const b = this.back(P[f.s++][1]); A.sfx('duct', { ...b, y: 2.9 }, 2.2); g.shake = 0.15 * f.s; this.c.g.fx?.burst(g.p.x + g.fwd.x, 2.6, g.p.z + g.fwd.z, 8, 1.5, [0.4, 0.36, 0.3]); } if (f.s === 3 && f.t > 2.2) { f.s = 4; A.hush(1.6); }
+      if (f.s === 4 && f.t > 3.5) { f.s = 5; let d = 1.2; while (d > 0.6 && !los(g.p.x, g.p.z, g.p.x + g.fwd.x * d, g.p.z + g.fwd.z * d)) d -= 0.2; q.x = g.p.x + g.fwd.x * d; q.z = g.p.z + g.fwd.z * d; q.m.visible = q.ch.visible = true; g.light = true; g.bat = Math.max(g.bat, 0.3); A.scare(1); g.shake = 0.9; g.gl = 0.35; g.flick = 0; g.san -= 0.06; }
+      if (f.s === 5) { const k = f.t - 3.5; q.y = lerp(3.8, 1.64, smooth(0, 0.13, k)) + Math.sin(k * 15) * 0.14 * Math.exp(-k * 3) + smooth(1.3, 1.9, k) * 2.6; q.set(f.t, Math.atan2(g.p.x - q.x, g.p.z - q.z)); q.eye.rotation.x = Math.sin(k * 9) * 0.12; if (k > 1.3 && !f.b) { f.b = 1; A.sfx('skitter', { x: q.x, y: 2.8, z: q.z }, 1.8); } if (k > 1.95) { q.m.visible = q.ch.visible = false; this.fx = null; } }
+    }
+    else if (f.k === 'esp') { // te respira en la nuca hasta que volteas
+      const q = f.q; g.scare = 0.35; if (!f.s) { const b = this.back(1.3); if (los(g.p.x, g.p.z, b.x, b.z)) { f.a = f.a ?? g.yaw; if (Math.abs(angDiff(g.yaw, f.a)) < 0.9) { q.show(b.x, b.z, g, 0.35); f.b = b; if ((f.br = (f.br || 0) - dt) <= 0) { f.br = 2.9; A.sfx('rattle', b, 1.9); if (f.n) A.whisper(pick(['wh1', 'wh2', 'wh9']), pick([-1, 1]), 0.9); f.n = 1; } } }
+        if (f.b) { const dx = f.b.x - g.p.x, dz = f.b.z - g.p.z, r = Math.hypot(dx, dz); if ((dx * g.fwd.x + dz * g.fwd.z) / r > 0.5) { f.s = 1; f.t = 0; g.light = true; g.bat = Math.max(g.bat, 0.3); A.scare(1.1); g.shake = 0.8; g.gl = 0.35; g.san -= 0.1; } } if (f.t > 15 || (!f.b && f.t > 3)) { q.m.visible = false; this.fx = null; } }
+      else { g.flick = 0; const b = this.back(-lerp(1.15, 0.62, smooth(0, 0.25, f.t))); q.show(b.x, b.z, g, 0); q.m.position.y -= 0.58; q.m.rotation.z = Math.sin(f.t * 47) * 0.022; if (f.t > 0.65) { q.m.visible = false; q.m.rotation.z = 0; g.flick = 0.9; this.fx = null; } }
+    }
+    else if (f.k === 'black') { g.flick = Math.max(g.flick, 0.1); if (f.t > 1 && f.s < 1) { f.s = 1; A.sfx('click', this.back(2), 1.5); } const on = f.t > 2.3 && f.t < 2.65; if (on && f.s < 2) { f.s = 2; let d = 2.6; while (d > 1 && !los(g.p.x, g.p.z, g.p.x + g.fwd.x * d, g.p.z + g.fwd.z * d)) d -= 0.4; if (m) { this.at(m, g.p.x + g.fwd.x * d, g.p.z + g.fwd.z * d); m.userData.inner.visible = true; m.userData.halves[0].rotation.y = -1; m.userData.halves[1].rotation.y = 1; } this.mode('red'); g.flick = 0; A.scare(0.95); g.gl = 0.8; g.shake = 0.6; g.san -= 0.05; } if (f.t > 2.65 && f.s < 3) { f.s = 3; if (m) m.visible = false; this.mode('off'); g.flick = 0.9; } if (f.t > 3.5) { this.mode('red'); this.c.bed(); end(); } }
     else if (f.k === 'behind') { // está detrás de ti; solo se mueve cuando volteas
-      if (!f.s) { const b = this.back(1.25); if (los(g.p.x, g.p.z, b.x, b.z)) { f.a = f.a ?? g.yaw; if (Math.abs(angDiff(g.yaw, f.a)) < 0.9) { this.at(m, b.x, b.z); f.b = b; if (((f.br = (f.br || 0) - dt) <= 0)) { f.br = 2.2; A.sfx('gasp', b, 1.4); } } } if (f.b) { const dx = f.b.x - g.p.x, dz = f.b.z - g.p.z, q = Math.hypot(dx, dz); if ((dx * g.fwd.x + dz * g.fwd.z) / q > 0.55) { f.s = 1; f.t = 0; A.sfx('boom', null, 1.3); A.sfx('sting', null, 1.2); A.sfx('shriek', f.b, 1.7); g.shake = 1; g.gl = 0.9; g.san -= 0.08; m.userData.inner.visible = true; } } if (f.t > 14) end(); }
+      if (!f.s) { const b = this.back(1.25); if (los(g.p.x, g.p.z, b.x, b.z)) { f.a = f.a ?? g.yaw; if (Math.abs(angDiff(g.yaw, f.a)) < 0.9) { this.at(m, b.x, b.z); f.b = b; if (((f.br = (f.br || 0) - dt) <= 0)) { f.br = 2.2; A.sfx('gasp', b, 1.4); } } } if (f.b) { const dx = f.b.x - g.p.x, dz = f.b.z - g.p.z, q = Math.hypot(dx, dz); if ((dx * g.fwd.x + dz * g.fwd.z) / q > 0.55) { f.s = 1; f.t = 0; A.scare(1); g.shake = 1; g.gl = 0.9; g.san -= 0.08; m.userData.inner.visible = true; } } if (f.t > 14) end(); }
       else { g.flick = 0.2; const o = Math.min(1, f.t * 7); m.userData.halves[0].rotation.y = -o; m.userData.halves[1].rotation.y = o; const q = this.back(-lerp(1.1, 0.62, o)); this.at(m, q.x, q.z); if (f.t > 0.55) { g.flick = 0.7; end(); } } }
   }
   target() {

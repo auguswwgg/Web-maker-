@@ -81,3 +81,11 @@ article.off img{filter:brightness(.28)}article.talk p{color:#fff}
 #capQ{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}#capQ button{width:auto;margin:0;min-height:46px;padding:4px 14px;font-size:20px;border:1px solid #fff6}
 /* Capítulo 2 en blanco y negro */
 .bn #sub img{filter:grayscale(1) contrast(1.15)}.bn #sub span,.bn #obj,.bn #hint{background:#000b;box-shadow:0 0 0 5px #000b;color:#fff}.bn #obj:empty,.bn #hint:empty,.bn #sub span:empty{background:none;box-shadow:none}.bn #touch #bFire{border-color:#fff;background:#0009}
+
+/* Cuadro subliminal */
+#sus{position:fixed;inset:0;z-index:1;pointer-events:none;background:#000;display:grid;place-items:center;filter:contrast(1.35)}
+#sus[hidden]{display:none}
+#sus canvas{width:max(100vw,100vh);height:max(100vw,100vh);grid-area:1/1}
+#sus canvas[hidden]{display:none}
+.bn #sus{filter:grayscale(1) contrast(1.5)}
+#obj.lie{color:#ff3b2a;transform:scale(1.25);transform-origin:right bottom}
