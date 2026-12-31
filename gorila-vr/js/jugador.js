@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { barrer, dist, normal, rayo, INICIO, M } from './mundo.js';
 import { son, vibra } from './audio.js';
+import { COLORES, dedoDe } from './manos.js';
 const V = T.Vector3, a = new V(), b = new V(), n = new V(), q = new T.Quaternion(), Y = new V(0, 1, 0);
 export const RM = 0.085;
 const HUESOS = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11], [11, 12], [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [17, 18], [18, 19], [19, 20], [0, 17], [0, 9]];
@@ -22,11 +23,12 @@ class Mano {
   constructor(escena, i) {
     this.i = i; this.lado = i ? 1 : -1; this.pos = new V(); this.off = new V(); this.obj = new V(); this.ancla = new V(); this.vel = new V(); this.n = new V(0, 1, 0); this.mira = new V(0, 0, -1);
     this.act = false; this.toca = false; this.gracia = 0; this.dedos = ABIERTA.map(v => v.clone());
-    const mp = new T.MeshLambertMaterial({ color: '#4a3b52', flatShading: true }), mc = new T.MeshLambertMaterial({ color: '#b98a6e', flatShading: true }); this.mp = mp;
-    this.nudos = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), mc, 21); this.huesos = new T.InstancedMesh(new T.CylinderGeometry(1, 1, 1, 7), mp, HUESOS.length); this.palma = new T.Mesh(new T.IcosahedronGeometry(1, 1), mp); this.brazo = new T.Mesh(new T.CylinderGeometry(0.045, 0.075, 1, 8), mp);
+    const mp = new T.MeshLambertMaterial({ color: '#4a3b52', flatShading: true }), mc = new T.MeshBasicMaterial({ color: '#ffffff' }); this.mp = mp;
+    this.nudos = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), mc, 21); this.huesos = new T.InstancedMesh(new T.CylinderGeometry(1, 1, 1, 7), mp, HUESOS.length); this.palma = new T.Mesh(new T.IcosahedronGeometry(1, 1), mp); this.brazo = new T.Mesh(new T.CylinderGeometry(0.032, 0.05, 1, 8), mp);
     for (const m of [this.nudos, this.huesos, this.palma, this.brazo]) { m.frustumCulled = false; escena.add(m); }
     this.palma.matrixAutoUpdate = this.brazo.matrixAutoUpdate = false;
     this.sombra = new T.Mesh(new T.CircleGeometry(0.13, 18), new T.MeshBasicMaterial({ color: '#1a1020', transparent: true, opacity: 0.38, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 })); escena.add(this.sombra);
+    for (let k = 0; k < 21; k++) this.nudos.setColorAt(k, new T.Color('#b98a6e')); this.mc = mc; this.P = Array.from({ length: 21 }, () => new V()); this.libre = false;
     this.punto = new T.Mesh(new T.IcosahedronGeometry(1, 1), new T.MeshBasicMaterial({ color: '#ffffff', fog: false })); this.punto.visible = false; escena.add(this.punto);
   }
 }
@@ -62,7 +64,7 @@ export class Jugador {
     for (const h of H) {
       h.gracia -= dt; h.antes = h.toca; h.obj.copy(h.off).applyQuaternion(yawQ).add(c);
       if (h.toca) nSuelta.copy(h.n);
-      if (!h.act || h.gracia > 0 || this.J.enganchado) { h.toca = false; continue; }
+      if (!h.act || h.libre || h.gracia > 0 || this.J.enganchado) { h.toca = false; continue; }
       const g = barrer(h.toca ? h.ancla : h.pos, h.obj, RM), cerca = dist(h.obj) - RM;
       if (g || cerca < (h.toca ? 0.05 : 0.004)) {
         if (g) h.n.copy(g.n); else normal(h.obj, h.n);
@@ -98,23 +100,24 @@ export class Jugador {
     for (const h of H) {
       h.obj.copy(h.off).applyQuaternion(q).add(c);
       if (h.toca) { h.pos.copy(h.ancla); if (h.pos.distanceTo(h.obj) > 0.85) { h.toca = false; h.gracia = 0.12; h.pos.copy(h.obj); } }
-      else { if (h.act && h.gracia <= 0) { const g = barrer(h.pos, h.obj, RM); h.pos.copy(g ? g.p : h.obj); } else h.pos.copy(h.obj); const e = dist(h.pos) - RM; if (e < 0) { normal(h.pos, n); h.pos.addScaledVector(n, -e + 0.001); } }
+      else { if (h.act && !h.libre && h.gracia <= 0) { const g = barrer(h.pos, h.obj, RM); h.pos.copy(g ? g.p : h.obj); } else h.pos.copy(h.obj); const e = dist(h.pos) - RM; if (e < 0) { normal(h.pos, n); h.pos.addScaledVector(n, -e + 0.001); } }
     }
   }
 
+  colorear(puntos) { this.puntos = puntos; const c = new T.Color(); for (const h of this.manos) { for (let k = 0; k < 21; k++) h.nudos.setColorAt(k, c.set(puntos ? COLORES[dedoDe(k)] : '#8f6650')); h.nudos.instanceColor.needsUpdate = true; } }
   dibujar(dt, qMano, traes) {
-    const esc = 1.3, o = new T.Object3D();
+    const esc = 1.3, o = new T.Object3D(), gordo = this.puntos ? 1.02 : 1, flaco = this.puntos ? 0.74 : 1;
     for (const h of this.manos) {
       const Q = qMano(h), sinCam = !h.rastro, meta = h.tiene ? (h.tiene.arma && h.tiene.tipo !== 'bomba' ? AGARRE : PUNO) : ABIERTA;
       h.mp.color.set(traes ? '#e8551f' : '#4a3b52'); h.mp.emissive.set(traes ? '#6a1c00' : '#000');
       const P = [];
       for (let k = 0; k < 21; k++) {
-        const d = h.dedos[k]; if (sinCam) d.lerp(a.copy(meta[k]).setX(meta[k].x * h.lado), Math.min(1, dt * 16)); else d.lerp(h.rastro.dedos[k], Math.min(1, dt * 24));
-        const p = d.clone().multiplyScalar(esc).applyQuaternion(Q).add(h.pos); P.push(p);
-        o.position.copy(p); o.quaternion.identity(); o.scale.setScalar([4, 8, 12, 16, 20].includes(k) ? 0.0155 : 0.0175); o.updateMatrix(); h.nudos.setMatrixAt(k, o.matrix);
+        const d = h.dedos[k]; if (sinCam) d.lerp(a.copy(meta[k]).setX(meta[k].x * h.lado), Math.min(1, dt * 16)); else d.lerp(h.rastro.dedos[k], Math.min(1, dt * 32));
+        const p = h.P[k].copy(d).multiplyScalar(esc).applyQuaternion(Q).add(h.pos); P.push(p);
+        o.position.copy(p); o.quaternion.identity(); o.scale.setScalar([4, 8, 12, 16, 20].includes(k) ? 0.0165 * gordo : 0.0175 * gordo); o.updateMatrix(); h.nudos.setMatrixAt(k, o.matrix);
       }
       const hueso = (i, j, r) => { a.copy(P[j]).sub(P[i]); const L = a.length() || 0.001; o.position.copy(P[i]).addScaledVector(a, 0.5); o.quaternion.setFromUnitVectors(Y, a.divideScalar(L)); o.scale.set(r, L, r); o.updateMatrix(); return o.matrix; };
-      HUESOS.forEach(([i, j], k) => h.huesos.setMatrixAt(k, hueso(i, j, i === 0 || j === 17 && i === 0 ? 0.021 : 0.0165)));
+      HUESOS.forEach(([i, j], k) => h.huesos.setMatrixAt(k, hueso(i, j, (i === 0 ? 0.021 : 0.0165) * flaco)));
       h.nudos.instanceMatrix.needsUpdate = h.huesos.instanceMatrix.needsUpdate = true;
       const centro = P[0].clone().add(P[5]).add(P[17]).divideScalar(3), y = b.copy(P[9]).sub(P[0]).normalize().clone(), x = P[5].clone().sub(P[17]).normalize(), z = new V().crossVectors(x, y).normalize(); x.crossVectors(y, z);
       h.palma.matrix.makeBasis(x.multiplyScalar(0.052), y.multiplyScalar(0.066), z.multiplyScalar(0.026)).setPosition(centro); h.palma.matrixWorldNeedsUpdate = true;

@@ -41,20 +41,22 @@ export class Monos {
       if (m.p.y < -8 || m.p.length() > 60) { m.p.set(azar(-6, 6), 6, azar(-8, 2)); m.v.set(0, 0, 0); }
       if (m.ko > 0) { m.ko -= dt; m.c.rotation.x += ((m.suelo ? -1.45 : m.c.rotation.x - 5) - m.c.rotation.x) * Math.min(1, dt * 7); if (m.ko <= 0) { m.c.rotation.x = 0; m.v.y = 3; } m.br.forEach((x, i) => { x.rotation.set(0, 0, (i ? 1 : -1) * 1.4); }); continue; }
       // ¿a dónde voy?
-      m.tm -= dt; m.salto -= dt; const dj = m.p.distanceTo(J.cab); let vel = 2.3;
+      m.tm -= dt; m.salto -= dt; m.llamado = (m.llamado || 0) - dt; m.fiesta = (m.fiesta || 0) - dt; const dj = m.p.distanceTo(J.cab); let vel = 2.3;
       if (la) { let q = J.cab, d = this.cool > 0 ? 99 : dj; for (const o of this.l) if (o !== m && !o.ko && o.p.distanceTo(m.p) * 1.25 < d) { d = o.p.distanceTo(m.p) * 1.25; q = o.p; } m.meta.copy(q); vel = 3.5; }
       else {
         const q = this.trae === 'yo' ? J.cab : this.trae?.p, d = q && this.juego ? q.distanceTo(m.p) : 99;
         if (d < 7) { m.meta.copy(m.p).sub(q).setY(0).normalize().multiplyScalar(6).add(m.p); if (m.meta.length() > 32) m.meta.multiplyScalar(0.3); vel = 3.4; }
         else if (m.tm < 0) { m.tm = azar(2, 5); const r = azar(6.28); m.meta.set(Math.cos(r), 0, Math.sin(r)).multiplyScalar(azar(2, 6)).add(Math.random() < 0.5 && dj < 25 ? J.cab : m.p); if (m.meta.length() > 34) m.meta.multiplyScalar(0.4); }
       }
+      if (m.llamado > 0 && !la) { m.meta.copy(J.cab); vel = 3.4; }
+      if (m.fiesta > 0) m.meta.copy(m.p);
       a.copy(m.meta).sub(m.p).setY(0); const lejos = a.length(); if (lejos > 0.01) a.divideScalar(lejos);
       if (m.suelo && m.salto <= 0) {
         if (lejos > (la ? 0.2 : 1.5)) {
           let alto = azar(2.4, 3.2); b.copy(m.p).setY(m.p.y + 0.15);
           if (rayo(b, a, 1.3)) { a.applyAxisAngle(b.set(0, 1, 0), azar(-1.6, 1.6)); alto = 6.5; }
           m.v.x = a.x * vel; m.v.z = a.z * vel; m.v.y = alto; m.salto = azar(0.45, 0.75); m.dir = Math.atan2(-a.x, -a.z);
-        } else { m.salto = azar(0.5, 1.4); m.dir = Math.atan2(-(J.cab.x - m.p.x), -(J.cab.z - m.p.z)); if (Math.random() < 0.4) m.v.y = 2.6; }
+        } else { m.salto = m.fiesta > 0 ? 0.1 : azar(0.5, 1.4); m.dir = Math.atan2(-(J.cab.x - m.p.x), -(J.cab.z - m.p.z)); if (m.fiesta > 0 || Math.random() < 0.4) m.v.y = m.fiesta > 0 ? 4 : 2.6; }
       }
       const dy = Math.atan2(Math.sin((m.dir || 0) - m.yaw), Math.cos((m.dir || 0) - m.yaw)); m.yaw += dy * Math.min(1, dt * 9); m.o.rotation.y = m.yaw;
       const aire = m.suelo ? 0 : 1; m.anim = (m.anim || 0) + ((aire ? (m.v.y > 0 ? 0.9 : -1.1) : 0.15) - (m.anim || 0)) * Math.min(1, dt * 11);

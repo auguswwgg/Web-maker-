@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <title>Gorila Lab</title>
-<meta name="claude:search" content="Juego 3D de realidad virtual para celular, en español. Te mueves con las manos como en Gorilla Tag, detectadas por la cámara o con los dedos en pantalla. Hay monos que juegan a las traes, pistola de portales, gancho, bláster, escopeta, lanzacohetes, bombas, drones y bananas escondidas en una selva low-poly.">
+<meta name="claude:search" content="Juego 3D de realidad virtual para celular, en español. Te mueves con las manos como en Gorilla Tag, detectadas por la cámara o con los dedos en pantalla. Hay monos que juegan a las traes, pistola de portales, gancho, bláster, escopeta, lanzacohetes, bombas, drones y bananas escondidas en una selva low-poly. Reconoce señas con los dedos y convierte videos o fotos propios en una pantalla con relieve 3D.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#e8551f">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800&display=swap">
@@ -14,18 +14,19 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 #inicio{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;justify-content:space-between;gap:20px;padding:max(18px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
 h1{margin:0;font:400 clamp(58px,13vmin,120px)/.88 "Lilita One",Nunito,sans-serif;color:#fff3dc;-webkit-text-stroke:.09em #35220f;paint-order:stroke fill;transform:rotate(-2.5deg);transform-origin:0 100%}
 h1+p{margin:16px 0 0;max-width:30ch;font-size:18px;font-weight:800;color:#fff;text-shadow:0 1px 3px #35220f,0 0 10px #35220f}
-.modos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:980px}
+.modos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:1180px}#m-video{background:#3a9d6b;color:#fff}
 .modos button{text-align:left;padding:14px 18px 16px;border-radius:18px;background:#fff3dc;box-shadow:0 6px 0 #35220f;min-height:92px}
 .modos button:active{transform:translateY(4px);box-shadow:0 2px 0 #35220f}
 .modos b{display:block;font:400 25px/1.1 "Lilita One",Nunito,sans-serif;margin-bottom:4px}
 #m-vr{background:#e8551f;color:#fff}#m-tactil{background:#ffd23f}
-details{max-width:980px;margin-top:16px;background:#fff3dc;border-radius:18px}summary{padding:12px 18px;cursor:pointer}
+details{max-width:1180px;margin-top:16px;background:#fff3dc;border-radius:18px}summary{padding:12px 18px;cursor:pointer}
+dl{margin:0;padding:4px 18px 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px 24px}dt{font:400 20px/1.2 "Lilita One",Nunito,sans-serif;color:#c23f12}dd{margin:0;font-weight:600}
 .aj{padding:4px 18px 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px 24px}.aj label{display:block}
 input[type=range]{width:100%;height:30px;accent-color:#e8551f;display:block}input[type=checkbox]{width:22px;height:22px;accent-color:#e8551f;vertical-align:-5px;margin-right:6px}
 .aj p{margin:0;grid-column:1/-1;font-weight:600}
 #carga,#gira{position:fixed;inset:0;background:#e8551f;color:#fff;display:grid;place-content:center;justify-items:center;text-align:center;gap:18px;padding:24px}#carga p,#gira p{max-width:38ch;margin:0;font-size:19px}
-#girando{width:46px;height:46px;border-radius:50%;border:7px solid #ffb48f;border-top-color:#fff;animation:g 1s linear infinite}@keyframes g{to{transform:rotate(1turn)}}
-#falla{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}#falla button{padding:12px 20px;border-radius:14px;background:#ffd23f;color:#35220f;min-height:48px}
+#girando{width:46px;height:46px;border-radius:50%;border:7px solid #ffb48f;border-top-color:#fff;animation:g 1s linear infinite}progress{width:min(320px,70vw);height:14px;accent-color:#ffd23f}@keyframes g{to{transform:rotate(1turn)}}
+#falla{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}#falla button,#b-cancelar{padding:12px 20px;border-radius:14px;background:#ffd23f;color:#35220f;min-height:48px}
 #barra,#toques,#cam{display:none}
 #barra button{padding:0 16px;height:44px;border-radius:22px;background:#35220fcc;color:#fff3dc}
 .jugando #barra{position:fixed;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));display:flex;gap:8px}
@@ -33,10 +34,12 @@ input[type=range]{width:100%;height:30px;accent-color:#e8551f;display:block}inpu
 .tactil #toques{display:block}#toques button{position:fixed;border-radius:50%;background:#fff3dce0;box-shadow:0 4px 0 #35220f;touch-action:none;font-size:15px}
 #b-fuego{right:calc(16px + env(safe-area-inset-right));top:calc(45% - 62px);width:88px;height:88px;background:#e8551f!important;color:#fff}
 #b-tomar{right:calc(116px + env(safe-area-inset-right));top:calc(45% - 84px);width:76px;height:76px}#b-soltar{right:calc(22px + env(safe-area-inset-right));top:calc(45% - 146px);width:72px;height:72px}
+#giros{display:none}.tactil #giros,.camara #giros{display:block}#giros button{position:fixed;top:calc(45% - 74px);left:calc(12px + env(safe-area-inset-left));width:60px;height:60px;border-radius:50%;background:#fff3dce0;box-shadow:0 4px 0 #35220f;touch-action:none;display:grid;place-items:center}#giros #b-der{left:calc(82px + env(safe-area-inset-left))}
 .tactil::after{content:"";position:fixed;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #35220f88;pointer-events:none}
-.camara #cam{position:fixed;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));display:block;width:min(24vw,170px);pointer-events:none}
+.camara #cam{position:fixed;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));display:block;width:min(28vw,210px);pointer-events:none}
+#visor{position:relative}#puntos{position:absolute;inset:0;width:100%;height:100%}.espejo #puntos{transform:scaleX(-1)}
 #video{width:100%;border-radius:12px;display:block;background:#35220f}.espejo #video{transform:scaleX(-1)}#estado{font-size:13px;color:#fff;text-shadow:0 1px 3px #000;text-align:right}
-@media(max-width:640px){.modos{grid-template-columns:minmax(0,1fr)}.modos button{min-height:0}}
+@media(max-width:700px){.modos{grid-template-columns:minmax(0,1fr)}.modos button{min-height:0}}
 @media(max-height:460px){h1{font-size:54px}h1+p{margin-top:8px;font-size:16px;max-width:none}.modos button{padding:9px 14px 11px;min-height:0;font-size:14px;line-height:1.25}.modos b{font-size:21px}details{margin-top:12px}summary{padding:8px 16px}}
 @media(prefers-reduced-motion:reduce){#girando{animation-duration:3s}}
 </style>
@@ -50,21 +53,36 @@ input[type=range]{width:100%;height:30px;accent-color:#e8551f;display:block}inpu
       <button id="m-vr"><b>Con visor VR</b>Pantalla doble. La cámara de atrás ve tus manos.</button>
       <button id="m-camara"><b>Sin visor</b>Pantalla normal. Sostén el celular y mueve tu mano frente a la cámara.</button>
       <button id="m-tactil"><b>Táctil</b>Tus pulgares son las manos. Funciona en cualquier teléfono.</button>
+      <button id="m-video"><b>Video a 3D</b><span>Sube un video o foto y míralo con relieve dentro del juego.</span></button>
     </div>
+    <input type="file" id="archivo" accept="video/*,image/*" hidden>
+    <details><summary>Señas con las manos</summary><dl>
+      <div><dt>Palma abierta</dt><dd>Apóyala en el piso o la pared y jala para moverte.</dd></div>
+      <div><dt>Puño</dt><dd>Muévelo a los lados para girar la cámara. Con un arma, un segundo la suelta.</dd></div>
+      <div><dt>Pellizco</dt><dd>Agarra cosas, cerca o lejos. Con un arma, dispara.</dd></div>
+      <div><dt>Pistola</dt><dd>Índice al frente y pulgar arriba. Baja el pulgar para disparar.</dd></div>
+      <div><dt>Señalar</dt><dd>Sólo el índice. Si señalas a un mono, viene contigo.</dd></div>
+      <div><dt>Telaraña</dt><dd>Índice y meñique estirados: te engancha y te jala.</dd></div>
+      <div><dt>Dos dedos</dt><dd>Cámara lenta.</dd></div>
+      <div><dt>Pulgar arriba</dt><dd>Fiesta de monos.</dd></div>
+    </dl></details>
     <details><summary>Ajustes y consejos</summary><div class="aj">
       <label>Largo de brazos<input type="range" id="aj-brazos" min="1.1" max="2.6" step=".1"></label>
       <label>Fuerza de salto<input type="range" id="aj-salto" min="0.9" max="1.9" step=".05"></label>
+      <label>Velocidad de giro<input type="range" id="aj-giro" min="0.4" max="2.2" step=".1"></label>
       <label>Separación de lentes<input type="range" id="aj-lentes" min="-0.25" max="0.25" step=".01"></label>
       <label>Nitidez (menos es más fluido)<input type="range" id="aj-calidad" min="0.5" max="1" step=".05"></label>
+      <label><input type="checkbox" id="aj-puntos">Puntos de color en las articulaciones</label>
       <label><input type="checkbox" id="aj-frontal">Usar la cámara frontal en «Sin visor»</label>
-      <p>El visor debe dejar destapada la cámara trasera. Juega con buena luz y espacio libre alrededor. Si ves doble, mueve «Separación de lentes»; si te mareas, descansa. El video de la cámara no sale de tu teléfono.</p>
+      <p>El visor debe dejar destapada la cámara trasera. Juega con buena luz y espacio libre alrededor. Si ves doble, mueve «Separación de lentes»; si te mareas, descansa. La cámara y los videos que subes no salen de tu teléfono.</p>
     </div></details>
   </div>
 </main>
-<div id="cam"><video id="video" muted playsinline></video><div id="estado"></div></div>
+<div id="cam"><div id="visor"><video id="video" muted playsinline></video><canvas id="puntos"></canvas></div><div id="estado"></div></div>
 <div id="toques"><button id="b-soltar">Soltar</button><button id="b-tomar">Agarrar</button><button id="b-fuego">Disparar</button></div>
+<div id="giros"><button id="b-izq" aria-label="Girar a la izquierda"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4 7 12l8 8"/></svg></button><button id="b-der" aria-label="Girar a la derecha"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 4 8 8-8 8"/></svg></button></div>
 <div id="barra"><button id="b-salir">Salir</button><button id="b-centrar">Reiniciar</button></div>
 <div id="gira" hidden><p>Gira el celular para ponerlo horizontal y mételo al visor.</p></div>
-<div id="carga" hidden><div id="girando"></div><p id="carga-t"></p><div id="falla" hidden><button id="b-tactil2">Jugar en táctil</button><button id="b-volver">Volver</button></div></div>
+<div id="carga" hidden><div id="girando"></div><p id="carga-t"></p><progress id="avance" max="1" value="0" hidden></progress><button id="b-cancelar" hidden>Cancelar</button><div id="falla" hidden><button id="b-tactil2">Jugar en táctil</button><button id="b-volver">Volver</button></div></div>
 <script type="module" src="js/juego.js"></script>
 </body></html>

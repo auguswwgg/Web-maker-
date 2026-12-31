@@ -4,16 +4,17 @@ import { Portales } from './portales.js';
 import { Cosas } from './cosas.js';
 import { Monos } from './monos.js';
 import { Jugador, RM } from './jugador.js';
-import { Rastreo, Giro } from './manos.js';
+import { Rastreo, Giro, SENAS } from './manos.js';
+import { Cine } from './video3d.js';
 import { encender, son, vibra } from './audio.js';
 
 const V = T.Vector3, Y = new V(0, 1, 0), $ = i => document.getElementById(i), a = new V(), b = new V();
 const LEJOS = 1e6;
 
 // ---------- Ajustes ----------
-const aj = { brazos: 1.6, salto: 1.25, lentes: 0, calidad: 1, frontal: false };
+const aj = { brazos: 1.6, salto: 1.25, lentes: 0, calidad: 1, frontal: false, puntos: true, giro: 1 };
 try { Object.assign(aj, JSON.parse(localStorage.getItem('gorila-lab') || '{}')); } catch {}
-for (const k of Object.keys(aj)) { const e = $('aj-' + k); if (!e) continue; e.type === 'checkbox' ? e.checked = aj[k] : e.value = aj[k]; e.oninput = () => { aj[k] = e.type === 'checkbox' ? e.checked : +e.value; J.jug.salto = aj.salto; medida(); try { localStorage.setItem('gorila-lab', JSON.stringify(aj)); } catch {} }; }
+for (const k of Object.keys(aj)) { const e = $('aj-' + k); if (!e) continue; e.type === 'checkbox' ? e.checked = aj[k] : e.value = aj[k]; e.oninput = () => { aj[k] = e.type === 'checkbox' ? e.checked : +e.value; J.jug.salto = aj.salto; J.jug.colorear(aj.puntos); medida(); try { localStorage.setItem('gorila-lab', JSON.stringify(aj)); } catch {} }; }
 
 // ---------- Escena ----------
 const ren = new T.WebGLRenderer({ canvas: $('lienzo'), antialias: true, powerPreference: 'high-performance' });
@@ -24,7 +25,8 @@ crearMundo(escena);
 
 const J = { cab: INICIO.clone(), yaw: 0, pitch: 0, mirada: 0, qCab: new T.Quaternion(), qLoc: new T.Quaternion(), modo: null, enganchado: false, puntos: { derribos: 0, tags: 0 }, comidas: 0 };
 window.J = J; J.escena = escena; J.aj = aj;
-J.portales = new Portales(escena); J.jug = new Jugador(escena, J); J.jug.salto = aj.salto;
+J.portales = new Portales(escena); J.jug = new Jugador(escena, J); J.jug.salto = aj.salto; J.jug.colorear(aj.puntos);
+const cine = J.cine = new Cine(escena);
 J.monos = new Monos(escena, J, 5); J.cosas = new Cosas(escena, J);
 const giro = new Giro(), rastreo = new Rastreo(); J.rastreo = rastreo;
 const manos = J.jug.manos;
@@ -41,14 +43,15 @@ const cuerda = manos.map(() => { const m = new T.Mesh(new T.CylinderGeometry(0.0
 function lona(w, h, pinta) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; const f = (...k) => { x.clearRect(0, 0, w, h); pinta(x, ...k); t.needsUpdate = true; }; return { t, f }; }
 const F = (p, t) => `${p} ${t}px Nunito, system-ui, sans-serif`, FT = t => `${t}px "Lilita One", Nunito, sans-serif`;
 const AYUDA = {
-  cam: [['Moverte', 'Apoya la palma en el piso y jálala hacia ti. Suelta rápido para saltar.'], ['Escalar', 'Pega las manos a paredes y árboles, una tras otra.'], ['Agarrar', 'Junta índice y pulgar. También jala cosas lejanas si les apuntas.'], ['Disparar', 'Con un arma en la mano, vuelve a pellizcar.'], ['Soltar', 'Cierra el puño un segundo.']],
-  tac: [['Moverte', 'Pon un dedo sobre el piso y arrástralo hacia abajo. Suelta rápido para saltar.'], ['Escalar', 'Toca la pared o el árbol y arrastra hacia abajo.'], ['Mirar', 'Arrastra en la mitad de arriba de la pantalla.'], ['Agarrar', 'Acércate o mira un arma y toca Agarrar.'], ['Portales', 'Apunta con el centro y dispara dos veces.']],
+  cam: [['Moverte', 'Palma abierta en el piso y jala. Suelta rápido para saltar.'], ['Girar', 'Cierra el puño (sin arma) y muévelo a los lados.'], ['Agarrar', 'Junta índice y pulgar. También sirve de lejos.'], ['Disparar', 'Mano de pistola y baja el pulgar, con o sin arma.'], ['Señalar', 'Sólo el índice. Si señalas a un mono, viene.'], ['Telaraña', 'Índice y meñique arriba: te cuelgas y te jala.'], ['Trucos', 'Dos dedos: cámara lenta. Pulgar arriba: fiesta.'], ['Soltar', 'Con un arma en la mano, cierra el puño un segundo.']],
+  tac: [['Moverte', 'Pon un dedo sobre el piso y arrástralo hacia abajo. Suelta rápido para saltar.'], ['Escalar', 'Toca la pared o el árbol y arrastra hacia abajo.'], ['Girar', 'Arrastra en la mitad de arriba, o usa las flechas de la izquierda.'], ['Agarrar', 'Acércate o mira un arma y toca Agarrar.'], ['Portales', 'Apunta con el centro y dispara dos veces.']],
 };
 const letrero = lona(1380, 690, (x, tipo) => {
   x.fillStyle = '#fff3dc'; x.beginPath(); x.roundRect(0, 0, 1380, 690, 34); x.fill();
   x.fillStyle = '#e8551f'; x.beginPath(); x.roundRect(0, 0, 1380, 118, [34, 34, 0, 0]); x.fill();
   x.fillStyle = '#fff3dc'; x.font = FT(72); x.fillText('Gorila Lab', 44, 84); x.font = F(800, 38); x.textAlign = 'right';
   x.fillText(`Bananas ${J.comidas}/${bananas.length}   Derribos ${J.puntos.derribos}   Pasadas ${J.puntos.tags}`, 1336, 75); x.textAlign = 'left';
+  if (AYUDA[tipo].length > 6) return AYUDA[tipo].forEach(([t, d], i) => { const y = 186 + i * 66; x.fillStyle = '#c23f12'; x.font = FT(46); x.fillText(t, 44, y); x.fillStyle = '#35220f'; x.font = F(700, 36); x.fillText(d, 290, y - 3); });
   AYUDA[tipo].forEach(([t, d], i) => {
     const y = 190 + i * 104; x.fillStyle = '#c23f12'; x.font = FT(50); x.fillText(t, 44, y); x.fillStyle = '#35220f'; x.font = F(700, 37);
     let li = '', yy = y - 6; for (const p of d.split(' ')) { if (x.measureText(li + p).width > 1030) { x.fillText(li, 300, yy); yy += 42; li = ''; } li += p + ' '; } x.fillText(li, 300, yy);
@@ -63,17 +66,21 @@ let avisoT = 0; J.aviso = (s, t = 2.2) => { avisoL.f(s); avisoT = t; };
 J.punto = q => { if (q === 'tag') J.puntos.tags++; else J.puntos.derribos++; ayuda(); };
 
 // Botones que se aprietan con la mano
-const BOT = [
+const BOT = [];
+const boton = (p, t, col, fn, mira) => {
+  const o = new T.Mesh(new T.SphereGeometry(0.2, 14, 7, 0, 7, 0, Math.PI / 2), new T.MeshLambertMaterial({ color: col, flatShading: true })); o.position.copy(p).y -= 0.07; escena.add(o);
+  const L = lona(512, 120, x => { x.fillStyle = '#fff3dc'; x.beginPath(); x.roundRect(6, 6, 500, 108, 26); x.fill(); x.fillStyle = '#35220f'; x.font = FT(60); x.textAlign = 'center'; x.fillText(t, 256, 82); });
+  L.f(); const s = new T.Mesh(new T.PlaneGeometry(0.8, 0.19), new T.MeshBasicMaterial({ map: L.t, transparent: true, side: T.DoubleSide })); s.position.copy(p).y += 0.42; s.lookAt(mira.x, 1, mira.z); escena.add(s);
+  const b = { p, o, s, fn, cd: 0, L, ver: true }; BOT.push(b); return b;
+};
+[
   ['Más monos', '#7b5cd6', () => { J.monos.nuevo(); J.aviso(`Monos: ${J.monos.l.length}`); }],
   ['Las traes', '#e8551f', () => { J.monos.juego = !J.monos.juego; if (J.monos.juego && J.monos.trae === 'yo') J.monos.trae = J.monos.l[0]; J.aviso(J.monos.juego ? 'Las traes: encendido' : 'Las traes: apagado'); }],
   ['Reponer armas', '#2f7fc1', () => { J.cosas.reponer(); J.aviso('Armas y cajas en su lugar'); }],
   ['Borrar portales', '#3a9d6b', () => { J.portales.quitar(); J.aviso('Portales borrados'); }],
-].map(([t, col, fn], i) => {
-  const p = BOTONES[i], o = new T.Mesh(new T.SphereGeometry(0.2, 14, 7, 0, 7, 0, Math.PI / 2), new T.MeshLambertMaterial({ color: col, flatShading: true })); o.position.copy(p).y -= 0.07; escena.add(o);
-  const L = lona(512, 120, x => { x.fillStyle = '#fff3dc'; x.beginPath(); x.roundRect(6, 6, 500, 108, 26); x.fill(); x.fillStyle = '#35220f'; x.font = FT(60); x.textAlign = 'center'; x.fillText(t, 256, 82); });
-  L.f(); const s = new T.Mesh(new T.PlaneGeometry(0.8, 0.19), new T.MeshBasicMaterial({ map: L.t, transparent: true, side: T.DoubleSide })); s.position.copy(p).y += 0.42; s.lookAt(INICIO.x, 1, INICIO.z); escena.add(s);
-  return { p, o, fn, cd: 0, L };
-});
+].forEach(([t, col, fn], i) => boton(BOTONES[i], t, col, fn, INICIO));
+const botCine = [boton(new V(-2.1, 0.6, 9), 'Pausa', '#e8551f', () => J.aviso(cine.pausa() ? 'Video en pausa' : 'Reproduciendo'), INICIO), boton(new V(2.1, 0.6, 9), 'Relieve', '#3a9d6b', () => J.aviso(cine.relieve()), INICIO)];
+const verCine = v => { for (const b of botCine) b.ver = b.o.visible = b.s.visible = v; }; verCine(false);
 document.fonts?.ready.then(() => { ayuda(); BOT.forEach(x => x.L.f()); }); Promise.all(['58px "Lilita One"', '700 37px Nunito'].map(f => document.fonts?.load(f))).then(() => { ayuda(); BOT.forEach(x => x.L.f()); }).catch(() => {});
 
 // ---------- Agarrar, disparar, soltar ----------
@@ -88,8 +95,8 @@ function buscar(h) {
   }
   return [mejor, m];
 }
-J.agarrar = h => {
-  if (h.tiene) return; const [e, m] = buscar(h); if (!e) return false;
+J.agarrar = (h, soloCerca) => {
+  if (h.tiene) return; const [e, m] = buscar(h); if (!e || (soloCerca && m > 6)) return false;
   if (m > 6 || (!h.rastro && e.p.distanceTo(h.pos) > 0.6)) { e.vuela = h; e.tv = 0; e.exhibe = undefined; e.duerme = false; h.viene = e; son('gancho'); } else J.tomar(h, e);
   return true;
 };
@@ -131,29 +138,59 @@ let sinManos = 0;
 function manosCamara(dt, ahora) {
   rastreo.tick(J.qLoc); let vistas = 0;
   manos.forEach((h, i) => {
-    const m = rastreo.manos[i], ve = ahora - m.visto < Math.max(280, 2600 / Math.max(rastreo.fps, 2.5));
+    const m = rastreo.manos[i], ve = ahora - m.visto < Math.max(280, 2600 / Math.max(rastreo.fps, 1.5));
     if (ve) {
       vistas++; h.rastro = m; const g = aj.brazos;
-      a.set(m.pos.x * g, m.pos.y * g - 0.17, m.pos.z * g * 0.95).applyQuaternion(m.q);
+      a.set(m.pos.x * g, m.pos.y * g - 0.17, m.pos.z * g * 0.95).addScaledVector(m.velp, g * 0.7 * Math.min(0.07, (ahora - m.tCap) / 1000)).applyQuaternion(m.q);
       if (m.nueva || !h.act) { h.off.copy(a); h.vel.set(0, 0, 0); h.gracia = 0.06; m.nueva = false; h.act = true; }
       else { b.copy(h.off); h.off.lerp(a, 1 - Math.exp(-dt * 26)); h.vel.lerp(a.copy(h.off).sub(b).divideScalar(dt).applyQuaternion(yawQ), Math.min(1, dt * 18)); }
       const cierra = m.pellizco || m.puno; h.abre = cierra ? 0 : (h.abre || 0) + dt;
-      if (cierra && !h.cerr) { h.cerr = true; if (!h.tiene && !h.viene) J.agarrar(h); else if (h.listo && m.pellizco) { usar(h, true); } }
+      if (cierra && !h.cerr) { h.cerr = true; if (!h.tiene && !h.viene) J.agarrar(h, m.puno); else if (h.listo && m.pellizco) { usar(h, true); } }
       else if (cierra && h.listo && m.pellizco) usar(h, false);
-      if (h.abre > 0.09) { h.cerr = false; h.listo = true; h.gancho = null; if (h.tiene && (!h.tiene.arma || h.tiene.tipo === 'bomba')) J.soltar(h); }
+      senas(h, m, dt, ahora);
+      if (h.abre > 0.09) { h.cerr = false; h.listo = true; if (!m.gatillo && m.sena !== 'rock') h.gancho = null; if (h.tiene && (!h.tiene.arma || h.tiene.tipo === 'bomba')) J.soltar(h); }
       if (h.listo && h.tiene?.arma && h.tiene.tipo !== 'bomba' && m.puno) { h.tPuno += dt; if (h.tPuno > 1) { J.soltar(h); h.listo = false; } } else h.tPuno = 0;
-    } else if (h.act) { h.act = false; h.gancho = null; if (h.tiene && (!h.tiene.arma || h.tiene.tipo === 'bomba') && h.vel.length() > 1.6) J.soltar(h); }
+    } else if (h.act) { h.act = false; h.libre = false; h.gira = null; h.cartel.visible = false; h.gancho = null; if (h.tiene && (!h.tiene.arma || h.tiene.tipo === 'bomba') && h.vel.length() > 1.6) J.soltar(h); }
     else { a.set(h.lado * 0.3, -0.42, -0.28).applyAxisAngle(Y, J.mirada); h.off.lerp(a, Math.min(1, dt * 5)); }
   });
   sinManos = vistas ? 0 : sinManos + dt; if (sinManos > 5) { J.aviso('No veo tus manos: ponlas frente a la cámara, con luz', 2.5); sinManos = -4; }
-  $('estado').textContent = `Manos: ${vistas}  ·  ${Math.round(rastreo.fps)} lecturas/s`;
+  if (rastreo.tAnt !== tPinta) { tPinta = rastreo.tAnt; if (J.modo !== 'vr') rastreo.pintar($('puntos')); }
+  $('estado').textContent = vistas ? manos.map((h, i) => h.act ? `${i ? 'Der' : 'Izq'}: ${SENAS[rastreo.manos[i].sena]}` : '').filter(Boolean).join('  ·  ') : `Sin manos  ·  ${Math.round(rastreo.fps)} lecturas/s`;
+}
+let tPinta = 0;
+
+// ---------- Señas ----------
+const LIBRES = new Set(['pistola', 'senalar', 'paz', 'rock', 'pulgar']);
+for (const h of manos) { h.lona = lona(420, 84, (x, s) => { x.font = FT(50); const w = x.measureText(s).width + 50; x.fillStyle = 'rgba(38,20,8,.85)'; x.beginPath(); x.roundRect(210 - w / 2, 4, w, 76, 38); x.fill(); x.fillStyle = '#ffd23f'; x.textAlign = 'center'; x.fillText(s, 210, 59); }); h.cartel = new T.Mesh(new T.PlaneGeometry(0.36, 0.072), new T.MeshBasicMaterial({ map: h.lona.t, transparent: true, depthTest: false, fog: false })); h.cartel.visible = false; h.cartel.renderOrder = 98; escena.add(h.cartel); }
+function senas(h, m, dt, ahora) {
+  const s = m.sena, nueva = s !== h.sena; h.sena = s; h.tSena = nueva ? 0 : (h.tSena || 0) + dt;
+  if (nueva && SENAS[s] && s !== 'suelta' && s !== 'abierta') { h.lona.f(SENAS[s]); h.tCartel = 1.1; }
+  h.tCartel = (h.tCartel || 0) - dt; h.cartel.visible = h.tCartel > 0; h.cartel.position.copy(h.pos); h.cartel.position.y += 0.2; h.cartel.quaternion.copy(J.qCab);
+  // Puño vacío: agarra la vista y la gira
+  if (s === 'puno' && !h.tiene && !h.viene) {
+    const an = Math.atan2(m.pos.x, -m.pos.z), al = Math.atan2(m.pos.y, -m.pos.z);
+    if (h.gira && h.tSena > 0.12) { J.yaw -= (an - h.gira[0]) * 3.2 * aj.giro; if (!giro.activo || rastreo.frontal) J.pitch = T.MathUtils.clamp(J.pitch + (al - h.gira[1]) * 2 * aj.giro, -1.45, 1.45); }
+    h.gira = [an, al];
+  } else h.gira = null;
+  h.libre = LIBRES.has(s) || !!h.gira;
+  // Pistola: bajar el pulgar dispara, con arma o con el puro dedo
+  if (m.disparo) { m.disparo = false; h.culata = 1; if (h.tiene?.arma) { if (h.tiene.tipo !== 'bomba') { h.cad = Math.min(h.cad, 0); usar(h, true); } } else if (!h.tiene) { J.cosas.bala('laser', h.P[8].clone().addScaledVector(h.mira, 0.05), h.mira, 34); son('laser'); vibra(20); } }
+  else if (m.gatillo && h.tiene?.arma) usar(h, false);
+  // Telaraña
+  if (s === 'rock' && nueva && !h.gancho) { let g = rayo(h.pos, h.mira, 40); for (let k = 1; k <= 24 && !g; k++) g = rayo(h.pos, b.set(Math.sin(k * 2.4), Math.cos(k * 2.4), 0).multiplyScalar(k * 0.02).applyQuaternion(J.qCab).add(h.mira).normalize().clone(), 40); if (g) { h.gancho = g.p; son('gancho'); vibra(25); suelta(); } else son('mal'); }
+  // Señalar: los monos hacen caso
+  if (s === 'senalar') { let mejor = null, k = 0.2; for (const o of J.monos.l) { a.copy(o.p).sub(h.pos); const q = a.angleTo(h.mira); if (a.length() < 30 && q < k) { k = q; mejor = o; } } if (mejor && mejor === h.vio) { h.tVio += dt; if (h.tVio > 0.55 && !(mejor.llamado > 0)) { mejor.llamado = 6; mejor.v.y = 3; son('boton'); J.aviso('¡Te vio! Ahí viene', 1.6); } } else { h.vio = mejor; h.tVio = 0; } }
+  if (h.tSena > 0.45 && !(h.cdSena > ahora)) {
+    if (s === 'paz') { h.cdSena = ahora + 2500; J.lento = J.lento > 0 ? 0 : 6; son('cruzar'); J.aviso(J.lento ? 'Cámara lenta' : 'Velocidad normal', 1.4); }
+    if (s === 'pulgar') { h.cdSena = ahora + 3500; for (const o of J.monos.l) { o.fiesta = 3; J.cosas.chispas(b.copy(o.p).setY(o.p.y + 0.7), ['#ffd23f', '#ff8fab', '#5bf0c8'][o.fase * 9 % 3 | 0], 7, 3, 0.06); } son('banana'); J.aviso('¡Fiesta de monos!', 1.6); }
+  }
 }
 
 // ---------- Manos táctiles ----------
 const dedos = new Map(), rayC = new T.Raycaster();
 const lz = $('lienzo'); lz.oncontextmenu = e => e.preventDefault();
 lz.onpointerdown = e => {
-  if (!J.modo) return; if (J.modo === 'vr') { $('barra').classList.toggle('ver'); return; }
+  if (!J.modo) return;
   try { lz.setPointerCapture(e.pointerId); } catch {}
   const d = { x: e.clientX, y: e.clientY, ux: e.clientX, uy: e.clientY }; dedos.set(e.pointerId, d);
   if (J.modo !== 'tactil' || e.button === 2 || e.clientY < innerHeight * 0.45) { d.mira = true; return; }
@@ -167,15 +204,15 @@ lz.onpointerdown = e => {
   qT.copy(yawQ).invert(); h.off.copy(p).sub(J.cab).applyQuaternion(qT); d.u.applyQuaternion(qT); d.r.applyQuaternion(qT); h.pos.copy(p).addScaledVector(n, 0.05); h.gracia = 0; h.vel.set(0, -3, 0);
 };
 lz.onpointermove = e => { const d = dedos.get(e.pointerId); if (!d) return; const dx = e.clientX - d.ux, dy = e.clientY - d.uy; d.ux = e.clientX; d.uy = e.clientY; if (d.mira) girar(dx, dy); else { const k = 2.1 / innerHeight; d.h.off.addScaledVector(d.r, dx * k).addScaledVector(d.u, -dy * k); } };
-lz.onpointerup = lz.onpointercancel = e => { const d = dedos.get(e.pointerId); dedos.delete(e.pointerId); if (d?.h) { d.h.act = false; d.h.dedo = null; } };
-function girar(dx, dy) { const k = 2.6 / Math.max(innerHeight, 400); J.yaw += dx * k * -1; if (!giro.activo) J.pitch = T.MathUtils.clamp(J.pitch - dy * k, -1.45, 1.45); }
+lz.onpointerup = lz.onpointercancel = e => { const d = dedos.get(e.pointerId); dedos.delete(e.pointerId); if (d && J.modo === 'vr' && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 9) $('barra').classList.toggle('ver'); if (d?.h) { d.h.act = false; d.h.dedo = null; } };
+function girar(dx, dy) { const k = 2.6 * aj.giro / Math.max(innerHeight, 400); J.yaw += dx * k * -1; if (!giro.activo) J.pitch = T.MathUtils.clamp(J.pitch - dy * k, -1.45, 1.45); }
 function manosTactil(dt) {
   for (const h of manos) {
-    h.rastro = null; if (h.dedo) continue;
+    h.rastro = null; h.libre = false; if (h.dedo) continue;
     a.set(h.lado * (h.tiene ? 0.3 : 0.27), -0.3, h.tiene ? -0.48 : -0.42).applyQuaternion(J.qLoc); h.off.lerp(a, Math.min(1, dt * 9));
   }
 }
-const teclas = new Set(); let fuego = false;
+const teclas = new Set(); for (const [id, k] of [['b-izq', 'ArrowLeft'], ['b-der', 'ArrowRight']]) { const e = $(id); e.onpointerdown = q => { q.preventDefault(); e.setPointerCapture?.(q.pointerId); teclas.add(k); }; e.onpointerup = e.onpointercancel = () => teclas.delete(k); } let fuego = false;
 const disparar = v => { fuego = v; if (v) { let algo = false; for (const h of manos) if (h.tiene) { algo = true; if (!h.tiene.arma || h.tiene.tipo === 'bomba') J.soltar(h); else usar(h, true); } if (!algo) J.aviso('Primero agarra un arma', 1.5); } else for (const h of manos) h.gancho = null; };
 const tomarBtn = () => { const h = [manos[1], manos[0]].find(x => !x.tiene && !x.viene); if (!h) return J.aviso('Manos llenas: suelta algo', 1.5); if (!J.agarrar(h)) J.aviso('Acércate o mira algo para agarrarlo', 1.6); };
 const soltarBtn = () => { J.soltar(manos[1].tiene ? manos[1] : manos[0]); };
@@ -185,11 +222,11 @@ onkeydown = e => { if (!J.modo || e.repeat) return; teclas.add(e.code); if (e.co
 onkeyup = e => { teclas.delete(e.code); if (e.code === 'Space') disparar(false); };
 
 // ---------- Bucle ----------
-let ant = 0, tj = 0, lento = 0;
+let ant = 0, tj = 0, tl = 0, lento = 0;
 function tick(ahora) {
   requestAnimationFrame(tick); const real = Math.min((ahora - ant) / 1000, 0.25); ant = ahora; const dt = Math.min(Math.max(real, 0.004), 0.034); tj += dt;
   if (!J.modo) { portada(dt); return; }
-  const gx = (teclas.has('ArrowLeft') ? 1 : 0) - (teclas.has('ArrowRight') ? 1 : 0), gy = (teclas.has('ArrowUp') ? 1 : 0) - (teclas.has('ArrowDown') ? 1 : 0); J.yaw += gx * dt * 2; J.pitch = T.MathUtils.clamp(J.pitch + gy * dt * 1.4, -1.45, 1.45);
+  const gx = (teclas.has('ArrowLeft') ? 1 : 0) - (teclas.has('ArrowRight') ? 1 : 0), gy = (teclas.has('ArrowUp') ? 1 : 0) - (teclas.has('ArrowDown') ? 1 : 0); J.yaw += gx * dt * 2 * aj.giro; J.pitch = T.MathUtils.clamp(J.pitch + gy * dt * 1.4, -1.45, 1.45);
   orientar(); J.modo === 'tactil' ? manosTactil(dt) : manosCamara(dt, performance.now());
   J.enganchado = manos.some(h => h.gancho);
   for (const h of manos) if (h.gancho) { a.copy(h.gancho).sub(h.pos); const L = a.length(); if (L < 0.9) { h.gancho = null; continue; } J.jug.v.addScaledVector(a.divideScalar(L), 34 * dt).multiplyScalar(Math.exp(-1.5 * dt)); J.jug.v.y += 7 * dt; }
@@ -197,9 +234,9 @@ function tick(ahora) {
   if (J.cab.y < -6 || Math.hypot(J.cab.x, J.cab.z) > 62) { J.jug.reiniciar(); J.aviso('De vuelta al claro'); }
   for (const h of manos) apuntar(h, dt);
   if (J.modo === 'tactil' && fuego) for (const h of manos) usar(h, false);
-  J.cosas.tick(dt, tj); J.monos.tick(dt, tj);
+  J.lento = Math.max(0, (J.lento || 0) - dt); const dl = J.lento > 0 ? dt * 0.28 : dt; tl += dl; J.cosas.tick(dl, tl); J.monos.tick(dl, tl); cine.tick(dt);
   for (const x of bananas) if (x.viva) { x.o.rotation.y += dt * 2; if (x.p.distanceTo(J.cab) < 1.1 || manos.some(h => h.act && h.pos.distanceTo(x.p) < 0.5)) { x.viva = false; x.o.visible = false; J.comidas++; son('banana'); vibra(80); J.cosas.chispas(x.p, '#ffd23f', 16, 4); J.aviso(J.comidas === bananas.length ? '¡Todas las bananas! Eres leyenda' : `Banana ${J.comidas} de ${bananas.length}`, 2.5); ayuda(); } }
-  for (const x of BOT) { x.cd -= dt; x.o.scale.y += ((x.cd > 0.7 ? 0.35 : 1) - x.o.scale.y) * Math.min(1, dt * 14); if (x.cd <= 0 && manos.some(h => h.act && h.pos.distanceTo(x.p) < 0.3)) { x.cd = 1.1; son('boton'); vibra(40); x.fn(); } }
+  for (const x of BOT) { x.cd -= dt; x.o.scale.y += ((x.cd > 0.7 ? 0.35 : 1) - x.o.scale.y) * Math.min(1, dt * 14); if (x.ver && x.cd <= 0 && manos.some(h => h.act && (h.pos.distanceTo(x.p) < 0.28 || [4, 8, 12, 16, 20].some(k => h.P[k].distanceTo(x.p) < 0.21)))) { x.cd = 1.1; son('boton'); vibra(40); x.fn(); } }
   J.jug.dibujar(dt, h => h.rastro ? qT.copy(yawQ).multiply(h.rastro.q) : posar(h), J.monos.juego && J.monos.trae === 'yo');
   sombras(); avisoT -= dt; avisoM.visible = avisoT > 0; avisoM.position.set(0, J.modo === 'vr' ? -0.2 : 0.3, -1.25).applyQuaternion(J.qCab).add(J.cab); avisoM.quaternion.copy(J.qCab); avisoM.material.opacity = Math.min(1, avisoT * 4);
   dibujar(dt);
@@ -216,13 +253,15 @@ function apuntar(h, dt) {
   if (h.rastro) d.copy(h.pos).sub(a.set(h.lado * 0.13, -0.14, 0.12).applyQuaternion(J.qCab).add(J.cab)).normalize();
   else { d.set(0, 0, -1).applyQuaternion(J.qCab); const g = rayo(J.cab, d, 60); d.multiplyScalar(g ? Math.max(g.t, 1) : 60).add(J.cab).sub(h.pos).normalize(); suave = 40; }
   // ayuda ligera de puntería
-  if (h.tiene && ['blaster', 'escopeta', 'cohetes'].includes(h.tiene.tipo)) { let m = 0.11, mejor; for (const p of [...J.monos.l.filter(x => !x.mano).map(x => x.p), ...J.cosas.dron.filter(x => !x.muerto).map(x => x.p), ...J.cosas.l.filter(x => x.tipo === 'barril' && !x.mano).map(x => x.p)]) { a.copy(p).sub(h.pos); if (a.length() > 28) continue; const k = a.angleTo(d); if (k < m) { m = k; mejor = a.clone(); } } if (mejor) d.copy(mejor.normalize()); }
+  const dedo = h.rastro && !h.tiene && (h.sena === 'pistola' || h.sena === 'senalar' || h.sena === 'rock');
+  if (h.tiene ? ['blaster', 'escopeta', 'cohetes'].includes(h.tiene.tipo) : dedo && h.sena !== 'rock') { let m = 0.11, mejor; for (const p of [...J.monos.l.filter(x => !x.mano).map(x => x.p), ...J.cosas.dron.filter(x => !x.muerto).map(x => x.p), ...J.cosas.l.filter(x => x.tipo === 'barril' && !x.mano).map(x => x.p)]) { a.copy(p).sub(h.pos); if (a.length() > 28) continue; const k = a.angleTo(d); if (k < m) { m = k; mejor = a.clone(); } } if (mejor) d.copy(mejor.normalize()); }
   h.mira.lerp(d, Math.min(1, dt * suave)).normalize();
   const e = h.tiene; h.punto.visible = false; const i = h.i;
   if (e && e.tipo !== 'mono') {
     e.p.copy(h.pos); if (e.arma && e.tipo !== 'bomba') { e.p.addScaledVector(h.mira, -0.06 * h.culata); e.o.quaternion.setFromRotationMatrix(mB.lookAt(a.set(0, 0, 0), h.mira, Y)); e.o.rotateX(h.culata * 0.35); const g = rayo(h.pos, h.mira, 60); if (g) { h.punto.visible = true; h.punto.position.copy(g.p); h.punto.scale.setScalar(0.012 + g.t * 0.0055); h.punto.material.color.set(e.tipo === 'portal' ? ((J.sigPortal ?? 1) ? '#2aa7ff' : '#ff8a1f') : '#ffffff'); } }
     else { e.p.y += 0.06; e.o.quaternion.copy(J.qCab); }
   }
+  if (dedo) { const g = rayo(h.pos, h.mira, 60); if (g) { h.punto.visible = true; h.punto.position.copy(g.p); h.punto.scale.setScalar(0.014 + g.t * 0.006); h.punto.material.color.set(h.sena === 'pistola' ? '#ff5d3a' : h.sena === 'rock' ? '#ffffff' : '#ffd23f'); } }
   const c = cuerda[i]; c.visible = !!h.gancho; if (h.gancho) { a.copy(h.gancho).sub(h.pos); const L = a.length(); c.position.copy(h.pos).addScaledVector(a, 0.5); c.scale.set(1, L, 1); c.quaternion.setFromUnitVectors(Y, a.divideScalar(L)); }
 }
 const som = [];
@@ -250,8 +289,9 @@ function portada(dt) {
 const centrar = () => { giro.centrar(); J.pitch = 0; J.jug.reiniciar(); J.aviso('Recentrado', 1); };
 $('b-centrar').onclick = centrar; $('b-salir').onclick = () => salir();
 let candado;
-function salir() { J.modo = null; giro.parar(); rastreo.parar(); candado?.release?.(); for (const h of manos) { J.soltar(h, true); h.act = false; h.rastro = null; h.gancho = null; h.cerr = false; } dedos.clear(); J.cosas.reponer(); document.body.className = ''; $('inicio').hidden = false; $('carga').hidden = true; if (document.fullscreenElement) document.exitFullscreen(); medida(); }
-const permisos = window.claude?.use ? Promise.race([window.claude.use('permissions'), new Promise(r => setTimeout(r, 4000, null))]).catch(() => null) : null; let permisosYa = null; permisos?.then(p => { permisosYa = p; });
+function salir() { cine.v?.pause(); J.modo = null; J.lento = 0; giro.parar(); rastreo.parar(); candado?.release?.(); for (const h of manos) { J.soltar(h, true); h.act = false; h.rastro = null; h.gancho = null; h.cerr = false; h.libre = false; h.cartel.visible = false; } dedos.clear(); J.cosas.reponer(); document.body.className = ''; $('inicio').hidden = false; $('carga').hidden = true; if (document.fullscreenElement) document.exitFullscreen(); medida(); }
+const estadoP = {};
+const permisos = window.claude?.use ? Promise.race([window.claude.use('permissions'), new Promise(r => setTimeout(r, 4000, null))]).catch(() => null) : null; let permisosYa = null; permisos?.then(async p => { permisosYa = p; if (p) for (const k of ['camera', 'motion']) try { estadoP[k] = await p.state(k); } catch {} });
 const paso = t => { $('carga').hidden = false; $('falla').hidden = true; $('girando').hidden = false; $('carga-t').textContent = t; };
 function falla(t) { $('carga').hidden = false; $('girando').hidden = true; $('falla').hidden = false; $('carga-t').textContent = t; }
 $('b-tactil2').onclick = () => empezar('tactil'); $('b-volver').onclick = salir;
@@ -259,7 +299,8 @@ let turno = 0;
 async function empezar(modo) {
   const yo = ++turno; encender(); const raiz = document.documentElement; try { (raiz.requestFullscreen?.({ navigationUI: 'hide' }))?.then(() => screen.orientation?.lock?.('landscape').catch(() => {})).catch(() => {}); } catch {}
   if (modo !== 'tactil' && permisosYa) {
-    try { if (await permisosYa.state?.('camera') !== 'granted') { paso('Pidiendo permiso para la cámara y el movimiento…'); await permisosYa.request(['camera', 'motion']); } } catch {}
+    const faltan = ['camera', 'motion'].filter(k => estadoP[k] !== 'granted' && estadoP[k] !== 'denied' && estadoP[k] !== 'unavailable'); // sin esperas si ya hay permiso: iOS exige pedir el giroscopio en el toque
+    if (faltan.length) try { paso('Pidiendo permiso para la cámara y el movimiento…'); await permisosYa.request(faltan); for (const k of faltan) estadoP[k] = await permisosYa.state(k); } catch {}
   }
   const g = giro.pedir().catch(() => false);
   try {
@@ -272,11 +313,21 @@ async function empezar(modo) {
     return falla(n === 'NotAllowedError' ? 'No hay permiso para usar la cámara. Actívalo para esta página en tu navegador (Chrome o Safari; dentro de otras apps no funciona) y vuelve a intentar.' : n === 'NotFoundError' ? 'No encontré ninguna cámara en este dispositivo.' : `No se pudo iniciar el detector de manos (${e.message}).`);
   }
   if (yo !== turno) return;
-  J.modo = modo; J.jug.reiniciar(); J.pitch = modo === 'tactil' ? -0.12 : 0; J.comidas = 0; for (const x of bananas) { x.viva = true; x.o.visible = true; } J.puntos = { derribos: 0, tags: 0 };
+  J.modo = modo; J.jug.reiniciar(); verCine(cine.listo); if (cine.listo) { J.yaw = Math.PI; cine.play(); } J.pitch = cine.listo ? 0.2 : modo === 'tactil' ? -0.12 : 0; J.comidas = 0; for (const x of bananas) { x.viva = true; x.o.visible = true; } J.puntos = { derribos: 0, tags: 0 };
   for (const h of manos) for (const m of [h.nudos, h.huesos, h.palma, h.brazo]) m.visible = true;
   document.body.className = 'jugando ' + modo + (rastreo.frontal ? ' espejo' : ''); $('inicio').hidden = true; $('carga').hidden = true; medida(); ayuda();
   J.aviso(modo === 'tactil' ? 'Arrastra el piso hacia ti para avanzar' : 'Pon las manos frente a la cámara', 4);
+  setTimeout(() => { if (J.modo === modo && yo === turno) J.aviso(modo === 'tactil' ? 'Arrastra arriba para girar la cámara' : giro.activo && !rastreo.frontal ? 'Mueve el celular para mirar. Puño cerrado: girar más' : 'Sin giroscopio: gira con el puño cerrado o arrastrando la pantalla', 4.5); }, 4600);
   try { candado = await navigator.wakeLock?.request('screen'); } catch {}
 }
 for (const m of ['vr', 'camara', 'tactil']) $('m-' + m).onclick = () => empezar(m);
+// ---------- Video a 3D ----------
+$('m-video').onclick = () => $('archivo').click();
+$('b-cancelar').onclick = () => { cine.cancelar(); cine.quitar(); };
+$('archivo').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return; encender(); $('b-cancelar').hidden = false; $('avance').hidden = false; verCine(false);
+  try { await cine.convertir(f, (t, q) => { paso(t); $('avance').value = q; }); $('carga').hidden = true; $('m-video').querySelector('b').textContent = 'Video listo'; $('m-video').querySelector('span').textContent = 'Elige un modo para verlo en 3D dentro del juego, o toca aquí para cambiarlo.'; }
+  catch (err) { cine.quitar(); if (err.message === 'cancelado') $('carga').hidden = true; else { console.error(err); falla(`No se pudo convertir: ${err.message}.`); } }
+  $('b-cancelar').hidden = true; $('avance').hidden = true;
+};
 J.empezar = empezar; ayuda(); requestAnimationFrame(tick);
