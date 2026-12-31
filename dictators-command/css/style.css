@@ -54,3 +54,9 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;ba
 @media (max-width:760px){.g2{grid-template-columns:1fr}.pb{padding:14px}.ph h2{font-size:24px}#talk{right:0;left:0;top:auto;bottom:0;transform:none;width:100%;max-height:58vh}#talk .who{clip-path:none}#mini{width:88px;height:88px}#news{top:calc(112px + var(--st));max-width:78vw}#title .in{top:auto;bottom:calc(5vh + var(--sb));transform:none}#title{background:linear-gradient(0deg,#160609e6 20%,transparent 85%)}#obj span{font-size:17px}}
 @media (max-height:480px){#title h1{font-size:56px}#title .st{margin:6px 0 8px;font-size:18px}#title .op{min-height:44px;padding:4px 14px;margin:3px 0}#talk{max-height:96vh}#talk .ln{min-height:0;font-size:17px;padding:8px 14px}#bars.on i{height:7vh}#sub,#choice{bottom:8vh}#joy{width:112px;height:112px}#tb button{width:54px;height:54px}#tb button.main{height:74px}.op{font-size:17px;min-height:44px;padding:5px 14px}}
 @media (prefers-reduced-motion:reduce){#deltas div,#toasts div,#card div{animation-timing-function:steps(1)}#news{transition:none}}
+
+#news:not(.on){opacity:0}
+@media (orientation:portrait) and (max-width:760px){.touch #veh{bottom:calc(238px + var(--sb))}}
+@media (orientation:landscape) and (max-width:760px){#talk{left:auto;right:0;width:min(360px,52vw);top:0;bottom:0;max-height:100vh}}
+.cine #toasts,.cine #deltas{opacity:0}
+#toasts,#deltas{transition:opacity .3s}
