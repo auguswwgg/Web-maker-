@@ -26,7 +26,7 @@ const KEY = { x: 29.9, z: 7.6 };
 const LIVE = { algo: 2.9, joe: 24.9, kreek: 44.9, speed: 115.2 }; // en directo se entra al momento clave
 
 // Una sola cosa a la vez: lo que pasa en cada capítulo, en orden, con medio minuto de calma en medio
-const PLAN = { 10: ['peek', 'corr', 'steps'], 11: ['nada', 'acecho', 'techo'], 12: ['clones', 'nada', 'aby', 'esp'] }, FOE = ['acecho', 'clones', 'aby', 'golden'];
+const PLAN = { 10: ['muertos', 'corr', 'steps'], 11: ['muertos', 'acecho', 'techo'], 12: ['clones', 'muertos', 'aby', 'esp'] }, FOE = ['acecho', 'clones', 'aby', 'golden'];
 
 export class Story {
   constructor(c) { this.c = c; this.sc = null; this.q = 0; this.reset(); }
@@ -166,6 +166,9 @@ export class Story {
   scare(k) {
     const { g, later, foes } = this.c; if (k === 'nada') { A.hush(5); this.fx = { k, t: 0 }; return; } if (FOE.includes(k)) { this.turn = k; this.tt = 0; const e = foes[k]; e.cd = 0; return; }
     if (k === 'steps') { for (let i = 0; i < 7; i++) later(1.6 + i * 0.42, () => A.sfx('step', this.back(7 - i * 0.7), 1.2 + i * 0.3, 1.6)); }
+    else if (k === 'muertos') { // los que ya murieron, de espaldas al fondo. Cada vez hay uno más.
+      const L = ['algo', 'joe', 'kreek', 'speed'].filter((q) => g.dead[q] && !this.c.crew[q].m.visible), c = cells.map(([x, y]) => ({ x: x * T, z: y * T })).filter((c) => { const d = D(c, g.p); return d > 8 && d < 17 && ((c.x - g.p.x) * g.fwd.x + (c.z - g.p.z) * g.fwd.z) / d > 0.9 && los(g.p.x, g.p.z, c.x, c.z); }).sort((a, b) => D(a, g.p) - D(b, g.p))[0]; if (!c || !L.length) { this.plan.unshift('muertos'); this.dt = 1.5; return; }
+      const a = Math.atan2(c.x - g.p.x, c.z - g.p.z); L.forEach((q, i) => { const s = (i - (L.length - 1) / 2) * 0.42, b = (i % 2) * 0.7; this.c.crew[q].place(c.x + Math.cos(a) * s + Math.sin(a) * b, c.z - Math.sin(a) * s + Math.cos(a) * b, a); }); this.fx = { k, t: 0, c, L }; A.hush(6); g.flick = 0.25; }
     else if (k === 'corr') { let d = 9; while (d > 1 && !los(g.p.x, g.p.z, g.p.x + g.fwd.x * d, g.p.z + g.fwd.z * d)) d -= 0.5; if (d < 5) { this.plan.unshift('corr'); this.dt = 1; return; } this.fx = { k, t: 0, s: 0, q: this.c.foes.acecho }; }
     else if (k === 'techo') this.fx = { k, t: 0, s: 0, q: this.c.colg };
     else if (k === 'esp') this.fx = { k, t: 0, s: 0, q: this.c.foes.acecho };
@@ -178,6 +181,7 @@ export class Story {
   at(m, x, z) { const { g } = this.c; m.visible = true; m.position.set(x, 0, z); m.rotation.y = Math.atan2(g.p.x - x, g.p.z - z); }
   effect(dt) {
     const f = this.fx, { g } = this.c, m = f.m, end = () => { if (m) m.visible = false; this.fx = null; }; f.t += dt; g.scare = 0; if (f.k === 'nada') { g.scare = 0.3 * smooth(0, 4, f.t); if (f.t > 5.5) { g.scare = 0; this.fx = null; } return; }
+    if (f.k === 'muertos') { g.scare = 0.4 * smooth(0, 3, f.t); if (f.t > 2.2 && !f.v) { f.v = 1; const q = f.L.at(-1); A.voice({ algo: 'w3', joe: 'm_joe', kreek: 'w1', speed: 'w2' }[q], { pos: { ...f.c, y: 1.5 }, g: 1.6, main: false }); } if (D(f.c, g.p) < 5.6 || f.t > 7) { for (const q of f.L) this.c.crew[q].hide(); g.flick = 0.6; A.sfx('keys', f.c, 1.2); g.scare = 0; this.fx = null; } return; }
     if (f.k === 'peek') { const d = D(f.c, g.p); m.rotation.y = Math.atan2(g.p.x - f.c.x, g.p.z - f.c.z); if (f.t > 1.2) m.userData.head.rotation.z = Math.min(1.3, (f.t - 1.2) * 0.9); g.scare = 0.3; if (d < 6 || f.t > 5) { g.flick = 0.5; end(); } }
     else if (f.k === 'corr') { // el pasillo se apaga lámpara por lámpara, hacia ti
       const R = [15, 11.5, 8.5, 6, 3.8, 2], q = f.q, put = (d, k) => { while (d > 0.7 && !los(g.p.x, g.p.z, g.p.x + g.fwd.x * d, g.p.z + g.fwd.z * d)) d -= 0.3; q.show(g.p.x + g.fwd.x * d, g.p.z + g.fwd.z * d, g, k); }; g.scare = 0.4 + Math.min(6, f.s) * 0.09;

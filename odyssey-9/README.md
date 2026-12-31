@@ -25,7 +25,7 @@ Se juega en unos minutos, sin tiempos muertos:
 3. **Uno por uno**: Joe, Forrest y Darren mueren en directo, en el momento clave de cada grabación original. Para avanzar hay que explorar la nave: la tarjeta médica está en los dormitorios, el fusible en la bodega y la antena en el observatorio. Hidroponía y criogenia son opcionales (mira el tubo 01).
 4. **Que vengan todas**: resistes en la cápsula; con el «I GOT A GUN!» de CaseOh tu arma se vuelve minigun, acabas con la Abyssal Master Key y la nave se estrella en Júpiter.
 5. **Capítulo 2, Júpiter: ¿quién maneja?**: todo en blanco y negro. Mateo te despierta y te lleva en su carrito, pero por la radio habla otro Mateo, solo en la cápsula de escape. Cuando descubres al impostor, el Caminante te persigue hasta el acantilado. Del otro lado hay dos Mateos idénticos y solo el verdadero dice su nombre completo: «O algo». En la cápsula solo cabe uno. En 2167, Joe sale de los restos.
-6. **Capítulo 3, la Tierra, 2167**: llegas a Houston de noche, sin arma. Joe controla con hilos rojos a la tripulación. Buscas un arma, liberas a Darren, a Forrest y a Mateo, y rompes cuatro llaves clavadas mientras Joe te busca a oscuras.
+6. **Capítulo 3, la Tierra, 2167: no eran ellos**: llegas a Houston de noche, sin arma. Tu tripulación te espera, pero al liberarlos descubres que eran llaves con sus trajes y sus voces. Rompes cuatro llaves clavadas mientras Joe te busca a oscuras, y al amanecer solo hay una señal de vida humana.
 
 Los sustos son pocos y van en orden (`PLAN` en `src/story.js`): uno a la vez, con medio minuto o más de calma entre ellos. «Reducir destellos» en Ajustes quita el parpadeo. Desde el inicio o la pausa, «Capítulos» permite empezar en cualquiera de las 26 partes, incluidos los finales.
 
