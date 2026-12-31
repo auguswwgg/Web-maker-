@@ -1,10 +1,10 @@
 // Jake y Mandy: necesidades, memoria, relaciones, iniciativa propia y tareas físicas.
-import * as THREE from 'three';import {G,S,V3,rand,pick,chance,clamp,lerp,smooth,dist2,angD,on,emit,isNight} from './core.js';import {ground,hAt,nAt,freshAt,interior,aux,POI,LAKE_Y} from './world.js';import {Actor,ACT,MASK,pose,mix,waterAt} from './actor.js';import {L,DUO,tier,TIERS} from './data.js';import {IT,ents,undrop,drop,entPos,mk} from './items.js';
+import * as THREE from 'three';import {per,G,S,V3,rand,pick,chance,clamp,lerp,smooth,dist2,angD,on,emit,isNight} from './core.js';import {ground,hAt,nAt,freshAt,interior,aux,POI,LAKE_Y} from './world.js';import {Actor,ACT,MASK,pose,mix,waterAt} from './actor.js';import {L,DUO,tier,TIERS} from './data.js';import {IT,ents,undrop,drop,entPos,mk} from './items.js';
 export const NAME={jake:'Jake',mandy:'Mandy',radio:'Radio'};const V=(x,y,z)=>new V3(x,y,z);
 // ---------- relaciones y memoria
 export const Rel={
- gain(n,v,key,t=0){const s=S.npc[n];if(v>0&&key){s.today||={};const c=s.today[key]=(s.today[key]||0)+1;v*=Math.pow(.45,c-1)}if(v>0&&s.rel>60)v*=.7;const a=tier(s.rel);s.rel=clamp(s.rel+v,0,100);s.trust=clamp(s.trust+(t||v*.5),0,100);s.mood=clamp(s.mood+v*2.5,0,100);const b=tier(s.rel);if(a!==b)emit('tier',n,b,b>a);if(Math.abs(v)>=1.5)emit('rel',n,v)},
- rom(n,v){const s=S.npc[n];s.rom=clamp(s.rom+v,0,100)},
+ gain(n,v,key,t=0){const s=S.npc[n];if(v>0)v*=(per(n).gain||1)*(per('p').gain||1);if(v>0&&key){s.today||={};const c=s.today[key]=(s.today[key]||0)+1;v*=Math.pow(.45,c-1)}if(v>0&&s.rel>60)v*=.7;const a=tier(s.rel);s.rel=clamp(s.rel+v,0,100);s.trust=clamp(s.trust+(t||v*.5),0,100);s.mood=clamp(s.mood+v*2.5,0,100);const b=tier(s.rel);if(a!==b)emit('tier',n,b,b>a);if(Math.abs(v)>=1.5)emit('rel',n,v)},
+ rom(n,v){const s=S.npc[n];if(v>0)v*=per(n).rom||1;s.rom=clamp(s.rom+v,0,100)},
  mem(n,k,txt,w=1){const s=S.npc[n];s.mem.push({k,txt,w,d:S.day});if(s.mem.length>40)s.mem.splice(s.mem.findIndex(m=>Math.abs(m.w)<2),1);s.known[k]=(s.known[k]||0)+1},
  knows:(n,k)=>S.npc[n].known[k]||0,
  other:n=>n==='jake'?'mandy':'jake',
@@ -69,14 +69,14 @@ export class NPC extends Actor{constructor(id,js,opt){super(js,opt);this.id=id;t
     if(o==='wood'){s.order='';return this.run('madera',this.id==='jake'&&chance(.5)&&S.flags.axeSeen?this.chop():this.gather(['stick','log','plog'],5))}if(o==='cook'){s.order='';return this.run('cocinar',this.cook())}if(o==='fire'){s.order='';return this.run('fuego',this.tendFire())}if(o==='build'){const b=G.build.siteNear(this.p,80);if(b)return this.run('construir',this.buildHelp());s.order=''}if(o==='explore'){s.order='';return this.run('explorar',this.explore())}if(o==='rest')s.order='';
     if(S.quest.main<2)return this.run('espera',this.wander(5));
     // utilidad: opciones propias con pesos por personalidad y estado
-    const f=G.fires.near(this.p,60);const st=S.stash||{};const U=[];const add=(w,nm,g)=>{if(w>0)U.push([w*rand(.6,1.4),nm,g])};const J=this.id==='jake';const oth=Rel.other(this.id);
+    const f=G.fires.near(this.p,60);const st=S.stash||{};const U=[];const add=(w,nm,g)=>{w*=per(this.id).w?.[nm]??1;if(w>0)U.push([w*rand(.6,1.4),nm,g])};const J=this.id==='jake';const oth=Rel.other(this.id);
     add(s.thirst<55||s.hunger<55?(110-Math.min(s.thirst,s.hunger))/60:0,'comer',()=>this.drinkEat());add(f&&(!f.lit&&n||f.lit&&f.fuel<25)?1.6:0,'fuego',()=>this.tendFire());add((st.stick||0)<10?(J?1.1:.6):.15,'madera',()=>this.gather(['stick','leaf','log'],4));add(J&&S.flags.axeSeen&&(st.log||0)<6?.5:0,'talar',()=>this.chop());add(G.build.siteNear(this.p,45)?(J?1.5:1):0,'construir',()=>this.buildHelp());add(J?.55:.12,'pescar',()=>this.fish());add(J?.2:.95,'plantas',()=>this.gather(['aloe','fiber','berry','mango','banana','flower'],3));add(['fish','fishL','meat','crab'].some(k=>st[k]>0)&&f?.lit?(J?.5:1.2):0,'cocinar',()=>this.cook());add(near<30?.34+s.rel*.004+(Rel.partner()===this.id?.5:0)-(S.t-(this.appT||-999)<140?9:0):0,'hablar',()=>{this.appT=S.t;return this.approach()});add(G[oth].live&&dist2(this.p,G[oth].p)<40&&S.t-(S.jm.t||-99)>70?.75:0,'duo',()=>{S.jm.t=S.t;return this.chat(oth)});add(.35+(n?.5:0),'descanso',()=>this.restFire(rand(14,30)));add(.3,'paseo',()=>this.wander(14));if(s.trust<22)add(.8,'solo',()=>this.explore());
     U.sort((a,b)=>b[0]-a[0]);const u=U[0];this.run(u[1],u[2]())}
   *lead(){const q=this.leadTo;for(;;){const d=dist2(this.p,q),pd=dist2(this.p,G.pl.p);if(d<3)break;if(pd>11){this.want=null;this.faceTo(G.pl.p,this.dt,4);yield;continue}yield*this.go(q,{r:2.5,max:1.5})}this.leadTo=null}
   damage(v,why){const s=this.s;s.health=clamp(s.health-v,0,100);s.stress=clamp(s.stress+v,0,100);this.h.setExpr({browSad:.8,open:.5},1.5);if(s.health<18&&!s.down){s.down=1;this.run('down',this.downed());emit('npcdown',this.id)}else if(this.sayCd<0){say(this.id,'hurt');this.sayCd=12}}
   up(by){const s=this.s;s.down=0;s.health=Math.max(s.health,45);Rel.gain(this.id,7,'saved',9);Rel.mem(this.id,'saved','Me salvaste la vida.',6);setTimeout(()=>say(this.id,'saved'),900);this.run('',(function*(){yield 2})())}
-  update(dt){if(!this.live)return;const s=this.s,pl=G.pl;const k=dt/60*(G.timeK||1);if(S.quest.main>0){s.hunger=clamp(s.hunger-k*1.5,0,100);s.thirst=clamp(s.thirst-k*2.1,0,100);s.energy=clamp(s.energy-k*(this.sleeping?-9:.9),0,100)}s.stress=clamp(s.stress+dt*(S.weather.storm>.5?.05:G.gfx.night>.6&&!(G.fireNear<9)?.02:-.05),0,100);s.health=clamp(s.health+k*(s.hunger>30&&s.thirst>30?1.6:s.hunger<4||s.thirst<4?-1.6:0),0,100);this.sayCd-=dt;
-    if(s.angry&&S.t-s.angry>520){s.angry=0;Rel.gain(this.id,1)}
+  update(dt){if(!this.live)return;const s=this.s,pl=G.pl;const k=dt/60*(G.timeK||1);if(S.quest.main>0){s.hunger=clamp(s.hunger-k*1.5,0,100);s.thirst=clamp(s.thirst-k*2.1,0,100);s.energy=clamp(s.energy-k*(this.sleeping?-9:.9*(per(this.id).energy||1)),0,100)}{const K=per(this.id).stress||1;s.stress=clamp(s.stress+dt*(S.weather.storm>.5?.05*K:G.gfx.night>.6&&!(G.fireNear<9)?.02*K:-.05/K),0,100)};s.health=clamp(s.health+k*(s.hunger>30&&s.thirst>30?1.6:s.hunger<4||s.thirst<4?-1.6:0),0,100);this.sayCd-=dt;
+    if(s.angry&&S.t-s.angry>520*(per(this.id).forgive||1)){s.angry=0;Rel.gain(this.id,1)}
     const danger=G.fauna.near(this.p,7,['boar']);if(danger&&danger.st==='charge'&&!this.fixed&&this.jobN!=='flee'){if(this.sayCd<0){say(this.id,'boar');this.sayCd=14}this.run('flee',this.flee(danger.p))}
     if((S.flags.wave&&this.jobN!=='wave'||G.pl.down&&this.jobN!=='revive'||s.down&&this.jobN!=='down')&&!this.duet)this.job=null;
     if(!this.duet&&!this.talking){if(!this.job)this.think();this.tickJob(dt)}else if(this.talking){this.want=null;if(!this.sitting&&!this.sleeping)this.faceTo(pl.p,dt,5)}
@@ -88,7 +88,7 @@ export class NPC extends Actor{constructor(id,js,opt){super(js,opt);this.id=id;t
     this.load=this.heldId?IT[this.heldId].m:0;if(!this.duet)this.move(dt,w);const h=this.h;h.limp=s.health<35?.6:0;h.fatigue=clamp(1-s.energy/45,0,1);h.cold=S.p.temp<35.6&&G.gfx.night>.5&&!(G.fireNear<8)?.5:0;h.U.uDirt.value=.3;
     // mirada
     this.lookT-=dt;const pd=this.p.distanceTo(pl.p);if(this.talking||this.duet){h.look=pl.headP(this.lk||=V(0,0,0));h.lookW=lerp(h.lookW,this.duet?.lookW??1,dt*5)}else{if(this.lookT<0){this.lookT=rand(2,6);const o=G[Rel.other(this.id)];this.lkT=pd<7&&chance(.55)?pl:o.live&&this.p.distanceTo(o.p)<6&&chance(.5)?o:null}if(this.lkT&&!this.sleeping){h.look=this.lkT.headP(this.lk||=V(0,0,0));h.lookW=lerp(h.lookW,.85,dt*4)}else h.lookW=lerp(h.lookW,0,dt*4)}
-    if(!h.talk&&!h.expHold)if(!this.duet&&!(h.exprEnd>h.t)){const e=s.stress>65?{browSad:.6,browUp:.3}:s.angry?{browDown:.5,sad:.2}:s.mood>65?{smile:.45}:s.energy<25?{blinkL:.35,blinkR:.35,sad:.15}:{};h.exprT=e}
+    if(!h.talk&&!h.expHold)if(!this.duet&&!(h.exprEnd>h.t)){const e=s.stress>65?{browSad:.6,browUp:.3}:s.angry?{browDown:.5,sad:.2}:s.mood>65?{smile:.45}:s.energy<25?{blinkL:.35,blinkR:.35,sad:.15}:per(this.id).e||{};h.exprT=e}
     h.group.visible=pd<130;if(h.group.visible)this.updateBody(dt,pd)}
   updateBody(dt,pd){if(pd>45){this.sk=(this.sk||0)+dt;if(this.sk<.066)return;dt=this.sk;this.sk=0}super.update(dt)}
 }

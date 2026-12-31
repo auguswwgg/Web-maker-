@@ -10,7 +10,9 @@ Sirve esta carpeta por HTTP y abre `index.html`, por ejemplo:
 
 ## Controles
 
-W A S D moverse · Ratón mirar · E acción · F más opciones · Clic usar herramienta · Clic derecho apuntar o acercar · Mayús correr · Espacio saltar, trepar o subir · C agacharse o bucear · G soltar · 1 a 6 herramientas · Tab mochila · K fabricar · B construir · J diario · R vínculos · M mapa · V cambiar cámara · Esc ajustes. En pantallas táctiles aparecen palanca y botones.
+W A S D moverse · Ratón mirar · cada objeto muestra sus botones (E, F, Q, T, Z, Y o clic) · Clic usar herramienta · Clic derecho apuntar o acercar · Mayús correr · Espacio saltar, trepar o subir · C agacharse o bucear · G soltar · 1 a 6 herramientas · Tab mochila · K fabricar · B construir · J misiones y diario · H mostrar u ocultar instrucciones · R vínculos · M mapa · V cambiar cámara · Esc ajustes. En pantallas táctiles aparecen palanca, botones fijos (Saltar incluido) y un botón por cada acción posible.
+
+Cada objetivo muestra qué hacer, cómo hacerlo y una marca con la distancia. El aspecto y el carácter de los tres personajes se cambian al empezar o en Vínculos y Ajustes: el cuerpo es sólo visual; el carácter sí cambia cómo se comportan.
 
 ## Código (`js/`)
 

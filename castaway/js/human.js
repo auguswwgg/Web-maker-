@@ -1,5 +1,5 @@
 // Personajes: carga, esqueleto, cinemática inversa, marcha procedural, gestos y ragdoll.
-import * as THREE from 'three';
+import * as THREE from 'three';import {sculptGeo} from './looks.js';
 const V=THREE.Vector3,Q=THREE.Quaternion,M4=THREE.Matrix4;
 const clamp=(x,a,b)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t,smooth=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const TAU=Math.PI*2;
@@ -100,13 +100,7 @@ export class Human{
     this.H=js.bones.map(b=>new V(...b.h));this.T=js.bones.map(b=>new V(...b.t));
     js.bones.forEach((b,i)=>{const o=this.bones[i];if(b.p>=0){this.bones[b.p].add(o);o.position.copy(this.H[i]).sub(this.H[b.p])}else{this.group.add(o);o.position.copy(this.H[i])}});
     this.group.updateMatrixWorld(true);this.skeleton=new THREE.Skeleton(this.bones);
-    this.meshes=[];const hairSel=opt.hair;
-    js.parts.forEach((p,i)=>{const kind=p.mat.k;const md={...p.mat};if(kind==='skin'&&opt.skin)md.map=opt.skin;if(kind==='eye'&&opt.eye)md.map=opt.eye;
-      const mat=charMat(kind,md,this.U,js,(kind==='hair'||kind==='brow')?opt.hairColor:null);
-      const m=new THREE.SkinnedMesh(js.geos[i],mat);m.name=p.name;m.bind(this.skeleton,new M4);m.frustumCulled=false;m.castShadow=kind!=='eye'&&kind!=='lash'&&kind!=='brow'&&kind!=='teeth';m.receiveShadow=true;
-      if(kind==='hair'){m.userData.hair=1;const all=js.parts.filter(q=>q.mat.k==='hair');m.visible=hairSel?p.name===hairSel:all[0]===p}
-      this.group.add(m);this.meshes.push(m);
-      if(kind==='hair'){const m2=mat.clone();m2.onBeforeCompile=mat.onBeforeCompile;m2.customProgramCacheKey=()=>'ch_hair2';m2.alphaTest=.02;m2.transparent=true;m2.depthWrite=false;const f=new THREE.SkinnedMesh(js.geos[i],m2);f.bind(this.skeleton,new M4);f.frustumCulled=false;f.receiveShadow=true;f.renderOrder=2;m.userData.soft=f;f.visible=m.visible;this.group.add(f)}});
+    this.dress(js,opt);
     // medidas
     const I=this.I,h=n=>this.H[I[n]];this.dim={};
     for(const s of'LR'){const d=this.dim[s]={};d.sg=s==='L'?1:-1;d.sh=h('upperarm01.'+s).clone();d.el=h('lowerarm01.'+s).clone();d.wr=h('wrist.'+s).clone();
@@ -123,6 +117,16 @@ export class Human{
     this.P=new Float32Array(REST);this.base=new Float32Array(REST);this.layers=[];this.ik={L:{w:0,pos:new V,palm:null,fin:null},R:{w:0,pos:new V,palm:null,fin:null}};
     this.phase=Math.random();this.t=Math.random()*100;this.look=null;this.lookW=0;this.lkY=0;this.lkP=0;this.expr={};this.exprT={};this.exprHold={};this.blink=2;this.talk=0;this.mode='stand';this.speed=0;this.mv=new THREE.Vector2(0,1);this.crouch=0;this.load=0;this.limp=0;this.cold=0;this.fatigue=0;
     this.breath=0;this.groundFn=null;this.footY={L:0,R:0};this.pelvisDrop=0;this.footPrev={L:1,R:1};this.onStep=null;this.sway=new V;this.swayV=new V;this.lastHead=new V;this.turn=0;this.air=0;this.swim=0;this.climb=0;this.aimPitch=0}
+  /** viste el esqueleto: piel, ojos, pelo, ropa y forma del cuerpo. Se puede repetir en cualquier momento */
+  dress(js,opt={}){for(const m of this.meshes||[]){for(const o of[m,m.userData.soft])if(o){o.removeFromParent();o.material.dispose()}m.userData.own?.dispose()}this.js=js;this.meshes=[];const hairSel=opt.hair;
+    js.parts.forEach((p,i)=>{const kind=p.mat.k;if(kind==='hair'&&(hairSel?p.name!==hairSel:js.parts.find(q=>q.mat.k==='hair')!==p)){this.meshes.push(null);return}const md={...p.mat};if(kind==='skin'&&opt.skin)md.map=opt.skin;if(kind==='eye'&&opt.eye)md.map=opt.eye;
+      const mat=charMat(kind,md,this.U,js,(kind==='hair'||kind==='brow')?opt.hairColor:null);if(kind==='cloth'&&opt.cloth&&!/shoes/.test(p.name))mat.color.set(opt.cloth);
+      const m=new THREE.SkinnedMesh(js.geos[i],mat);m.name=p.name;m.bind(this.skeleton,new M4);m.frustumCulled=false;m.castShadow=kind!=='eye'&&kind!=='lash'&&kind!=='brow'&&kind!=='teeth';m.receiveShadow=true;m.userData.i=i;
+      this.group.add(m);this.meshes.push(m);
+      if(kind==='hair'){m.userData.hair=1;const m2=mat.clone();m2.onBeforeCompile=mat.onBeforeCompile;m2.customProgramCacheKey=()=>'ch_hair2';m2.alphaTest=.02;m2.transparent=true;m2.depthWrite=false;const f=new THREE.SkinnedMesh(js.geos[i],m2);f.bind(this.skeleton,new M4);f.frustumCulled=false;f.receiveShadow=true;f.renderOrder=2;m.userData.soft=f;this.group.add(f)}});
+    this.meshes=this.meshes.filter(Boolean);this.shape(opt.shape)}
+  /** aplica los deslizadores del cuerpo a piel, ropa y pelo largo */
+  shape(sh){const on=sh&&Object.values(sh).some(v=>v);for(const m of this.meshes){const i=m.userData.i,k=this.js.parts[i].mat.k;if(!['skin','cloth','hair'].includes(k))continue;const u=m.userData;if(on){u.own=sculptGeo(this.js,i,sh,u.own);m.geometry=u.own}else m.geometry=this.js.geos[i];if(u.soft)u.soft.geometry=m.geometry}}
   dispose(){this.meshes.forEach(m=>m.material.dispose())}
   get pos(){return this.group.position}
   // capa de acción sobre la locomoción
@@ -238,10 +242,10 @@ export class Human{
   gripQ(s,out=new Q){const d=this.dim[s],q=this.boneQ('wrist.'+s,_q[4]);const f=_v[2].copy(d.hd).applyQuaternion(q),p=_v[3].copy(d.palm).applyQuaternion(q);const y=_v[4].crossVectors(f,p).multiplyScalar(-d.sg).normalize();const x=_v[5].crossVectors(y,f).normalize();_m.makeBasis(x,y,f);return out.setFromRotationMatrix(_m)}
   hair(dt){const h=this.boneW('head',null,_v[6]);const vel=_v[7].copy(h).sub(this.lastHead);this.lastHead.copy(h);if(vel.lengthSq()>1)vel.set(0,0,0);vel.applyQuaternion(this.boneQ('head',_q[4]).invert());
     this.swayV.addScaledVector(vel,-4.2).addScaledVector(this.sway,-60*dt);if(this.wind)this.swayV.add(_v[8].copy(this.wind).applyQuaternion(_q[4]).multiplyScalar(dt*(.7+.5*Math.sin(this.t*3.1+Math.sin(this.t*7)))));this.swayV.multiplyScalar(Math.exp(-5*dt));this.sway.addScaledVector(this.swayV,dt).clampLength(0,.12);this.U.uSway.value.copy(this.sway);this.sway.z=Math.min(this.sway.z,.03)}
-  faces(dt){this.blink-=dt;const e=this.expr,T=this.exprT;if(this.exprEnd&&this.t>this.exprEnd)this.exprT={};let bl=0;if(this.blink<0){const k=-this.blink/.16;bl=k<1?Math.sin(k*Math.PI):0;if(k>=1)this.blink=1.5+Math.random()*4}if(this.eyesClosed)bl=1;
+  faces(dt){this.blink-=dt;const e=this.expr,T=this.exprT;if(this.exprEnd&&this.t>this.exprEnd){this.exprT={};this.exprEnd=0}let bl=0;if(this.blink<0){const k=-this.blink/.16;bl=k<1?Math.sin(k*Math.PI):0;if(k>=1)this.blink=1.5+Math.random()*4}if(this.eyesClosed)bl=1;
     const talk=this.talk>0?(this.talkLevel!==undefined?this.talkLevel:.5+.5*Math.sin(this.t*17)*Math.sin(this.t*7.3)):0;if(this.talk>0)this.talk-=dt;const kk=Math.min(1,dt*9);
     for(const n of this.js.expr){let v=(T[n]||0)+(n==='smile'?.12:n==='browUp'?.12:0);if(n==='open')v+=clamp(talk,0,1)*.55;if(n==='wide')v+=talk*.25*Math.max(0,Math.sin(this.t*11));if(n==='kiss')v+=talk*.35*Math.max(0,Math.sin(this.t*8+2));e[n]=(e[n]||0)+(v-(e[n]||0))*(n==='open'?Math.min(1,dt*22):kk)}
-    const s=this.js.expr;for(let i=0;i<this.meshes.length;i++){const m=this.meshes[i],mn=this.js.parts[i].mnames;if(!mn.length||!m.visible)continue;for(let j=0;j<mn.length;j++){let v=e[mn[j]];if(mn[j]==='blinkL'||mn[j]==='blinkR')v=Math.max(v,bl);m.morphTargetInfluences[j]=v}}}
+    const s=this.js.expr;for(let i=0;i<this.meshes.length;i++){const m=this.meshes[i],mn=this.js.parts[m.userData.i].mnames;if(!mn.length||!m.visible)continue;for(let j=0;j<mn.length;j++){let v=e[mn[j]];if(mn[j]==='blinkL'||mn[j]==='blinkR')v=Math.max(v,bl);m.morphTargetInfluences[j]=v}}}
   // ---------- ragdoll (Verlet)
   startRag(imp){const n=['root','spine01','head','lowerarm01.L','wrist.L','lowerarm01.R','wrist.R','lowerleg01.L','foot.L','lowerleg01.R','foot.R','upperarm01.L','upperarm01.R','upperleg01.L','upperleg01.R'];
     const pts=n.map((k,i)=>{const p=this.boneW(k);return{p,o:p.clone().addScaledVector(imp||_v[0].set(0,0,0),-(i<3?1:.6)/60),r:i<3?.11:.05}});const L=[[0,1],[1,2],[1,11],[1,12],[11,12],[0,13],[0,14],[13,14],[11,3],[3,4],[12,5],[5,6],[13,7],[7,8],[14,9],[9,10],[11,13,1],[12,14,1],[11,14,1],[12,13,1],[2,11,1],[2,12,1],[0,11],[0,12],[7,9,2],[2,0,2],[8,13,2],[10,14,2]];
