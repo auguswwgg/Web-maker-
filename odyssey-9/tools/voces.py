@@ -7,6 +7,7 @@ FX={'tape':'highpass=f=260,lowpass=f=3400,acompressor=threshold=-22dB:ratio=6:ma
 'radio':'highpass=f=420,lowpass=f=2900,acompressor=threshold=-26dB:ratio=9:makeup=8,acrusher=bits=9:mix=0.35',
 'pa':'highpass=f=350,lowpass=f=3400,aecho=0.8:0.6:60|110:0.35|0.2,acompressor=threshold=-20dB:ratio=5:makeup=4',
 'mim':'asetrate=22050*0.82,aresample=22050,lowpass=f=2800,vibrato=f=4.5:d=0.35,aecho=0.8:0.7:90|230:0.4|0.3',
+'joe':'asetrate=22050*0.86,aresample=22050,lowpass=f=3400,aecho=0.8:0.6:70|160:0.28|0.18,acompressor=threshold=-20dB:ratio=5:makeup=5',
 'fed':'asetrate=22050*0.8,aresample=22050,atempo=1.1,lowpass=f=2600,aecho=0.8:0.6:40:0.4,acompressor=threshold=-20dB:ratio=6:makeup=5'}
 L=[('intro','les','pa',1.1,"Odyssey nine. Zero two, forty, U T C. Orbit stable. All five crew members on board."),
 ('signal','les','pa',1.1,"Attention. Unidentified frequency. Origin: inside Jupiter."),
@@ -47,6 +48,18 @@ C=[
 ('g8','norman','radio',1.12,"Tell them my name, Captain. Mateo. O Algo."),
 ('h1','norman','near',.85,"Get in the rover! I drive, you shoot!"),
 ('g9','les','pa',1.1,"Escape pod ready. Crew members on board: one."),
+('z1','les','pa',1.08,"Odyssey nine, this is Houston. Automatic message. There is nobody left to answer."),
+('z2','hfc_male','joe',1.12,"Welcome home, Captain. You are one hundred and fifty six years late."),
+('z3','hfc_male','joe',1.25,"The keys obey me now. Your crew obeys me too."),
+('z4','hfc_male','joe',1.25,"My antenna! Keys, bring me the captain."),
+('z5','bryce','radio',.95,"Captain! I can't stop my hands! He's moving me!"),
+('z6','john','radio',1.0,"Shoot us, Captain. It's the only way out."),
+('z7','norman','radio',1.0,"Captain, it's Mateo. Joe is inside my head. Shoot me!"),
+('z8','norman','near',1.0,"I can't hear him anymore. Thank you, Captain."),
+('z9','hfc_male','joe',1.15,"I died on Jupiter. You cannot kill me twice."),
+('za','norman','near',1.0,"I'm holding him, Captain! Shoot him now!"),
+('zb','norman','near',1.05,"We did it, Captain. Or something."),
+('zc','les','pa',1.15,"Crew members alive: two. Correction. Three."),
 ]
 L+=[(n,v,fx,ls,t) for n,v,fx,ls,t in C]
 W={k:PiperVoice.load(v+'.onnx') for k,v in V.items()}

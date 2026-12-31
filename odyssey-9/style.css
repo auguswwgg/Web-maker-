@@ -50,7 +50,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 20px;margin:0 0 16px}dt{c
 .ct{display:none}@media(pointer:coarse){.ct{display:block}dl{display:none}}
 #stick{position:absolute;width:120px;height:120px;border:1px solid #fff4;border-radius:50%;left:max(20px,env(safe-area-inset-left));bottom:24px}#stick i{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#fff5}
 .tch #low{bottom:auto;top:54px}.tch #obj{bottom:auto;top:102px;right:max(20px,env(safe-area-inset-right));max-width:32vw;font-size:16px}.tch #sub{bottom:auto;top:62%;left:24%;right:24%;font-size:19px}
-@media(max-width:600px){#obj{max-width:56vw}.tch #obj{top:120px;right:18px;max-width:52vw}.tch #sub{left:6%;right:6%;top:48%}.tch #hint{top:30%}dl{font-size:18px}}
+@media(max-width:600px){.tch #big{padding-bottom:22vh}#obj{max-width:56vw}.tch #obj{top:120px;right:18px;max-width:52vw}.tch #sub{left:6%;right:6%;top:48%}.tch #hint{top:30%}dl{font-size:18px}}
 @media(orientation:portrait) and (max-width:600px){#rec{font-size:15px}#tapes{top:62px;font-size:17px}.tch #low{top:62px;font-size:16px}.tch #obj{top:150px;font-size:15px;max-width:64vw}}
 @media(orientation:portrait) and (max-width:600px){#touch #tp,#touch #bTapes{top:92px}#touch #bRun{left:var(--l);bottom:160px}#touch #bCrouch{left:calc(var(--l) + 72px);bottom:160px}#touch #bCrank{right:var(--r);bottom:206px}#touch #bSwap{bottom:114px}}
 h3{font-size:26px;font-weight:400;margin:.9em 0 .4em}

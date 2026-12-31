@@ -10,7 +10,7 @@ Terror analógico en primera persona (Three.js / WebGL). Abre `index.html` con d
 | Shift / C | Correr (ruido) / agacharse |
 | E | Usar, abrir, esconderse (mantener en algunas acciones) |
 | F / R | Linterna / girar el dinamo (ruido) |
-| Espacio | Contener la respiración |
+| Espacio | Contener la respiración / saltar (capítulos 2 y 3) |
 | 1 / 2 + clic | Metralleta / escáner |
 | Esc | Pausa |
 
@@ -25,8 +25,9 @@ Se juega en unos minutos, sin tiempos muertos:
 3. **Uno por uno**: Joe, Forrest y Darren mueren en directo, en el momento clave de cada grabación original. Tras cada cinta, otra oleada.
 4. **Que vengan todas**: resistes en la cápsula; con el «I GOT A GUN!» de CaseOh tu arma se vuelve minigun, acabas con la Abyssal Master Key y la nave se estrella en Júpiter.
 5. **Capítulo 2, Júpiter**: Mateo sobrevivió. Todo en blanco y negro. Mateo maneja un rover y tú disparas desde atrás mientras el Caminante los persigue por un cañón con grietas; hay que saltar un acantilado y Mateo se queda a detener a la horda. Escapas en la cápsula. En 2167, Joe sale de los restos.
+6. **Capítulo 3, la Tierra, 2167**: Houston está destruido y Joe controla con hilos rojos a las llaves y a la tripulación. CaseOh derriba dos antenas, libera a Darren, a Forrest y a Mateo, y se enfrenta a Joe.
 
-Entre combates, un director de sustos (`src/story.js`) elige apagones, pasos y figuras. «Reducir destellos» en Ajustes quita el parpadeo. Desde el inicio o la pausa, «Capítulos» permite empezar en cualquiera de las 21 partes, incluidos los finales.
+Entre combates, un director de sustos (`src/story.js`) elige apagones, pasos y figuras. «Reducir destellos» en Ajustes quita el parpadeo. Desde el inicio o la pausa, «Capítulos» permite empezar en cualquiera de las 26 partes, incluidos los finales.
 
 ## Cómo sobrevivir
 
@@ -48,6 +49,7 @@ Entre combates, un director de sustos (`src/story.js`) elige apagones, pasos y f
 | `src/world.js`, `src/map.js` | Nave, luces, colisiones y rutas |
 | `src/combat.js` | Metralleta, chispas y oleadas |
 | `src/jupiter.js` | Capítulo 2: cañón, persecución, saltos, sacrificio y despegue |
+| `src/tierra.js` | Capítulo 3: Houston en ruinas, antenas, tripulación controlada, Joe y amanecer |
 | `src/crash.js` | Cinemática: caída en Júpiter y Joe en 2167 |
 | `src/post.js` | VHS, SSAO, volumétricos, desenfoque y reflejo planar |
 | `src/story.js` | Capítulos, diálogos, muertes y sustos |
