@@ -41,10 +41,11 @@ C=[
 ('g2','norman','near',.98,"They only took the suit. I was hiding in the vents the whole time."),
 ('g3','norman','near',.82,"They're coming! Run, Captain! Run!"),
 ('g4','norman','near',.85,"Jump! Don't look down!"),
-('g5','norman','near',.9,"There's an escape pod past the canyon! Follow me!"),
+('g5','norman','near',.9,"There's an escape pod past the canyon! Hold on!"),
 ('g6','norman','near',.98,"It's too far for both of us. Somebody has to hold them back."),
 ('g7','norman','near',1.05,"Jump, Captain. That's an order. Or something."),
 ('g8','norman','radio',1.12,"Tell them my name, Captain. Mateo. O Algo."),
+('h1','norman','near',.85,"Get in the rover! I drive, you shoot!"),
 ('g9','les','pa',1.1,"Escape pod ready. Crew members on board: one."),
 ]
 L+=[(n,v,fx,ls,t) for n,v,fx,ls,t in C]

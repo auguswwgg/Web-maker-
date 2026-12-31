@@ -24,7 +24,7 @@ Se juega en unos minutos, sin tiempos muertos:
 2. **El apagón**: tomas la metralleta y llega la primera oleada.
 3. **Uno por uno**: Joe, Forrest y Darren mueren en directo, en el momento clave de cada grabación original. Tras cada cinta, otra oleada.
 4. **Que vengan todas**: resistes en la cápsula; con el «I GOT A GUN!» de CaseOh tu arma se vuelve minigun, acabas con la Abyssal Master Key y la nave se estrella en Júpiter.
-5. **Capítulo 2, Júpiter**: Mateo sobrevivió. El Caminante los persigue por un cañón con grietas; hay que saltar un acantilado y Mateo se queda a detener a la horda. Escapas en la cápsula. En 2167, Joe sale de los restos.
+5. **Capítulo 2, Júpiter**: Mateo sobrevivió. Todo en blanco y negro. Mateo maneja un rover y tú disparas desde atrás mientras el Caminante los persigue por un cañón con grietas; hay que saltar un acantilado y Mateo se queda a detener a la horda. Escapas en la cápsula. En 2167, Joe sale de los restos.
 
 Entre combates, un director de sustos (`src/story.js`) elige apagones, pasos y figuras. «Reducir destellos» en Ajustes quita el parpadeo. Desde el inicio o la pausa, «Capítulos» permite empezar en cualquiera de las 21 partes, incluidos los finales.
 
