@@ -29,6 +29,14 @@ Se juega en unos minutos, sin tiempos muertos:
 
 Los sustos son pocos y van en orden (`PLAN` en `src/story.js`): uno a la vez, con medio minuto o más de calma entre ellos. «Reducir destellos» en Ajustes quita el parpadeo. Desde el inicio o la pausa, «Capítulos» permite empezar en cualquiera de las 26 partes, incluidos los finales.
 
+## Supervivencia: la colina
+
+Desde el menú: un cerro en Júpiter, a todo color, y oleadas sin fin. Hay Zancudas, Quietas desde la oleada 3, enjambres, apagones y el Caminante cada cinco oleadas. La minigun se calienta y se atasca: dispara en ráfagas. Entre oleadas te curas y puedes tocar «Que vengan». El récord se guarda en el aparato.
+
+## Tus voces y llaves
+
+En el menú o la pausa puedes cambiar cualquier diálogo y los sonidos de las llaves por tu voz o tu video: grabado ahí mismo o desde un archivo. Un video en «Grito del susto» sale a pantalla completa en el susto. Todo queda en IndexedDB de ese navegador; no se envía a ningún lado. Si el navegador no permite grabar, se abre la grabadora o la cámara del teléfono.
+
 ## Cómo sobrevivir
 
 - **Metralleta**: mantén el disparo; recarga sola cada 40 balas y la puntería ayuda un poco.
@@ -52,6 +60,9 @@ Los sustos son pocos y van en orden (`PLAN` en `src/story.js`): uno a la vez, co
 | `src/salas.js` | Dormitorios, bodega, criogenia, hidroponía y observatorio |
 | `src/jupiter.js` | Capítulo 2: carrito, radio, persecución, acantilado, los dos Mateos y despegue |
 | `src/tierra.js` | Capítulo 3: Houston en ruinas, antenas, tripulación controlada, Joe y amanecer |
+| `src/colina.js` | Supervivencia por oleadas en la colina |
+| `src/susto.js` | Susto de la cara y llaves que se asoman y desaparecen |
+| `src/estudio.js` | Grabar o elegir voces y videos propios |
 | `src/crash.js` | Cinemática: caída en Júpiter y Joe en 2167 |
 | `src/post.js` | VHS, SSAO, volumétricos, desenfoque y reflejo planar |
 | `src/story.js` | Capítulos, diálogos, muertes y sustos |

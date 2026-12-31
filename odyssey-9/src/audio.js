@@ -23,7 +23,7 @@ export function init() {
   cv = ac.createConvolver(); cv.buffer = room('nave'); rev = ac.createGain(); rev.gain.value = 0.55; rev.connect(cv); cv.connect(master);
   voiceBus = ac.createGain(); voiceBus.connect(master);
   for (const [V, to] of [[REC, recs], [VO, voices], [BANK, snd]]) for (const k in V) { const s = atob(V[k]), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); ac.decodeAudioData(u.buffer, (b) => { to[k] = b; if (to === snd) got(k); }, () => {}); }
-  bed();
+  for (const k in own) dec(own[k]); bed();
 }
 /** Eco de cada lugar: pasillos de metal, cañón o calles vacías */
 const rooms = {}; function room(k) {
@@ -101,9 +101,26 @@ const S = {
 /** Grabaciones del banco: cuántas variantes hay y a qué volumen suenan */
 const B = { shriek: [3, 0.85], growl: [3, 0.85], sting: [3, 0.95], boom: [2, 0.9], bang: [3, 0.75], skitter: [3, 0.8], scrape: [2, 0.7], moan: [2, 0.7], sob: [2, 0.6], laugh: [2, 0.6], rattle: [2, 0.8], crack: [2, 0.8], munch: [2, 0.95], step: [4, 0.6], paso: [4, 0.6], creak: [2, 0.55], keys: [2, 0.6], clatter: [1, 0.7], thud: [1, 0.85], duct: [2, 0.75], door: [1, 0.6], hb: [1, 0.85], gasp: [1, 0.6], riser: [1, 0.7], drone: [1, 0.8], powerdown: [1, 0.9], click: [2, 0.8], knock: [1, 0.9], smg: [2, 0.8], mini: [2, 0.6] }, lastV = {};
 function shot(name, out, k = 1, spread = 0.07) { const [n, v] = B[name]; let i = Math.floor(Math.random() * n); if (n > 1 && i === lastV[name]) i = (i + 1) % n; const b = snd[name + i]; if (!b) return false; lastV[name] = i; const s = ac.createBufferSource(); s.buffer = b; s.playbackRate.value = 1 + (Math.random() - 0.5) * 2 * spread; s.connect(G(v * k, out)); s.start(); return true; }
+/* ---- Audios del jugador: sustituyen una línea (por su clave) o un sonido de las llaves (k_…) ---- */
+const own = {}; let curve, atT = 0; export const hook = { voz: null, fin: null };
+/** x: { ab, fx, max }. fx: voz de llave. max: segundos que se usan */
+export function custom(k, x) { if (x) { own[k] = { ...x, k }; return ac ? dec(own[k]) : Promise.resolve(true); } delete own[k]; return Promise.resolve(true); }
+export const hasOwn = (k) => !!own[k]?.b;
+function dec(c) { // quita el silencio del principio e iguala el volumen
+  if (!c.ab) return Promise.resolve(false); return new Promise((ok) => { const bad = () => { c.mal = 1; ok(false); }; try { ac.decodeAudioData(c.ab.slice(0), (b) => { const d = b.getChannelData(0), n = Math.floor(b.sampleRate * 0.01); let pk = 0, i0 = 0; for (let i = 0; i < d.length; i++) pk = Math.max(pk, Math.abs(d[i])); if (pk < 0.004) return bad(); for (let i = 0; i < d.length; i++) if (Math.abs(d[i]) > pk * 0.08) { i0 = Math.max(0, i - n * 3); break; } c.o = i0 / b.sampleRate; c.g = Math.min(9, 0.85 / pk); c.d = Math.min(c.max || 30, b.duration - c.o); c.b = b; ok(true); }, bad)?.catch?.(() => {}); } catch { bad(); } });
+}
+function playOwn(c, out, g = 1, rate = 1) {
+  const e = G(c.g * g, out), t = ac.currentTime, r = rate * (c.fx ? 0.74 : 1), src = (q, to, w = 0) => { const s = ac.createBufferSource(); s.buffer = c.b; s.playbackRate.value = q; s.connect(to); s.start(t + w, c.o, c.d); return s; }; let L;
+  if (c.fx) { if (!curve) { curve = new Float32Array(257); for (let i = 0; i < 257; i++) curve[i] = Math.tanh(((i - 128) / 128) * 3.2); } const w = ac.createWaveShaper(); w.curve = curve; w.connect(G(0.75, e)); e.connect(G(0.35, rev)); const lo = G(0.8, w); L = [src(r, w), src(r * 0.52, lo, 0.012), src(r * 1.03, G(0.4, w), 0.03)]; } else L = [src(r, e)];
+  return { d: c.d / r, stop() { for (const s of L) try { s.stop(); } catch { /* ya terminó */ } } };
+}
+/** Oír en el estudio lo que se grabó */
+export function prueba(k) { const c = own[k]; if (!ac || !c?.b) return 0; if (ac.state !== 'running') ac.resume?.(); cur = playOwn(c, voiceBus, 1.1); return cur.d; }
+/** Una llave se asoma: casi no suena */
+export function peek(pos) { if (!ac || ac.state !== 'running') return; if (own.k_asoma?.b) playOwn(own.k_asoma, pan(pos, 1), 1.6); else { const p = pan(pos, 1); p.gain.value = 0.5; shot('scrape', p, 0.6); } }
 const buzz = (p) => { try { navigator.vibrate?.(p); } catch { /* sin vibración */ } };
 export function sfx(name, pos, g = 1, arg) {
-  if (!ac || ac.state !== 'running') return; const p = pan(pos, pos ? 0.7 : 0.35); p.gain.value = g; if (name === 'step' && ground) name = 'paso';
+  if (!ac || ac.state !== 'running') return; if (pos && own.k_ataque?.b && (name === 'shriek' || name === 'growl')) { if (ac.currentTime > atT) { atT = ac.currentTime + 1.6; playOwn(own.k_ataque, pan(pos, 0.7), g * 1.2); } return; } const p = pan(pos, pos ? 0.7 : 0.35); p.gain.value = g; if (name === 'step' && ground) name = 'paso';
   if (!(B[name] && shot(name, p, typeof arg === 'number' ? arg : 1, name === 'hb' ? 0.02 : 0.07))) S[name]?.(p, arg);
   if (!pos && (name === 'sting' || name === 'shriek')) { hush(1.1); buzz([90, 40, 160]); } else if (name === 'hb' && g * (arg ?? 1) > 0.8) buzz(28);
 }
@@ -112,11 +129,11 @@ let ground = false; export const soil = (v) => { ground = v; }; // suelo de tier
 export function hush(s) { if (!ac) return; const t = ac.currentTime, b = bedBus.gain; b.cancelScheduledValues(t); b.setTargetAtTime(0.04, t, 0.03); b.setTargetAtTime(1, t + s, 0.9); }
 /** Susto en plena cara: grito, violines, golpe y los oídos zumbando */
 export function scare(k = 1) {
-  if (!ac) return; sfx('shriek', null, 1.35 * k); sfx('sting', null, 1.2 * k); sfx('boom', null, 1.2 * k); const t = ac.currentTime, f = lpf.frequency; if (t < ringT) return; ringT = t + 5; f.cancelScheduledValues(t); f.setValueAtTime(20000, t); f.setValueAtTime(20000, t + 1.1); f.exponentialRampToValueAtTime(900, t + 1.5); f.exponentialRampToValueAtTime(20000, t + 4.6); for (const q of [5230, 5290]) tone(lpf, { t: 1, f: q, a: 0.4, d: 3, g: 0.022 });
+  if (!ac) return; if (own.k_grito?.b) { hush(1.1); buzz([90, 40, 160]); playOwn(own.k_grito, pan(null, 0.3), 1.6 * k); } else sfx('shriek', null, 1.35 * k); sfx('sting', null, (own.k_grito?.b ? 0.6 : 1.2) * k); sfx('boom', null, 1.2 * k); const t = ac.currentTime, f = lpf.frequency; if (t < ringT) return; ringT = t + 5; f.cancelScheduledValues(t); f.setValueAtTime(20000, t); f.setValueAtTime(20000, t + 1.1); f.exponentialRampToValueAtTime(900, t + 1.5); f.exponentialRampToValueAtTime(20000, t + 4.6); for (const q of [5230, 5290]) tone(lpf, { t: 1, f: q, a: 0.4, d: 3, g: 0.022 });
 }
 /** Susurro pegado a la oreja; q = -1 izquierda, 1 derecha, 0 rodea la cabeza */
 export function whisper(k, q = 0, g = 1) {
-  const b = snd[k]; if (!ac || !b || ac.state !== 'running') return 0; const s = ac.createBufferSource(), p = ac.createStereoPanner?.() || G(1), t = ac.currentTime, d = b.duration; s.buffer = b; s.connect(G(g, p)); p.connect(master); p.connect(G(0.18, rev)); if (p.pan) { p.pan.setValueAtTime(q ? q * 0.95 : -1, t); if (!q) p.pan.linearRampToValueAtTime(1, t + d); } s.start(); return d;
+  if (own.k_susurro?.b && ac?.state === 'running') { const p = ac.createStereoPanner?.() || G(1); if (p.pan) p.pan.value = (q || (Math.random() < 0.5 ? -1 : 1)) * 0.95; p.connect(master); return playOwn(own.k_susurro, p, g * 0.8).d; } const b = snd[k]; if (!ac || !b || ac.state !== 'running') return 0; const s = ac.createBufferSource(), p = ac.createStereoPanner?.() || G(1), t = ac.currentTime, d = b.duration; s.buffer = b; s.connect(G(g, p)); p.connect(master); p.connect(G(0.18, rev)); if (p.pan) { p.pan.setValueAtTime(q ? q * 0.95 : -1, t); if (!q) p.pan.linearRampToValueAtTime(1, t + d); } s.start(); return d;
 }
 /** Sonidos lejanos que no se explican. Devuelve cuál sonó */
 const FAR = { nave: ['bang', 'duct', 'creak', 'moan', 'skitter', 'knock', 'laugh', 'scrape', 'sob', 'shriek', 'step'], canon: ['moan', 'shriek', 'growl', 'laugh', 'scrape', 'creak', 'sob'], ciudad: ['moan', 'sob', 'laugh', 'shriek', 'scrape', 'keys', 'clatter', 'bang', 'creak'] }; let farT = 12, farL = '';
@@ -137,9 +154,10 @@ export function tape(b, from, dur) {
 export const tapeTime = (h) => (h && ac ? (h.t0 ? ac.currentTime - h.t0 : 0) : null);
 // Frases sueltas de las grabaciones, para los clones, los camarotes y las llaves
 const CLIP = { m_joe: [['box', 26.85, 1.1], ['box', 28.4, 1], ['box', 34.05, 1.9], ['j67', 3.3, 1.4]], m_speed: [['box', 109.4, 1.2], ['box', 115.1, 0.85], ['box', 116.45, 0.8]], m_kreek: [['box', 41.7, 1.2], ['box', 44.6, 1.2]], chant: [['box', 5.6, 1.9], ['box', 96.7, 0.95]], knock: [['box', 14.5, 1.6]] };
-export function stopVoice() { if (cur) { try { cur.stop(); } catch { /* ya terminó */ } cur = null; } }
+export function stopVoice() { hook.fin?.(); if (cur) { try { cur.stop(); } catch { /* ya terminó */ } cur = null; } }
 /** Reproduce una voz; devuelve la duración en segundos. Con pos es posicional (mimics). */
 export function voice(name, { pos, g = 1, rate = 1, main = true } = {}) {
+  const u = own[name]; if (ac && u && (u.b || (u.mal && u.video))) { if (main) stopVoice(); if (!u.b) return hook.voz?.(name, u.vd || 3, false) || 0; const e = pos ? pan(pos, 1.1) : voiceBus, h = playOwn(u, e, pos ? g * 1.2 : 1.05, 1); if (main) { cur = h; if (u.video) hook.voz?.(name, h.d, true); } return h.d; }
   const c = CLIP[name] && pick(CLIP[name]), b = c ? recs[c[0]] : voices[name]; if (!ac || !b) return 0; if (main) stopVoice();
   const s = ac.createBufferSource(); s.buffer = b; s.playbackRate.value = rate; const e = G(g, pos ? pan(pos, 1.1) : voiceBus); if (!pos) e.connect(G(0.12, rev));
   s.connect(e); c ? s.start(0, c[1], c[2]) : s.start(); if (main) cur = s; return (c ? c[2] : b.duration) / rate;

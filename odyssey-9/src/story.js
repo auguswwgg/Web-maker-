@@ -1,13 +1,14 @@
 // Historia dirigida: primero la tripulación está viva; luego muere, uno por uno, al ritmo de las grabaciones originales.
 import * as THREE from 'three';
 import * as A from './audio.js';
-import { DOORS, doorById, los, cells, T } from './map.js';
+import { DOORS, doorById, los, paso, cells, T } from './map.js';
 import { clamp, damp, lerp, smooth, angDiff, pick } from './util.js';
 import { D } from './ai.js';
+import { lado } from './susto.js';
 import { TAPE } from './tapes.js';
 
 // Diálogos (voz en inglés, subtítulo en español)
-const LINES = {
+export const LINES = {
   f1: ['kreek', 'Buenos días, capitán. Júpiter anda de malas hoy.'], f2: ['kreek', 'Todos están en el comedor. No quieren tomarse la foto sin ti.'],
   d1: ['speed', '¡Capitán, ven! ¡Los primeros humanos en ver Júpiter así de cerca, bro!'], m1: ['algo', 'Ya practiqué mi sonrisa. O Algo.'], j1: ['joe', 'Apúrense, dejé la radio prendida. Se sigue oyendo algo ahí.'],
   p1: ['joe', 'Capitán, acompáñame a comunicaciones. Tienes que oír esto.'], j2: ['joe', 'Escucha. Viene de adentro del planeta. Es una canción.'], j3: ['joe', 'Y se sabe tu nombre.'],
@@ -158,11 +159,24 @@ export class Story {
   figure(i) { const { clones } = this.c.foes; if (clones.state !== 'away') return null; const L = [0, 1, 2].filter((k) => this.dead[['joe', 'speed', 'kreek'][k]]); const k = i ?? pick(L.length ? L : [0]); clones.cd = Math.max(clones.cd, 12); const m = clones.ms[k], u = m.userData; u.inner.visible = false; u.halves.forEach((h) => (h.rotation.y = 0)); u.head.rotation.set(0, 0, 0); return m; }
   behind(i) { const m = this.figure(i); if (m) this.fx = { k: 'behind', m, t: 0, s: 0 }; }
   director(dt) {
-    const { g, foes, later } = this.c; if (this.fx) return this.effect(dt); if (g.ch < 6 || g.finale || g.mode !== 'play') return; const calm = g.danger < 0.25 && foes.golden.state === 'away' && foes.aby.state === 'away' && foes.cent.state === 'away' && !this.c.horde.busy && clear(foes.clones, g);
-    if (this.turn) { const e = foes[this.turn]; if (e.state !== 'away' || (this.tt += dt) > 9) { this.turn = null; this.dt = 26 + Math.random() * 12; } }
+    const { g, foes, later } = this.c; if (this.fx) { this.c.asoma.hide(); return this.effect(dt); } if (g.ch < 6 || g.finale || g.mode !== 'play') return this.c.asoma.hide(); const calm = g.danger < 0.25 && foes.golden.state === 'away' && foes.aby.state === 'away' && foes.cent.state === 'away' && !this.c.horde.busy && clear(foes.clones, g);
+    this.asomar(dt, calm); if (this.fx) return; if (this.turn) { const e = foes[this.turn]; if (e.state !== 'away' || (this.tt += dt) > 9) { this.turn = null; this.dt = 26 + Math.random() * 12; } }
     this.dread = this.plan.length && this.dt < 10 && !this.turn ? (1 - this.dt / 10) * 0.6 : 0; if (this.turn || !calm || g.hidden || this.busy || this.c.boardOn()) return; this.dt -= dt; if (this.dt > 0) return;
     this.dt = this.plan.length > 1 ? 24 + Math.random() * 12 : 45 + Math.random() * 25; this.dread = 0; this.scare(this.plan.shift() || pick(['steps', 'nada', 'door', 'bangs', 'nada']));
   }
+  /** Una esquina cercana: el punto de donde sale y hasta dónde asoma la cabeza */
+  rincon() {
+    const { g } = this.c, P = g.p; let b = null, bs = 0; for (const [cx, cy] of cells) { const x = cx * T, z = cy * T, dx = x - P.x, dz = z - P.z, d = Math.hypot(dx, dz); if (d < 5 || d > 13) continue; const c = (dx * g.fwd.x + dz * g.fwd.z) / d; if (c < 0.72 || !los(P.x, P.z, x, z)) continue;
+      for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const ax = x + i * T, az = z + j * T; if (!cells.some((q) => q[0] === cx + i && q[1] === cy + j) || los(P.x, P.z, ax, az) || !paso(ax, az, x, z)) continue; const s = c - Math.abs(d - 7.5) * 0.03 + Math.random() * 0.05; if (s > bs) { bs = s; b = { ax, az, x, z }; } } }
+    if (!b) return null; let k = 0; while (k < 1 && !los(P.x, P.z, lerp(b.ax, b.x, k), lerp(b.az, b.z, k))) k += 0.04; const f = (q) => [lerp(b.ax, b.x, clamp(q)), lerp(b.az, b.z, clamp(q))], [x0, z0] = f(k - 0.42), [x1, z1] = f(k - 0.07); return { x0, z0, x1, z1, roll: lado(P, { x: x0, z: z0 }, { x: x1, z: z1 }, 0.3) };
+  }
+  /** Se asoman y se esconden, en silencio. A la tercera, en el capítulo de Darren, la esquina no está vacía. */
+  asomar(dt, calm) {
+    const { g, asoma: a, later, susto } = this.c, ok = calm && g.ch >= 6 && !this.turn && !this.busy && !g.hidden && !g.finale && !this.c.boardOn(); a.update(dt, { p: g.p, look: g.fwd, ok, cd: [15, 28], find: () => this.rincon() });
+    if (ok && !a.on && a.n >= 2 && g.ch >= 11 && !g.sec.tr && a.last && Math.hypot(a.last.x1 - g.p.x, a.last.z1 - g.p.z) < 2.2) { g.sec.tr = 1; A.hush(1.4); this.fx = { k: 'tr', t: 0 }; this.dt = Math.max(this.dt, 14); later(1.15, () => { const s = Math.sin(g.yaw) * (a.last.z1 - g.p.z) - Math.cos(g.yaw) * (a.last.x1 - g.p.x) > 0; this.cara(s ? 'left' : 'right', () => { this.fx = null; }); }); }
+  }
+  /** El susto de verdad: la cara */
+  cara(dir, fin) { const { g } = this.c; g.san -= 0.1; g.gl = 0.3; this.c.susto(dir, () => { g.flick = 0.9; g.light = true; g.bat = Math.max(g.bat, 0.3); fin?.(); }); }
   scare(k) {
     const { g, later, foes } = this.c; if (k === 'nada') { A.hush(5); this.fx = { k, t: 0 }; return; } if (FOE.includes(k)) { this.turn = k; this.tt = 0; const e = foes[k]; e.cd = 0; return; }
     if (k === 'steps') { for (let i = 0; i < 7; i++) later(1.6 + i * 0.42, () => A.sfx('step', this.back(7 - i * 0.7), 1.2 + i * 0.3, 1.6)); }
@@ -170,7 +184,7 @@ export class Story {
       const L = ['algo', 'joe', 'kreek', 'speed'].filter((q) => g.dead[q] && !this.c.crew[q].m.visible), c = cells.map(([x, y]) => ({ x: x * T, z: y * T })).filter((c) => { const d = D(c, g.p); return d > 8 && d < 17 && ((c.x - g.p.x) * g.fwd.x + (c.z - g.p.z) * g.fwd.z) / d > 0.9 && los(g.p.x, g.p.z, c.x, c.z); }).sort((a, b) => D(a, g.p) - D(b, g.p))[0]; if (!c || !L.length) { this.plan.unshift('muertos'); this.dt = 1.5; return; }
       const a = Math.atan2(c.x - g.p.x, c.z - g.p.z); L.forEach((q, i) => { const s = (i - (L.length - 1) / 2) * 0.42, b = (i % 2) * 0.7; this.c.crew[q].place(c.x + Math.cos(a) * s + Math.sin(a) * b, c.z - Math.sin(a) * s + Math.cos(a) * b, a); }); this.fx = { k, t: 0, c, L }; A.hush(6); g.flick = 0.25; }
     else if (k === 'corr') { let d = 9; while (d > 1 && !los(g.p.x, g.p.z, g.p.x + g.fwd.x * d, g.p.z + g.fwd.z * d)) d -= 0.5; if (d < 5) { this.plan.unshift('corr'); this.dt = 1; return; } this.fx = { k, t: 0, s: 0, q: this.c.foes.acecho }; }
-    else if (k === 'techo') this.fx = { k, t: 0, s: 0, q: this.c.colg };
+    else if (k === 'techo') this.fx = { k, t: 0, s: 0 };
     else if (k === 'esp') this.fx = { k, t: 0, s: 0, q: this.c.foes.acecho };
     else if (k === 'bangs') { const s = Math.random() < 0.5 ? 1 : -1, rx = Math.cos(g.yaw) * 2 * s, rz = -Math.sin(g.yaw) * 2 * s; for (let i = 0; i < 5; i++) later(1 + i * 0.5, () => { const b = this.back(5 - i * 2.4); A.sfx('bang', { x: b.x + rx, z: b.z + rz }, 1 + i * 0.3); g.shake = 0.15 + i * 0.08; }); }
     else if (k === 'door') { const d = DOORS.filter((q) => !q.lock && Math.hypot(q.wx - g.p.x, q.wz - g.p.z) < 14 && Math.hypot(q.wx - g.p.x, q.wz - g.p.z) > 2).sort(() => Math.random() - 0.5)[0]; if (!d) return this.scare('steps'); later(1.5, () => { d.want = !d.want; A.sfx('door', { x: d.wx, z: d.wz }, 1.8); }); later(2.4, () => { d.want = !d.want; A.sfx('bang', { x: d.wx, z: d.wz }, 2); g.shake = 0.3; }); }
@@ -180,24 +194,23 @@ export class Story {
   }
   at(m, x, z) { const { g } = this.c; m.visible = true; m.position.set(x, 0, z); m.rotation.y = Math.atan2(g.p.x - x, g.p.z - z); }
   effect(dt) {
-    const f = this.fx, { g } = this.c, m = f.m, end = () => { if (m) m.visible = false; this.fx = null; }; f.t += dt; g.scare = 0; if (f.k === 'nada') { g.scare = 0.3 * smooth(0, 4, f.t); if (f.t > 5.5) { g.scare = 0; this.fx = null; } return; }
+    const f = this.fx, { g } = this.c, m = f.m, end = () => { if (m) m.visible = false; this.fx = null; }; f.t += dt; g.scare = 0; if (f.k === 'tr') { g.scare = 0.4; if (f.t > 6) this.fx = null; return; } if (f.k === 'nada') { g.scare = 0.3 * smooth(0, 4, f.t); if (f.t > 5.5) { g.scare = 0; this.fx = null; } return; }
     if (f.k === 'muertos') { g.scare = 0.4 * smooth(0, 3, f.t); if (f.t > 2.2 && !f.v) { f.v = 1; const q = f.L.at(-1); A.voice({ algo: 'w3', joe: 'm_joe', kreek: 'w1', speed: 'w2' }[q], { pos: { ...f.c, y: 1.5 }, g: 1.6, main: false }); } if (D(f.c, g.p) < 5.6 || f.t > 7) { for (const q of f.L) this.c.crew[q].hide(); g.flick = 0.6; A.sfx('keys', f.c, 1.2); g.scare = 0; this.fx = null; } return; }
     if (f.k === 'peek') { const d = D(f.c, g.p); m.rotation.y = Math.atan2(g.p.x - f.c.x, g.p.z - f.c.z); if (f.t > 1.2) m.userData.head.rotation.z = Math.min(1.3, (f.t - 1.2) * 0.9); g.scare = 0.3; if (d < 6 || f.t > 5) { g.flick = 0.5; end(); } }
     else if (f.k === 'corr') { // el pasillo se apaga lámpara por lámpara, hacia ti
       const R = [15, 11.5, 8.5, 6, 3.8, 2], q = f.q, put = (d, k) => { while (d > 0.7 && !los(g.p.x, g.p.z, g.p.x + g.fwd.x * d, g.p.z + g.fwd.z * d)) d -= 0.3; q.show(g.p.x + g.fwd.x * d, g.p.z + g.fwd.z * d, g, k); }; g.scare = 0.4 + Math.min(6, f.s) * 0.09;
       if (f.s < 6 && f.t > 0.4 + f.s * 0.62) { const r = R[f.s++]; this.c.W.kill(r, g.p); A.sfx('bang', { x: g.p.x + g.fwd.x * r, y: 2.6, z: g.p.z + g.fwd.z * r }, 1.1 + f.s * 0.25); A.sfx('sw', null, 0.9); g.shake = 0.12 * f.s; if (f.s > 1) { put(r * 0.95 + 1.2, 1); g.flick = 0.14; } }
       if (f.s === 6 && f.t > 4.1) { f.s = 7; this.mode('off'); q.m.visible = false; g.flick = 1.4; A.hush(2); } if (f.s === 7) { g.flick = Math.max(g.flick, 0.1); if (f.t > 4.8 && !f.b) { f.b = 1; A.sfx('rattle', this.back(-0.8), 1.8); } }
-      if (f.s === 7 && f.t > 5.9) { f.s = 8; g.flick = 0; g.light = true; g.bat = Math.max(g.bat, 0.3); put(0.95, 0.05); A.scare(1.1); g.gl = 0.35; g.shake = 0.8; g.san -= 0.1; } if (f.s === 8) { put(lerp(0.95, 0.62, smooth(5.9, 6.3, f.t)), 0); q.m.position.y -= 0.58; q.m.rotation.z = Math.sin(f.t * 47) * 0.022; if (f.t > 6.55) { f.s = 9; q.m.visible = false; q.m.rotation.z = 0; g.flick = 0.8; } } if (f.t > 7.4) { this.mode('red'); this.c.bed(); this.fx = null; }
+      if (f.s === 7 && f.t > 5.9) { f.s = 8; this.cara('front'); } if (f.t > 7.4) { this.mode('red'); this.c.bed(); this.fx = null; }
     }
     else if (f.k === 'techo') { // algo camina por los ductos, se detiene arriba de ti… y cae
-      const q = f.q, P = [[0.2, 6], [0.8, 3.2], [1.4, 0.5]]; g.scare = 0.4; if (f.s < 3 && f.t > P[f.s][0]) { const b = this.back(P[f.s++][1]); A.sfx('duct', { ...b, y: 2.9 }, 2.2); g.shake = 0.15 * f.s; this.c.g.fx?.burst(g.p.x + g.fwd.x, 2.6, g.p.z + g.fwd.z, 8, 1.5, [0.4, 0.36, 0.3]); } if (f.s === 3 && f.t > 2.2) { f.s = 4; A.hush(1.6); }
-      if (f.s === 4 && f.t > 3.5) { f.s = 5; let d = 1.2; while (d > 0.6 && !los(g.p.x, g.p.z, g.p.x + g.fwd.x * d, g.p.z + g.fwd.z * d)) d -= 0.2; q.x = g.p.x + g.fwd.x * d; q.z = g.p.z + g.fwd.z * d; q.m.visible = q.ch.visible = true; g.light = true; g.bat = Math.max(g.bat, 0.3); A.scare(1); g.shake = 0.9; g.gl = 0.35; g.flick = 0; g.san -= 0.06; }
-      if (f.s === 5) { const k = f.t - 3.5; q.y = lerp(3.8, 1.64, smooth(0, 0.13, k)) + Math.sin(k * 15) * 0.14 * Math.exp(-k * 3) + smooth(1.3, 1.9, k) * 2.6; q.set(f.t, Math.atan2(g.p.x - q.x, g.p.z - q.z)); q.eye.rotation.x = Math.sin(k * 9) * 0.12; if (k > 1.3 && !f.b) { f.b = 1; A.sfx('skitter', { x: q.x, y: 2.8, z: q.z }, 1.8); } if (k > 1.95) { q.m.visible = q.ch.visible = false; this.fx = null; } }
+      const P = [[0.2, 6], [0.8, 3.2], [1.4, 0.5]]; g.scare = 0.4; if (f.s < 3 && f.t > P[f.s][0]) { const b = this.back(P[f.s++][1]); A.sfx('duct', { ...b, y: 2.9 }, 2.2); g.shake = 0.15 * f.s; this.c.g.fx?.burst(g.p.x + g.fwd.x, 2.6, g.p.z + g.fwd.z, 8, 1.5, [0.4, 0.36, 0.3]); } if (f.s === 3 && f.t > 2.2) { f.s = 4; A.hush(1.6); }
+      if (f.s === 4 && f.t > 3.6) { f.s = 5; this.cara('up', () => { A.sfx('skitter', { ...this.back(-1), y: 2.9 }, 1.8); this.fx = null; }); }
     }
     else if (f.k === 'esp') { // te respira en la nuca hasta que volteas
       const q = f.q; g.scare = 0.35; if (!f.s) { const b = this.back(1.3); if (los(g.p.x, g.p.z, b.x, b.z)) { f.a = f.a ?? g.yaw; if (Math.abs(angDiff(g.yaw, f.a)) < 0.9) { q.show(b.x, b.z, g, 0.35); f.b = b; if ((f.br = (f.br || 0) - dt) <= 0) { f.br = 2.9; A.sfx('rattle', b, 1.9); if (f.n) A.whisper(pick(['wh1', 'wh2', 'wh9']), pick([-1, 1]), 0.9); f.n = 1; } } }
-        if (f.b) { const dx = f.b.x - g.p.x, dz = f.b.z - g.p.z, r = Math.hypot(dx, dz); if ((dx * g.fwd.x + dz * g.fwd.z) / r > 0.5) { f.s = 1; f.t = 0; g.light = true; g.bat = Math.max(g.bat, 0.3); A.scare(1.1); g.shake = 0.8; g.gl = 0.35; g.san -= 0.1; } } if (f.t > 15 || (!f.b && f.t > 3)) { q.m.visible = false; this.fx = null; } }
-      else { g.flick = 0; const b = this.back(-lerp(1.15, 0.62, smooth(0, 0.25, f.t))); q.show(b.x, b.z, g, 0); q.m.position.y -= 0.58; q.m.rotation.z = Math.sin(f.t * 47) * 0.022; if (f.t > 0.65) { q.m.visible = false; q.m.rotation.z = 0; g.flick = 0.9; this.fx = null; } }
+        if (f.b) { const dx = f.b.x - g.p.x, dz = f.b.z - g.p.z, r = Math.hypot(dx, dz); if ((dx * g.fwd.x + dz * g.fwd.z) / r > 0.5) { const l = Math.sin(g.yaw) * dz - Math.cos(g.yaw) * dx > 0; f.s = 1; f.t = 0; q.m.visible = false; this.cara(l ? 'left' : 'right', () => { this.fx = null; }); return; } } if (f.t > 15 || (!f.b && f.t > 3)) { q.m.visible = false; this.fx = null; } }
+      else if (f.t > 4) this.fx = null;
     }
     else if (f.k === 'black') { g.flick = Math.max(g.flick, 0.1); if (f.t > 1 && f.s < 1) { f.s = 1; A.sfx('click', this.back(2), 1.5); } const on = f.t > 2.3 && f.t < 2.65; if (on && f.s < 2) { f.s = 2; let d = 2.6; while (d > 1 && !los(g.p.x, g.p.z, g.p.x + g.fwd.x * d, g.p.z + g.fwd.z * d)) d -= 0.4; if (m) { this.at(m, g.p.x + g.fwd.x * d, g.p.z + g.fwd.z * d); m.userData.inner.visible = true; m.userData.halves[0].rotation.y = -1; m.userData.halves[1].rotation.y = 1; } this.mode('red'); g.flick = 0; A.scare(0.95); g.gl = 0.8; g.shake = 0.6; g.san -= 0.05; } if (f.t > 2.65 && f.s < 3) { f.s = 3; if (m) m.visible = false; this.mode('off'); g.flick = 0.9; } if (f.t > 3.5) { this.mode('red'); this.c.bed(); end(); } }
     else if (f.k === 'behind') { // está detrás de ti; solo se mueve cuando volteas

@@ -85,6 +85,11 @@ C=[
 ('zd','norman','mim',1.4,"Only one, Captain."),
 ('ze','bryce','mim',1.25,"Darren died on the ship, Captain. We just liked his voice."),
 ('zc','les','pa',1.15,"Human life signs in Houston. One."),
+('q1','norman','radio',1.0,"Captain, get to the top of the hill. They are all coming."),
+('q2','norman','radio',1.0,"Here comes another wave. Do not let them reach you."),
+('q3','norman','radio',1.15,"The lights are going out, Captain. Look around you."),
+('q4','norman','radio',.95,"It's the big one! Shoot it in the eye!"),
+('q5','norman','radio',1.15,"No one is coming to get us, Captain. Hold on. Or something."),
 ]
 L+=[(n,v,fx,ls,t) for n,v,fx,ls,t in C]
 W={k:PiperVoice.load(v+'.onnx') for k,v in V.items()}
