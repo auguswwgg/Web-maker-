@@ -1,6 +1,7 @@
 // Crea un NPC a partir de una foto o un video: tocas al personaje, la IA lo recorta,
 // se infla en 3D y, si viene de un video, conserva su movimiento.
 import * as T from 'three';
+import { SALIDA, LIN } from './brillo.js';
 const $ = i => document.getElementById(i), base = new URL('../lib/manos/', import.meta.url).href;
 const COL = 4, FIL = 3, MAXC = COL * FIL, CEL = 256, G = 64;
 
@@ -56,8 +57,8 @@ export function malla(at) {
     vertexShader: `attribute float cara;uniform sampler2D alt;uniform float k,paso;varying vec2 u,c;varying float g;
       void main(){u=uv;c=vec2(mod(k,${COL}.),floor(k/${COL}.));vec2 q=(c+clamp(uv,.012,.988))/vec2(${COL}.,${FIL}.);g=texture2D(alt,q).r;vec3 p=position;p.z-=cara*g*.17;
       float pie=smoothstep(.5,1.,uv.y);p.z+=pie*sin(paso)*sign(p.x)*.13;p.x+=sin(paso*.5)*.05*(1.-uv.y);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
-    fragmentShader: `uniform sampler2D col;uniform vec3 tinte;varying vec2 u,c;varying float g;
-      void main(){vec4 t=texture2D(col,(c+clamp(u,.004,.996))/vec2(${COL}.,${FIL}.));if(t.a<.5)discard;gl_FragColor=vec4(t.rgb/t.a*(.72+.36*g)+tinte,1.);}`
+    fragmentShader: `${LIN}uniform sampler2D col;uniform vec3 tinte;varying vec2 u,c;varying float g;
+      void main(){vec4 t=texture2D(col,(c+clamp(u,.004,.996))/vec2(${COL}.,${FIL}.));if(t.a<.5)discard;gl_FragColor=vec4(lin(t.rgb/t.a*(.72+.36*g)+tinte),1.);${SALIDA}}`
   });
   mat.premultipliedAlpha = false; const m = new T.Mesh(geometria(), mat); m.frustumCulled = false; return m;
 }
@@ -78,7 +79,7 @@ export async function abrir(archivo, listo) {
     if (foto) { fuente = new Image(); fuente.src = url; await fuente.decode(); }
     else { const v = fuente = document.createElement('video'); v.muted = v.playsInline = true; v.preload = 'auto'; v.src = url; await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = no; setTimeout(no, 25000); }); await v.play().catch(() => {}); v.pause(); await buscarT(0.01); }
   } catch { txt('No pude abrir ese archivo. Prueba con otro (MP4, JPG o PNG).'); return; }
-  $('npc-r').hidden = foto; $('npc-r').max = fuente.duration || 0; $('npc-r').value = 0; sel = null; pintar(); txt(foto ? 'Toca a la persona, animal o cosa que quieres convertir en NPC.' : 'Elige un momento con la barra y toca al personaje.');
+  $('npc-r').hidden = $('npc-parte').hidden = foto; $('npc-r').max = fuente.duration || 0; $('npc-r').value = 0; sel = null; pintar(); txt(foto ? 'Toca a la persona, animal o cosa que quieres convertir en NPC.' : 'Elige un momento con la barra y toca al personaje.');
 }
 export function cerrar() { $('npc').hidden = true; fuente?.pause?.(); if (url) URL.revokeObjectURL(url); fuente = url = sel = null; ocupado = false; }
 $('npc-r').oninput = async e => { if (ocupado) return; ocupado = true; await buscarT(+e.target.value); if (!fuente) return; sel = null; pintar(); ocupado = false; if (Math.abs(fuente.currentTime - $('npc-r').value) > 0.05) $('npc-r').oninput(e); };
@@ -87,6 +88,7 @@ $('npc-c').onclick = async e => {
   try { const r = await recortar(cuadro(), ...punto); if (fuente !== f) return; sel = r; pintar(); txt(sel ? 'Si el recorte está bien, crea el NPC. Si no, toca otra parte.' : 'Ahí no encontré un personaje. Toca más al centro de él.'); } catch (err) { console.error(err); txt('No se pudo cargar la IA de recorte. Revisa tu conexión.'); }
   ocupado = false;
 };
+$('npc-parte').onclick = async () => { if (ocupado || !fuente?.videoWidth) return; ocupado = true; await buscarT(Math.min(+$('npc-r').value + 1, fuente.duration - 0.05)); $('npc-r').value = fuente.currentTime; sel = null; pintar(); ocupado = false; };
 $('npc-crear').onclick = async () => {
   if (!sel || ocupado) return; ocupado = true; const f = fuente, cu = [{ img: cuadro(), r: sel }];
   try {
@@ -98,7 +100,7 @@ $('npc-crear').onclick = async () => {
         x += r.cx - a.cx; y += r.cy - a.cy; cu.push({ img: c, r });
       }
     }
-    txt('Dándole vida…'); await new Promise(r => setTimeout(r, 30)); const a = atlas(cu), cb = alCrear; cerrar(); cb(a);
+    txt('Dándole vida…'); await new Promise(r => setTimeout(r, 30)); const a = atlas(cu), cb = alCrear; const pe = $('npc-p').value; cerrar(); cb(a, pe);
   } catch (e) { console.error(e); txt('Algo falló al crear el NPC. Intenta de nuevo.'); ocupado = false; }
 };
 $('npc-no').onclick = cerrar;

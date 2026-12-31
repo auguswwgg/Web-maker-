@@ -28,6 +28,7 @@ const S = {
   tag: () => [660, 440, 330].forEach((f, i) => setTimeout(() => tono(f, f * 0.95, 0.16, 0.22, 'square'), i * 90)),
   golpe: () => { tono(500, 140, 0.16, 0.25, 'triangle'); soplo(900, 200, 0.08, 0.3); },
   rebote: () => tono(140, 620, 0.3, 0.35),
+  bombo: () => tono(130, 42, 0.18, 0.5),
   tic: () => tono(1200, 1200, 0.04, 0.12, 'square'),
   boton: () => { tono(300, 600, 0.12, 0.25, 'square'); },
 };

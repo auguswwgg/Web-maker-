@@ -9,7 +9,7 @@ const v = new V(), m = new T.Matrix4();
 class Portal {
   constructor(escena, color) {
     this.act = false; this.o = new T.Group(); this.o.visible = false; this.o.matrixAutoUpdate = false; escena.add(this.o);
-    this.rt = new T.WebGLRenderTarget(512, 512, { samples: 0 }); this.rt.texture.colorSpace = T.LinearSRGBColorSpace;
+    this.rt = new T.WebGLRenderTarget(512, 512, { samples: 0, type: T.HalfFloatType }); this.rt.texture.colorSpace = T.LinearSRGBColorSpace;
     this.mat = new T.ShaderMaterial({
       uniforms: { tx: { value: this.rt.texture }, pv: { value: new T.Matrix4() }, usa: { value: 0 }, col: { value: new T.Color(color) }, t: { value: 0 }, ab: { value: 0 } },
       vertexShader: 'uniform mat4 pv;varying vec4 s;varying vec2 u;void main(){u=uv*2.-1.;vec4 w=modelMatrix*vec4(position,1.);s=pv*w;gl_Position=projectionMatrix*viewMatrix*w;}',
@@ -18,6 +18,7 @@ class Portal {
         float o=.5+.5*sin(a*5.+r*9.-t*5.);vec3 c=mix(col*.22,col*.9,o*r*r);
         if(usa>.5&&s.w>0.){c=texture2D(tx,s.xy/s.w*.5+.5).rgb;}
         float b=smoothstep(.84+.03*sin(a*7.+t*6.),.93,r);c=mix(c,mix(col,vec3(1.),.35*o),b);gl_FragColor=vec4(c,1.);
+        #include <tonemapping_fragment>
         #include <colorspace_fragment>
         }`
     });

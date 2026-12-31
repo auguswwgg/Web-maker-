@@ -2,8 +2,9 @@
 import * as T from 'three';
 import { fundir, M, barrer, dist, normal, azar, PEDESTALES } from './mundo.js';
 import { son } from './audio.js';
-const V = T.Vector3, C = (r, h, l = 8, r2 = r) => new T.CylinderGeometry(r2, r, h, l), Q = (a, b, c) => new T.BoxGeometry(a, b, c), E = (r, d = 1) => new T.IcosahedronGeometry(r, d);
-const mat = () => new T.MeshLambertMaterial({ vertexColors: true });
+import { rico } from './brillo.js';
+const V = T.Vector3, C = (r, h, l = 8, r2 = r) => new T.CylinderGeometry(r2, r, h, l), Q = (a, b, c) => new T.BoxGeometry(a, b, c), E = (r, d = 1) => new T.IcosahedronGeometry(r, d && d + 2);
+const mat = () => rico(new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.38, metalness: 0.22, envMapIntensity: 0.75 }), { grano: 0.1, escala: 9, borde: 0.25 });
 const P2 = Math.PI / 2, n = new V(), a = new V();
 
 // Los modelos apuntan hacia -z.
@@ -24,7 +25,7 @@ export class Cosas {
     this.N = 260; this.part = new T.InstancedMesh(Q(1, 1, 1), new T.MeshBasicMaterial(), this.N); this.part.frustumCulled = false; this.ps = []; this.pi = 0;
     const cero = new T.Matrix4().makeScale(0, 0, 0); for (let i = 0; i < this.N; i++) { this.part.setMatrixAt(i, cero); this.part.setColorAt(i, new T.Color('#fff')); this.ps.push({ v: 0, p: new V(), vel: new V(), s: 1 }); }
     escena.add(this.part);
-    this.gBala = Q(0.05, 0.05, 0.5); this.mBala = new T.MeshBasicMaterial({ color: '#5bf0c8' }); this.mPerdigon = new T.MeshBasicMaterial({ color: '#ffd23f' }); this.mGoma = new T.MeshBasicMaterial({ color: '#ff5d8f' });
+    this.gBala = Q(0.05, 0.05, 0.5); this.mBala = new T.MeshBasicMaterial({ color: new T.Color('#5bf0c8').multiplyScalar(2.6) }); this.mPerdigon = new T.MeshBasicMaterial({ color: new T.Color('#ffd23f').multiplyScalar(2.2) }); this.mGoma = new T.MeshBasicMaterial({ color: '#ff5d8f' });
     this.gGoma = E(0.12); this.gCohete = fundir([[C(0.06, 0.3, 8), '#e5383b', M(0, 0, 0, P2)], [new T.ConeGeometry(0.06, 0.14, 8), '#fff3e0', M(0, 0, -0.22, -P2)], [Q(0.2, 0.02, 0.1), '#ffd23f', M(0, 0, 0.12)], [Q(0.02, 0.2, 0.1), '#ffd23f', M(0, 0, 0.12)]]);
     this.gOnda = E(1, 2);
     Object.keys(ARMAS).forEach((k, i) => this.arma(k, i));
@@ -54,7 +55,7 @@ export class Cosas {
     Object.keys(ARMAS).forEach((k, i) => { if (!this.l.some(e => e.lugar === i)) this.arma(k, i); });
   }
   chispas(p, color, num = 10, fuerza = 4, tam = 0.07) {
-    const c = new T.Color(color);
+    const c = new T.Color(color).multiplyScalar(1.7);
     for (let i = 0; i < num; i++) { const k = this.pi = (this.pi + 1) % this.N, q = this.ps[k]; q.v = q.t = azar(0.3, 0.8); q.p.copy(p); q.vel.set(azar(-1, 1), azar(-0.4, 1.3), azar(-1, 1)).multiplyScalar(fuerza); q.s = tam * azar(0.6, 1.6); this.part.setColorAt(k, c); }
     this.part.instanceColor.needsUpdate = true;
   }

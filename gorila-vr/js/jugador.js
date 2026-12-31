@@ -4,6 +4,7 @@ import * as T from 'three';
 import { barrer, dist, normal, rayo, INICIO, M } from './mundo.js';
 import { son, vibra } from './audio.js';
 import { COLORES, dedoDe } from './manos.js';
+import { rico } from './brillo.js';
 const V = T.Vector3, a = new V(), b = new V(), n = new V(), q = new T.Quaternion(), Y = new V(0, 1, 0);
 export const RM = 0.085;
 const HUESOS = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11], [11, 12], [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [17, 18], [18, 19], [19, 20], [0, 17], [0, 9]];
@@ -23,8 +24,8 @@ class Mano {
   constructor(escena, i) {
     this.i = i; this.lado = i ? 1 : -1; this.pos = new V(); this.off = new V(); this.obj = new V(); this.ancla = new V(); this.vel = new V(); this.n = new V(0, 1, 0); this.mira = new V(0, 0, -1);
     this.act = false; this.toca = false; this.gracia = 0; this.dedos = ABIERTA.map(v => v.clone());
-    const mp = new T.MeshLambertMaterial({ color: '#4a3b52', flatShading: true }), mc = new T.MeshBasicMaterial({ color: '#ffffff' }); this.mp = mp;
-    this.nudos = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), mc, 21); this.huesos = new T.InstancedMesh(new T.CylinderGeometry(1, 1, 1, 7), mp, HUESOS.length); this.palma = new T.Mesh(new T.IcosahedronGeometry(1, 1), mp); this.brazo = new T.Mesh(new T.CylinderGeometry(0.032, 0.05, 1, 8), mp);
+    const mp = rico(new T.MeshLambertMaterial({ color: '#4a3b52' }), { grano: 0.3, escala: 7, borde: 1.1, clave: 'mano' }), mc = new T.MeshBasicMaterial({ color: '#ffffff' }); this.mp = mp;
+    this.nudos = new T.InstancedMesh(new T.IcosahedronGeometry(1, 2), mc, 21); this.huesos = new T.InstancedMesh(new T.CylinderGeometry(1, 1, 1, 10), mp, HUESOS.length); this.palma = new T.Mesh(new T.IcosahedronGeometry(1, 3), mp); this.brazo = new T.Mesh(new T.CylinderGeometry(0.034, 0.06, 1, 14), mp);
     for (const m of [this.nudos, this.huesos, this.palma, this.brazo]) { m.frustumCulled = false; escena.add(m); }
     this.palma.matrixAutoUpdate = this.brazo.matrixAutoUpdate = false;
     this.sombra = new T.Mesh(new T.CircleGeometry(0.13, 18), new T.MeshBasicMaterial({ color: '#1a1020', transparent: true, opacity: 0.38, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 })); escena.add(this.sombra);
