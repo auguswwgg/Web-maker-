@@ -104,15 +104,19 @@ export const COL = new Colliders();
 export const NAV = {
   R: 1600, W: 3200, g: new Uint8Array(3200 * 3200),
   block(x0, z0, x1, z1, inflate = .32) {
-    const a = Math.max(0, Math.floor(x0 - inflate + 1600 + .5)), b = Math.min(3199, Math.ceil(x1 + inflate + 1600 - .5) - 1);
-    const c = Math.max(0, Math.floor(z0 - inflate + 1600 + .5)), d = Math.min(3199, Math.ceil(z1 + inflate + 1600 - .5) - 1);
+    let a = Math.floor(x0 - inflate + 1600.5), b = Math.ceil(x1 + inflate + 1599.5) - 1, c = Math.floor(z0 - inflate + 1600.5), d = Math.ceil(z1 + inflate + 1599.5) - 1;
+    if (a > b) a = b = Math.floor((x0 + x1) / 2 + 1600); if (c > d) c = d = Math.floor((z0 + z1) / 2 + 1600); // un muro fino ocupa siempre una celda
+    a = Math.max(0, a); c = Math.max(0, c); b = Math.min(3199, b); d = Math.min(3199, d);
     for (let j = c; j <= d; j++) for (let i = a; i <= b; i++) this.g[j * 3200 + i] = 1;
   },
   free(x, z) { const i = Math.floor(x + 1600), j = Math.floor(z + 1600); return i >= 0 && j >= 0 && i < 3200 && j < 3200 && !this.g[j * 3200 + i]; },
   build() { for (const c of COL.all) { const y = G.H((c.x0 + c.x1) / 2, (c.z0 + c.z1) / 2); if (c.y0 < y + 1.7 && c.y1 > y + .35) this.block(c.x0, c.z0, c.x1, c.z1); } },
-  nearest(x, z) {
-    if (this.free(x, z)) return [x, z];
-    for (let r = 1; r < 8; r++) for (let a = 0; a < 8 * r; a++) { const t = a / (8 * r) * 6.2832, X = x + Math.cos(t) * r, Z = z + Math.sin(t) * r; if (this.free(X, Z)) return [X, Z]; }
+  // celdas conectadas con el exterior: evita colocar objetivos en patios cerrados
+  flood(x, z) { const W = 3200, q = new Int32Array(W * W), r = this.r = new Uint8Array(W * W); let h = 0, t = 0; const s = Math.floor(x + 1600) + Math.floor(z + 1600) * W; q[t++] = s; r[s] = 1; while (h < t) { const n = q[h++], i = n % W; for (const m of [i ? n - 1 : -1, i < W - 1 ? n + 1 : -1, n - W, n + W]) if (m >= 0 && m < W * W && !r[m] && !this.g[m]) { r[m] = 1; q[t++] = m; } } },
+  open(x, z) { return this.free(x, z) && (!this.r || this.r[Math.floor(z + 1600) * 3200 + Math.floor(x + 1600)] === 1); },
+  nearest(x, z, reach) {
+    const ok = reach ? this.open : this.free; if (ok.call(this, x, z)) return [x, z];
+    for (let r = 1; r < (reach ? 40 : 8); r++) for (let a = 0; a < 8 * r; a++) { const t = a / (8 * r) * 6.2832, X = x + Math.cos(t) * r, Z = z + Math.sin(t) * r; if (ok.call(this, X, Z)) return [X, Z]; }
     return [x, z];
   },
   line(x0, z0, x1, z1) {
@@ -120,19 +124,19 @@ export const NAV = {
     for (let i = 0; i <= n; i++) if (!this.free(lerp(x0, x1, i / n), lerp(z0, z1, i / n))) return false;
     return true;
   },
-  path(sx, sz, tx, tz) {
+  path(sx, sz, tx, tz, M = 40) {
     [sx, sz] = this.nearest(sx, sz); [tx, tz] = this.nearest(tx, tz);
     if (this.line(sx, sz, tx, tz)) return [[tx, tz]];
-    const M = 40, x0 = Math.floor(Math.min(sx, tx)) - M, z0 = Math.floor(Math.min(sz, tz)) - M;
+    const x0 = Math.floor(Math.min(sx, tx)) - M, z0 = Math.floor(Math.min(sz, tz)) - M;
     const w = Math.ceil(Math.abs(sx - tx)) + 2 * M, h = Math.ceil(Math.abs(sz - tz)) + 2 * M;
-    if (w * h > 160000) return [[tx, tz]];
+    if (w * h > 420000) return [[tx, tz]];
     const gs = new Float32Array(w * h).fill(1e9), from = new Int32Array(w * h).fill(-1), heap = [], F = [];
     const push = (n, f) => { let i = heap.length; heap.push(n); F.push(f); while (i) { const p = i - 1 >> 1; if (F[p] <= F[i]) break;[heap[p], heap[i]] = [heap[i], heap[p]];[F[p], F[i]] = [F[i], F[p]]; i = p; } };
     const pop = () => { const r = heap[0], a = heap.pop(), b = F.pop(); if (heap.length) { heap[0] = a; F[0] = b; let i = 0; for (; ;) { let c = 2 * i + 1; if (c >= heap.length) break; if (c + 1 < heap.length && F[c + 1] < F[c]) c++; if (F[c] >= F[i]) break;[heap[c], heap[i]] = [heap[i], heap[c]];[F[c], F[i]] = [F[i], F[c]]; i = c; } } return r; };
     const s = Math.floor(sx - x0) + Math.floor(sz - z0) * w, tI = Math.floor(tx - x0), tJ = Math.floor(tz - z0), t = tI + tJ * w;
     const hh = (i, j) => { const a = Math.abs(i - tI), b = Math.abs(j - tJ); return Math.max(a, b) + .414 * Math.min(a, b); };
     gs[s] = 0; push(s, 0); let it = 0, ok = false;
-    while (heap.length && it++ < 60000) {
+    while (heap.length && it++ < 200000) {
       const n = pop(); if (n === t) { ok = true; break; }
       const i = n % w, j = (n / w) | 0;
       for (let k = 0; k < 8; k++) {
@@ -143,7 +147,7 @@ export const NAV = {
         if (c < gs[m]) { gs[m] = c; from[m] = n; push(m, c + hh(a, b)); }
       }
     }
-    if (!ok) return [[tx, tz]];
+    if (!ok) return M < 100 && w * h < 150000 ? this.path(sx, sz, tx, tz, 130) : [[tx, tz]];
     const pts = []; for (let n = t; n !== -1; n = from[n]) pts.push([n % w + x0 + .5, ((n / w) | 0) + z0 + .5]);
     pts.reverse(); const out = []; let a = 0;
     while (a < pts.length - 1) { let b = Math.min(pts.length - 1, a + 40); while (b > a + 1 && !this.line(...pts[a], ...pts[b])) b -= Math.max(1, (b - a) >> 2); out.push(pts[b]); a = b; }

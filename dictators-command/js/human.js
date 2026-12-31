@@ -1,6 +1,7 @@
 // Personas 3D procedurales: cuerpo, rostro, peinado, ropa por capas, esqueleto y animación.
 import { THREE, G, clamp, lerp, smooth, vnoise, rng } from './core.js';
 
+const QA = new THREE.Quaternion(), QB = new THREE.Quaternion(), QC = new THREE.Quaternion(), XA = new THREE.Vector3(1, 0, 0);
 const FAB = { skin: 0, cotton: 1, camo: 2, denim: 3, leather: 4, hair: 5, metal: 6, sequin: 7, eye: 8, wool: 9, desert: 10, lip: 11, satin: 12, knit: 13 };
 const BONES = [ // nombre, padre, posición absoluta en reposo
   ['hips', null, 0, .92, 0], ['spine', 'hips', 0, 1.04, 0], ['chest', 'spine', 0, 1.2, 0], ['neck', 'chest', 0, 1.47, -.005], ['head', 'neck', 0, 1.523, .005], ['jaw', 'head', 0, 1.593, .015],
@@ -212,7 +213,7 @@ export class Human {
   setLod(l) { if (l !== this.lod) { this.lod = l; this.mesh.geometry = this.geom(l); } }
   relook(L) { this.L = L; this.geo.forEach(g => g?.dispose()); this.geo = [null, null]; this.lift = ['heels', 'high'].includes(L.outfit.shoes.type) ? .065 : 0; this.mesh.geometry = this.geom(this.lod); this.s = L.h / 1.75; this.g.scale.setScalar(this.s); }
   dispose() { this.geo.forEach(g => g?.dispose()); this.mesh.skeleton.dispose(); this.g.removeFromParent(); }
-  hold(hand, k) { const o = this.props[hand]; if (o?.k === k) return; if (o) { o.m.removeFromParent(); delete this.props[hand]; } if (k) { const m = prop(k); m.position.set(0, -.085, .012); m.rotation.set(Math.PI / 2, 0, 0); if (k === 'crate') { m.position.set(hand === 'R' ? .2 : -.2, -.1, .05); } if (k === 'phone') m.rotation.set(0, 0, 0); if (k === 'cup' || k === 'sign' || k === 'broom') m.rotation.set(Math.PI / 2, 0, 0); this.b['hand' + hand].add(m); this.props[hand] = { k, m }; } }
+  hold(hand, k) { const o = this.props[hand]; if (o?.k === k) return; if (o) { o.m.removeFromParent(); delete this.props[hand]; } if (k) { const m = prop(k); m.position.set(0, -.085, .012); m.rotation.set(Math.PI / 2, 0, 0); if (k === 'crate') { m.position.set(hand === 'R' ? .2 : -.2, -.1, .05); } if (k === 'phone') m.rotation.set(0, 0, 0); if (k === 'cup' || k === 'sign' || k === 'broom') m.rotation.set(Math.PI / 2, 0, 0); m.userData.q0 = m.quaternion.clone(); this.b['hand' + hand].add(m); this.props[hand] = { k, m }; } }
   gesture(g) { this.one = g; this.oneT = 0; }
   update(dt, vis = true) {
     this.t += dt; const t = this.t, P = {}, A = this.act, sp = this.speed; this.ph += dt * (sp < .1 ? 0 : sp < 2.6 ? 2.6 + sp * 2.1 : 5.4 + sp * .95); let ry = 0, rz = 0, rx = 0, rroll = 0, hl = null, hr = null; const Sn = Math.sin, ph = this.ph;
@@ -255,7 +256,7 @@ export class Human {
       case 'jacks': { const k = Sn(t * 6) * .5 + .5; S('armL', 0, 0, .15 + k * 2.6); S('armR', 0, 0, -.15 - k * 2.6); S('thighL', 0, 0, .05 + k * .38); S('thighR', 0, 0, -.05 - k * .38); ry = Math.abs(Sn(t * 6)) * .06 - k * .05; break; }
       case 'jog': { const s = Sn(t * 9); S('thighL', -.6 - s * .5); S('thighR', -.6 + s * .5); S('shinL', 1 + s * .4); S('shinR', 1 - s * .4); S('armL', s * .6, 0, .1); S('armR', -s * .6, 0, -.1); S('foreL', -1.5); S('foreR', -1.5); ry = -.06; break; }
       case 'stretch': S('spine', 0, 0, Sn(t) * .35); S('armL', 0, 0, 2.6); S('armR', 0, 0, -.5); S('foreR', -1.2, 0, 1); break;
-      case 'shoot': S('spine', 0, .5); S('head', .08, -.55, .12); S('armR', -1.2, -.15, -.2); S('foreR', -1.0); S('armL', -1.4, -.55, .0); S('foreL', -.35); S('thighL', -.25); S('thighR', .2); S('shinL', .25); hr = this.gun || 'rifle'; if (hr === 'pistol') { S('spine', 0, 0); S('head', .05); S('armR', -1.45, .28, 0); S('foreR', -.12); S('armL', -1.35, -.5, 0); S('foreL', -.3); } if (hr === 'launcher') { S('armR', -1.0, .1, -.35); S('foreR', -1.6); } break;
+      case 'shoot': S('spine', 0, .5); S('head', .08, -.55, .12); S('armR', -.75, .1, -.35); S('foreR', -1.35, 0, .25); S('armL', -1.3, -.75, 0); S('foreL', -.25); S('thighL', -.25); S('thighR', .2); S('shinL', .25); hr = this.gun || 'rifle'; if (hr === 'pistol') { S('spine', 0, 0); S('head', .05); S('armR', -1.45, .28, 0); S('foreR', -.12); S('armL', -1.35, -.5, 0); S('foreL', -.3); } if (hr === 'launcher') { S('armR', -1.0, .1, -.35); S('foreR', -1.6); } break;
       case 'signal': { const k = Sn(t * 2.4); S('armL', 0, 0, 1.6 + k * .7); S('armR', 0, 0, -1.6 - k * .7); S('foreL', -.2); S('foreR', -.2); break; }
       case 'cry': S('spine', .25 + Sn(t * 7) * .02); S('head', .35); S('armL', -.8, -.42, .1); S('armR', -.8, .42, -.1); S('foreL', -2.1); S('foreR', -2.1); break;
       case 'protest': { const k = Sn(t * 5.2); S('armR', -2.7 + k * .18, 0, -.1); S('foreR', -.35 - k * .15); S('fingR', 0, 0, 1.4); S('armL', -.3, 0, .2); S('foreL', -1.1); S('chest', -.06, k * .08); this.mo = .3 + .4 * Math.abs(Sn(t * 4.4)); hr = this.sg ? 'sign' : null; break; }
@@ -283,6 +284,8 @@ export class Human {
     const k = this.first ? 1 : 1 - Math.exp(-11 * dt), kq = this.first ? 1 : 1 - Math.exp(-24 * dt); this.first = false;
     for (const n in this.b) { const p = P[n] || [0, 0, 0], r = this.b[n].rotation, q = n === 'jaw' || n === 'lids' || (sp > .1 && n !== 'head' && n !== 'neck') ? kq : k; r.x += (p[0] - r.x) * q; r.y += (p[1] - r.y) * q; r.z += (p[2] - r.z) * q; }
     const rt = this.root; rt[0] += (ry - rt[0]) * k; rt[1] += (rx - rt[1]) * k; const h = this.b.hips; h.position.y = .92 + rt[0] + this.lift; h.rotation.x += rt[1] * (this.first ? 1 : 1) - (this._rx || 0) * 0; this.mesh.rotation.x = 0; this._rx = rt[1]; h.rotation.x = (P.hips?.[0] || 0) + rt[1];
+    // al apuntar, el arma mira al frente aunque la mano gire
+    const w = this.props.R?.m; if (w) { if (A === 'shoot' && sp < 5) { this.g.updateWorldMatrix(true, false); this.b.hips.updateWorldMatrix(false, true); w.parent.getWorldQuaternion(QA).invert(); this.g.getWorldQuaternion(QB); w.quaternion.copy(QA).multiply(QB).multiply(QC.setFromAxisAngle(XA, this.aimP || 0)); w.userData.a = true; } else if (w.userData.a) { w.quaternion.copy(w.userData.q0); w.userData.a = false; } }
   }
 }
 export { FAB, HC };
