@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { Gorilla, MODOS, box } from './modos.js';
 import { listo } from './director.js';
 import { medida as aMedida } from './medida.js';
 import { formas, crearMundo, rayo, bananas, BOTONES, INICIO, fundir, M, dist } from './mundo.js';
@@ -71,6 +72,7 @@ const ayuda = () => letrero.f(J.modo === 'tactil' || !J.modo ? 'tac' : 'cam');
 
 const avisoL = lona(1024, 150, (x, s) => { let t = 58; x.font = FT(t); while (x.measureText(s).width > 940) x.font = FT(--t); const w = x.measureText(s).width + 80; x.fillStyle = 'rgba(38,20,8,.86)'; x.beginPath(); x.roundRect(512 - w / 2, 20, w, 110, 55); x.fill(); x.fillStyle = '#ffe8c2'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(s, 512, 78); });
 const avisoM = new T.Mesh(new T.PlaneGeometry(1.15, 0.169), new T.MeshBasicMaterial({ map: avisoL.t, transparent: true, depthTest: false, depthWrite: false, fog: false })); avisoM.renderOrder = 99; avisoM.visible = false; escena.add(avisoM);
+const hudM = avisoM.clone(), hudL = lona(1024, 150, (x, s) => { let t = 46; x.font = FT(t); while (x.measureText(s).width > 960) x.font = FT(--t); x.lineWidth = 9; x.strokeStyle = '#24130a'; x.lineJoin = 'round'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.strokeText(s, 512, 78); x.fillStyle = '#ffd23f'; x.fillText(s, 512, 78); }); hudM.material = avisoM.material.clone(); hudM.material.map = hudL.t; escena.add(hudM); let hudT = ''; J.hud = s => { hudM.visible = !!s; if (s && s !== hudT) hudL.f(hudT = s); };
 let avisoT = 0; J.aviso = (s, t = 2.2) => { avisoL.f(s); avisoT = t; };
 J.punto = q => { if (q === 'tag') J.puntos.tags++; else J.puntos.derribos++; ayuda(); };
 
@@ -112,7 +114,7 @@ function parteDe(h, m) {
   return mejor;
 }
 J.agarrar = (h, puno, repite) => {
-  if (h.tiene) return; let [e, m] = buscar(h), soloCerca = puno && m > 13.5;
+  if (h.tiene || gor.on || exp.tipo === 'box' && exp.on) return; let [e, m] = buscar(h), soloCerca = puno && m > 13.5;
   if (!repite && !(e && m <= 6) && cine.listo) { // sacar algo del video
     const o = h.rastro ? h.pos : J.cab, d = h.rastro ? h.mira : new V(0, 0, -1).applyQuaternion(J.qCab), g = rayo(o, d, 18);
     if (g?.forma.relieve && (!soloCerca || g.t < 0.5) && (!e || g.t < e.p.distanceTo(o))) { const t = cine.sacar(g.p); if (t) { e = t; m = 9; soloCerca = false; J.aviso('¡Lo sacaste del video!', 1.8); } }
@@ -200,7 +202,7 @@ function senas(h, m, dt, ahora) {
   } else h.gira = null;
   h.libre = LIBRES.has(s) || !!h.gira || !!h.viene || (s === 'pellizco' && !h.toca);
   // Pistola: bajar el pulgar dispara, con arma o con el puro dedo
-  if (m.disparo) { m.disparo = false; h.culata = 1; if (h.tiene?.arma) { if (h.tiene.tipo !== 'bomba') { h.cad = Math.min(h.cad, 0); usar(h, true); } } else if (!h.tiene) { J.cosas.bala('laser', h.P[8].clone().addScaledVector(h.mira, 0.05), h.mira, 34); son('laser'); vibra(20); } }
+  if (m.disparo) { m.disparo = false; h.culata = 1; if (h.tiene?.arma) { if (h.tiene.tipo !== 'bomba') { h.cad = Math.min(h.cad, 0); usar(h, true); } } else if (!h.tiene && !gor.on && !(exp.on && exp.tipo === 'box')) { J.cosas.bala('laser', h.P[8].clone().addScaledVector(h.mira, 0.05), h.mira, 34); son('laser'); vibra(20); } }
   else if (m.gatillo && h.tiene?.arma) usar(h, false);
   // Telaraña
   if (nueva) h.telaLista = true;
@@ -273,15 +275,16 @@ const teclas = new Set(); for (const [id, k] of [['b-izq', 'ArrowLeft'], ['b-der
 const disparar = v => { fuego = v; if (v) { let algo = false; for (const h of manos) if (h.tiene) { algo = true; if (!h.tiene.arma || h.tiene.tipo === 'bomba') J.soltar(h); else usar(h, true); } if (!algo) J.aviso('Primero agarra un arma', 1.5); } else for (const h of manos) h.gancho = null; };
 const tomarBtn = () => { const h = [manos[1], manos[0]].find(x => !x.tiene && !x.viene); if (!h) return J.aviso('Manos llenas: suelta algo', 1.5); if (!J.agarrar(h)) J.aviso('Acércate o mira algo para agarrarlo', 1.6); };
 const soltarBtn = () => { J.soltar(manos[1].tiene ? manos[1] : manos[0]); };
+const enBox = () => exp.on && exp.tipo === 'box';
 const mant = (id, f) => { const e = $(id); e.onpointerdown = k => { k.preventDefault(); e.setPointerCapture?.(k.pointerId); f(true); }; e.onpointerup = e.onpointercancel = () => f(false); };
-mant('b-fuego', disparar); mant('b-salto', v => { if (v) J.jug.brincar(); }); for (const id of ['b-fuego', 'b-salto', 'b-tomar', 'b-soltar']) { // arrastrar desde un botón también mueve la cámara
+mant('b-fuego', v => enBox() ? exp.boton('pega', v) : disparar(v)); mant('b-tomar', v => enBox() ? exp.boton('cubre', v) : v && tomarBtn()); mant('b-salto', v => { if (v) J.jug.brincar(); }); for (const id of ['b-fuego', 'b-salto', 'b-tomar', 'b-soltar']) { // arrastrar desde un botón también mueve la cámara
   let u = null; const b = $(id);
   b.addEventListener('pointerdown', e => { u = [e.pointerId, e.clientX, e.clientY]; try { b.setPointerCapture(e.pointerId); } catch {} });
   b.addEventListener('pointermove', e => { if (!u || u[0] !== e.pointerId || J.modo !== 'tactil') return; girar(e.clientX - u[1], e.clientY - u[2]); u[1] = e.clientX; u[2] = e.clientY; });
   for (const t of ['pointerup', 'pointercancel']) b.addEventListener(t, () => { u = null; });
 }
 $('b-car').onclick = () => { if (exp.on && exp.tipo === 'mascota' && J.cab.distanceTo(exp.mascota.p) < 1.6) { J.acaricia = 0.5; exp.mascota.mimo = -1; return; } const m = manos.map(h => h.blanco).find(e => e?.tipo === 'mono'); if (m) J.monos.cambiar(m); };
-$('b-tomar').onclick = tomarBtn; $('b-soltar').onclick = soltarBtn;
+$('b-soltar').onclick = soltarBtn;
 onkeydown = e => { if (!J.modo || e.repeat) return; teclas.add(e.code); if (e.code === 'Space') { e.preventDefault(); J.jug.brincar(); } if (e.code === 'KeyF') disparar(true); if (e.code === 'KeyE') tomarBtn(); if (e.code === 'KeyQ') soltarBtn(); if (e.code === 'KeyR') centrar(); };
 onkeyup = e => { teclas.delete(e.code); if (e.code === 'KeyF') disparar(false); };
 
@@ -298,11 +301,11 @@ function tick(ahora) {
   if (J.cab.y < -6 || Math.hypot(J.cab.x, J.cab.z) > 62) { J.jug.reiniciar(); J.aviso('De vuelta al claro'); }
   for (const h of manos) apuntar(h, dt);
   if (J.modo === 'tactil' && fuego) for (const h of manos) usar(h, false);
-  J.lento = Math.max(0, (J.lento || 0) - dt); const dl = J.lento > 0 ? dt * 0.28 : dt; tl += dl; J.cosas.tick(dl, tl); exp.tick(dt); J.monos.tick(dl, tl); J.acaricia = (J.acaricia || 0) - dt; if (!exp.on) cine.tick(dt);
+  J.lento = Math.max(0, (J.lento || 0) - dt); const dl = J.lento > 0 ? dt * 0.28 : dt; tl += dl; J.cosas.tick(dl, tl); exp.tick(dt); gor.tick(dt); J.monos.tick(dl, tl); J.acaricia = (J.acaricia || 0) - dt; if (!exp.on) cine.tick(dt);
   for (const x of bananas) if (x.viva) { x.o.rotation.y += dt * 2; if (x.p.distanceTo(J.cab) < 1.1 || manos.some(h => h.act && h.pos.distanceTo(x.p) < 0.5)) { x.viva = false; x.o.visible = false; J.comidas++; son('banana'); vibra(80); J.cosas.chispas(x.p, '#ffd23f', 16, 4); J.aviso(J.comidas === bananas.length ? '¡Todas las bananas! Eres leyenda' : `Banana ${J.comidas} de ${bananas.length}`, 2.5); ayuda(); } }
-  if (!exp.on) for (const x of BOT) { x.cd -= dt; x.o.scale.y += ((x.cd > 0.7 ? 0.35 : 1) - x.o.scale.y) * Math.min(1, dt * 14); if (x.ver && x.cd <= 0 && manos.some(h => h.act && (h.pos.distanceTo(x.p) < 0.28 || [4, 8, 12, 16, 20].some(k => h.P[k].distanceTo(x.p) < 0.21)) || J.modo === 'tactil' && Math.hypot(x.p.x - J.cab.x, x.p.z - J.cab.z) < 0.55 && Math.abs(x.p.y - J.cab.y) < 1)) { x.cd = 1.1; son('boton'); vibra(40); x.fn(); } }
-  J.jug.dibujar(dt, h => h.rastro ? qT.copy(yawQ).multiply(h.rastro.q) : posar(h), J.monos.juego && J.monos.trae === 'yo');
-  sombras(); avisoT -= dt; avisoM.visible = avisoT > 0; avisoM.position.set(0, J.modo === 'vr' ? -0.2 : 0.3, -1.25).applyQuaternion(J.qCab).add(J.cab); avisoM.quaternion.copy(J.qCab); avisoM.material.opacity = Math.min(1, avisoT * 4);
+  if (!exp.on && !gor.on) for (const x of BOT) { x.cd -= dt; x.o.scale.y += ((x.cd > 0.7 ? 0.35 : 1) - x.o.scale.y) * Math.min(1, dt * 14); if (x.ver && x.cd <= 0 && manos.some(h => h.act && (h.pos.distanceTo(x.p) < 0.28 || [4, 8, 12, 16, 20].some(k => h.P[k].distanceTo(x.p) < 0.21)) || J.modo === 'tactil' && Math.hypot(x.p.x - J.cab.x, x.p.z - J.cab.z) < 0.55 && Math.abs(x.p.y - J.cab.y) < 1)) { x.cd = 1.1; son('boton'); vibra(40); x.fn(); } }
+  J.jug.dibujar(dt, h => h.rastro ? qT.copy(yawQ).multiply(h.rastro.q) : posar(h), J.monos.yo());
+  sombras(); avisoT -= dt; avisoM.visible = avisoT > 0; avisoM.position.set(0, J.modo === 'vr' ? -0.2 : 0.3, -1.25).applyQuaternion(J.qCab).add(J.cab); avisoM.quaternion.copy(J.qCab); avisoM.material.opacity = Math.min(1, avisoT * 4); if (hudM.visible) { hudM.position.set(0, J.modo === 'vr' ? 0.36 : 0.62, -1.3).applyQuaternion(J.qCab).add(J.cab); hudM.quaternion.copy(J.qCab); }
   dibujar(dt);
   if (real > 0.03) lento += real > 0.055 ? 3 : 1; else lento = Math.max(0, lento - 0.5); if (lento > 60 && !J.liviano) { J.liviano = true; lento = 0; medida(); } else if (lento > 90 && bajada > 0.6) { bajada -= 0.15; lento = 0; medida(); } // primero quita adornos, luego nitidez
 }
@@ -359,16 +362,16 @@ function portada(dt) {
 const centrar = () => { giro.centrar(); J.pitch = 0; J.jug.reiniciar(); J.aviso('Recentrado', 1); };
 $('b-centrar').onclick = centrar; $('b-salir').onclick = () => salir();
 let candado;
-function salir() { cine.v?.pause(); J.modo = null; turno++; J.lento = 0; giro.parar(); rastreo.parar(); candado?.release?.(); for (const h of manos) { J.soltar(h, true); h.act = false; h.rastro = null; h.gancho = null; h.cerr = false; h.libre = false; h.cartel.visible = false; h.aro.visible = false; h.viene = null; } J.jug.quiere.set(0, 0, 0); joy.d = null; joy.x = joy.y = 0; soltarJoy(); dedos.clear(); exp.desmontar(); if (cine.o) cine.o.visible = true; J.cosas.reponer(); document.body.className = ''; $('inicio').hidden = false; $('carga').hidden = true; if (document.fullscreenElement) document.exitFullscreen(); medida(); }
+function salir() { cine.v?.pause(); J.modo = null; turno++; J.lento = 0; giro.parar(); rastreo.parar(); candado?.release?.(); for (const h of manos) { J.soltar(h, true); h.act = false; h.rastro = null; h.gancho = null; h.cerr = false; h.libre = false; h.cartel.visible = false; h.aro.visible = false; h.viene = null; } J.jug.quiere.set(0, 0, 0); joy.d = null; joy.x = joy.y = 0; soltarJoy(); dedos.clear(); exp.desmontar(); gor.quitar(); $('b-fuego').textContent = 'Disparar'; $('b-tomar').textContent = 'Agarrar'; if (cine.o) cine.o.visible = true; J.cosas.reponer(); document.body.className = ''; $('inicio').hidden = false; $('carga').hidden = true; if (document.fullscreenElement) document.exitFullscreen(); medida(); }
 const estadoP = {};
 const permisos = window.claude?.use ? Promise.race([window.claude.use('permissions'), new Promise(r => setTimeout(r, 4000, null))]).catch(() => null) : null; let permisosYa = null; permisos?.then(async p => { permisosYa = p; if (p) for (const k of ['camera', 'motion']) try { estadoP[k] = await p.state(k); } catch {} });
 const paso = t => { $('carga').hidden = false; $('falla').hidden = true; $('girando').hidden = false; $('carga-t').textContent = t; };
 function falla(t) { $('carga').hidden = false; $('girando').hidden = true; $('falla').hidden = false; $('carga-t').textContent = t; }
-$('b-tactil2').onclick = () => empezar('tactil', quiereExp); $('b-volver').onclick = salir;
+$('b-tactil2').onclick = () => empezar('tactil', quiereExp, quiereJ); $('b-volver').onclick = salir;
 let turno = 0;
-let quiereExp = false;
-async function empezar(modo, conExp = false) {
-  quiereExp = conExp;   const yo = ++turno; encender(); const raiz = document.documentElement; try { (raiz.requestFullscreen?.({ navigationUI: 'hide' }))?.then(() => screen.orientation?.lock?.('landscape').catch(() => {})).catch(() => {}); } catch {}
+let quiereExp = false, quiereJ = null; const gor = new Gorilla(J);
+async function empezar(modo, conExp = false, juego = null) {
+  quiereExp = conExp; quiereJ = juego;   const yo = ++turno; encender(); const raiz = document.documentElement; try { (raiz.requestFullscreen?.({ navigationUI: 'hide' }))?.then(() => screen.orientation?.lock?.('landscape').catch(() => {})).catch(() => {}); } catch {}
   if (modo !== 'tactil' && permisosYa) {
     const faltan = ['camera', 'motion'].filter(k => estadoP[k] !== 'granted' && estadoP[k] !== 'denied' && estadoP[k] !== 'unavailable'); // sin esperas si ya hay permiso: iOS exige pedir el giroscopio en el toque
     if (faltan.length) try { paso('Pidiendo permiso para la cámara y el movimiento…'); await permisosYa.request(faltan); for (const k of faltan) estadoP[k] = await permisosYa.state(k); } catch {}
@@ -384,11 +387,13 @@ async function empezar(modo, conExp = false) {
     return falla(n === 'NotAllowedError' ? 'No hay permiso para usar la cámara. Actívalo para esta página en tu navegador (Chrome o Safari; dentro de otras apps no funciona) y vuelve a intentar.' : n === 'NotFoundError' ? 'No encontré ninguna cámara en este dispositivo.' : `No se pudo iniciar el detector de manos (${e.message}).`);
   }
   if (yo !== turno) return;
-  J.modo = modo; J.jug.reiniciar(); const video = cine.listo && !conExp; if (cine.o) cine.o.visible = video; if (cine.forma) { const i = formas.indexOf(cine.forma); if (video && i < 0) formas.push(cine.forma); if (!video && i >= 0) formas.splice(i, 1); } verCine(video); if (video) { J.yaw = Math.PI; cine.play(); } J.pitch = video ? 0.2 : conExp ? 0.02 : modo === 'tactil' ? -0.12 : 0; J.comidas = 0; for (const x of bananas) { x.viva = true; x.o.visible = true; } J.puntos = { derribos: 0, tags: 0 };
+  J.modo = modo; J.jug.reiniciar(); const video = cine.listo && !conExp && !juego; if (cine.o) cine.o.visible = video; if (cine.forma) { const i = formas.indexOf(cine.forma); if (video && i < 0) formas.push(cine.forma); if (!video && i >= 0) formas.splice(i, 1); } verCine(video); if (video) { J.yaw = Math.PI; cine.play(); } J.pitch = video ? 0.2 : conExp ? 0.02 : modo === 'tactil' ? -0.12 : 0; J.comidas = 0; for (const x of bananas) { x.viva = true; x.o.visible = true; } J.puntos = { derribos: 0, tags: 0 };
   for (const h of manos) for (const m of [h.nudos, h.huesos, h.palma, h.brazo]) m.visible = true;
   if (conExp) { for (const x of bananas) x.viva = false; exp.montar(tipoExp); }
-  document.body.className = 'jugando ' + modo + (conExp ? ' exp-' + tipoExp : '') + (rastreo.frontal ? ' espejo' : ''); $('inicio').hidden = true; $('carga').hidden = true; medida(); ayuda();
+  if (juego === 'box') { for (const x of bananas) x.viva = false; exp.montarBox(); $('b-fuego').textContent = 'Pegar'; $('b-tomar').textContent = 'Cubrir'; J.pitch = 0.05; }
+  document.body.className = 'jugando ' + modo + (conExp ? ' exp-' + tipoExp : juego ? ' exp-' + juego : '') + (rastreo.frontal ? ' espejo' : ''); $('inicio').hidden = true; $('carga').hidden = true; medida(); ayuda();
   if (conExp) { if (tipoExp !== 'medida') J.aviso(TIPOS[tipoExp][1], 5); if (tipoExp === 'mascota' && modo === 'tactil') setTimeout(() => J.aviso('Acércate y toca Acariciar. Lánzale la pelota', 4), 5200); if (tipoExp === 'viaje' && modo !== 'tactil') setTimeout(() => J.aviso('Gira la cabeza para moverte de lado', 4), 5200); try { candado = await navigator.wakeLock?.request('screen'); } catch {} return; }
+  if (juego) { if (juego === 'gorilla') gor.empezar(); else setTimeout(() => { if (exp.tipo === 'box' && exp.on) J.aviso(modo === 'tactil' ? 'Toca al rival para pegarle. Deja apretado Cubrir' : 'Puñetazos al frente. Manos a la cara para cubrirte', 3); }, 2700); try { candado = await navigator.wakeLock?.request('screen'); } catch {} return; }
   J.aviso(modo === 'tactil' ? 'Joystick para moverte, arrastra a la derecha para mirar' : 'Pon las manos frente a la cámara', 4);
   setTimeout(() => { if (J.modo === modo && yo === turno) J.aviso(cine.listo ? (modo === 'tactil' ? 'Apunta a algo del video y toca Agarrar' : 'Señala algo del video y pellizca para sacarlo') : modo === 'tactil' ? 'Apunta a algo: con el aro amarillo, toca Agarrar' : giro.activo && !rastreo.frontal ? 'Jala el aire con las palmas para avanzar, o camina' : 'Sin giroscopio: gira con el puño cerrado o arrastrando la pantalla', 4.5); }, 4600);
   try { candado = await navigator.wakeLock?.request('screen'); } catch {}
@@ -403,7 +408,7 @@ $('archivo').onchange = async e => {
   $('b-cancelar').hidden = true; $('avance').hidden = true;
 };
 // ---------- Experiencia según el video ----------
-Object.assign(Experiencia.prototype, aMedida); let tipoExp = 'baile';
+Object.assign(Experiencia.prototype, aMedida, box); let tipoExp = 'baile';
 const eligeTipo = k => { tipoExp = k; for (const b of $('exp-tipos').children) { if (b.dataset.k) b.setAttribute('aria-pressed', b.dataset.k === k); } $('exp-d').textContent = TIPOS[k][1]; if (exp.datos) quienes(); };
 const misiones = () => { const G = exp.datos.guion; $('exp-d').textContent = 'Tus misiones: ' + G.personas[G.yo].misiones.map((m, i) => `${i + 1}. ${m.texto}`).join('   '); };
 for (const k in TIPOS) { const b = document.createElement('button'); b.dataset.k = k; b.textContent = TIPOS[k][0]; b.onclick = () => eligeTipo(k); $('exp-tipos').append(b); }
@@ -439,4 +444,6 @@ $('archivo-npc').onchange = e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return; encender();
   abrirNPC(f, (at, pers) => { const n = npcs.length; J.monos.nuevoIA(at, (n % 3 - 1) * 1.3, 4.9 - (n / 3 | 0) * 0.4 - 1.7, pers); npcs.push(at); son('banana'); $('m-npc').querySelector('span').textContent = `${npcs.length === 1 ? 'Ya hay 1 en el mundo' : `Ya hay ${npcs.length} en el mundo`}. Elige un modo para verlo, o crea otro.`; });
 };
-J.empezar = empezar; ayuda(); requestAnimationFrame(tick);
+let modoSel = 'gorilla'; for (const k in MODOS) $('m-' + k).onclick = () => { modoSel = k; $('modo-t').textContent = MODOS[k][0]; $('modo-d').textContent = MODOS[k][1]; $('modo').dataset.k = k; $('modo').hidden = false; };
+for (const m of ['vr', 'camara', 'tactil']) $('modo-' + m).onclick = () => { $('modo').hidden = true; empezar(m, false, modoSel); }; $('modo-no').onclick = () => { $('modo').hidden = true; };
+J.gor = gor; J.empezar = empezar; ayuda(); requestAnimationFrame(tick);

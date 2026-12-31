@@ -95,11 +95,13 @@ export class Monos {
   danar(m, k) { m.golpe = 0.12; m.vida -= k; son('golpe'); if (m.vida <= 0) this.noquear(m); }
   noquear(m) { if (m.ia) return; if (!m.ko) { this.J.punto('mono'); this.J.cosas.chispas(b.copy(m.p).setY(m.p.y + 0.5), '#ffd23f', 7, 2.5, 0.06); son('golpe'); } m.ko = 3.2; m.vida = 1; }
   tocarJugador(m) { this.trae = 'yo'; this.cool = 2.5; son('tag'); vibra(120); this.J.aviso('¡Las traes! Toca a un mono para pasarla', 3); }
+  yo() { return this.juego && (this.inf ? this.inf.has('yo') : this.trae === 'yo'); }
+  cercaInf(m) { let k = 1e9, r = null; for (const o of this.inf) { const p = o === 'yo' ? this.J.cab : o.p, d = p.distanceToSquared(m.p); if (d < k) { k = d; r = p; } } return r; }
   pasar(m) { this.trae = m; this.cool = 2.5; m.salto = 1.6; son('tag'); vibra(50); this.J.punto('tag'); this.J.aviso('¡Se la pegaste! Ahora corre', 2); }
   tick(dt, t) {
     const J = this.J; this.cool -= dt; this.tickPartes(dt); if (!J.exp?.on) { this.compas = (this.compas || 0) + dt; if (this.compas > 0.55) { this.compas = 0; this.golpe = 1; } }
     for (const m of [...this.l]) {
-      const la = this.juego && this.trae === m;
+      const la = this.juego && (this.inf ? this.inf.has(m) : this.trae === m);
       m.golpe = (m.golpe || 0) - dt; m.mat.emissive.set(m.golpe > 0 ? '#884422' : la ? '#d93a00' : '#000'); if (la && m.golpe <= 0) m.mat.emissiveIntensity = 0.75 + 0.25 * Math.sin(t * 8);
       if (m.ia) { m.tq += dt * 8; const N = m.ia.N, q = N > 1 ? Math.floor(m.tq) % (2 * N - 2) : 0, U = m.cuerpo.material.uniforms; U.k.value = q < N ? q : 2 * N - 2 - q; U.tinte.value.set(m.golpe > 0 ? 0x552211 : la ? 0x7a2400 : 0).multiplyScalar(la ? 0.75 + 0.25 * Math.sin(t * 8) : 1); U.paso.value = m.suelo ? U.paso.value * 0.8 : U.paso.value + dt * 13; }
       m.dice = (m.dice || 0) - dt; if (m.globo) { m.globo.visible = m.dice > 0; m.globo.material.opacity = Math.min(1, m.dice * 4); }
@@ -109,13 +111,13 @@ export class Monos {
       if (m.ko > 0) { m.ko -= dt; m.c.rotation.x += ((m.suelo ? -1.45 : m.c.rotation.x - 5) - m.c.rotation.x) * Math.min(1, dt * 7); if (m.ko <= 0) { m.c.rotation.x = 0; m.v.y = 3; } m.br.forEach((x, i) => { x.rotation.set(0, 0, (i ? 1 : -1) * 1.4); }); continue; }
       // ¿a dónde voy?
       m.tm -= dt; m.salto -= dt; m.llamado = (m.llamado || 0) - dt; m.fiesta = (m.fiesta || 0) - dt; const dj = m.p.distanceTo(J.cab); let vel = 2.3;
-      if (la) { let q = J.cab, d = this.cool > 0 ? 99 : dj; for (const o of this.l) if (o !== m && !o.ko && o.p.distanceTo(m.p) * 1.25 < d) { d = o.p.distanceTo(m.p) * 1.25; q = o.p; } m.meta.copy(q); vel = 3.5; }
+      if (la) { let q = J.cab, d = this.cool > 0 || this.inf?.has('yo') ? 99 : dj; if (this.inf && (this.cool > 0.9 || d === 99)) q = m.p; for (const o of this.l) if (o !== m && !o.ko && !this.inf?.has(o) && o.p.distanceTo(m.p) * 1.25 < d) { d = o.p.distanceTo(m.p) * 1.25; q = o.p; } m.meta.copy(q); vel = 3.5 * (this.prisa || 1); }
       else {
-        const q = this.trae === 'yo' ? J.cab : this.trae?.p, d = q && this.juego ? q.distanceTo(m.p) : 99;
+        const q = this.inf ? this.cercaInf(m) : this.trae === 'yo' ? J.cab : this.trae?.p, d = q && this.juego ? q.distanceTo(m.p) : 99;
         if (d < 7) { m.meta.copy(m.p).sub(q).setY(0).normalize().multiplyScalar(6).add(m.p); if (m.meta.length() > 32) m.meta.multiplyScalar(0.3); vel = 3.4; }
         else if (m.tm < 0) { m.tm = azar(2, 5); const r = azar(6.28); m.meta.set(Math.cos(r), 0, Math.sin(r)).multiplyScalar(azar(2, 6)).add(Math.random() < 0.5 && dj < 25 ? J.cab : m.p); if (m.meta.length() > 34) m.meta.multiplyScalar(0.4); }
       }
-      if (!la && !(this.juego && (this.trae === 'yo' ? dj < 5 : this.trae?.p.distanceTo(m.p) < 4)) && !m.falta.cabeza) { const q = this.humor(m, dt, dj, t); if (q !== null) vel = q; }
+      if (!la && !(this.juego && (this.inf ? this.cercaInf(m)?.distanceTo(m.p) < 6 : this.trae === 'yo' ? dj < 5 : this.trae?.p.distanceTo(m.p) < 4)) && !m.falta.cabeza) { const q = this.humor(m, dt, dj, t); if (q !== null) vel = q; }
       if (m.falta.cabeza) { if (m.tm < 1) { m.tm = 1.6; const r = azar(6.28); m.loco = new V(Math.cos(r) * 5, 0, Math.sin(r) * 5); } if (m.loco) m.meta.copy(m.loco).add(m.p); if (m.meta.length() > 32) m.loco.multiplyScalar(-1); vel = 3.6; }
       if (m.falta.b0 && m.falta.b1) vel *= 0.55;
       if (m.llamado > 0 && !la && !m.falta.cabeza) { m.meta.copy(J.cab); vel = 3.4; }
@@ -136,11 +138,13 @@ export class Monos {
       m.incl = (m.incl || 0) + ((co && m.pers === 'flojo' && m.suelo && !(m.llamado > 0) ? 1.15 : baila ? 0.22 * (m.lado || 1) : 0) - (m.incl || 0)) * Math.min(1, dt * 7); m.c.rotation.z = m.incl; if (m.pers !== 'miedoso') m.c.position.x = 0;
       // pasar "las traes"
       if (this.juego && la && this.cool <= 0 && !(m.falta.b0 && m.falta.b1)) {
-        if (b.copy(J.cab).setY(J.cab.y - 0.2).distanceTo(m.p) < 0.8) this.tocarJugador(m);
+        if (this.inf) { if (!this.inf.has('yo') && b.copy(J.cab).setY(J.cab.y - 0.2).distanceTo(m.p) < 0.8) this.contagio(m, 'yo'); else for (const o of this.l) if (!this.inf.has(o) && o.p.distanceTo(m.p) < 0.85) { this.contagio(m, o); break; } }
+        else if (b.copy(J.cab).setY(J.cab.y - 0.2).distanceTo(m.p) < 0.8) this.tocarJugador(m);
         else for (const o of this.l) if (o !== m && !o.ko && !o.mano && o.p.distanceTo(m.p) < 0.8) { this.trae = o; this.cool = 1.6; o.salto = 1; break; }
       }
     }
     this.golpe = 0;
+    if (this.inf) { if (this.inf.has('yo') && this.cool <= 0) for (const h of J.jug.manos) if (h.act || J.modo === 'tactil') for (const m of this.l) if (!this.inf.has(m) && (m.p.distanceTo(h.pos) < (h.act ? 0.6 : 0.8) || m.p.distanceTo(J.cab) < 0.8)) { this.contagio('yo', m); return; } return; }
     if (this.juego && this.trae === 'yo' && this.cool <= 0) for (const h of J.jug.manos) if (h.act || J.modo === 'tactil') for (const m of this.l) if (m.p.distanceTo(h.pos) < (h.act ? 0.55 : 0.75)) { this.pasar(m); return; }
   }
 }
