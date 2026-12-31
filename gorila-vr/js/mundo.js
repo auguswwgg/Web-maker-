@@ -1,0 +1,234 @@
+// El mundo: cada pieza es a la vez un dibujo (geometría fundida en una sola malla)
+// y un sólido matemático (función de distancia), que es lo que tocan manos y cuerpos.
+import * as T from 'three';
+
+const V = T.Vector3;
+const l = new V(), g1 = new V(), paso = new V();
+
+class Forma {
+  constructor(tipo, c, q, a, b, d) {
+    Object.assign(this, { tipo, c, q, qi: q ? q.clone().invert() : null, a, b, d });
+    this.R = tipo === 'caja' ? Math.hypot(a, b, d) : tipo === 'cil' ? Math.hypot(a, b) : a;
+  }
+  dist(p) {
+    if (this.tipo === 'suelo') return p.y;
+    l.copy(p).sub(this.c);
+    if (this.tipo === 'esf') return l.length() - this.a;
+    if (this.qi) l.applyQuaternion(this.qi);
+    let x, y, z;
+    if (this.tipo === 'caja') {
+      x = Math.abs(l.x) - this.a; y = Math.abs(l.y) - this.b; z = Math.abs(l.z) - this.d;
+      return Math.hypot(Math.max(x, 0), Math.max(y, 0), Math.max(z, 0)) + Math.min(Math.max(x, y, z), 0);
+    }
+    x = Math.hypot(l.x, l.z) - this.a; y = Math.abs(l.y) - this.b; // cilindro
+    return Math.hypot(Math.max(x, 0), Math.max(y, 0)) + Math.min(Math.max(x, y), 0);
+  }
+  normal(p, out) {
+    if (this.tipo === 'suelo') return out.set(0, 1, 0);
+    const e = 0.004, d = this.dist(p);
+    g1.copy(p); g1.x += e; const x = this.dist(g1) - d;
+    g1.copy(p); g1.y += e; const y = this.dist(g1) - d;
+    g1.copy(p); g1.z += e; const z = this.dist(g1) - d;
+    out.set(x, y, z);
+    return out.lengthSq() < 1e-12 ? out.set(0, 1, 0) : out.normalize();
+  }
+}
+
+export const formas = [];
+export const portales = []; // los llena portales.js: cada uno abre un hueco en su pared
+
+const enHueco = (f, p) => {
+  for (const o of portales) if (o.act && o.par.act && o.forma === f && o.dentro(p, 0.95) && Math.abs(o.altura(p)) < 1.4) return true;
+  return false;
+};
+
+export let ultima = null;
+export function dist(p) {
+  let m = 1e9; ultima = null;
+  for (const f of formas) {
+    if (f.R !== undefined && f.tipo !== 'suelo') {
+      const dx = p.x - f.c.x, dy = p.y - f.c.y, dz = p.z - f.c.z, k = m + f.R;
+      if (k > 0 && dx * dx + dy * dy + dz * dz > k * k) continue;
+    }
+    const d = f.dist(p);
+    if (d < m && !enHueco(f, p)) { m = d; ultima = f; }
+  }
+  return m;
+}
+export function normal(p, out) { dist(p); return ultima ? ultima.normal(p, out) : out.set(0, 1, 0); }
+
+// Barrido de una esfera de a → b. Devuelve el punto de contacto o null.
+const dir = new V(), nn = new V();
+export function barrer(a, b, r) {
+  dir.copy(b).sub(a); const L = dir.length();
+  if (L < 1e-6) return null;
+  dir.divideScalar(L);
+  let t = 0; paso.copy(a);
+  for (let i = 0; i < 48 && t < L; i++) {
+    const d = dist(paso) - r;
+    if (d < 0.004) {
+      ultima.normal(paso, nn);
+      if (nn.dot(dir) < -0.001) return { p: paso.clone(), n: nn.clone(), forma: ultima, t };
+      t += 0.03; // ya está saliendo de la superficie
+    } else t += d;
+    paso.copy(a).addScaledVector(dir, Math.min(t, L));
+  }
+  return null;
+}
+export const rayo = (o, d, max = 60) => barrer(o, new V().copy(o).addScaledVector(d, max), 0.01);
+
+// ---------- Geometría ----------
+const rng = (s => () => ((s = Math.imul(s ^ (s >>> 15), s | 1), s ^= s + Math.imul(s ^ (s >>> 7), s | 61)), ((s ^ (s >>> 14)) >>> 0) / 4294967296))(20261);
+export const azar = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
+const sem = (a, b) => a + rng() * (b - a);
+
+// Funde una lista de [geometría, color, matriz?] en una sola con color por vértice.
+export function fundir(lista, variacion = 0) {
+  const pos = [], nor = [], col = [], c = new T.Color();
+  for (const [g0, color, m] of lista) {
+    const g = g0.index ? g0.toNonIndexed() : g0.clone();
+    if (m) g.applyMatrix4(m);
+    g.computeVertexNormals();
+    const P = g.attributes.position.array, N = g.attributes.normal.array;
+    for (let i = 0; i < P.length; i += 9) {
+      c.set(color); if (variacion) c.offsetHSL(0, 0, (rng() - 0.5) * variacion);
+      for (let k = 0; k < 9; k += 3) { pos.push(P[i + k], P[i + k + 1], P[i + k + 2]); nor.push(N[i + k], N[i + k + 1], N[i + k + 2]); col.push(c.r, c.g, c.b); }
+    }
+  }
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
+  g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+  return g;
+}
+export const M = (x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) =>
+  new T.Matrix4().compose(new V(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), new V(sx, sy, sz));
+
+export const bananas = [];
+export const PEDESTALES = [];
+export const BOTONES = [];
+export const INICIO = new V(0, 0.6, 7);
+
+export function crearMundo(escena) {
+  const piezas = [];
+  const caja = (x, y, z, a, b, d, color, rx = 0, ry = 0, rz = 0, extra) => {
+    const q = rx || ry || rz ? new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)) : null;
+    const f = new Forma('caja', new V(x, y, z), q, a / 2, b / 2, d / 2); f.portal = true; Object.assign(f, extra); formas.push(f);
+    piezas.push([new T.BoxGeometry(a, b, d), color, M(x, y, z, rx, ry, rz)]);
+    return f;
+  };
+  const cil = (x, y, z, r, h, color, lados = 9, r2 = r) => {
+    formas.push(new Forma('cil', new V(x, y, z), null, r, h / 2));
+    piezas.push([new T.CylinderGeometry(r2, r, h, lados), color, M(x, y, z)]);
+  };
+  const esf = (x, y, z, r, color, det = 1, extra) => {
+    const f = new Forma('esf', new V(x, y, z), null, r * (det > 1 ? 0.985 : 0.94)); Object.assign(f, extra); formas.push(f);
+    piezas.push([new T.IcosahedronGeometry(r, det), color, M(x, y, z, sem(0, 6), sem(0, 6))]);
+  };
+  const ban = (x, y, z) => bananas.push({ p: new V(x, y, z), viva: true });
+
+  // Suelo
+  formas.push(Object.assign(new Forma('suelo'), { portal: true }));
+  const suelo = new T.PlaneGeometry(130, 130, 44, 44).rotateX(-Math.PI / 2);
+  piezas.push([suelo, '#6fae3a']);
+  // claro de tierra y caminos
+  piezas.push([new T.CircleGeometry(6.2, 28).rotateX(-Math.PI / 2), '#d9a45b', M(0, 0.012, 5)]);
+  for (const [x, z, a, L] of [[-10, 0, 1.25, 16], [11, 0, -1.2, 18], [0, -9, 0, 20]])
+    piezas.push([new T.PlaneGeometry(2.4, L).rotateX(-Math.PI / 2), '#d9a45b', M(x, 0.008, z, 0, a)]);
+
+  // Árboles
+  const arbol = (x, z, h, r = 0.42) => {
+    cil(x, h / 2, z, r, h, '#7a4526', 8, r * 0.8);
+    for (let k = 0; k < 3; k++) piezas.push([new T.ConeGeometry(0.32, 1.3, 5), '#6a3a20', M(x + Math.cos(k * 2.1) * r, 0.35, z + Math.sin(k * 2.1) * r)]);
+    const R = sem(1.7, 2.3), v = ['#2f8f4e', '#3fa34a', '#1f7d57'][k3++ % 3];
+    esf(x, h + 0.4, z, R, v);
+    for (let k = 0; k < 3; k++) { const a = k * 2.09 + h; esf(x + Math.cos(a) * R * 0.85, h - 0.2 + sem(0, 0.7), z + Math.sin(a) * R * 0.85, R * 0.62, v); }
+  };
+  let k3 = 0;
+  for (const [x, z, h] of [[-6, -5, 5], [6.5, -6, 6], [-3.5, -13, 7], [5, -15, 6.5], [-9, -17, 8], [11, -20, 7], [-15, -24, 6], [3, -25, 9], [-8, 14, 6], [8, 15, 7], [0, 19, 8], [-15, 17, 7], [16, 21, 6], [22, -20, 8], [-24, -14, 7], [-27, 16, 7], [27, 12, 8]]) arbol(x, z, h);
+  // rama-puente entre dos árboles
+  caja(0.75, 4.2, -14, 8.6, 0.28, 0.7, '#8a5530', 0, 0.23, 0);
+  ban(0.75, 4.9, -14);
+
+  // Cañón para escalar con las dos manos
+  caja(17, 3.5, -2, 1.2, 7, 11, '#c96f42'); caja(20.2, 4.2, -2, 1.4, 8.4, 11, '#b85f38');
+  caja(18.6, 5.6, -7.2, 3, 0.5, 1.6, '#e0935a'); ban(18.6, 6.5, -7.2);
+  for (let i = 0; i < 9; i++) esf(sem(13.5, 24), sem(0, 0.5), i < 5 ? sem(-10, -7.6) : sem(4.2, 7), sem(0.7, 1.7), '#c0764c');
+  for (let i = 0; i < 7; i++) esf(16.35 - (i % 2) * 0.1, 0.9 + i * 0.95, -5 + i * 1.05, 0.34, '#f2b06b');
+  ban(17, 7.6, -2);
+
+  // Laboratorio de portales: paneles claros donde caben de sobra
+  const B = '#f3eee2', G = '#cfc8ba';
+  caja(-17, 0.1, -2, 12, 0.2, 12, G);
+  caja(-22.9, 3.2, -2, 0.4, 6.4, 12, B); caja(-17, 3.2, -8, 12, 6.4, 0.4, B);
+  caja(-14, 5, 3.2, 3.6, 10, 3.6, '#e9e2d2'); caja(-14, 10.1, 3.2, 4.2, 0.3, 4.2, '#ff7a3d'); ban(-14, 11, 3.2);
+  caja(-19.5, 1.2, -4.5, 2, 2, 2, '#58b7c9', 0, 0.4); caja(-18.2, 0.8, -1.2, 1.3, 1.3, 1.3, '#58b7c9', 0, 1);
+  caja(-12.2, 1.1, -5.6, 3.2, 0.25, 5.4, B, -0.42);
+  for (const [x, y, z, ry] of [[9.5, 2, 8.5, -0.9], [-10.5, 2, 9.5, 0.8], [3.5, 2, -20, 0.1]]) { caja(x, y, z, 3.4, 4, 0.35, B, 0, ry); }
+
+  // Isla flotante
+  cil(0, 13.4, -24 + 6, 4.2, 0.8, '#7dbb3f', 14);
+  piezas.push([new T.ConeGeometry(4, 5, 9), '#a8653c', M(0, 10.5, -18, Math.PI)]);
+  formas.push(new Forma('cil', new V(0, 11.2, -18), null, 2.4, 1.8));
+  cil(-1.6, 15, -18.6, 0.25, 2.4, '#7a4526', 7); esf(-1.6, 16.8, -18.6, 1.25, '#ff8fab');
+  ban(1.2, 14.6, -17.4);
+  caja(2.4, 15.6, -20.6, 3.2, 3.6, 0.3, B, 0, -0.35);
+
+  // Hongos trampolín
+  for (const [x, z, r] of [[-5, 10.5, 1], [6, 3, 0.9], [3.8, -16.2, 1.2], [-9, -9, 1.1], [13.5, 11, 1.2]]) {
+    cil(x, 0.3, z, r * 0.4, 0.6, '#f5e6cf', 8);
+    formas.push(Object.assign(new Forma('cil', new V(x, 0.72, z), null, r, 0.2), { rebote: 11.5 }));
+    piezas.push([new T.SphereGeometry(r, 12, 5, 0, 7, 0, Math.PI / 2), '#e5383b', M(x, 0.5, z, 0, 0, 0, 1, 0.45 / r, 1)]);
+    for (let k = 0; k < 5; k++) piezas.push([new T.CylinderGeometry(0.13, 0.15, 0.06, 7), '#fff3e0', M(x + Math.cos(k * 1.26) * r * 0.55, 0.88, z + Math.sin(k * 1.26) * r * 0.55)]);
+  }
+  ban(-9, 6.5, -9); ban(-5, 5.5, 10.5);
+
+  // Pedestales en semicírculo, letrero y consola
+  for (let i = 0; i < 6; i++) {
+    const a = (i - 2.5) * 0.42, x = INICIO.x + Math.sin(a) * 3.1, z = INICIO.z - Math.cos(a) * 3.1;
+    cil(x, 0.24, z, 0.3, 0.48, '#8d6b4f', 7, 0.24); piezas.push([new T.CylinderGeometry(0.33, 0.33, 0.07, 7), '#ffd23f', M(x, 0.5, z)]);
+    formas.push(new Forma('cil', new V(x, 0.5, z), null, 0.33, 0.035));
+    PEDESTALES.push(new V(x, 0.86, z));
+  }
+  for (const a of [-1.62, -1.36, 1.36, 1.62]) {
+    const x = INICIO.x + Math.sin(a) * 2.7, z = INICIO.z - Math.cos(a) * 2.7;
+    cil(x, 0.3, z, 0.16, 0.6, '#5b4636', 6); BOTONES.push(new V(x, 0.68, z));
+  }
+  caja(0, 2.5, 0.4, 4.6, 2.3, 0.16, '#7a4526', 0, 0, 0, { portal: false }); cil(-2, 0.7, 0.4, 0.12, 1.4, '#6a3a20', 6); cil(2, 0.7, 0.4, 0.12, 1.4, '#6a3a20', 6);
+
+  // Colinas que cierran el mapa
+  for (let i = 0; i < 22; i++) {
+    const a = i / 22 * Math.PI * 2, R = sem(12, 17), d = 45 + sem(0, 5);
+    esf(Math.cos(a) * d, -R * 0.35, Math.sin(a) * d, R, ['#4f9a43', '#5fa83e', '#3f8a4c'][i % 3], 2);
+  }
+  // Pasto y flores (sólo adorno)
+  for (let i = 0; i < 420; i++) {
+    const a = sem(0, 6.28), d = sem(7, 34), x = Math.cos(a) * d, z = Math.sin(a) * d;
+    if (Math.abs(x + 17) < 6.4 && Math.abs(z + 2) < 6.4) continue;
+    piezas.push([new T.ConeGeometry(sem(0.05, 0.1), sem(0.25, 0.6), 3), i % 9 ? '#4f9430' : ['#ffd23f', '#ff8fab', '#fff3e0'][i % 3], M(x, 0.18, z, sem(-0.2, 0.2), sem(0, 6), sem(-0.2, 0.2))]);
+  }
+
+  const malla = new T.Mesh(fundir(piezas, 0.045), new T.MeshLambertMaterial({ vertexColors: true }));
+  malla.castShadow = malla.receiveShadow = true; malla.matrixAutoUpdate = false; malla.frustumCulled = false;
+  escena.add(malla);
+
+  // Cielo, sol y luz
+  const cielo = new T.Mesh(new T.SphereGeometry(180, 24, 12), new T.ShaderMaterial({
+    side: T.BackSide, depthWrite: false, fog: false,
+    vertexShader: 'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: `varying vec3 d;void main(){vec3 n=normalize(d);float h=max(n.y,0.);
+      vec3 c=mix(vec3(1.,.80,.58),vec3(.36,.74,.80),smoothstep(0.,.42,h));c=mix(c,vec3(.13,.45,.66),smoothstep(.35,1.,h));
+      float s=dot(n,normalize(vec3(.51,.68,.51)));c+=vec3(1.,.75,.4)*(smoothstep(.992,.995,s)+.35*pow(max(s,0.),18.));
+      gl_FragColor=vec4(c,1.);}`
+  }));
+  escena.add(cielo);
+  escena.fog = new T.Fog('#f3cfa2', 38, 120);
+  escena.add(new T.HemisphereLight('#d8f1ff', '#8a7a45', 1.7));
+  const sol = new T.DirectionalLight('#ffe0ae', 2.6); sol.position.set(30, 40, 30);
+  sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); sol.shadow.bias = -0.0012; sol.shadow.normalBias = 0.06;
+  Object.assign(sol.shadow.camera, { left: -38, right: 38, top: 38, bottom: -38, near: 1, far: 120 });
+  escena.add(sol);
+  const nubes = [];
+  for (let i = 0; i < 12; i++) { const a = i * 0.55 + 0.2, d = 95 + (i % 3) * 18, y = 26 + (i * 7) % 24; for (let k = 0; k < 4; k++) nubes.push([new T.IcosahedronGeometry(5 - Math.abs(k - 1.5), 1), '#fff4e2', M(Math.cos(a) * d + k * 5 * Math.sin(a), y, Math.sin(a) * d - k * 5 * Math.cos(a), 0, k, 0, 1, 0.5, 1)]); }
+  escena.add(new T.Mesh(fundir(nubes), new T.MeshBasicMaterial({ vertexColors: true, fog: false })));
+}

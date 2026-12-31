@@ -1,0 +1,282 @@
+import * as T from 'three';
+import { crearMundo, rayo, bananas, BOTONES, INICIO, fundir, M, dist } from './mundo.js';
+import { Portales } from './portales.js';
+import { Cosas } from './cosas.js';
+import { Monos } from './monos.js';
+import { Jugador, RM } from './jugador.js';
+import { Rastreo, Giro } from './manos.js';
+import { encender, son, vibra } from './audio.js';
+
+const V = T.Vector3, Y = new V(0, 1, 0), $ = i => document.getElementById(i), a = new V(), b = new V();
+const LEJOS = 1e6;
+
+// ---------- Ajustes ----------
+const aj = { brazos: 1.6, salto: 1.25, lentes: 0, calidad: 1, frontal: false };
+try { Object.assign(aj, JSON.parse(localStorage.getItem('gorila-lab') || '{}')); } catch {}
+for (const k of Object.keys(aj)) { const e = $('aj-' + k); if (!e) continue; e.type === 'checkbox' ? e.checked = aj[k] : e.value = aj[k]; e.oninput = () => { aj[k] = e.type === 'checkbox' ? e.checked : +e.value; J.jug.salto = aj.salto; medida(); try { localStorage.setItem('gorila-lab', JSON.stringify(aj)); } catch {} }; }
+
+// ---------- Escena ----------
+const ren = new T.WebGLRenderer({ canvas: $('lienzo'), antialias: true, powerPreference: 'high-performance' });
+ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFShadowMap; ren.shadowMap.autoUpdate = false; ren.shadowMap.needsUpdate = true; ren.autoClear = false;
+const plano = new T.Plane(new V(0, 1, 0), LEJOS); ren.clippingPlanes = [plano];
+const escena = new T.Scene(), cam = new T.PerspectiveCamera(75, 1, 0.03, 400), ojo = new T.PerspectiveCamera(85, 1, 0.03, 400);
+crearMundo(escena);
+
+const J = { cab: INICIO.clone(), yaw: 0, pitch: 0, mirada: 0, qCab: new T.Quaternion(), qLoc: new T.Quaternion(), modo: null, enganchado: false, puntos: { derribos: 0, tags: 0 }, comidas: 0 };
+window.J = J; J.escena = escena; J.aj = aj;
+J.portales = new Portales(escena); J.jug = new Jugador(escena, J); J.jug.salto = aj.salto;
+J.monos = new Monos(escena, J, 5); J.cosas = new Cosas(escena, J);
+const giro = new Giro(), rastreo = new Rastreo(); J.rastreo = rastreo;
+const manos = J.jug.manos;
+
+// Bananas
+const gBan = (() => { const c = new T.CatmullRomCurve3([new V(-0.2, 0.12, 0), new V(-0.1, -0.03, 0), new V(0.06, -0.05, 0), new V(0.2, 0.08, 0)]); return fundir([[new T.TubeGeometry(c, 9, 0.065, 6), '#ffd23f'], [new T.IcosahedronGeometry(0.062, 1), '#6b4a1e', M(-0.2, 0.12, 0)], [new T.IcosahedronGeometry(0.062, 1), '#ffd23f', M(0.2, 0.08, 0)]]); })();
+for (const x of bananas) { x.o = new T.Mesh(gBan, new T.MeshLambertMaterial({ vertexColors: true, emissive: '#5a3d00' })); x.o.position.copy(x.p); x.o.scale.setScalar(1.5); escena.add(x.o); }
+
+// Sombras redondas de los monos, cuerdas de gancho
+const gSom = new T.CircleGeometry(0.3, 16), mSom = new T.MeshBasicMaterial({ color: '#1a1020', transparent: true, opacity: 0.32, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 });
+const cuerda = manos.map(() => { const m = new T.Mesh(new T.CylinderGeometry(0.012, 0.012, 1, 5), new T.MeshBasicMaterial({ color: '#ffe9d6' })); m.visible = false; escena.add(m); return m; });
+
+// ---------- Textos dentro del mundo ----------
+function lona(w, h, pinta) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; const f = (...k) => { x.clearRect(0, 0, w, h); pinta(x, ...k); t.needsUpdate = true; }; return { t, f }; }
+const F = (p, t) => `${p} ${t}px Nunito, system-ui, sans-serif`, FT = t => `${t}px "Lilita One", Nunito, sans-serif`;
+const AYUDA = {
+  cam: [['Moverte', 'Apoya la palma en el piso y jálala hacia ti. Suelta rápido para saltar.'], ['Escalar', 'Pega las manos a paredes y árboles, una tras otra.'], ['Agarrar', 'Junta índice y pulgar. También jala cosas lejanas si les apuntas.'], ['Disparar', 'Con un arma en la mano, vuelve a pellizcar.'], ['Soltar', 'Cierra el puño un segundo.']],
+  tac: [['Moverte', 'Pon un dedo sobre el piso y arrástralo hacia abajo. Suelta rápido para saltar.'], ['Escalar', 'Toca la pared o el árbol y arrastra hacia abajo.'], ['Mirar', 'Arrastra en la mitad de arriba de la pantalla.'], ['Agarrar', 'Acércate o mira un arma y toca Agarrar.'], ['Portales', 'Apunta con el centro y dispara dos veces.']],
+};
+const letrero = lona(1380, 690, (x, tipo) => {
+  x.fillStyle = '#fff3dc'; x.beginPath(); x.roundRect(0, 0, 1380, 690, 34); x.fill();
+  x.fillStyle = '#e8551f'; x.beginPath(); x.roundRect(0, 0, 1380, 118, [34, 34, 0, 0]); x.fill();
+  x.fillStyle = '#fff3dc'; x.font = FT(72); x.fillText('Gorila Lab', 44, 84); x.font = F(800, 38); x.textAlign = 'right';
+  x.fillText(`Bananas ${J.comidas}/${bananas.length}   Derribos ${J.puntos.derribos}   Pasadas ${J.puntos.tags}`, 1336, 75); x.textAlign = 'left';
+  AYUDA[tipo].forEach(([t, d], i) => {
+    const y = 190 + i * 104; x.fillStyle = '#c23f12'; x.font = FT(50); x.fillText(t, 44, y); x.fillStyle = '#35220f'; x.font = F(700, 37);
+    let li = '', yy = y - 6; for (const p of d.split(' ')) { if (x.measureText(li + p).width > 1030) { x.fillText(li, 300, yy); yy += 42; li = ''; } li += p + ' '; } x.fillText(li, 300, yy);
+  });
+});
+{ const m = new T.Mesh(new T.PlaneGeometry(4.4, 2.2), new T.MeshBasicMaterial({ map: letrero.t, transparent: true })); m.position.set(0, 2.5, 0.49); escena.add(m); }
+const ayuda = () => letrero.f(J.modo === 'tactil' || !J.modo ? 'tac' : 'cam');
+
+const avisoL = lona(1024, 150, (x, s) => { let t = 58; x.font = FT(t); while (x.measureText(s).width > 940) x.font = FT(--t); const w = x.measureText(s).width + 80; x.fillStyle = 'rgba(38,20,8,.86)'; x.beginPath(); x.roundRect(512 - w / 2, 20, w, 110, 55); x.fill(); x.fillStyle = '#ffe8c2'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(s, 512, 78); });
+const avisoM = new T.Mesh(new T.PlaneGeometry(1.15, 0.169), new T.MeshBasicMaterial({ map: avisoL.t, transparent: true, depthTest: false, depthWrite: false, fog: false })); avisoM.renderOrder = 99; avisoM.visible = false; escena.add(avisoM);
+let avisoT = 0; J.aviso = (s, t = 2.2) => { avisoL.f(s); avisoT = t; };
+J.punto = q => { if (q === 'tag') J.puntos.tags++; else J.puntos.derribos++; ayuda(); };
+
+// Botones que se aprietan con la mano
+const BOT = [
+  ['Más monos', '#7b5cd6', () => { J.monos.nuevo(); J.aviso(`Monos: ${J.monos.l.length}`); }],
+  ['Las traes', '#e8551f', () => { J.monos.juego = !J.monos.juego; if (J.monos.juego && J.monos.trae === 'yo') J.monos.trae = J.monos.l[0]; J.aviso(J.monos.juego ? 'Las traes: encendido' : 'Las traes: apagado'); }],
+  ['Reponer armas', '#2f7fc1', () => { J.cosas.reponer(); J.aviso('Armas y cajas en su lugar'); }],
+  ['Borrar portales', '#3a9d6b', () => { J.portales.quitar(); J.aviso('Portales borrados'); }],
+].map(([t, col, fn], i) => {
+  const p = BOTONES[i], o = new T.Mesh(new T.SphereGeometry(0.2, 14, 7, 0, 7, 0, Math.PI / 2), new T.MeshLambertMaterial({ color: col, flatShading: true })); o.position.copy(p).y -= 0.07; escena.add(o);
+  const L = lona(512, 120, x => { x.fillStyle = '#fff3dc'; x.beginPath(); x.roundRect(6, 6, 500, 108, 26); x.fill(); x.fillStyle = '#35220f'; x.font = FT(60); x.textAlign = 'center'; x.fillText(t, 256, 82); });
+  L.f(); const s = new T.Mesh(new T.PlaneGeometry(0.8, 0.19), new T.MeshBasicMaterial({ map: L.t, transparent: true, side: T.DoubleSide })); s.position.copy(p).y += 0.42; s.lookAt(INICIO.x, 1, INICIO.z); escena.add(s);
+  return { p, o, fn, cd: 0, L };
+});
+document.fonts?.ready.then(() => { ayuda(); BOT.forEach(x => x.L.f()); }); Promise.all(['58px "Lilita One"', '700 37px Nunito'].map(f => document.fonts?.load(f))).then(() => { ayuda(); BOT.forEach(x => x.L.f()); }).catch(() => {});
+
+// ---------- Agarrar, disparar, soltar ----------
+function buscar(h) {
+  const tac = !h.rastro, de = tac ? J.cab : h.pos, cerca = tac ? 1.5 : 0.42, d = tac ? new V(0, 0, -1).applyQuaternion(J.qCab) : h.mira; let mejor = null, m = 1e9;
+  for (const e of [...J.cosas.l, ...J.monos.l]) {
+    if (!e.agarrable || e.mano || e.vuela) continue;
+    a.copy(e.p).sub(de); const L = a.length(); let k = 1e9;
+    if (L < cerca + e.r) k = L * (tac ? 1 - 0.5 * a.dot(d) / L : 1);
+    else if (L < 10 && e.tipo !== 'mono') { const ang = a.angleTo(d); if (ang < (tac ? 0.2 : 0.16)) k = 10 + ang * 20 + L * 0.2; }
+    if (e.arma) k *= 0.8; if (k < m) { m = k; mejor = e; }
+  }
+  return [mejor, m];
+}
+J.agarrar = h => {
+  if (h.tiene) return; const [e, m] = buscar(h); if (!e) return false;
+  if (m > 6 || (!h.rastro && e.p.distanceTo(h.pos) > 0.6)) { e.vuela = h; e.tv = 0; e.exhibe = undefined; e.duerme = false; h.viene = e; son('gancho'); } else J.tomar(h, e);
+  return true;
+};
+J.tomar = (h, e) => {
+  if (h.tiene || e.fuera) return; h.viene = null; h.tiene = e; e.mano = h; e.exhibe = undefined; e.duerme = false; e.libre = 0; h.listo = false; h.tPuno = 0; h.cad = 0.15; son('agarrar'); vibra(25);
+  if (e.arma) J.aviso(`${e.arma.nombre}. ${e.arma.uso}`, 3.2);
+  if (e.tipo === 'bomba' && e.lugar !== undefined) { const i = e.lugar; e.lugar = undefined; setTimeout(() => { if (!J.cosas.l.some(x => x.lugar === i)) J.cosas.arma('bomba', i); }, 1200); }
+  if (e.tipo === 'mono') { e.ko = 0; if (J.monos.juego && J.monos.trae === 'yo') J.monos.pasar(e); }
+};
+J.soltar = (h, mudo) => {
+  const e = h.tiene; if (!e) return; h.tiene = null; e.mano = null; h.gancho = null; e.duerme = false; e.libre = 0;
+  if (mudo) return;
+  if (h.rastro) { e.v.copy(h.vel).multiplyScalar(1.7).add(J.jug.v); if (h.vel.length() > 1.2) e.v.y += 1.6; e.v.clampLength(0, 17); }
+  else { e.v.set(0, 0, -1).applyQuaternion(J.qCab).multiplyScalar(e.arma && e.tipo !== 'bomba' ? 2 : 10.5).add(J.jug.v); e.v.y += 2.6; }
+  if (e.v.length() > 3) e.lanzo = true; if (e.tipo === 'mono') { e.p.y += 0.2; if (e.v.length() > 5) J.monos.noquear(e); }
+  if (e.tipo === 'bomba') { e.viva = true; e.mecha ??= 2.4; }
+  e.w.set(3, 1, 2); son('soltar');
+};
+function usar(h, nuevo) {
+  const e = h.tiene; if (!e?.arma || e.tipo === 'bomba' || h.cad > 0) return; const k = e.tipo; if (!nuevo && k !== 'blaster') return;
+  h.cad = e.arma.cad; const d = h.mira, boca = h.pos.clone().addScaledVector(d, 0.42); boca.y += 0.05; if (dist(boca) < 0.05) boca.copy(h.pos);
+  h.culata = 1; vibra(k === 'blaster' ? 10 : 35);
+  if (k === 'portal') { const i = J.sigPortal = (J.sigPortal ?? 1) ^ 1; if (J.portales.disparar(i, h.pos, d)) { son('portal'); J.cosas.chispas(J.portales.l[i].p, i ? '#ff8a1f' : '#2aa7ff', 14, 3); } else { J.sigPortal ^= 1; son('mal'); J.aviso('Ahí no cabe un portal', 1.2); } }
+  if (k === 'blaster') { J.cosas.bala('laser', boca, d, 32); son('laser'); }
+  if (k === 'escopeta') { for (let i = 0; i < 9; i++) J.cosas.bala('perdigon', boca, b.copy(d).add(a.set(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(0.2)).normalize().clone(), 30, 0.5); J.jug.v.addScaledVector(d, -6.5); J.jug.empujado = 0.4; suelta(); son('escopeta'); }
+  if (k === 'cohetes') { J.cosas.bala('cohete', boca, d, 19, 4); son('cohete'); }
+  if (k === 'gancho') { const g = rayo(h.pos, d, 38); if (g) { h.gancho = g.p; son('gancho'); suelta(); } else son('mal'); }
+}
+const suelta = () => { for (const h of manos) { h.toca = false; h.gracia = 0.22; } J.jug.hist = []; };
+
+// ---------- Mirar y manos: cámara ----------
+const yawQ = new T.Quaternion(), qT = new T.Quaternion(), eul = new T.Euler(0, 0, 0, 'YXZ');
+function orientar() {
+  if (giro.activo && !(rastreo.frontal && J.modo !== 'tactil')) J.qLoc.setFromAxisAngle(Y, -giro.cero).multiply(giro.q); else J.qLoc.setFromEuler(eul.set(J.pitch, 0, 0));
+  yawQ.setFromAxisAngle(Y, J.yaw); J.qCab.copy(yawQ).multiply(J.qLoc);
+  a.set(0, 0, -1).applyQuaternion(J.qLoc); if (Math.hypot(a.x, a.z) > 0.2) J.mirada = Math.atan2(-a.x, -a.z);
+}
+let sinManos = 0;
+function manosCamara(dt, ahora) {
+  rastreo.tick(J.qLoc); let vistas = 0;
+  manos.forEach((h, i) => {
+    const m = rastreo.manos[i], ve = ahora - m.visto < Math.max(280, 2600 / Math.max(rastreo.fps, 2.5));
+    if (ve) {
+      vistas++; h.rastro = m; const g = aj.brazos;
+      a.set(m.pos.x * g, m.pos.y * g - 0.17, m.pos.z * g * 0.95).applyQuaternion(m.q);
+      if (m.nueva || !h.act) { h.off.copy(a); h.vel.set(0, 0, 0); h.gracia = 0.06; m.nueva = false; h.act = true; }
+      else { b.copy(h.off); h.off.lerp(a, 1 - Math.exp(-dt * 26)); h.vel.lerp(a.copy(h.off).sub(b).divideScalar(dt).applyQuaternion(yawQ), Math.min(1, dt * 18)); }
+      const cierra = m.pellizco || m.puno; h.abre = cierra ? 0 : (h.abre || 0) + dt;
+      if (cierra && !h.cerr) { h.cerr = true; if (!h.tiene && !h.viene) J.agarrar(h); else if (h.listo && m.pellizco) { usar(h, true); } }
+      else if (cierra && h.listo && m.pellizco) usar(h, false);
+      if (h.abre > 0.09) { h.cerr = false; h.listo = true; h.gancho = null; if (h.tiene && (!h.tiene.arma || h.tiene.tipo === 'bomba')) J.soltar(h); }
+      if (h.listo && h.tiene?.arma && h.tiene.tipo !== 'bomba' && m.puno) { h.tPuno += dt; if (h.tPuno > 1) { J.soltar(h); h.listo = false; } } else h.tPuno = 0;
+    } else if (h.act) { h.act = false; h.gancho = null; if (h.tiene && (!h.tiene.arma || h.tiene.tipo === 'bomba') && h.vel.length() > 1.6) J.soltar(h); }
+    else { a.set(h.lado * 0.3, -0.42, -0.28).applyAxisAngle(Y, J.mirada); h.off.lerp(a, Math.min(1, dt * 5)); }
+  });
+  sinManos = vistas ? 0 : sinManos + dt; if (sinManos > 5) { J.aviso('No veo tus manos: ponlas frente a la cámara, con luz', 2.5); sinManos = -4; }
+  $('estado').textContent = `Manos: ${vistas}  ·  ${Math.round(rastreo.fps)} lecturas/s`;
+}
+
+// ---------- Manos táctiles ----------
+const dedos = new Map(), rayC = new T.Raycaster();
+const lz = $('lienzo'); lz.oncontextmenu = e => e.preventDefault();
+lz.onpointerdown = e => {
+  if (!J.modo) return; if (J.modo === 'vr') { $('barra').classList.toggle('ver'); return; }
+  try { lz.setPointerCapture(e.pointerId); } catch {}
+  const d = { x: e.clientX, y: e.clientY, ux: e.clientX, uy: e.clientY }; dedos.set(e.pointerId, d);
+  if (J.modo !== 'tactil' || e.button === 2 || e.clientY < innerHeight * 0.45) { d.mira = true; return; }
+  const h = manos[e.clientX > innerWidth / 2 ? 1 : 0]; if ([...dedos.values()].some(o => o.h === h)) { d.mira = true; return; }
+  d.h = h; h.act = true; h.dedo = d;
+  rayC.setFromCamera(new T.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), cam); const D = rayC.ray.direction.clone();
+  let g = rayo(J.cab, D, 1.7), p;
+  if (!g) { a.copy(D).setY(0).normalize().multiplyScalar(0.55).add(J.cab); g = rayo(a.clone(), new V(0, -1, 0), 1.15); }
+  if (g) { p = g.p.clone().addScaledVector(g.n, RM - 0.012); d.n = g.n.clone(); } else { p = J.cab.clone().addScaledVector(D, 0.85); d.n = null; }
+  const n = d.n || new V(0, 0, 1).applyQuaternion(J.qCab), up = new V(0, 0.6, -1).applyQuaternion(J.qCab); d.u = up.addScaledVector(n, -up.dot(n)).normalize(); d.r = new V(1, 0, 0).applyQuaternion(J.qCab); d.r.addScaledVector(n, -d.r.dot(n)).normalize();
+  qT.copy(yawQ).invert(); h.off.copy(p).sub(J.cab).applyQuaternion(qT); d.u.applyQuaternion(qT); d.r.applyQuaternion(qT); h.pos.copy(p).addScaledVector(n, 0.05); h.gracia = 0; h.vel.set(0, -3, 0);
+};
+lz.onpointermove = e => { const d = dedos.get(e.pointerId); if (!d) return; const dx = e.clientX - d.ux, dy = e.clientY - d.uy; d.ux = e.clientX; d.uy = e.clientY; if (d.mira) girar(dx, dy); else { const k = 2.1 / innerHeight; d.h.off.addScaledVector(d.r, dx * k).addScaledVector(d.u, -dy * k); } };
+lz.onpointerup = lz.onpointercancel = e => { const d = dedos.get(e.pointerId); dedos.delete(e.pointerId); if (d?.h) { d.h.act = false; d.h.dedo = null; } };
+function girar(dx, dy) { const k = 2.6 / Math.max(innerHeight, 400); J.yaw += dx * k * -1; if (!giro.activo) J.pitch = T.MathUtils.clamp(J.pitch - dy * k, -1.45, 1.45); }
+function manosTactil(dt) {
+  for (const h of manos) {
+    h.rastro = null; if (h.dedo) continue;
+    a.set(h.lado * (h.tiene ? 0.3 : 0.27), -0.3, h.tiene ? -0.48 : -0.42).applyQuaternion(J.qLoc); h.off.lerp(a, Math.min(1, dt * 9));
+  }
+}
+const teclas = new Set(); let fuego = false;
+const disparar = v => { fuego = v; if (v) { let algo = false; for (const h of manos) if (h.tiene) { algo = true; if (!h.tiene.arma || h.tiene.tipo === 'bomba') J.soltar(h); else usar(h, true); } if (!algo) J.aviso('Primero agarra un arma', 1.5); } else for (const h of manos) h.gancho = null; };
+const tomarBtn = () => { const h = [manos[1], manos[0]].find(x => !x.tiene && !x.viene); if (!h) return J.aviso('Manos llenas: suelta algo', 1.5); if (!J.agarrar(h)) J.aviso('Acércate o mira algo para agarrarlo', 1.6); };
+const soltarBtn = () => { J.soltar(manos[1].tiene ? manos[1] : manos[0]); };
+const mant = (id, f) => { const e = $(id); e.onpointerdown = k => { k.preventDefault(); e.setPointerCapture?.(k.pointerId); f(true); }; e.onpointerup = e.onpointercancel = () => f(false); };
+mant('b-fuego', disparar); $('b-tomar').onclick = tomarBtn; $('b-soltar').onclick = soltarBtn;
+onkeydown = e => { if (!J.modo || e.repeat) return; teclas.add(e.code); if (e.code === 'Space') { e.preventDefault(); disparar(true); } if (e.code === 'KeyE') tomarBtn(); if (e.code === 'KeyQ') soltarBtn(); if (e.code === 'KeyR') centrar(); };
+onkeyup = e => { teclas.delete(e.code); if (e.code === 'Space') disparar(false); };
+
+// ---------- Bucle ----------
+let ant = 0, tj = 0, lento = 0;
+function tick(ahora) {
+  requestAnimationFrame(tick); const real = Math.min((ahora - ant) / 1000, 0.25); ant = ahora; const dt = Math.min(Math.max(real, 0.004), 0.034); tj += dt;
+  if (!J.modo) { portada(dt); return; }
+  const gx = (teclas.has('ArrowLeft') ? 1 : 0) - (teclas.has('ArrowRight') ? 1 : 0), gy = (teclas.has('ArrowUp') ? 1 : 0) - (teclas.has('ArrowDown') ? 1 : 0); J.yaw += gx * dt * 2; J.pitch = T.MathUtils.clamp(J.pitch + gy * dt * 1.4, -1.45, 1.45);
+  orientar(); J.modo === 'tactil' ? manosTactil(dt) : manosCamara(dt, performance.now());
+  J.enganchado = manos.some(h => h.gancho);
+  for (const h of manos) if (h.gancho) { a.copy(h.gancho).sub(h.pos); const L = a.length(); if (L < 0.9) { h.gancho = null; continue; } J.jug.v.addScaledVector(a.divideScalar(L), 34 * dt).multiplyScalar(Math.exp(-1.5 * dt)); J.jug.v.y += 7 * dt; }
+  const pre = J.yaw; J.jug.mover(dt, yawQ, J.modo === 'tactil'); if (J.yaw !== pre) orientar();
+  if (J.cab.y < -6 || Math.hypot(J.cab.x, J.cab.z) > 62) { J.jug.reiniciar(); J.aviso('De vuelta al claro'); }
+  for (const h of manos) apuntar(h, dt);
+  if (J.modo === 'tactil' && fuego) for (const h of manos) usar(h, false);
+  J.cosas.tick(dt, tj); J.monos.tick(dt, tj);
+  for (const x of bananas) if (x.viva) { x.o.rotation.y += dt * 2; if (x.p.distanceTo(J.cab) < 1.1 || manos.some(h => h.act && h.pos.distanceTo(x.p) < 0.5)) { x.viva = false; x.o.visible = false; J.comidas++; son('banana'); vibra(80); J.cosas.chispas(x.p, '#ffd23f', 16, 4); J.aviso(J.comidas === bananas.length ? '¡Todas las bananas! Eres leyenda' : `Banana ${J.comidas} de ${bananas.length}`, 2.5); ayuda(); } }
+  for (const x of BOT) { x.cd -= dt; x.o.scale.y += ((x.cd > 0.7 ? 0.35 : 1) - x.o.scale.y) * Math.min(1, dt * 14); if (x.cd <= 0 && manos.some(h => h.act && h.pos.distanceTo(x.p) < 0.3)) { x.cd = 1.1; son('boton'); vibra(40); x.fn(); } }
+  J.jug.dibujar(dt, h => h.rastro ? qT.copy(yawQ).multiply(h.rastro.q) : posar(h), J.monos.juego && J.monos.trae === 'yo');
+  sombras(); avisoT -= dt; avisoM.visible = avisoT > 0; avisoM.position.set(0, J.modo === 'vr' ? -0.2 : 0.3, -1.25).applyQuaternion(J.qCab).add(J.cab); avisoM.quaternion.copy(J.qCab); avisoM.material.opacity = Math.min(1, avisoT * 4);
+  dibujar(dt);
+  if (real > 0.03) lento++; else lento = Math.max(0, lento - 0.5); if (lento > 90 && bajada > 0.6) { bajada -= 0.15; lento = 0; medida(); }
+}
+const mB = new T.Matrix4();
+function posar(h) { // táctil: la palma se acomoda contra la superficie
+  if (!h.toca) return qT.copy(J.qCab);
+  const f = a.set(0, 0.6, -1).applyQuaternion(J.qCab).addScaledVector(h.n, -a.dot(h.n)).normalize().clone(), x = new V().crossVectors(f, h.n).normalize(); return qT.setFromRotationMatrix(mB.makeBasis(x, h.n, f.negate()));
+}
+function apuntar(h, dt) {
+  h.cad = (h.cad || 0) - dt; h.culata = (h.culata || 0) * Math.exp(-dt * 12);
+  const d = new V(); let suave = 14;
+  if (h.rastro) d.copy(h.pos).sub(a.set(h.lado * 0.13, -0.14, 0.12).applyQuaternion(J.qCab).add(J.cab)).normalize();
+  else { d.set(0, 0, -1).applyQuaternion(J.qCab); const g = rayo(J.cab, d, 60); d.multiplyScalar(g ? Math.max(g.t, 1) : 60).add(J.cab).sub(h.pos).normalize(); suave = 40; }
+  // ayuda ligera de puntería
+  if (h.tiene && ['blaster', 'escopeta', 'cohetes'].includes(h.tiene.tipo)) { let m = 0.11, mejor; for (const p of [...J.monos.l.filter(x => !x.mano).map(x => x.p), ...J.cosas.dron.filter(x => !x.muerto).map(x => x.p), ...J.cosas.l.filter(x => x.tipo === 'barril' && !x.mano).map(x => x.p)]) { a.copy(p).sub(h.pos); if (a.length() > 28) continue; const k = a.angleTo(d); if (k < m) { m = k; mejor = a.clone(); } } if (mejor) d.copy(mejor.normalize()); }
+  h.mira.lerp(d, Math.min(1, dt * suave)).normalize();
+  const e = h.tiene; h.punto.visible = false; const i = h.i;
+  if (e && e.tipo !== 'mono') {
+    e.p.copy(h.pos); if (e.arma && e.tipo !== 'bomba') { e.p.addScaledVector(h.mira, -0.06 * h.culata); e.o.quaternion.setFromRotationMatrix(mB.lookAt(a.set(0, 0, 0), h.mira, Y)); e.o.rotateX(h.culata * 0.35); const g = rayo(h.pos, h.mira, 60); if (g) { h.punto.visible = true; h.punto.position.copy(g.p); h.punto.scale.setScalar(0.012 + g.t * 0.0055); h.punto.material.color.set(e.tipo === 'portal' ? ((J.sigPortal ?? 1) ? '#2aa7ff' : '#ff8a1f') : '#ffffff'); } }
+    else { e.p.y += 0.06; e.o.quaternion.copy(J.qCab); }
+  }
+  const c = cuerda[i]; c.visible = !!h.gancho; if (h.gancho) { a.copy(h.gancho).sub(h.pos); const L = a.length(); c.position.copy(h.pos).addScaledVector(a, 0.5); c.scale.set(1, L, 1); c.quaternion.setFromUnitVectors(Y, a.divideScalar(L)); }
+}
+const som = [];
+function sombras() { J.monos.l.forEach((m, i) => { const s = som[i] ||= escena.add(new T.Mesh(gSom, mSom)).children.at(-1); const g = rayo(m.p, b.set(0, -1, 0).clone(), 8); s.visible = !!g; if (g) { s.position.copy(g.p).addScaledVector(g.n, 0.012); s.quaternion.setFromUnitVectors(a.set(0, 0, 1), g.n); s.scale.setScalar(1 / (1 + g.t * 0.2)); } }); for (let i = J.monos.l.length; i < som.length; i++) som[i].visible = false; }
+
+// ---------- Dibujo ----------
+let W = 1, H = 1, bajada = 1;
+function medida() { W = innerWidth; H = innerHeight; ren.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75) * aj.calidad * bajada); ren.setSize(W, H, false); $('gira').hidden = !(J.modo === 'vr' && H > W); }
+addEventListener('resize', medida); medida();
+function dibujar(dt) {
+  const vr = J.modo === 'vr'; cam.position.copy(J.cab); cam.quaternion.copy(J.qCab); cam.fov = vr ? 92 : W > H ? 72 : 88; cam.aspect = vr ? W / 2 / H : W / H; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+  ren.setScissorTest(false); J.portales.dibujar(ren, escena, cam, dt, plano, LEJOS);
+  if (!vr) { ren.setViewport(0, 0, W, H); ren.clear(); ren.render(escena, cam); return; }
+  ren.setViewport(0, 0, W, H); ren.clear(); ren.setScissorTest(true); ojo.fov = 88; ojo.aspect = W / 2 / H; ojo.updateProjectionMatrix(); const base = ojo.projectionMatrix.elements[8];
+  for (const s of [-1, 1]) { ojo.position.set(s * 0.032, 0, 0).applyQuaternion(J.qCab).add(J.cab); ojo.quaternion.copy(J.qCab); ojo.projectionMatrix.elements[8] = base + s * aj.lentes; ojo.projectionMatrixInverse.copy(ojo.projectionMatrix).invert(); const x = s < 0 ? 0 : W / 2; ren.setViewport(x, 0, W / 2, H); ren.setScissor(x, 0, W / 2, H); ren.render(escena, ojo); }
+  ojo.projectionMatrix.elements[8] = base; ren.setScissorTest(false);
+}
+function portada(dt) {
+  const t = tj * 0.07 + 0.35; cam.position.set(Math.sin(t) * 9, 3 + Math.sin(tj * 0.2) * 0.5, 4 + Math.cos(t) * 9); cam.lookAt(0, 1.4, 1); cam.fov = W > H ? 58 : 75; cam.aspect = W / H; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+  J.cab.set(0, 0.6, 40); J.jug.v.set(0, 0, 0); J.cosas.tick(dt, tj); const g = J.monos.juego; J.monos.tick(dt, tj); J.monos.juego = g; J.cab.copy(INICIO); sombras(); for (const h of manos) for (const m of [h.nudos, h.huesos, h.palma, h.brazo, h.sombra]) m.visible = false;
+  J.portales.dibujar(ren, escena, cam, dt, plano, LEJOS); ren.setViewport(0, 0, W, H); ren.clear(); ren.render(escena, cam);
+}
+
+// ---------- Arranque ----------
+const centrar = () => { giro.centrar(); J.pitch = 0; J.jug.reiniciar(); J.aviso('Recentrado', 1); };
+$('b-centrar').onclick = centrar; $('b-salir').onclick = () => salir();
+let candado;
+function salir() { J.modo = null; giro.parar(); rastreo.parar(); candado?.release?.(); for (const h of manos) { J.soltar(h, true); h.act = false; h.rastro = null; h.gancho = null; h.cerr = false; } dedos.clear(); J.cosas.reponer(); document.body.className = ''; $('inicio').hidden = false; $('carga').hidden = true; if (document.fullscreenElement) document.exitFullscreen(); medida(); }
+const permisos = window.claude?.use ? Promise.race([window.claude.use('permissions'), new Promise(r => setTimeout(r, 4000, null))]).catch(() => null) : null; let permisosYa = null; permisos?.then(p => { permisosYa = p; });
+const paso = t => { $('carga').hidden = false; $('falla').hidden = true; $('girando').hidden = false; $('carga-t').textContent = t; };
+function falla(t) { $('carga').hidden = false; $('girando').hidden = true; $('falla').hidden = false; $('carga-t').textContent = t; }
+$('b-tactil2').onclick = () => empezar('tactil'); $('b-volver').onclick = salir;
+let turno = 0;
+async function empezar(modo) {
+  const yo = ++turno; encender(); const raiz = document.documentElement; try { (raiz.requestFullscreen?.({ navigationUI: 'hide' }))?.then(() => screen.orientation?.lock?.('landscape').catch(() => {})).catch(() => {}); } catch {}
+  if (modo !== 'tactil' && permisosYa) {
+    try { if (await permisosYa.state?.('camera') !== 'granted') { paso('Pidiendo permiso para la cámara y el movimiento…'); await permisosYa.request(['camera', 'motion']); } } catch {}
+  }
+  const g = giro.pedir().catch(() => false);
+  try {
+    if (modo !== 'tactil') {
+      paso('Abriendo la cámara…'); await g; await rastreo.abrirCamara(modo !== 'vr' && aj.frontal, modo === 'vr');
+      if (yo !== turno) return; paso('Cargando el detector de manos (unos 17 MB la primera vez)…'); await rastreo.cargar();
+    } else { rastreo.parar(); await Promise.race([g, new Promise(r => setTimeout(r, 900))]); }
+  } catch (e) {
+    console.error(e); rastreo.parar(); if (yo !== turno) return; const n = e.name;
+    return falla(n === 'NotAllowedError' ? 'No hay permiso para usar la cámara. Actívalo para esta página en tu navegador (Chrome o Safari; dentro de otras apps no funciona) y vuelve a intentar.' : n === 'NotFoundError' ? 'No encontré ninguna cámara en este dispositivo.' : `No se pudo iniciar el detector de manos (${e.message}).`);
+  }
+  if (yo !== turno) return;
+  J.modo = modo; J.jug.reiniciar(); J.pitch = modo === 'tactil' ? -0.12 : 0; J.comidas = 0; for (const x of bananas) { x.viva = true; x.o.visible = true; } J.puntos = { derribos: 0, tags: 0 };
+  for (const h of manos) for (const m of [h.nudos, h.huesos, h.palma, h.brazo]) m.visible = true;
+  document.body.className = 'jugando ' + modo + (rastreo.frontal ? ' espejo' : ''); $('inicio').hidden = true; $('carga').hidden = true; medida(); ayuda();
+  J.aviso(modo === 'tactil' ? 'Arrastra el piso hacia ti para avanzar' : 'Pon las manos frente a la cámara', 4);
+  try { candado = await navigator.wakeLock?.request('screen'); } catch {}
+}
+for (const m of ['vr', 'camara', 'tactil']) $('m-' + m).onclick = () => empezar(m);
+J.empezar = empezar; ayuda(); requestAnimationFrame(tick);
