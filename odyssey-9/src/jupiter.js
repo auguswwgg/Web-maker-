@@ -26,7 +26,7 @@ function ground(x, z) { const d = Math.abs(x - cx(z)), w = smooth(half(z) - 0.2,
 const ROCK = [[-26, 2.2, 1.1], [-38, -2.4, 1.2], [-49, 0.4, 1.1], [-78, -1.8, 1.2], [-88, 2.4, 1.3], [-99, -0.4, 1.1], [-110, 2.8, 1.1], [-111, -2.8, 1.2], [-145, 0.8, 1.3], [-155, -2.6, 1.2], [-166, 2.2, 1.3], [-176, -1, 1.1], [-210, 1.6, 1.3], [-220, -2.2, 1.2], [-231, 0, 1.2]].map(([z, o, r]) => ({ x: cx(z) + o, z, r }));
 // Oleadas: [z, cuántas, 1 = te alcanzan por detrás]
 const WAVES = [[-14, 1], [-32, 2, 1], [-70, 2], [-92, 2, 1], [-134, 3], [-158, 2, 1], [-198, 3], [-216, 2, 1]];
-const LINES = { g1: '¡Capitán, despierta! Soy yo. O Algo.', g2: 'Solo se llevaron el traje. Todo este tiempo estuve escondido en los ductos.', g3: '¡Ahí vienen! ¡Corre, capitán! ¡Corre!', g4: '¡Salta! ¡No mires abajo!', g5: '¡Hay una cápsula de escape pasando el cañón! ¡Agárrate!', h1: '¡Súbete al carrito! ¡Yo manejo, tú dispara!', g6: 'Está muy lejos para los dos. Alguien tiene que detenerlas.', g7: 'Salta, capitán. Es una orden. O algo.', g8: 'Diles mi nombre, capitán. Mateo. O Algo.' };
+const LINES = { g1: '¡Capitán, despierta! Soy yo.', g2: 'Solo se llevaron el traje. Todo este tiempo estuve escondido en los ductos.', g3: '¡Ahí vienen! ¡Corre, capitán! ¡Corre!', g4: '¡Salta! ¡No mires abajo!', g5: '¡Hay una cápsula de escape pasando el cañón! ¡Agárrate!', h1: '¡Súbete al carrito! ¡Yo manejo, tú dispara!', g6: 'Está muy lejos para los dos. Alguien tiene que detenerlas.', g7: 'Salta, capitán. Es una orden. O algo.', g8: 'Diles mi nombre, capitán. Mateo. O Algo.' };
 
 export class Jupiter {
   constructor(tx, env, mobs) {
@@ -133,7 +133,7 @@ export class Jupiter {
     if (this.ph === 'wake') this.wake(dt, inp); else if (this.ph === 'leap') this.leaping(dt); else if (this.ph === 'sac') this.sacrifice(dt); else if (this.ph === 'launch') end = this.launching(dt);
     if (this.free) this.ph === 'run' ? this.drive(dt, inp) : this.walk(dt, inp); if (this.seated) this.sit(dt); if (this.ph === 'run' || this.ph === 'cliff') { this.chase(dt); this.foes(dt); } if (this.ph === 'cliff') this.cliff(dt);
     if (this.ph === 'pod') { this.mateo.hide(); if (!this.dead && this.canUse && inp.press.use) { this.ph = 'launch'; this.t = 0; A.sfx('locker', null, 1.4); } }
-    if (this.dead) { this.dead += dt; if (this.why === 'caida') { this.vy -= 9 * dt; P.y += this.vy * dt; if (this.seated) { this.car.position.copy(P); this.car.rotation.x -= dt * 0.5; } } else if (this.why === 'ojo') { this.w.position.set(P.x - Math.sin(g.yaw) * lerp(5, 2.1, smooth(0, 0.35, this.dead)), 1.7 - 6.5, P.z - Math.cos(g.yaw) * lerp(5, 2.1, smooth(0, 0.35, this.dead))); this.w.rotation.set(0, g.yaw, 0); this.w.userData.tick(2); g.pitch = damp(g.pitch, 0, 14, dt); g.shake = Math.max(g.shake, 0.4); } this.fade = 1 - smooth(1.1, 1.7, this.dead); if (this.dead > 2) { this.dead = 0; this.fade = 1; this.run(this.cp); } }
+    if (this.dead) { this.dead += dt; if (this.why === 'caida') { this.vy -= 9 * dt; P.y += this.vy * dt; if (this.seated) { this.car.position.copy(P); this.car.rotation.x -= dt * 0.5; } } else if (this.why === 'ojo') { this.w.position.set(P.x - Math.sin(g.yaw) * lerp(5, 2.1, smooth(0, 0.35, this.dead)), P.y + this.eye + 0.1 - 6.5, P.z - Math.cos(g.yaw) * lerp(5, 2.1, smooth(0, 0.35, this.dead))); this.w.rotation.set(0, g.yaw, 0); this.w.userData.tick(2); g.pitch = damp(g.pitch, 0, 14, dt); g.shake = Math.max(g.shake, 0.4); } this.fade = 1 - smooth(1.1, 1.7, this.dead); if (this.dead > 2) { this.dead = 0; this.fade = 1; this.run(this.cp); } }
     else if (this.ph !== 'wake' && this.ph !== 'launch') this.fade = 1;
     // Mundo
     if (Math.random() < dt * 0.3) { A.sfx('boom', { x: P.x + (Math.random() - 0.5) * 40, y: 10, z: P.z - 20 }, 0.6); if (!opt.fl) { this.bolt.intensity = 3.4; this.u.k.value = 0.9; } } this.bolt.intensity = damp(this.bolt.intensity, 0, 4, dt); this.u.k.value = damp(this.u.k.value, 0, 4, dt);
@@ -150,9 +150,10 @@ export class Jupiter {
   wake(dt, inp) {
     const { g } = this.api, M = this.mateo; if (inp.press.use && this.t < 7.2) this.t = 7.2; const t = this.t; if (t < 7.2) { M.pose = t < 6 ? 'talk' : 'idle'; M.yaw = 0; M.look = 0; }
     const bl = smooth(0.3, 1, t) * (1 - 0.85 * smooth(1.2, 1.5, t) * (1 - smooth(1.6, 2, t))); this.fade = bl; const up = smooth(2.6, 4.6, t); this.eye = lerp(0.42, 1.62, up); this.roll = lerp(0.55, 0, up);
-    if (t > 0.9 && t < 7.2) this.once('g1', () => this.say('g1')); if (t > 3.6 && t < 7.2) this.once('g2', () => this.say('g2'));
+    if (t > 0.9 && t < 7.2) this.once('g1', () => this.say('g1')); if (t > 4.1 && t < 7.2) this.once('g2', () => this.say('g2'));
     if (t < 7.2) this.turn(-0.12, dt, 3, lerp(0.35, -0.04, up)); else {
-      this.once('rise', () => { this.w.visible = true; A.sfx('boom', { x: 0, y: 4, z: 20 }, 2); A.sfx('shriek', { x: 0, y: 6, z: 20 }, 1.8); g.shake = 1; g.gl = 0.6; this.api.big(''); M.pose = 'point'; }); const k = smooth(7.2, 8.6, t); this.w.position.set(0, lerp(-9, 0, k), lerp(26, 21, k)); this.w.rotation.set(0, Math.PI, 0); this.w.userData.tick(g.t); if (k < 1) g.shake = Math.max(g.shake, 0.3);
+      this.once('rise', () => { this.w.visible = true; A.sfx('boom', { x: 0, y: 4, z: 20 }, 2); A.sfx('shriek', { x: 0, y: 6, z: 20 }, 1.8); g.shake = 1; g.gl = 0.6; this.api.big(''); M.pose = 'point'; }); const k = smooth(7.2, 8.6, t); this.w.position.set(0.6, lerp(-7, 3.1, k), lerp(17, 14.5, k)); // trepa sobre los restos
+      this.w.rotation.set(0, Math.PI, 0); this.w.userData.tick(g.t); if (k < 1) g.shake = Math.max(g.shake, 0.3);
       if (t < 9.2) this.turn(Math.PI, dt, 6, 0.24); else { this.once('h1', () => { this.say('h1'); M.pose = 'idle'; }); this.turn(0.32, dt, 7, -0.08); if (t > 9.6 && M.z > -3.2) { M.x = damp(M.x, -1.1, 2, dt); M.z -= dt * 4.6; M.yaw = Math.PI + 0.35; } if (t > 10.7) this.fade = 1 - smooth(10.7, 11, t);
         if (t > 11.1) { this.fade = 1; this.run(-4); this.api.big('¡AGÁRRATE!', '', 1.6); A.sfx('spin', null, 1.4); this.api.hint(this.api.touch ? 'PALANCA: ESQUIVAR. TOCA «SALTAR» EN LAS GRIETAS.' : 'A / D: ESQUIVAR   ESPACIO: SALTAR   CLIC: DISPARAR'); } }
     }
