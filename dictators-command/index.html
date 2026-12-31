@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Dictator's Command: The World Is Yours</title>
+<meta name="claude:search" content="Videojuego 3D de mundo abierto en el navegador. Eres comandante supremo de Varkovia: recorres la base, hablas con más de 300 personajes con memoria, conduces 20 vehículos, juegas doce misiones de campaña y diriges economía, diplomacia y crisis. Sátira política en español, para móvil y PC.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1b2624">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/addons/"}}</script>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="Vista del juego"></canvas>
+<div id="hud" hidden>
+  <div id="tl"><button id="mini" aria-label="Abrir mapa"><canvas width="168" height="168"></canvas></button><div id="obj"><b></b><span></span></div></div>
+  <div id="tr"><div id="clock"></div><div id="cash"></div><button id="bmenu" aria-label="Menú">Menú</button></div>
+  <div id="timer"></div><div id="deltas"></div><div id="cross"></div>
+  <div id="stat"><div id="hp"><i></i></div><div id="veh"></div></div>
+  <div id="ctx"><kbd>E</kbd><span></span></div>
+  <div id="touch">
+    <div id="joy"><i></i></div>
+    <div id="tb"></div>
+  </div>
+</div>
+<div id="bubbles"></div><div id="news"></div><div id="toasts" role="status"></div><div id="hurt"></div>
+<div id="bars"><i></i><i></i></div><div id="sub"><b></b><p></p></div><button id="skip" hidden>Saltar escena</button>
+<div id="choice"></div><div id="talk"></div><div id="card"></div><div id="panel"></div><div id="fade"></div>
+<div id="boot"><div class="bw"><h1><span>Dictator's</span><span>Command</span></h1><p id="bmsg">Levantando el país</p><div id="bbar"><i></i></div></div></div>
+<div id="title" hidden></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
