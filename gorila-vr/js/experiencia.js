@@ -168,8 +168,14 @@ export class Experiencia {
   tick_deporte(dt, t) {
     const L = this.L && this.cuerpo(t, this.L); if (L) this.gorilas.forEach(g => g.pose(L, dt));
     for (const o of this.aro) { o.v = Math.max(0, o.v - dt * 2); o.red.scale.set(1, 1 + o.v * 0.4, 1); }
-    for (const e of this.balon) { if (e.mano) { e.quietoT = 0; e.dentro = null; continue; } for (const o of this.aro) { const d = Math.hypot(e.p.x - o.p.x, e.p.z - o.p.z), y = e.p.y - o.p.y; if (e.yo > 0 && y <= 0 && e.ao === o && d < 0.56) { o.v = 1; this.bueno(o.p, o.i ? 20 : 30); this.marca(`Canastas: ${this.bien}`, `   ${this.puntos} puntos`); son('banana'); this.J.aviso(this.racha > 2 ? `¡${this.racha} canastas!` : '¡Canasta!', 1.3); } if (d < 1.4) { e.ao = o; e.yo = y; } // empujoncito hacia el aro
+    for (const e of this.balon) { if (e.mano) { e.quietoT = 0; e.yo = 0; e.tuya = true; continue; } if (e.tuya) { e.tuya = false; this.apunta(e); } for (const o of this.aro) { const d = Math.hypot(e.p.x - o.p.x, e.p.z - o.p.z), y = e.p.y - o.p.y; if (e.yo > 0 && y <= 0 && e.ao === o && d < 0.56) { o.v = 1; this.bueno(o.p, o.i ? 20 : 30); this.marca(`Canastas: ${this.bien}`, `   ${this.puntos} puntos`); son('banana'); this.J.aviso(this.racha > 2 ? `¡${this.racha} canastas!` : '¡Canasta!', 1.3); } if (d < 1.4) { e.ao = o; e.yo = y; } // empujoncito hacia el aro
       if (d < 1 && y > 0 && y < 1 && e.v.y < 0) { e.v.x += (o.p.x - e.p.x) * dt * 14; e.v.z += (o.p.z - e.p.z) * dt * 14; } } e.quietoT = e.p.distanceTo(e.casa) > 3 && e.v.length() < 1.2 ? (e.quietoT || 0) + dt : 0; if (e.quietoT > 2.5 || Math.hypot(e.p.x, e.p.z) > 24) { e.p.copy(e.casa).y = 1.4; e.v.set(0, 0, 0); e.quietoT = 0; this.J.cosas.chispas(e.p, '#fff', 5, 1.5, 0.04); } }
+  }
+
+  apunta(e) { // ayuda: si lanzas más o menos hacia un aro, corrige el tiro para que llegue por arriba
+    const J = this.J, tac = J.modo === 'tactil', d = tac ? b.set(0, 0, -1).applyQuaternion(J.qCab) : b.copy(e.v); if (!tac && d.length() < 2.2) return; const y = Math.atan2(d.x, d.z); let o = null, m = tac ? 0.3 : 0.5;
+    for (const x of this.aro) { const k = Math.atan2(x.p.x - e.p.x, x.p.z - e.p.z) - y, q = Math.abs(Math.atan2(Math.sin(k), Math.cos(k))); if (q < m) { m = q; o = x; } } if (!o) return;
+    const dx = o.p.x - e.p.x, dz = o.p.z - e.p.z, D = Math.hypot(dx, dz), t = 0.75 + D * 0.07; a.set(dx / t, (o.p.y + 0.1 - e.p.y) / t + 5.5 * t, dz / t); e.v.lerp(a, tac ? 1 - Math.min(0.12, m * 0.3) : 0.8); e.lanzo = true;
   }
 
   // ---------- Mascota ----------
