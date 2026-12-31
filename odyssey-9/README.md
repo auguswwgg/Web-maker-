@@ -23,9 +23,10 @@ Se juega en unos minutos, sin tiempos muertos:
 1. **Todos a bordo**: foto del equipo en el puente, Joe te enseña la señal y Mateo mete la llave. Es el primero en morir.
 2. **El apagón**: tomas la metralleta y llega la primera oleada.
 3. **Uno por uno**: Joe, Forrest y Darren mueren en directo, en el momento clave de cada grabación original. Tras cada cinta, otra oleada.
-4. **Que vengan todas**: resistes en la cápsula; con el «I GOT A GUN!» de CaseOh tu arma se vuelve minigun, acabas con la Abyssal Master Key y la nave se estrella en Júpiter. En 2167, Joe sale de los restos.
+4. **Que vengan todas**: resistes en la cápsula; con el «I GOT A GUN!» de CaseOh tu arma se vuelve minigun, acabas con la Abyssal Master Key y la nave se estrella en Júpiter.
+5. **Capítulo 2, Júpiter**: Mateo sobrevivió. El Caminante los persigue por un cañón con grietas; hay que saltar un acantilado y Mateo se queda a detener a la horda. Escapas en la cápsula. En 2167, Joe sale de los restos.
 
-Entre combates, un director de sustos (`src/story.js`) elige apagones, pasos y figuras. «Reducir destellos» en Ajustes quita el parpadeo. Desde el inicio o la pausa, «Capítulos» permite empezar en cualquiera de las 15 partes.
+Entre combates, un director de sustos (`src/story.js`) elige apagones, pasos y figuras. «Reducir destellos» en Ajustes quita el parpadeo. Desde el inicio o la pausa, «Capítulos» permite empezar en cualquiera de las 21 partes, incluidos los finales.
 
 ## Cómo sobrevivir
 
@@ -46,6 +47,7 @@ Entre combates, un director de sustos (`src/story.js`) elige apagones, pasos y f
 | `src/entities.js` | Modelos de llaves, clones y tripulación |
 | `src/world.js`, `src/map.js` | Nave, luces, colisiones y rutas |
 | `src/combat.js` | Metralleta, chispas y oleadas |
+| `src/jupiter.js` | Capítulo 2: cañón, persecución, saltos, sacrificio y despegue |
 | `src/crash.js` | Cinemática: caída en Júpiter y Joe en 2167 |
 | `src/post.js` | VHS, SSAO, volumétricos, desenfoque y reflejo planar |
 | `src/story.js` | Capítulos, diálogos, muertes y sustos |

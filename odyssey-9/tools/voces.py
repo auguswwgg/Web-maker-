@@ -37,12 +37,22 @@ C=[
 ('w1','john','mim',1.3,"Captain. We are all here."),
 ('w2','bryce','mim',1.3,"We are waiting for you."),
 ('w3','norman','mim',1.35,"Why did you leave us?"),
+('g1','norman','near',.95,"Captain! Wake up! It's me. O Algo."),
+('g2','norman','near',.98,"They only took the suit. I was hiding in the vents the whole time."),
+('g3','norman','near',.82,"They're coming! Run, Captain! Run!"),
+('g4','norman','near',.85,"Jump! Don't look down!"),
+('g5','norman','near',.9,"There's an escape pod past the canyon! Follow me!"),
+('g6','norman','near',.98,"It's too far for both of us. Somebody has to hold them back."),
+('g7','norman','near',1.05,"Jump, Captain. That's an order. Or something."),
+('g8','norman','radio',1.12,"Tell them my name, Captain. Mateo. O Algo."),
+('g9','les','pa',1.1,"Escape pod ready. Crew members on board: one."),
 ]
 L+=[(n,v,fx,ls,t) for n,v,fx,ls,t in C]
 W={k:PiperVoice.load(v+'.onnx') for k,v in V.items()}
 os.makedirs('oe',exist_ok=True)
 def do(l):
     n,v,fx,ls,t=l
+    if os.path.exists(f'oe/{n}.mp3'): return  # borra el mp3 para regenerarlo
     with wave.open(f'oe/{n}.wav','wb') as w: W[v].synthesize_wav(t,w,syn_config=SynthesisConfig(length_scale=ls))
     subprocess.run(['ffmpeg','-y','-v','error','-i',f'oe/{n}.wav','-ac','1','-ar','22050','-af',FX[fx]+',alimiter=limit=0.9','-c:a','pcm_s16le',f'oe/{n}_fx.wav'],check=True)
     subprocess.run(['ffmpeg','-y','-v','error','-i',f'oe/{n}_fx.wav','-b:a','40k',f'oe/{n}.mp3'],check=True)
