@@ -26,7 +26,7 @@ crearMundo(escena);
 const J = { cab: INICIO.clone(), yaw: 0, pitch: 0, mirada: 0, qCab: new T.Quaternion(), qLoc: new T.Quaternion(), modo: null, enganchado: false, puntos: { derribos: 0, tags: 0 }, comidas: 0 };
 window.J = J; J.escena = escena; J.aj = aj;
 J.portales = new Portales(escena); J.jug = new Jugador(escena, J); J.jug.salto = aj.salto; J.jug.colorear(aj.puntos);
-const cine = J.cine = new Cine(escena);
+const cine = J.cine = new Cine(escena, J);
 J.monos = new Monos(escena, J, 5); J.cosas = new Cosas(escena, J);
 const giro = new Giro(), rastreo = new Rastreo(); J.rastreo = rastreo;
 const manos = J.jug.manos;
@@ -43,7 +43,7 @@ const cuerda = manos.map(() => { const m = new T.Mesh(new T.CylinderGeometry(0.0
 function lona(w, h, pinta) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; const f = (...k) => { x.clearRect(0, 0, w, h); pinta(x, ...k); t.needsUpdate = true; }; return { t, f }; }
 const F = (p, t) => `${p} ${t}px Nunito, system-ui, sans-serif`, FT = t => `${t}px "Lilita One", Nunito, sans-serif`;
 const AYUDA = {
-  cam: [['Moverte', 'Palma abierta en el piso y jala. Suelta rápido para saltar.'], ['Girar', 'Cierra el puño (sin arma) y muévelo a los lados.'], ['Agarrar', 'Junta índice y pulgar. También sirve de lejos.'], ['Disparar', 'Mano de pistola y baja el pulgar, con o sin arma.'], ['Señalar', 'Sólo el índice. Si señalas a un mono, viene.'], ['Telaraña', 'Índice y meñique arriba: te cuelgas y te jala.'], ['Trucos', 'Dos dedos: cámara lenta. Pulgar arriba: fiesta.'], ['Soltar', 'Con un arma en la mano, cierra el puño un segundo.']],
+  cam: [['Moverte', 'Palma abierta en el piso y jala. Suelta rápido para saltar.'], ['Girar', 'Cierra el puño (sin arma) y muévelo a los lados.'], ['Agarrar', 'Pellizca o cierra el puño. Abre la mano y se suelta.'], ['Disparar', 'Con el arma: estira el índice y dóblalo, como gatillo.'], ['Señalar', 'Sólo el índice. Si señalas a un mono, viene.'], ['Telaraña', 'Índice y meñique arriba: te cuelgas y te jala.'], ['Trucos', 'Dos dedos: cámara lenta. Pulgar arriba: fiesta.'], ['Video', 'Tócalo, dispárale o pellizca algo para sacarlo.']],
   tac: [['Moverte', 'Pon un dedo sobre el piso y arrástralo hacia abajo. Suelta rápido para saltar.'], ['Escalar', 'Toca la pared o el árbol y arrastra hacia abajo.'], ['Girar', 'Arrastra en la mitad de arriba, o usa las flechas de la izquierda.'], ['Agarrar', 'Acércate o mira un arma y toca Agarrar.'], ['Portales', 'Apunta con el centro y dispara dos veces.']],
 };
 const letrero = lona(1380, 690, (x, tipo) => {
@@ -91,17 +91,22 @@ function buscar(h) {
     a.copy(e.p).sub(de); const L = a.length(); let k = 1e9;
     if (L < cerca + e.r) k = L * (tac ? 1 - 0.5 * a.dot(d) / L : 1);
     else if (L < 10 && e.tipo !== 'mono') { const ang = a.angleTo(d); if (ang < (tac ? 0.2 : 0.16)) k = 10 + ang * 20 + L * 0.2; }
-    if (e.arma) k *= 0.8; if (k < m) { m = k; mejor = e; }
+    if (k === 1e9) continue; if (e.arma) k *= 0.8; if (k < m) { m = k; mejor = e; }
   }
   return [mejor, m];
 }
 J.agarrar = (h, soloCerca) => {
-  if (h.tiene) return; const [e, m] = buscar(h); if (!e || (soloCerca && m > 6)) return false;
+  if (h.tiene) return; let [e, m] = buscar(h);
+  if (!(e && m <= 6) && cine.listo) { // sacar algo del video
+    const o = h.rastro ? h.pos : J.cab, d = h.rastro ? h.mira : new V(0, 0, -1).applyQuaternion(J.qCab), g = rayo(o, d, 18);
+    if (g?.forma.relieve && (!soloCerca || g.t < 0.5) && (!e || g.t < e.p.distanceTo(o))) { const t = cine.sacar(g.p); if (t) { e = t; m = 9; soloCerca = false; J.aviso('¡Lo sacaste del video!', 1.8); } }
+  }
+  if (!e || (soloCerca && m > 6)) return false;
   if (m > 6 || (!h.rastro && e.p.distanceTo(h.pos) > 0.6)) { e.vuela = h; e.tv = 0; e.exhibe = undefined; e.duerme = false; h.viene = e; son('gancho'); } else J.tomar(h, e);
   return true;
 };
 J.tomar = (h, e) => {
-  if (h.tiene || e.fuera) return; h.viene = null; h.tiene = e; e.mano = h; e.exhibe = undefined; e.duerme = false; e.libre = 0; h.listo = false; h.tPuno = 0; h.cad = 0.15; son('agarrar'); vibra(25);
+  if (h.tiene || e.fuera) return; h.viene = null; h.tiene = e; e.mano = h; e.exhibe = undefined; e.duerme = false; e.libre = 0; h.listo = false; h.tAbre = 0; h.cad = 0.15; son('agarrar'); vibra(25);
   if (e.arma) J.aviso(`${e.arma.nombre}. ${e.arma.uso}`, 3.2);
   if (e.tipo === 'bomba' && e.lugar !== undefined) { const i = e.lugar; e.lugar = undefined; setTimeout(() => { if (!J.cosas.l.some(x => x.lugar === i)) J.cosas.arma('bomba', i); }, 1200); }
   if (e.tipo === 'mono') { e.ko = 0; if (J.monos.juego && J.monos.trae === 'yo') J.monos.pasar(e); }
@@ -145,11 +150,13 @@ function manosCamara(dt, ahora) {
       if (m.nueva || !h.act) { h.off.copy(a); h.vel.set(0, 0, 0); h.gracia = 0.06; m.nueva = false; h.act = true; }
       else { b.copy(h.off); h.off.lerp(a, 1 - Math.exp(-dt * 26)); h.vel.lerp(a.copy(h.off).sub(b).divideScalar(dt).applyQuaternion(yawQ), Math.min(1, dt * 18)); }
       const cierra = m.pellizco || m.puno; h.abre = cierra ? 0 : (h.abre || 0) + dt;
-      if (cierra && !h.cerr) { h.cerr = true; if (!h.tiene && !h.viene) J.agarrar(h, m.puno); else if (h.listo && m.pellizco) { usar(h, true); } }
-      else if (cierra && h.listo && m.pellizco) usar(h, false);
+      if (cierra && !h.cerr) { h.cerr = true; if (!h.tiene && !h.viene) J.agarrar(h, m.puno); else if (h.listo) usar(h, true); }
+      else if (cierra && h.listo) usar(h, false);
       senas(h, m, dt, ahora);
       if (h.abre > 0.09) { h.cerr = false; h.listo = true; if (!m.gatillo && m.sena !== 'rock') h.gancho = null; if (h.tiene && (!h.tiene.arma || h.tiene.tipo === 'bomba')) J.soltar(h); }
-      if (h.listo && h.tiene?.arma && h.tiene.tipo !== 'bomba' && m.puno) { h.tPuno += dt; if (h.tPuno > 1) { J.soltar(h); h.listo = false; } } else h.tPuno = 0;
+      // El arma sólo se queda mientras la mano aprieta: al abrir los dedos se cae
+      h.tAbre = !cierra && m.ext?.filter(Boolean).length >= 3 ? (h.tAbre || 0) + dt : 0;
+      if (h.tAbre > 0.13 && h.tiene) { J.soltar(h); h.gancho = null; }
     } else if (h.act) { h.act = false; h.libre = false; h.gira = null; h.cartel.visible = false; h.gancho = null; if (h.tiene && (!h.tiene.arma || h.tiene.tipo === 'bomba') && h.vel.length() > 1.6) J.soltar(h); }
     else { a.set(h.lado * 0.3, -0.42, -0.28).applyAxisAngle(Y, J.mirada); h.off.lerp(a, Math.min(1, dt * 5)); }
   });
@@ -318,7 +325,7 @@ async function empezar(modo) {
   for (const h of manos) for (const m of [h.nudos, h.huesos, h.palma, h.brazo]) m.visible = true;
   document.body.className = 'jugando ' + modo + (rastreo.frontal ? ' espejo' : ''); $('inicio').hidden = true; $('carga').hidden = true; medida(); ayuda();
   J.aviso(modo === 'tactil' ? 'Arrastra el piso hacia ti para avanzar' : 'Pon las manos frente a la cámara', 4);
-  setTimeout(() => { if (J.modo === modo && yo === turno) J.aviso(modo === 'tactil' ? 'Arrastra arriba para girar la cámara' : giro.activo && !rastreo.frontal ? 'Mueve el celular para mirar. Puño cerrado: girar más' : 'Sin giroscopio: gira con el puño cerrado o arrastrando la pantalla', 4.5); }, 4600);
+  setTimeout(() => { if (J.modo === modo && yo === turno) J.aviso(cine.listo ? (modo === 'tactil' ? 'Apunta a algo del video y toca Agarrar' : 'Señala algo del video y pellizca para sacarlo') : modo === 'tactil' ? 'Arrastra arriba para girar la cámara' : giro.activo && !rastreo.frontal ? 'Mueve el celular para mirar. Puño cerrado: girar más' : 'Sin giroscopio: gira con el puño cerrado o arrastrando la pantalla', 4.5); }, 4600);
   try { candado = await navigator.wakeLock?.request('screen'); } catch {}
 }
 for (const m of ['vr', 'camara', 'tactil']) $('m-' + m).onclick = () => empezar(m);
@@ -327,7 +334,7 @@ $('m-video').onclick = () => $('archivo').click();
 $('b-cancelar').onclick = () => { cine.cancelar(); cine.quitar(); };
 $('archivo').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return; encender(); $('b-cancelar').hidden = false; $('avance').hidden = false; verCine(false);
-  try { await cine.convertir(f, (t, q) => { paso(t); $('avance').value = q; }); $('carga').hidden = true; $('m-video').querySelector('b').textContent = 'Video listo'; $('m-video').querySelector('span').textContent = 'Elige un modo para verlo en 3D dentro del juego, o toca aquí para cambiarlo.'; }
+  try { await cine.convertir(f, (t, q) => { paso(t); $('avance').value = q; }); $('carga').hidden = true; $('m-video').querySelector('b').textContent = 'Video listo'; $('m-video').querySelector('span').textContent = 'Elige un modo para entrar: puedes tocarlo, dispararle y sacar cosas de él. Toca aquí para cambiarlo.'; }
   catch (err) { cine.quitar(); if (err.message === 'cancelado') $('carga').hidden = true; else { console.error(err); falla(`No se pudo convertir: ${err.message}.`); } }
   $('b-cancelar').hidden = true; $('avance').hidden = true;
 };

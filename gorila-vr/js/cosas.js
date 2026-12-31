@@ -61,6 +61,7 @@ export class Cosas {
   onda(p, r, color) { const m = new T.Mesh(this.gOnda, new T.MeshBasicMaterial({ color, transparent: true, opacity: 0.8, depthWrite: false })); m.position.copy(p); m.scale.setScalar(0.1); this.escena.add(m); this.ondas.push({ m, r, t: 0 }); }
   explotar(p, radio = 4.2, fuerza = 11) {
     const J = this.J; son('boom', Math.min(0.9, 6 / (2 + p.distanceTo(J.cab))));
+    if (J.cine.forma && J.cine.dist(p) < radio) J.cine.golpe(p, 5, 1.1);
     this.onda(p, radio * 0.75, '#ffb02e'); this.onda(p, radio * 0.45, '#fff3d0'); this.chispas(p, '#ff7a3d', 26, 7, 0.13); this.chispas(p, '#4a4250', 14, 4, 0.18);
     const empuja = (q, v, k = 1) => { a.copy(q).sub(p); const d = a.length(); if (d > radio) return 0; a.y += 0.5; v.addScaledVector(a.normalize(), fuerza * k * (1 - d / radio * 0.65)); return 1 - d / radio; };
     for (const e of [...this.l]) {
@@ -84,7 +85,7 @@ export class Cosas {
     e.v.y -= 11 * dt; e.suelo = false;
     a.copy(e.p).addScaledVector(e.v, dt); const h = barrer(e.p, a, e.r);
     if (h) {
-      e.p.copy(h.p).addScaledVector(h.n, 0.004); const vn = e.v.dot(h.n);
+      e.p.copy(h.p).addScaledVector(h.n, 0.004); const vn = e.v.dot(h.n); if (h.forma.relieve && vn < -1.5) this.J.cine.golpe(h.p, Math.min(2, -vn * 0.2), 0.4);
       if (h.forma.rebote && h.n.y > 0.5) { e.v.addScaledVector(h.n, -vn + h.forma.rebote * 0.9); return h; }
       e.v.addScaledVector(h.n, -vn * (1 + (vn < -1.2 ? e.rebote : 0))); e.v.multiplyScalar(Math.exp(-roce * dt)); e.suelo = h.n.y > 0.55; e.impacto = -vn;
     } else e.p.copy(a);
@@ -116,7 +117,7 @@ export class Cosas {
       if (s < 0.25 && e.suelo) { e.quieto += dt; if (e.quieto > 0.6 && e.tipo !== 'pelota') { e.duerme = true; e.quieto = 0; } } else e.quieto = 0;
       if (s > 4.5) for (const m of J.monos.l) if (!m.ko && !m.mano && m.p.distanceTo(e.p) < e.r + 0.42 && e.lanzo) { m.v.addScaledVector(e.v, 0.7); m.v.y += 2; J.monos.noquear(m); e.v.multiplyScalar(-0.3); }
       if (e.tipo === 'barril' && e.lanzo && e.suelo && s > 3) e.mecha = 0.01;
-      if (e.arma && !e.viva) { e.libre = (e.libre || 0) + dt; if (e.libre > 14 && e.lugar !== undefined) { e.libre = 0; e.exhibe = e.lugar; e.v.set(0, 0, 0); } }
+      if (e.arma && !e.viva) { e.libre = (e.libre || 0) + dt; if (e.libre > 10 && e.lugar !== undefined) { e.libre = 0; e.exhibe = e.lugar; e.v.set(0, 0, 0); } }
       if (e.p.y < -8 || e.p.length() > 75) { if (e.casa) { e.p.copy(e.casa); e.v.set(0, 0, 0); } else if (e.lugar !== undefined && !e.viva) e.exhibe = e.lugar; else this.quita(e); }
     }
     // balas
@@ -126,7 +127,7 @@ export class Cosas {
       const sub = Math.ceil(b.v.length() * dt / 0.4);
       for (let k = 0; k < sub && !fin; k++) {
         a.copy(b.p).addScaledVector(b.v, dt / sub); const h = barrer(b.p, a, b.r);
-        if (h) { fin = true; b.p.copy(h.p); if (!boom) this.chispas(b.p, b.tipo === 'laser' ? '#5bf0c8' : b.tipo === 'goma' ? '#ff5d8f' : '#ffd23f', 4, 2.5, 0.04); break; }
+        if (h) { fin = true; b.p.copy(h.p); if (h.forma.relieve) J.cine.golpe(h.p, b.tipo === 'goma' ? 0.8 : 1.1, 0.3); if (!boom) this.chispas(b.p, b.tipo === 'laser' ? '#5bf0c8' : b.tipo === 'goma' ? '#ff5d8f' : '#ffd23f', 4, 2.5, 0.04); break; }
         b.p.copy(a); if (J.portales.cruzar(b.p, b.v, b.r)) son('cruzar');
         if (b.tipo === 'goma') { if (b.p.distanceTo(J.cab) < 0.5) { J.jug.v.addScaledVector(b.v, 0.45); J.jug.v.y += 2.5; J.jug.empujado = 0.3; son('golpe'); fin = true; } continue; }
         for (const m of J.monos.l) if (m.p.distanceTo(b.p) < 0.48) { fin = true; if (!boom) { m.v.addScaledVector(b.v, b.tipo === 'perdigon' ? 0.09 : 0.1); m.v.y += 1.2; J.monos.danar(m, b.tipo === 'perdigon' ? 0.5 : 0.34); } break; }
