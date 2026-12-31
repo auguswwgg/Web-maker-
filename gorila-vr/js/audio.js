@@ -33,4 +33,6 @@ const S = {
   boton: () => { tono(300, 600, 0.12, 0.25, 'square'); },
 };
 export const son = (n, v = 0.6) => { if (c && c.state === 'running') try { S[n](v); } catch {} };
+// Nota suelta para los instrumentos
+export const nota = (f, que) => { if (!c || c.state !== 'running') return; if (que === 'tambor') { tono(f * 0.5, f * 0.2, 0.2, 0.55); soplo(900 + f * 3, 200, 0.1, 0.3); } else if (que === 'guitarra') { tono(f, f, 0.7, 0.13, 'sawtooth'); tono(f * 2, f * 2, 0.25, 0.06, 'triangle'); } else { tono(f, f, 0.8, 0.26, 'triangle'); tono(f * 2, f * 2, 0.3, 0.07); } };
 export const vibra = ms => { try { navigator.vibrate?.(ms); } catch {} };

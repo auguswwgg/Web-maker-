@@ -5,13 +5,24 @@ import { formas, Forma, fundir, M, azar } from './mundo.js';
 import { rico, RELOJ, RUIDO, SALIDA, LIN } from './brillo.js';
 import { recortar, atlas, malla } from './npcia.js';
 import { son, vibra } from './audio.js';
+import { Gente, cuerpoEn } from './gente.js';
+import { abrirOjo, Actividad } from './acciones.js';
+import { juegos } from './retos.js';
 const V = T.Vector3, base = new URL('../lib/manos/', import.meta.url).href, a = new V(), b = new V(), c = new V(), Y = new V(0, 1, 0), m4 = new T.Matrix4();
 const FS = { wasmLoaderPath: base + 'vision_wasm_internal.js', wasmBinaryPath: base + 'vision_wasm_internal.wasm' };
 export const TIPOS = {
   baile: ['Baile', 'Un gorila copia los pasos del video. Toca los círculos al ritmo.'],
+  pelea: ['Pelea', 'Tu rival se mueve como la otra persona del video. Pega en los círculos y cubre los rojos.'],
+  imita: ['Haz lo mismo', 'Un gorila hace lo que hace la persona del video. Pon tus manos donde van las suyas.'],
+  musica: ['Banda', 'Toca los tambores o teclas que se iluminan al ritmo. También puedes tocar libre.'],
+  cocina: ['Cocina', 'Corta con la mano los ingredientes que saltan.'],
+  tiro: ['Tiro al blanco', 'Agarra el bláster y dales a las dianas.'],
+  bateo: ['Bateo', 'Te lanzan la bola: pégale cuando llegue.'],
+  portero: ['Portero', 'Detén los balones con las manos antes de que entren.'],
+  escalar: ['Escalada', 'Sube la pared y llega al trofeo.'],
   deporte: ['Cancha', 'Agarra balones y mételos en los aros.'],
   mascota: ['Mascota', 'El animal cobra vida: te sigue, lo acaricias y te trae la pelota.'],
-  viaje: ['Viaje', 'Vas en una tabla voladora: junta estrellas y esquiva muros.'],
+  viaje: ['Viaje', 'Avanzas a toda velocidad en una tabla: junta estrellas y esquiva muros.'],
   comida: ['Lluvia de comida', 'Atrapa todo lo que caiga antes del piso.'],
   paisaje: ['Paseo', 'Entras al video gigante y juntas las luces.'],
 };
@@ -21,8 +32,8 @@ const NOMBRE = { 'sports ball': 'un balón', 'tennis racket': 'una raqueta', 'ba
 let pose, objetos;
 const vision = async () => {
   const { PoseLandmarker, ObjectDetector } = await import(base + 'vision_bundle.mjs');
-  pose ||= await PoseLandmarker.createFromOptions(FS, { baseOptions: { modelAssetPath: base + 'pose.task', delegate: 'CPU' }, runningMode: 'IMAGE', numPoses: 1 });
-  objetos ||= await ObjectDetector.createFromOptions(FS, { baseOptions: { modelAssetPath: base + 'objetos.tflite', delegate: 'CPU' }, scoreThreshold: 0.42, maxResults: 8 });
+  pose ||= await PoseLandmarker.createFromOptions(FS, { baseOptions: { modelAssetPath: base + 'pose.task', delegate: 'CPU' }, runningMode: 'IMAGE', numPoses: 2 });
+  objetos ||= await ObjectDetector.createFromOptions(FS, { baseOptions: { modelAssetPath: base + 'objetos.tflite', delegate: 'CPU' }, scoreThreshold: 0.3, maxResults: 14 });
 };
 
 // Golpes por minuto: picos de energía del sonido y su repetición más clara.
@@ -44,22 +55,23 @@ export class Experiencia {
     try {
       await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = () => no(new Error('Tu navegador no puede abrir ese video. Prueba con un MP4')); setTimeout(() => no(new Error('El video tardó demasiado en abrir')), 25000); }); await v.play().catch(() => {}); v.pause(); sigue();
       D.fin = Math.min(fin || v.duration, v.duration); D.dur = Math.max(0.3, D.fin - ini); D.asp = v.videoWidth / v.videoHeight;
-      avisa('Cargando la IA que entiende videos (unos 20 MB la primera vez)…', 0); await vision(); sigue(); avisa('Escuchando el ritmo…', 0); const r = await ritmo(archivo, ini, D.fin); sigue();
+      avisa('Cargando la IA que entiende videos (unos 60 MB la primera vez)…', 0); await vision(); sigue(); let act = null; try { await abrirOjo(); act = new Actividad(); } catch (er) { console.error(er); } sigue(); avisa('Escuchando el ritmo…', 0); const r = await ritmo(archivo, ini, D.fin); sigue();
       const e = Math.min(1, 480 / Math.max(v.videoWidth, v.videoHeight)), cv = document.createElement('canvas'); cv.width = Math.round(v.videoWidth * e); cv.height = Math.round(v.videoHeight * e); const x = cv.getContext('2d', { willReadFrequently: true });
       const va = t => new Promise(ok => { const l = setTimeout(ok, 3000); v.onseeked = () => { clearTimeout(l); ok(); }; v.currentTime = Math.min(t + 0.001, v.duration - 0.03); });
-      let N = Math.max(4, Math.round(D.dur * 8)); const P = [], hay = {}, col = [], t0 = performance.now(); let nObj = 0;
+      let N = Math.max(4, Math.round(D.dur * 8)); let hay = {}, col = [], T0 = [], G = new Gente(pose); const t0 = performance.now(); let nObj = 0;
       for (let i = 0; i < N; i++) {
-        if (i === 5) { const s = (performance.now() - t0) / 5000; const n2 = Math.max(12, Math.min(N, Math.round(55 / s))); if (n2 < N) { N = n2; P.length = 0; i = 0; } }
-        const t = D.dur * i / N; await va(ini + t); sigue(); x.drawImage(v, 0, 0, cv.width, cv.height); const q = pose.detect(cv); P.push({ t, w: q.worldLandmarks[0], n: q.landmarks[0] });
-        if (i % Math.max(1, Math.round(N / Math.min(12, N))) === 0) { nObj++; const vistos = new Set(); for (const d of objetos.detect(cv).detections) { const k = d.categories[0].categoryName, s = d.categories[0].score; if (vistos.has(k)) continue; vistos.add(k); const B = d.boundingBox, h = hay[k] ||= { n: 0, s: 0 }; h.n++; if (s > h.s) Object.assign(h, { s, t, x: (B.originX + B.width / 2) / cv.width, y: (B.originY + B.height / 2) / cv.height, w: B.width / cv.width, h: B.height / cv.height }); } this.color(x, cv, col); }
+        if (i === 5) { const s = (performance.now() - t0) / 5000; const n2 = Math.max(12, Math.min(N, Math.round(55 / s))); if (n2 < N) { N = n2; hay = {}; col = []; T0 = []; G = new Gente(pose); if (act) act = new Actividad(); nObj = 0; i = 0; } }
+        const t = D.dur * i / N; await va(ini + t); sigue(); x.drawImage(v, 0, 0, cv.width, cv.height); T0.push(t); const det = objetos.detect(cv).detections; G.cuadro(cv, x, t, det.filter(d => d.categories[0].categoryName === 'person').map(({ boundingBox: B, categories: [k] }) => ({ s: k.score, x: B.originX / cv.width, y: B.originY / cv.height, w: B.width / cv.width, h: B.height / cv.height })));
+        if (i % Math.max(1, Math.round(N / Math.min(12, N))) === 0) { nObj++; const vistos = new Set(); for (const d of det) { const k = d.categories[0].categoryName, s = d.categories[0].score; if (vistos.has(k) || s < 0.42) continue; vistos.add(k); const B = d.boundingBox, h = hay[k] ||= { n: 0, s: 0 }; h.n++; if (s > h.s) Object.assign(h, { s, t, x: (B.originX + B.width / 2) / cv.width, y: (B.originY + B.height / 2) / cv.height, w: B.width / cv.width, h: B.height / cv.height }); } this.color(x, cv, col); if (act) await act.cuadro(v, v.videoWidth, v.videoHeight).catch(er => { console.error(er); act = null; }); sigue(); }
         avisa(`La IA está viendo tu video: ${Math.round((i + 1) / N * 100)}%`, (i + 1) / N);
       }
-      D.hay = hay; D.color = this.paleta(col); this.suaviza(D, P); if (!hay.person) { D.cuerpo *= 0.25; D.pasos = []; } // sin nadie a la vista, el esqueleto es un falso positivo
+      D.hay = hay; D.color = this.paleta(col); D.gente = G.protagonistas(D.dur, T0); Gente.golpes(D.gente, D.asp); D.golpes = D.gente.reduce((q, z) => q + z.golpes.length, 0); if (!hay.person && Object.keys(hay).length) D.gente = []; // sin nadie a la vista, el esqueleto es un falso positivo
+      this.elige(D, D.gente.reduce((q, z, i) => z.golpes.length * 2 + z.presente * z.area > D.gente[q].golpes.length * 2 + D.gente[q].presente * D.gente[q].area ? i : q, 0));
       D.T = r?.T || D.pasoCuerpo || 0.55; D.fase = r?.fase || 0; D.bpm = r?.bpm; if (D.dur / D.T < 3) D.T = Math.max(0.35, D.dur / 4);
       // ¿De qué trata?
       const p = k => Math.max(0, ...GRUPO[k].map(o => hay[o] ? hay[o].n / nObj * (0.5 + hay[o].s) : 0)), pts = { baile: D.cuerpo * (D.mov > 0.55 ? 1 : 0.4), deporte: p('deporte') * 1.7, mascota: p('mascota') * 0.95, viaje: p('viaje') * 0.75, comida: p('comida') * 0.7, paisaje: 0.16 };
-      D.pts = pts; D.tipo = Object.keys(pts).sort((i, j) => pts[j] - pts[i])[0]; const cosa = k => GRUPO[k].filter(o => hay[o]).sort((i, j) => hay[j].n * hay[j].s - hay[i].n * hay[i].s)[0]; D.cosa = { deporte: cosa('deporte'), mascota: cosa('mascota'), viaje: cosa('viaje'), comida: cosa('comida') };
-      const partes = []; if (D.cuerpo > 0.3) partes.push(D.mov > 0.55 ? 'una persona moviéndose' : 'una persona casi quieta'); for (const k in D.cosa) if (D.cosa[k]) partes.push(NOMBRE[D.cosa[k]]); D.vio = (partes.length ? 'Vi ' + partes.slice(0, 3).join(', ').replace(/, ([^,]*)$/, ' y $1') : 'No reconocí personas ni objetos') + (D.bpm ? `, con música a ${D.bpm} golpes por minuto.` : '.');
+      if (act?.n && (hay.cat || hay.dog)) { const [si, no] = act.gato > 0 ? ['cat', 'dog'] : ['dog', 'cat']; if (hay[no] && (!hay[si] || hay[no].n > hay[si].n)) hay[si] = hay[no]; delete hay[no]; } this.decide(D, pts, act?.n ? act.lista() : null); const cosa = k => GRUPO[k].filter(o => hay[o]).sort((i, j) => hay[j].n * hay[j].s - hay[i].n * hay[i].s)[0]; D.cosa = { deporte: cosa('deporte'), mascota: cosa('mascota'), viaje: cosa('viaje'), comida: cosa('comida') };
+      const partes = []; if (D.gente.length) partes.push(['', 'a una persona', 'a dos personas', 'a tres personas'][D.gente.length]); for (const k in D.cosa) if (D.cosa[k] && hay[D.cosa[k]].n > nObj * 0.25 && (k === D.tipo || hay[D.cosa[k]].s > 0.6)) partes.push(NOMBRE[D.cosa[k]]); D.vio = (partes.length ? 'Vi ' + partes.slice(0, 3).join(', ').replace(/, ([^,]*)$/, ' y $1') : D.duda ? '' : 'No reconocí personas ni objetos') + (D.bpm ? `, con música a ${D.bpm} golpes por minuto.` : '.') + (D.duda || ''); D.vio = D.vio.replace(/^[,.\s]+(con m)?/, (_, m) => m ? 'Con m' : '');
       // Recorte del animal o la comida
       const que = D.tipo === 'mascota' ? D.cosa.mascota : D.tipo === 'comida' ? D.cosa.comida : null; if (que) { avisa(`Recortando ${NOMBRE[que]}…`, 1); await new Promise(k => setTimeout(k, 30)); D.at = await this.recorta(v, va, cv, x, ini, hay[que], D.tipo === 'mascota' ? 10 : 1, D.dur).catch(er => { console.error(er); return null; }); sigue(); }
       this.datos = D; return D;
@@ -77,31 +89,34 @@ export class Experiencia {
     const cub = new Float32Array(18); for (const [q, w] of vivos) cub[Math.min(17, q * 18 | 0)] += w; const ord = [...cub.keys()].sort((i, j) => cub[j] - cub[i]), h1 = cub[ord[0]] ? (ord[0] + 0.5) / 18 : 0.58, o2 = ord.find(i => cub[i] > 0 && Math.min(Math.abs(i - ord[0]), 18 - Math.abs(i - ord[0])) > 2), h2 = o2 !== undefined ? (o2 + 0.5) / 18 : (h1 + 0.42) % 1;
     const arriba = prom(q => q[3] < 0.35), abajo = prom(q => q[3] > 0.7), luz = prom(() => true).getHSL(t, T.SRGBColorSpace).l; return { arriba, abajo, uno: new T.Color().setHSL(h1, 0.85, 0.55, T.SRGBColorSpace), dos: new T.Color().setHSL(h2, 0.85, 0.58, T.SRGBColorSpace), luz };
   }
-  // Rellena huecos, suaviza en el tiempo y mide cuánto se mueve.
-  suaviza(D, P) {
-    const ok = P.filter(p => p.w && p.n[11].visibility > 0.5 && p.n[12].visibility > 0.5); D.cuerpo = ok.length / P.length; D.pasos = []; D.mov = 0; if (ok.length < 3) return;
-    const lee = t => { let i = ok.findIndex(p => p.t >= t); if (i < 0) i = ok.length - 1; const q = ok[i], p = ok[Math.max(0, i - 1)], k = q.t > p.t ? Math.min(1, Math.max(0, (t - p.t) / (q.t - p.t))) : 0; return [p, q, k]; };
-    const cr = P.map(({ t }) => { const [p, q, k] = lee(t); return { t, J: q.w.map((e, i) => new V(p.w[i].x + (e.x - p.w[i].x) * k, -(p.w[i].y + (e.y - p.w[i].y) * k), -(p.w[i].z + (e.z - p.w[i].z) * k))), cx: ((p.n[23].x + p.n[24].x) * (1 - k) + (q.n[23].x + q.n[24].x) * k) / 2 }; });
-    D.pasos = cr.map((c0, i) => { const l = [cr[Math.max(0, i - 1)], c0, cr[Math.min(cr.length - 1, i + 1)]]; return { t: c0.t, cx: (l[0].cx + 2 * c0.cx + l[2].cx) / 4, J: c0.J.map((_, k) => new V().addScaledVector(l[0].J[k], 0.25).addScaledVector(l[1].J[k], 0.5).addScaledVector(l[2].J[k], 0.25)) }; });
-    const vel = D.pasos.map((p, i) => { if (!i) return 0; const o = D.pasos[i - 1], dt = p.t - o.t || 1; let s = 0; for (const k of [15, 16, 25, 26, 27, 28]) s += p.J[k].distanceTo(o.J[k]) / 6; return (s + Math.abs(p.cx - o.cx)) / dt; }); D.mov = vel.reduce((x, y) => x + y, 0) / vel.length; D.vel = vel;
-    if (vel.length > 24) { const dt = D.dur / vel.length, me = D.mov; let m = 0; for (let l = Math.ceil(0.35 / dt); l * dt < 1.1; l++) { let k = 0; for (let i = l; i < vel.length; i++) k += (vel[i] - me) * (vel[i - l] - me); if (k > m) { m = k; D.pasoCuerpo = l * dt; } } }
+  cuerpo(t, out) { return cuerpoEn(this.datos, t, this.datos.dur, out); }
+  // Quién eres tú en el video
+  elige(D, i) { D.yo = i; const g = D.gente[i]; D.pasos = g?.pasos || []; D.mov = g?.mov || 0; D.cuerpo = g?.presente || 0; D.pasoCuerpo = g?.pasoCuerpo; }
+  otros() { const D = this.datos; return D.gente.filter((_, i) => i !== D.yo).sort((p, q) => q.golpes.length - p.golpes.length || q.presente - p.presente); }
+  // Junta lo que se hace (acciones), los objetos y los golpes para elegir el juego.
+  decide(D, viejo, l) {
+    const S = {}; for (const k in TIPOS) S[k] = 0; if (!l) { for (const k in viejo) S[k] = viejo[k]; if (S.baile) { S.imita = S.baile; S.baile *= 0.6; } if (D.golpes > 1) S.pelea = 0.9; } else {
+      for (const a of l) S[a.tipo] += a.p; const mas = (k, n) => { S[k] += Math.min(0.5, n); }; const bola = ['deporte', 'portero', 'bateo'].sort((i, j) => S[j] - S[i])[0]; mas(bola, viejo.deporte * 0.15); mas('viaje', viejo.viaje * 0.25); mas('comida', viejo.comida * 0.2); mas('mascota', viejo.mascota * (D.cuerpo > 0.5 ? 0.2 : 0.6));
+      S.pelea *= D.gente.length > 1 && D.golpes > 1 ? 1.25 : 0.8; if (D.bpm && D.mov > 0.6) S.baile *= 1.4; if (!D.gente.length) for (const k of ['baile', 'pelea', 'imita']) S[k] *= 0.25;
+    }
+    D.pts = S; D.orden = Object.keys(S).sort((i, j) => S[j] - S[i]); D.tipo = D.orden[0]; D.acc = l; if (!l) return; const a = l.find(q => q.tipo === D.tipo), o = l.filter(q => q !== a && q.p > 0.08).slice(0, 2).map(q => q.texto), n = D.gente.length; D.accion = a.id;
+    const que = a.id === 'mascota' && !n ? '' : a.id === 'paisaje' ? ' Es un paisaje.' : ` ${a.p > 0.45 ? '' : a.p > 0.2 ? 'Creo que ' : 'No es seguro, pero tal vez '}${n > 1 ? 'están' : 'está'} ${a.texto}.`; D.duda = que.replace(/^ ([a-zé])/, (_, z) => ' ' + z.toUpperCase()) + (que && a.p < 0.45 && o.length ? ` También podría ser ${o.join(' o ')}.` : '');
   }
-  cuerpo(t, out) { const P = this.datos.pasos; if (!P.length) return null; const f = Math.min(P.length - 1, Math.max(0, t / this.datos.dur * P.length)), i = f | 0, p = P[i], q = P[Math.min(P.length - 1, i + 1)], k = f - i; for (let j = 0; j < 33; j++) (out[j] ||= new V()).lerpVectors(p.J[j], q.J[j], k); out.cx = p.cx + (q.cx - p.cx) * k; return out; }
 
   // ---------- Armar el escenario ----------
   montar(tipo) {
     const J = this.J, D = this.datos, C = D.color, m = J.mundo; this.tipo = tipo; this.on = true; this.g = new T.Group(); this.escena.add(this.g); this.mios = []; this.puntos = 0; this.racha = 0; this.total = 0; this.bien = 0; this.vuelta = 0; this.tp = -1; this.luz = 0; this.fijos = []; this.listo = false;
     // guarda el mundo normal
-    const dep = tipo === 'mascota' || tipo === 'paisaje' || tipo === 'comida'; this.g0 = { formas: formas.splice(0), cosas: J.cosas.l, dron: J.cosas.dron, monos: J.monos.l, juego: J.monos.juego, trae: J.monos.trae, vis: [], uc: [m.uc.c1.value.clone(), m.uc.c2.value.clone(), m.uc.c3.value.clone()], fog: this.escena.fog.color.clone(), lej: [this.escena.fog.near, this.escena.fog.far], amb: m.amb.intensity, ambc: [m.amb.color.clone(), m.amb.groundColor.clone()], sol: m.sol.intensity };
+    const dep = ['mascota', 'paisaje', 'comida', 'tiro', 'bateo', 'portero', 'escalar', 'imita'].includes(tipo); this.g0 = { formas: formas.splice(0), cosas: J.cosas.l, dron: J.cosas.dron, monos: J.monos.l, juego: J.monos.juego, trae: J.monos.trae, vis: [], uc: [m.uc.c1.value.clone(), m.uc.c2.value.clone(), m.uc.c3.value.clone()], fog: this.escena.fog.color.clone(), lej: [this.escena.fog.near, this.escena.fog.far], amb: m.amb.intensity, ambc: [m.amb.color.clone(), m.amb.groundColor.clone()], sol: m.sol.intensity };
     J.portales.quitar(); const oculta = o => { if (o) { this.g0.vis.push([o, o.visible]); o.visible = false; } }; for (const o of [m.malla, m.piso, m.hojas, m.pasto, m.flores, ...J.adornos(), ...J.cosas.l.map(e => e.o), ...J.cosas.dron.map(e => e.o)]) oculta(o); J.cosas.l = []; J.cosas.dron = [];
     J.monos.juego = false; if (J.monos.trae === 'yo') J.monos.trae = J.monos.l[0]; if (tipo === 'viaje') { for (const q of J.monos.l) oculta(q.o); J.monos.l = []; }
     // ambiente con los colores del video
-    const noche = tipo === 'baile' || C.luz < 0.24, n = (col, s, l) => { const h = {}; col.getHSL(h, T.SRGBColorSpace); return new T.Color().setHSL(h.h, Math.min(1, h.s * s + 0.08), l, T.SRGBColorSpace); }, puro = (u, q) => { const h = q.clone().convertLinearToSRGB(); u.value.copy(h); };
+    const noche = tipo === 'baile' || tipo === 'musica' || C.luz < 0.24, n = (col, s, l) => { const h = {}; col.getHSL(h, T.SRGBColorSpace); return new T.Color().setHSL(h.h, Math.min(1, h.s * s + 0.08), l, T.SRGBColorSpace); }, puro = (u, q) => { const h = q.clone().convertLinearToSRGB(); u.value.copy(h); };
     const c1 = noche ? n(C.uno, 0.8, 0.24) : n(C.arriba, 0.9, 0.84), c2 = noche ? n(C.uno, 0.9, 0.11) : n(C.arriba, 1.3, 0.64), c3 = noche ? n(C.dos, 0.8, 0.05) : n(C.arriba, 1.5, 0.42); puro(m.uc.c1, c1); puro(m.uc.c2, c2); puro(m.uc.c3, c3); m.uc.estrella.value = noche ? 1 : 0; m.uc.nube.value = noche ? 0 : 1; this.escena.fog.color.copy(c1); this.escena.fog.near = 26; this.escena.fog.far = 95;
     m.amb.color.copy(noche ? n(C.uno, 0.6, 0.72) : new T.Color('#e6f3ff')); m.amb.groundColor.copy(n(C.dos, 0.7, 0.4)); m.amb.intensity = noche ? 1.7 : 1.7; m.sol.intensity = noche ? 1.5 : 3; this.noche = noche;
     // piso
     formas.push(Object.assign(new Forma('suelo'), { portal: true })); const pis = n(C.abajo, 1.1, noche ? 0.12 : 0.45);
-    this.up = { reloj: RELOJ, base: { value: pis }, uno: { value: C.uno }, dos: { value: C.dos }, golpe: { value: 0 }, modo: { value: tipo === 'baile' ? 1 : tipo === 'deporte' ? 2 : tipo === 'viaje' ? 3 : 0 }, corre: { value: 0 }, neb: { value: this.escena.fog.color } };
+    this.up = { reloj: RELOJ, base: { value: pis }, uno: { value: C.uno }, dos: { value: C.dos }, golpe: { value: 0 }, modo: { value: tipo === 'baile' || tipo === 'musica' ? 1 : tipo === 'deporte' ? 2 : tipo === 'viaje' ? 3 : 0 }, corre: { value: 0 }, neb: { value: this.escena.fog.color } };
     const piso = new T.Mesh(new T.CircleGeometry(95, 48).rotateX(-Math.PI / 2), new T.ShaderMaterial({ clipping: false, uniforms: this.up, vertexShader: 'varying vec3 w;varying float z;void main(){w=position;vec4 q=modelViewMatrix*vec4(position,1.);z=-q.z;gl_Position=projectionMatrix*q;}', fragmentShader: `varying vec3 w;varying float z;uniform vec3 base,uno,dos,neb;uniform float reloj,golpe,modo,corre;${RUIDO}
       void main(){vec3 p=w;p.z-=corre;vec3 c=base*(.62+.7*fb(vec3(p.xz*.8,1.)));float af=clamp(z*.02,.004,.2);
       if(modo>.5&&modo<1.5){vec2 q=w.xz/1.1,i=floor(q),f=abs(fract(q)-.5);float bo=smoothstep(.5,.5-af*2.,max(f.x,f.y)+.03),k=az(vec3(i,floor(reloj*1.7)));vec3 l=mix(uno,dos,step(.5,az(vec3(i,3.))));float r=smoothstep(10.5,8.,length(w.xz-vec2(0.,3.)));c=mix(c,l*(.06+smoothstep(.45,1.,k)*(.35+golpe*1.1))*bo,r);}
@@ -114,7 +129,7 @@ export class Experiencia {
     const pan = new T.Mesh(gp, new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { tx: { value: this.tx }, f: { value: gr ? 1 : 0 } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', transparent: gr, fragmentShader: `uniform sampler2D tx;uniform float f;varying vec2 u;${LIN}void main(){float a=f>.5?smoothstep(0.,.06,u.x)*smoothstep(1.,.94,u.x)*smoothstep(1.,.9,u.y):1.;gl_FragColor=vec4(lin(texture2D(tx,u).rgb),a);${SALIDA}}` })); pan.frustumCulled = false; this.g.add(pan); this.pz = cz - R;
     if (!gr && tipo !== 'viaje') { const k = gp.clone(), Q = k.attributes.position; for (let i = 0; i < Q.count; i++) { Q.setY(i, Q.getY(i) < y0 + 0.1 ? y0 - 0.18 : y0 + alt + 0.18); Q.setZ(i, Q.getZ(i) - 0.12); Q.setX(i, Q.getX(i) * 1.02); } this.g.add(new T.Mesh(k, new T.MeshBasicMaterial({ color: C.uno.clone().multiplyScalar(noche ? 1.6 : 0.9), side: T.DoubleSide }))); }
     // cerros y adorno
-    if (tipo !== 'baile') { const l = []; for (let i = 0; i < 20; i++) { const q = i / 20 * 6.283, r = 9 + (i * 7 % 5) * 1.6; if (tipo === 'viaje' && Math.abs(Math.sin(q)) < 0.45) continue; l.push([new T.IcosahedronGeometry(r, 4), n(C.abajo, 1.2, (noche ? 0.14 : 0.36) + (i % 3) * 0.05), M(Math.sin(q) * 46, -r * 0.35, Math.cos(q) * 46)]); } this.g.add(new T.Mesh(fundir(l), rico(new T.MeshLambertMaterial({ vertexColors: true }), { grano: 0.4, escala: 0.8 }))); }
+    if (tipo !== 'baile' && tipo !== 'musica') { const l = []; for (let i = 0; i < 20; i++) { const q = i / 20 * 6.283, r = 9 + (i * 7 % 5) * 1.6; if (tipo === 'viaje' && Math.abs(Math.sin(q)) < 0.45) continue; l.push([new T.IcosahedronGeometry(r, 4), n(C.abajo, 1.2, (noche ? 0.14 : 0.36) + (i % 3) * 0.05), M(Math.sin(q) * 46, -r * 0.35, Math.cos(q) * 46)]); } this.g.add(new T.Mesh(fundir(l), rico(new T.MeshLambertMaterial({ vertexColors: true }), { grano: 0.4, escala: 0.8 }))); }
     if (dep) { this.prado(n(C.abajo, 1.3, noche ? 0.25 : 0.42)); }
     // marcador
     const cn = document.createElement('canvas'); cn.width = 1024; cn.height = 150; this.mx = cn.getContext('2d'); this.mt = new T.CanvasTexture(cn); this.mt.colorSpace = T.SRGBColorSpace; const ma = new T.Mesh(new T.PlaneGeometry(tipo === 'viaje' ? 9 : 5.4, tipo === 'viaje' ? 1.32 : 0.79), new T.MeshBasicMaterial({ map: this.mt, transparent: true, fog: false })); ma.position.set(0, tipo === 'viaje' ? 6.2 : gr ? 3.4 : y0 + alt + 0.75, tipo === 'viaje' ? -24 : gr ? -3 : this.pz + 0.4); this.g.add(ma); this.marca(TIPOS[tipo][0]);
@@ -134,30 +149,38 @@ export class Experiencia {
     const D = this.datos, C = D.color; formas.push(new Forma('cil', new V(0, 0.15, 0), null, 3, 0.15)); const t = new T.Mesh(fundir([[new T.CylinderGeometry(3, 3.1, 0.3, 40), n(C.uno, 0.6, 0.3), M(0, 0.15, 0)]]), rico(new T.MeshLambertMaterial({ vertexColors: true }))), a0 = new T.Mesh(new T.TorusGeometry(3.05, 0.05, 8, 60).rotateX(Math.PI / 2), new T.MeshBasicMaterial({ color: C.dos.clone().multiplyScalar(2) })); a0.position.y = 0.3; this.g.add(t, a0);
     this.J.cab.z = 5.6; const boc = []; for (const s of [-1, 1]) for (const y of [0, 1.15]) boc.push([new T.BoxGeometry(1.2, 1.1, 0.9), '#26222e', M(s * 6.6, 0.55 + y, -3.4, 0, -s * 0.4)], ...[-0.24, 0.24].map(q => [new T.CylinderGeometry(q < 0 ? 0.34 : 0.17, q < 0 ? 0.34 : 0.17, 0.08, 24), C.dos, M(s * 6.6 - s * 0.17, 0.55 + y + q * 1.05, -2.98, Math.PI / 2, 0, s * 0.4)])); this.g.add(new T.Mesh(fundir(boc), rico(new T.MeshLambertMaterial({ vertexColors: true }))));
     this.rayos = [-2, -1, 1, 2].map((s, i) => { const g = new T.ConeGeometry(0.9, 11, 24, 1, true).translate(0, -5.5, 0), r = new T.Mesh(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: { c: { value: i % 2 ? C.uno : C.dos }, k: { value: 0.3 } }, vertexShader: 'varying float y;varying vec3 n,q;void main(){y=-position.y/11.;vec4 m=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);q=normalize(-m.xyz);gl_Position=projectionMatrix*m;}', fragmentShader: `uniform vec3 c;uniform float k;varying float y;varying vec3 n,q;void main(){float f=pow(abs(dot(normalize(n),normalize(q))),1.5);gl_FragColor=vec4(c*k,(1.-y)*f*.55);${SALIDA}}` })); r.position.set(s * 2.6, 9.5, -3); this.g.add(r); return r; });
-    this.gorilas = D.pasos.length ? [[0, 0.3, 0, 1.12, C.uno], [-1.9, 0.3, -0.9, 0.82, C.dos], [1.9, 0.3, -0.9, 0.82, C.dos]].map(q => new Gorila(this.g, ...q)) : []; this.L = [];
+    this.coro([[0, 0.3, 0, 1.12, C.uno], [-1.9, 0.3, -0.9, 0.82, C.dos], [1.9, 0.3, -0.9, 0.82, C.dos]]);
     // pasos: en cada compás, a dónde va cada mano (como espejo)
-    const paso = D.T * Math.ceil(0.82 / D.T - 0.05); this.ev = []; let k = 0; for (let t0 = D.fase % paso + (D.dur > 4 ? Math.ceil(1.4 / paso) * paso : paso * 0.5); t0 < D.dur - 0.15; t0 += paso, k++) { const L = this.cuerpo(t0, []), A = L && this.cuerpo(Math.max(0, t0 - 0.35), []); let q = [1, 1]; if (L) q = [16, 15].map(i => L[i].distanceTo(A[i])); const dos = L ? Math.min(...q) > 0.12 || k % 4 === 3 : k % 4 === 3, m0 = Math.max(...q) < 0.08 ? k % 2 : q[1] > q[0] ? 1 : 0; for (const i of dos ? [0, 1] : [m0]) this.ev.push({ t: t0, i, p: this.blanco(L, i, k) }); }
-    const an = new T.TorusGeometry(0.105, 0.014, 10, 36), an2 = new T.TorusGeometry(0.105, 0.007, 8, 36), di = new T.CircleGeometry(0.098, 28); this.aros = Array.from({ length: 8 }, () => { const g = new T.Group(), mt = () => new T.MeshBasicMaterial({ transparent: true, depthTest: false, fog: false, side: T.DoubleSide }), x = [new T.Mesh(di, mt()), new T.Mesh(an, mt()), new T.Mesh(an2, mt())]; x.forEach((o, i) => { o.renderOrder = 90 + i; g.add(o); }); g.visible = false; this.escena.add(g); return { g, x }; });
+    const paso = D.T * Math.ceil(0.82 / D.T - 0.05); this.ev = []; let k = 0; for (let t0 = D.fase % paso + (D.dur > 4 ? Math.ceil(1.4 / paso) * paso : paso * 0.5); t0 < D.dur - 0.15; t0 += paso, k++) { const L = this.cuerpo(t0, []), A = L && this.cuerpo(Math.max(0, t0 - 0.35), []); let q = [1, 1]; if (L) q = [16, 15].map(i => L[i].distanceTo(A[i])); const dos = L ? Math.min(...q) > 0.12 || k % 4 === 3 : k % 4 === 3, m0 = Math.max(...q) < 0.08 ? k % 2 : q[1] > q[0] ? 1 : 0; for (const i of dos ? [0, 1] : [m0]) this.ev.push({ t: t0, i, p: this.blanco(L, i, k) }); } this.haceAros();
+  }
+  // gorilas: el del centro hace lo de la persona que elegiste; los demás, lo de las otras
+  coro(l) { const o = this.otros(); this.gorilas = this.datos.pasos.length ? l.map((q, i) => { const g = new Gorila(this.g, ...q); g.quien = i ? o[(i - 1) % Math.max(1, o.length)] || null : null; g.L = []; return g; }) : []; this.L = []; }
+  baila(L, dt, t) { if (L) this.gorilas.forEach(g => g.pose(g.quien && cuerpoEn(g.quien, t, this.datos.dur, g.L) || L, dt)); }
+  haceAros() {
+    const an = new T.TorusGeometry(0.105, 0.014, 10, 36), an2 = new T.TorusGeometry(0.105, 0.007, 8, 36), di = new T.CircleGeometry(0.098, 28); this.gDisco = di; this.gEscudo = new T.CircleGeometry(0.125, 6); this.aros = Array.from({ length: 8 }, () => { const g = new T.Group(), mt = () => new T.MeshBasicMaterial({ transparent: true, depthTest: false, fog: false, side: T.DoubleSide }), x = [new T.Mesh(di, mt()), new T.Mesh(an, mt()), new T.Mesh(an2, mt())]; x.forEach((o, i) => { o.renderOrder = 90 + i; g.add(o); }); g.visible = false; this.escena.add(g); return { g, x }; });
   }
   blanco(L, i, k = 0) { // posición de la mano del bailarín, llevada a lo que alcanza tu mano y ve la cámara
     if (!L) return new V((i ? 1 : -1) * (0.16 + 0.14 * (k % 3) / 2), -0.12 + 0.14 * Math.sin(k * 2.1 + i), -0.55); const s = b.copy(L[11]).add(L[12]).multiplyScalar(0.5), t = Math.max(0.3, s.distanceTo(c.copy(L[23]).add(L[24]).multiplyScalar(0.5))), w = L[i ? 15 : 16]; return new V(T.MathUtils.clamp((w.x - s.x) / t * 0.3, -0.34, 0.34) + (i ? 0.05 : -0.05), T.MathUtils.clamp(-0.06 + (w.y - s.y) / t * 0.2, -0.3, 0.12), -0.55);
   }
   tick_baile(dt, t) {
-    const J = this.J, D = this.datos, L = this.cuerpo(t, this.L); const f = 1 - ((t - D.fase + D.T * 8) % D.T) / D.T; this.up.golpe.value = f * f; this.rayos.forEach((r, i) => { r.rotation.set(0.5 + Math.sin(t * 0.9 + i) * 0.35, 0, Math.sin(t * 1.3 + i * 2) * 0.55); r.material.uniforms.k.value = 0.5 + f * f * 1.3; });
-    if (L) this.gorilas.forEach(g => g.pose(L, dt)); let n = 0; this.viendo = [];
+    const J = this.J, D = this.datos, L = this.cuerpo(t, this.L); const f = 1 - ((t - D.fase + D.T * 8) % D.T) / D.T; this.up.golpe.value = f * f; this.rayos.forEach((r, i) => { r.rotation.set(0.5 + Math.sin(t * 0.9 + i) * 0.35, 0, Math.sin(t * 1.3 + i * 2) * 0.55); r.material.uniforms.k.value = 0.5 + f * f * 1.3; }); this.baila(L, dt, t); this.ritmica(dt, t, L);
+  }
+  // Círculos que hay que tocar a tiempo (baile, pelea y haz lo mismo)
+  ritmica(dt, t, L) {
+    const J = this.J; let n = 0; this.viendo = [];
     for (const e of this.ev) {
-      if (e.v !== this.vuelta) { e.v = this.vuelta; e.hecho = false; } const q = e.t - t; if (e.hecho || q > 1.15) continue; if (q < -0.35) { e.hecho = true; this.total++; this.racha = 0; this.refresca(); continue; } const A = this.aros[n++]; if (!A) break;
-      const p = (e.w ||= new V()).copy(e.p).applyAxisAngle(Y, J.modo === 'tactil' ? J.yaw : 0).add(J.cab); if (J.modo === 'tactil') p.y = J.cab.y + e.p.y * 0.8 + 0.02; const k = Math.max(0, q / 1.15), cl = e.i ? '#ff8a1f' : '#2aa7ff'; A.g.visible = true; A.g.position.copy(p); A.g.scale.setScalar(J.modo === 'tactil' ? 0.72 : 0.9); A.g.lookAt(J.cab); A.x[0].material.color.set(cl); A.x[0].material.opacity = 0.28 + (q < 0.3 ? 0.4 : 0); A.x[1].material.color.set(cl).multiplyScalar(1.7); A.x[1].material.opacity = 1; A.x[2].material.color.set('#fff'); A.x[2].material.opacity = 1 - k * 0.6; A.x[2].scale.setScalar(1 + k * 1.1); this.viendo.push(e);
+      if (e.v !== this.vuelta) { e.v = this.vuelta; e.hecho = false; } const q = e.t - t; if (e.hecho || q > 1.15) continue; if (q < -0.35) { e.hecho = true; this.total++; this.racha = 0; this.fallo ? this.fallo(e) : this.refresca(); continue; } const A = this.aros[n++]; if (!A) break;
+      const p = (e.w ||= new V()).copy(e.p).applyAxisAngle(Y, J.modo === 'tactil' ? J.yaw : 0).add(J.cab); if (J.modo === 'tactil') p.y = J.cab.y + e.p.y * 0.8 + 0.02; const k = Math.max(0, q / 1.15), cl = e.cubre ? '#ff2d3d' : e.i ? '#ff8a1f' : '#2aa7ff'; A.x[0].geometry = e.cubre ? this.gEscudo : this.gDisco; A.g.visible = true; A.g.position.copy(p); A.g.scale.setScalar(J.modo === 'tactil' ? 0.72 : 0.9); A.g.lookAt(J.cab); A.x[0].material.color.set(cl); A.x[0].material.opacity = 0.28 + (q < 0.3 ? 0.4 : 0); A.x[1].material.color.set(cl).multiplyScalar(1.7); A.x[1].material.opacity = 1; A.x[2].material.color.set('#fff'); A.x[2].material.opacity = 1 - k * 0.6; A.x[2].scale.setScalar(1 + k * 1.1); this.viendo.push(e);
       if (Math.abs(q) < 0.35 && this.toca(p, 0.17)) this.atina(e, Math.abs(q));
     }
     for (; n < this.aros.length; n++) this.aros[n].g.visible = false;
     // en táctil tus manos bailan solas y van a donde tocas
     this.manoT[0] -= dt; this.manoT[1] -= dt; if (J.modo === 'tactil') this.idea = [0, 1].map(i => this.manoT[i] > 0 && this.dest?.[i] || this.blanco(L, i));
   }
-  atina(e, q) { e.hecho = true; this.total++; this.bueno(e.w, q < 0.16 ? 20 : 10, e.i ? '#ff8a1f' : '#2aa7ff'); this.J.monos.l.forEach(m => { if (this.racha % 8 === 0) m.fiesta = 2; }); if (this.racha % 8 === 0) this.J.aviso(`¡${this.racha} seguidos!`, 1.2); this.refresca(); }
+  atina(e, q) { if (this.acierto) return this.acierto(e, q); e.hecho = true; this.total++; this.bueno(e.w, q < 0.16 ? 20 : 10, e.i ? '#ff8a1f' : '#2aa7ff'); this.J.monos.l.forEach(m => { if (this.racha % 8 === 0) m.fiesta = 2; }); if (this.racha % 8 === 0) this.J.aviso(`¡${this.racha} seguidos!`, 1.2); this.refresca(); }
   refresca() { this.marca(`${this.puntos} puntos`, this.racha > 1 ? `   Racha ${this.racha}` : ''); }
   // toque en pantalla (modo táctil). Devuelve true si le pegó a un círculo.
-  toque(x, y, cam, W, H) { if (!this.on || this.tipo !== 'baile') return false; let mejor, m = Math.max(58, H * 0.15); for (const e of this.viendo || []) { a.copy(e.w).project(cam); const d = Math.hypot((a.x + 1) / 2 * W - x, (1 - a.y) / 2 * H - y); if (a.z < 1 && d < m) { m = d; mejor = e; } } if (!mejor) return false; const q = mejor.t - this.t; (this.dest ||= [])[mejor.i] = mejor.p.clone(); this.manoT[mejor.i] = 0.25; if (Math.abs(q) < 0.4) this.atina(mejor, Math.abs(q)); return true; }
+  toque(x, y, cam, W, H) { if (!this.on) return false; if (!this.aros) return this.toqueLibre?.(x, y, cam, W, H) || false; let mejor, m = Math.max(58, H * 0.15); for (const e of this.viendo || []) { a.copy(e.w).project(cam); const d = Math.hypot((a.x + 1) / 2 * W - x, (1 - a.y) / 2 * H - y); if (a.z < 1 && d < m) { m = d; mejor = e; } } if (!mejor) return this.toqueLibre?.(x, y, cam, W, H) || false; const q = mejor.t - this.t; (this.dest ||= [])[mejor.i] = mejor.p.clone(); this.manoT[mejor.i] = 0.25; if (Math.abs(q) < 0.4) this.atina(mejor, Math.abs(q)); return true; }
 
   // ---------- Cancha ----------
   pon_deporte() {
@@ -226,13 +249,15 @@ export class Experiencia {
     if (!this.on) return; const J = this.J, g = this.g0, m = J.mundo; this.on = false; this.datos.v.pause(); for (const e of [...J.cosas.l]) J.cosas.quita(e); formas.splice(0); formas.push(...g.formas); J.cosas.l = g.cosas; J.cosas.dron = g.dron; if (this.mascota) { this.mascota.perro = false; this.mascota.meta2 = this.mascota.boca = null; if (this.mascota.nueva) J.monos.quitar(this.mascota); this.mascota = null; }
     if (this.tipo === 'viaje') J.monos.l = g.monos; J.monos.juego = g.juego; J.monos.trae = J.monos.l.includes(g.trae) ? g.trae : J.monos.l[0]; for (const q of J.monos.l) { if (q.exper !== undefined) q.pers = q.exper; delete q.exper; q.fijo = null; q.p.set(azar(-7, 7), 1.5, azar(-6, 1)); q.v.set(0, 0, 0); } for (const [o, v] of g.vis) o.visible = v;
     [m.uc.c1, m.uc.c2, m.uc.c3].forEach((u, i) => u.value.copy(g.uc[i])); m.uc.estrella.value = 0; m.uc.nube.value = 1; this.escena.fog.color.copy(g.fog);[this.escena.fog.near, this.escena.fog.far] = g.lej; m.amb.intensity = g.amb; m.amb.color.copy(g.ambc[0]); m.amb.groundColor.copy(g.ambc[1]); m.sol.intensity = g.sol;
-    for (const A of this.aros || []) this.escena.remove(A.g); this.aros = null; this.escena.remove(this.g); this.g.traverse(o => { if (o.geometry && o.geometry !== J.mundo.pasto.geometry && o.geometry !== J.gBan) o.geometry.dispose(); if (o.isInstancedMesh && o.material !== J.mundo.pasto.material) o.dispose(); }); this.tx.dispose(); this.mt.dispose(); this.gorilas = this.L = this.idea = this.cosas = null; this.viendo = [];
+    for (const A of this.aros || []) this.escena.remove(A.g); this.aros = null; this.escena.remove(this.g); this.g.traverse(o => { if (o.geometry && o.geometry !== J.mundo.pasto.geometry && o.geometry !== J.gBan) o.geometry.dispose(); if (o.isInstancedMesh && o.material !== J.mundo.pasto.material) o.dispose(); }); this.tx.dispose(); this.mt.dispose(); this.quitaReto?.(); this.gorilas = this.L = this.idea = this.cosas = null; this.viendo = [];
   }
   olvidar() { this.desmontar(); const D = this.datos; if (D) { D.v.removeAttribute('src'); D.v.load(); URL.revokeObjectURL(D.url); } this.datos = null; }
 }
 
+Object.assign(Experiencia.prototype, juegos);
+
 // Gorila bailarín: toma las direcciones del cuerpo del video y las pone en huesos de gorila.
-class Gorila {
+export class Gorila {
   constructor(g, x, y, z, esc, color) {
     this.esc = esc; this.casa = new V(x, y, z); const pel = new T.Color('#4a3f58').lerp(color, 0.35), piel = '#d9b48f', mt = () => rico(new T.MeshLambertMaterial({ vertexColors: true }), { grano: 0.34, escala: 24, borde: 0.9 }), I = (r, d = 4) => new T.IcosahedronGeometry(r, d);
     this.o = new T.Group(); this.o.scale.setScalar(esc); g.add(this.o); this.torso = new T.Mesh(fundir([[I(0.27), pel, M(0, 0.2, 0, 0, 0, 0, 1.12, 1.15, 0.82)], [I(0.22), pel, M(0, -0.06, 0, 0, 0, 0, 1, 0.8, 0.85)], [I(0.2), piel, M(0, 0.16, 0.1, 0, 0, 0, 1, 1.15, 0.72)]]), mt());
@@ -244,6 +269,7 @@ class Gorila {
     const d = (i, j, o) => o.copy(L[j]).sub(L[i]).normalize(), ca = new V().addVectors(L[23], L[24]).multiplyScalar(0.5), ho = new V().addVectors(L[11], L[12]).multiplyScalar(0.5), up = ho.sub(ca).normalize().clone(), an = d(12, 11, new V()), fr = new V().crossVectors(an, up).normalize(), P = this.p, u = new V(); an.crossVectors(up, fr).normalize();
     const cad = new V(0, 0, 0), pe = cad.clone().addScaledVector(up, 0.42); // 0-2 brazo izq, 3-5 der, 6-8 pierna izq, 9-11 der
     [[0, 11, 13, 15, 1, 0.31, pe, 0.27], [3, 12, 14, 16, -1, 0.31, pe, 0.27], [6, 23, 25, 27, 1, 0.26, cad, 0.12], [9, 24, 26, 28, -1, 0.26, cad, 0.12]].forEach(([k, i, j, l, s, L1, o, w]) => { P[k].copy(o).addScaledVector(an, s * w); P[k + 1].copy(P[k]).addScaledVector(d(i, j, u), L1); P[k + 2].copy(P[k + 1]).addScaledVector(d(j, l, u), L1); });
+    if (this.pega > 0) { const k = Math.sin(Math.min(1, this.pega) * Math.PI), z = this.pegaI ? 3 : 0; u.set(0, 0, 1).applyAxisAngle(Y, -this.o.rotation.y); const q = P[z].clone().addScaledVector(u, 0.62); q.y += 0.08; P[z + 2].lerp(q, k); P[z + 1].lerp(q.lerp(P[z], 0.5), k); } // golpe hacia ti
     const baja = Math.min(P[8].y, P[11].y, P[7].y, P[10].y); this.alt += (0.09 - baja - this.alt) * Math.min(1, dt * 18); this.o.position.set(this.casa.x + ((L.cx ?? 0.5) - 0.5) * 1.5 * this.esc, this.casa.y, this.casa.z); const sube = v => v.y += this.alt; P.forEach(sube); sube(cad); sube(pe);
     m4.makeBasis(an, up, fr); this.torso.position.copy(cad); this.torso.quaternion.setFromRotationMatrix(m4); u.addVectors(L[7], L[8]).multiplyScalar(0.5); const f2 = new V().copy(L[0]).sub(u).normalize().lerp(fr, 0.35).normalize(), x2 = new V().crossVectors(up, f2).normalize(); f2.crossVectors(x2, up); m4.makeBasis(x2, up, f2); this.cab.quaternion.setFromRotationMatrix(m4); this.cab.position.copy(pe).addScaledVector(up, 0.27).addScaledVector(fr, 0.05);
     const q = new T.Quaternion(), e = new V(); let k = 0; for (const [i, j, r] of [[0, 1, 0.085], [1, 2, 0.078], [3, 4, 0.085], [4, 5, 0.078], [6, 7, 0.1], [7, 8, 0.082], [9, 10, 0.1], [10, 11, 0.082]]) { u.copy(P[j]).sub(P[i]); const l = u.length(); q.setFromUnitVectors(Y, u.divideScalar(l)); m4.compose(e.copy(P[i]).addScaledVector(u, l / 2), q, new V(r, l, r)); this.hu.setMatrixAt(k++, m4); }

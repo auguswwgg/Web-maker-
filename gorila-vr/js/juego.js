@@ -256,7 +256,7 @@ addEventListener('devicemotion', e => {
 });
 J.pasos = pasos; let braceo = 0, cdSalto = 0;
 function andarCamara(dt, ahora) {
-  ejes(); const q = J.jug.quiere; q.set(0, 0, 0); cdSalto -= dt; if (!aj.camina || exp.on && ['baile', 'viaje', 'comida'].includes(exp.tipo)) return; // ahí los brazos juegan, no caminan
+  ejes(); const q = J.jug.quiere; q.set(0, 0, 0); cdSalto -= dt; if (!aj.camina || exp.on && !['deporte', 'mascota', 'paisaje', 'escalar'].includes(exp.tipo)) return; // ahí los brazos juegan, no caminan
   const ok = manos.filter(h => h.act && !h.libre && !h.toca && !h.gancho), P = J.jug; let empuje = 0; a.set(0, 0, 0);
   for (const h of ok) { const atras = -h.vel.dot(frente); if (atras > 0.55) { empuje = Math.max(empuje, atras); a.addScaledVector(frente, atras).addScaledVector(lado, -h.vel.dot(lado) * 0.5); } }
   // brazada: jalar el aire hacia ti empuja como si tocaras el piso
@@ -316,7 +316,7 @@ function apuntar(h, dt) {
   else { d.set(0, 0, -1).applyQuaternion(J.qCab); const g = rayo(J.cab, d, 60); d.multiplyScalar(g ? Math.max(g.t, 1) : 60).add(J.cab).sub(h.pos).normalize(); suave = 40; }
   // ayuda ligera de puntería
   const dedo = h.rastro && !h.tiene && (h.sena === 'pistola' || h.sena === 'senalar' || h.sena === 'rock');
-  if (h.tiene ? ['blaster', 'escopeta', 'cohetes'].includes(h.tiene.tipo) : dedo && h.sena !== 'rock') { let m = 0.11, mejor; for (const p of [...J.monos.l.filter(x => !x.mano).map(x => x.p), ...J.cosas.dron.filter(x => !x.muerto).map(x => x.p), ...J.cosas.l.filter(x => x.tipo === 'barril' && !x.mano).map(x => x.p)]) { a.copy(p).sub(h.pos); if (a.length() > 28) continue; const k = a.angleTo(d); if (k < m) { m = k; mejor = a.clone(); } } if (mejor) d.copy(mejor.normalize()); }
+  if (h.tiene ? ['blaster', 'escopeta', 'cohetes'].includes(h.tiene.tipo) : dedo && h.sena !== 'rock') { let m = 0.11, mejor; for (const p of [...(exp.dia || []).filter(x => x.cae <= 0).map(x => x.p), ...J.monos.l.filter(x => !x.mano && !exp.dia).map(x => x.p), ...J.cosas.dron.filter(x => !x.muerto).map(x => x.p), ...J.cosas.l.filter(x => x.tipo === 'barril' && !x.mano).map(x => x.p)]) { a.copy(p).sub(h.pos); if (a.length() > 28) continue; const k = a.angleTo(d); if (k < m) { m = k; mejor = a.clone(); } } if (mejor) d.copy(mejor.normalize()); }
   h.mira.lerp(d, Math.min(1, dt * suave)).normalize();
   const e = h.tiene; h.punto.visible = false; const i = h.i; if (e?.tipo === 'mono') h.aro.visible = false;
   if (e && e.tipo !== 'mono') {
@@ -402,9 +402,16 @@ $('archivo').onchange = async e => {
 };
 // ---------- Experiencia según el video ----------
 let tipoExp = 'baile';
-const eligeTipo = k => { tipoExp = k; for (const b of $('exp-tipos').children) b.setAttribute('aria-pressed', b.dataset.k === k); $('exp-d').textContent = TIPOS[k][1]; };
+const eligeTipo = k => { tipoExp = k; for (const b of $('exp-tipos').children) { if (b.dataset.k) b.setAttribute('aria-pressed', b.dataset.k === k); } $('exp-d').textContent = TIPOS[k][1]; if (exp.datos) quienes(); };
 for (const k in TIPOS) { const b = document.createElement('button'); b.dataset.k = k; b.textContent = TIPOS[k][0]; b.onclick = () => eligeTipo(k); $('exp-tipos').append(b); }
-const panelExp = () => { const D = exp.datos; $('exp-t').textContent = D.vio; eligeTipo(D.tipo); for (const b of $('exp-tipos').children) b.classList.toggle('sug', b.dataset.k === D.tipo); $('exp').hidden = false; };
+const panelExp = () => { const D = exp.datos; $('exp-t').textContent = D.vio; eligeTipo(D.tipo); for (const b of $('exp-tipos').children) { b.classList.toggle('sug', b.dataset.k === D.tipo); b.hidden = !!b.dataset.k && !D.orden.slice(0, 4).includes(b.dataset.k); if (!b.dataset.k) b.hidden = false; } D.orden.forEach(k => $('exp-tipos').append(document.querySelector(`[data-k=${k}]`))); $('exp-tipos').append(todas); quienes(); $('exp').hidden = false; };
+const todas = document.createElement('button'); todas.textContent = 'Ver todas'; todas.onclick = () => { for (const b of $('exp-tipos').children) b.hidden = b === todas; }; $('exp-tipos').append(todas);
+// ¿Quién quieres ser? Una tarjeta por cada persona del video
+const quienes = () => {
+  const D = exp.datos, q = $('exp-quien'), n = D.gente.length; q.hidden = n < 2 && tipoExp !== 'pelea' || !['pelea', 'baile', 'imita'].includes(tipoExp); q.replaceChildren(); if (q.hidden) return; const p = document.createElement('p'); p.textContent = '¿Quién quieres ser?'; q.append(p);
+  if (n < 2) { D.rol ||= 'pega'; for (const [k, t, d] of [['pega', 'Quien pega', 'Más golpes que lanzar'], ['recibe', 'Quien se defiende', 'Más golpes que cubrir']]) { const b = document.createElement('button'), s = document.createElement('span'), m = document.createElement('small'); s.textContent = t; m.textContent = d; s.append(m); b.append(s); b.className = 'solo'; b.setAttribute('aria-pressed', D.rol === k); b.onclick = () => { D.rol = k; quienes(); }; q.append(b); } return; }
+  D.gente.forEach((g, i) => { const b = document.createElement('button'), s = document.createElement('span'), m = document.createElement('small'); s.textContent = n === 2 ? ['La de la izquierda', 'La de la derecha'][i] : ['La de la izquierda', 'La de en medio', 'La de la derecha'][i]; m.textContent = tipoExp === 'pelea' ? (g.golpes.length ? `Lanza ${g.golpes.length} ${g.golpes.length === 1 ? 'golpe' : 'golpes'}` : 'Se defiende') : g.mov > 0.6 ? 'Se mueve mucho' : 'Se mueve poco'; s.append(m); b.append(g.foto, s); b.setAttribute('aria-pressed', i === D.yo); b.onclick = () => { exp.elige(D, i); quienes(); }; q.append(b); });
+};
 $('m-exp').onclick = () => exp.datos ? panelExp() : $('archivo-exp').click(); $('exp-otro').onclick = () => $('archivo-exp').click(); $('exp-no').onclick = () => { $('exp').hidden = true; };
 for (const m of ['vr', 'camara', 'tactil']) $('exp-' + m).onclick = () => { $('exp').hidden = true; const v = exp.datos.v; v.muted = false; v.play().then(() => { if (!exp.on) v.pause(); }).catch(() => {}); empezar(m, true); };
 $('archivo-exp').onchange = async e => {
