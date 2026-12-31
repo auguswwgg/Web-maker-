@@ -39,8 +39,11 @@ function marks(js){if(js.mk)return js.mk;const B={};js.bones.forEach((b,i)=>B[b.
   const own=new Int8Array(js.bones.length).fill(-1);limb.forEach((l,i)=>l.b.forEach(n=>{if(B[n])own[B[n].i]=i}));const off=new Uint8Array(js.bones.length),head=new Uint8Array(js.bones.length);js.bones.forEach((b,i)=>{if(/^(wrist|finger|foot|toe)/.test(b.n))off[i]=1;if(/^(head|eye)/.test(b.n))head[i]=1});
   return js.mk={k,fem,limb,own,off,head,sh:[J('upperarm01.L'),J('upperarm01.R')],hip:J('upperleg01.L')[1],y4:J('spine04')[1],y2:J('spine02')[1],y1:J('spine01')[1],nk:J('neck01')[1],chest:J('spine01')[1]-(fem?.035:.0)*k,cx:(fem?.082:.078)*k}}
 const L3=(a,b,t)=>a+(b-a)*t;
+/** hasta dónde llega cada barra; pasado el original ×1 el pecho y los glúteos crecen más despacio para que la malla no se deforme */
+export const LIM=[-2,3];
+const limit=(k,v)=>{v=clamp(v,...LIM);return v>1&&(k==='pecho'||k==='glut')?1+(v-1)*.35:v};
 /** desplaza los vértices del cuerpo y de la ropa con el mismo campo, para que todo encaje */
-export function sculpt(js,i,sh,out){const M=marks(js),g=js.geos[i],p=g.attributes.position.array,si=g.attributes.skinIndex.array,sw=g.attributes.skinWeight.array,n=p.length/3;const hair=js.parts[i].mat.k==='hair';const v_=k=>clamp(sh[k]||0,-1,1);const mus=v_('mus'),homb=v_('homb'),pec=v_('pecho'),cin=v_('cint'),glu=v_('glut'),bra=v_('brazo'),pie=v_('pierna'),pes=v_('peso');const k=M.k,fem=M.fem;
+export function sculpt(js,i,sh,out){const M=marks(js),g=js.geos[i],p=g.attributes.position.array,si=g.attributes.skinIndex.array,sw=g.attributes.skinWeight.array,n=p.length/3;const hair=js.parts[i].mat.k==='hair';const v_=k=>limit(k,sh[k]||0);const mus=v_('mus'),homb=v_('homb'),pec=v_('pecho'),cin=v_('cint'),glu=v_('glut'),bra=v_('brazo'),pie=v_('pierna'),pes=v_('peso');const k=M.k,fem=M.fem;
   const up=(x,a,b)=>x>0?x*a:x*b;const zc=-.0+.02*k*0;
   for(let v=0;v<n;v++){const o=v*3;const x=p[o],y=p[o+1],z=p[o+2];let dx=0,dy=0,dz=0,la=0,hd=0;
     for(let j=0;j<4;j++){const w=sw[v*4+j]/255;if(!w)continue;const b=si[v*4+j];if(M.off[b]){la+=w;continue}if(M.head[b]){hd+=w;continue}const li=M.own[b];if(li<0)continue;const L=M.limb[li];if(!hair){const a=L.a,e=L.e,ex=e[0]-a[0],ey=e[1]-a[1],ez=e[2]-a[2],l2=ex*ex+ey*ey+ez*ez;const t=((x-a[0])*ex+(y-a[1])*ey+(z-a[2])*ez)/l2,tc=clamp(t,0,1);let rx=x-a[0]-ex*tc,ry=y-a[1]-ey*tc,rz=z-a[2]-ez*tc;const rl=Math.hypot(rx,ry,rz)||1;rx/=rl;ry/=rl;rz/=rl;let A=0;
@@ -48,13 +51,13 @@ export function sculpt(js,i,sh,out){const M=marks(js),g=js.geos[i],p=g.attribute
         else if(L.t==='la')A=(up(mus,.009,.003)*gs(t-.25,.33)+up(bra,.009,.005)*(1-sm(.5,1,t))+pes*.004)*(1-sm(.75,1,t));
         else if(L.t==='ul')A=(up(mus,.012,.004)*(.3+.7*Math.sin(Math.PI*clamp(t,0,1)))+up(pie,.019,.012)*sm(-.1,.25,t)+pes*.012)*(1-.45*sm(.75,1,t));
         else A=(up(mus,.011,.003)*gs(t-.27,.22)*(rz<0?1:.35)+up(pie,.012,.007)*(1-sm(.4,.95,t))+pes*.006)*(1-sm(.6,.9,t));
-        A*=k*w;dx+=rx*A;dy+=ry*A;dz+=rz*A;if(L.t==='ua'||L.t==='la')la+=w}else if(L.t==='ua'||L.t==='la')la+=w}
+        A=Math.max(A*k,-.42*rl)*w;dx+=rx*A;dy+=ry*A;dz+=rz*A;if(L.t==='ua'||L.t==='la')la+=w}else if(L.t==='ua'||L.t==='la')la+=w}
     const T=clamp(1-la-hd,0,1)*(hair?sm(M.nk+.02,M.nk-.06,y):1);const ax=Math.abs(x),sx=x<0?-1:1;
     if(T>.001){// torso
       const fr=sm(-.01*k,.07*k,z),bk=sm(.02*k,-.05*k,z);const rz=z-.02*k,rl=Math.hypot(x,rz)||1,ux=x/rl,uz=rz/rl;
       const ch=gs(ax-M.cx,.064*k)*gs(y-M.chest,(fem?.066:.075)*k)*fr;const cA=(up(pec,fem?.032:.024,fem?.02:.012)+up(mus,fem?.003:.011,.003))*k*ch*T;dz+=cA;dx+=sx*cA*.16;dy-=pec>0&&fem?cA*.08:0;
       const gl=gs(ax-.072*k,.062*k)*gs(y-(M.hip-.025*k),.078*k)*bk;const gA=(up(glu,.034,.018)+up(mus,.005,.001))*k*gl;dz-=gA;dy+=gA*.12;dx+=sx*gA*.12;
-      const wa=gs(y-(M.y4+M.y2)*.5,.075*k);const wA=(up(cin,.02,.017)-(mus>0?mus*.004:0))*k*wa*T;dx+=ux*wA;dz+=uz*wA*.7;
+      const wa=gs(y-(M.y4+M.y2)*.5,.075*k);const wA=(up(cin,.02,.017)-(mus>0?mus*.004:0))*k*wa*T;const wB=Math.max(wA,-.4*rl);dx+=ux*wB;dz+=uz*wB*.7;
       const be=gs(y-(M.y4+.02*k),.11*k);const tr=sm(M.hip-.2*k,M.hip,y)*sm(M.nk+.03*k,M.nk-.09*k,y);const pA=pes*k*T*tr;dx+=ux*pA*(.011+.008*be);dz+=uz*pA*(.009+.006*be)+(pes>0?fr*be*pA*.02:0);
       const la2=gs(y-(M.chest+.0*k),.11*k)*sm(.05*k,.14*k,ax);dx+=sx*la2*T*k*(up(mus,.009,.003)+up(homb,.008,.005));if(bk>0)dz-=bk*gs(y-(M.y1+.05*k),.1*k)*T*k*up(mus,.007,0);
       const tp=gs(ax-.075*k,.05*k)*gs(y-(M.nk-.03*k),.045*k);dy+=tp*T*k*up(mus,.012,0)}
