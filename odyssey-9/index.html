@@ -44,7 +44,7 @@
     <p class="k">CINTA 1 DE 1 — RECUPERADA EN 2011</p>
     <h1>ODYSSEY-9</h1>
     <p class="s">El incidente de Júpiter</p>
-    <nav><button id="play" disabled>Revelando la cinta…</button><button id="cont" hidden>Continuar cinta</button><button id="bArc">Grabaciones y fotos</button><button id="bOpt">Ajustes</button><button id="bCtl">Controles</button></nav>
+    <nav><button id="play" disabled>Revelando la cinta…</button><button id="cont" hidden>Continuar cinta</button><button id="bCap">Capítulos</button><button id="bArc">Grabaciones y fotos</button><button id="bOpt">Ajustes</button><button id="bCtl">Controles</button></nav>
     <p class="w">Contiene destellos, sustos y gore. Usa audífonos. Ficción y parodia de fans: los personajes no representan hechos reales ni están avalados por nadie.</p>
   </div>
   <section id="opt" hidden><h2>Ajustes</h2>
@@ -56,14 +56,18 @@
     <label>Reducir destellos <input id="oFl" type="checkbox"></label>
     <button class="back">Volver</button></section>
   <section id="ctl" hidden><h2>Controles</h2>
-    <p class="ct">Izquierda: moverte. Derecha: mirar.<br><b>Usar</b>: abrir, tomar y esconderte (mantén si te lo pide).<br><b>Disparar / Escanear</b>: usa lo que llevas en la mano; <b>Arma</b> cambia entre revólver y escáner.<br><b>Luz</b>: linterna. <b>Dinamo</b>: mantén para recargarla.<br><b>Correr</b> y <b>Agachar</b>: se quedan activados hasta que los toques otra vez.<br><b>Aguantar</b>: aparece al esconderte; mantén para no respirar.<br><b>Cintas</b>: repite la última grabación.</p>
+    <p class="ct">Izquierda: moverte. Derecha: mirar.<br><b>Usar</b>: abrir, tomar y esconderte (mantén si te lo pide).<br><b>Disparar / Escanear</b>: usa lo que llevas en la mano; <b>Arma</b> cambia entre metralleta y escáner.<br><b>Luz</b>: linterna. <b>Dinamo</b>: mantén para recargarla.<br><b>Correr</b> y <b>Agachar</b>: se quedan activados hasta que los toques otra vez.<br><b>Aguantar</b>: aparece al esconderte; mantén para no respirar.<br><b>Cintas</b>: repite la última grabación.</p>
     <dl><dt>W A S D</dt><dd>Moverte</dd><dt>Ratón</dt><dd>Mirar</dd><dt>Shift</dt><dd>Correr (hace ruido)</dd><dt>C</dt><dd>Agacharte</dd><dt>E</dt><dd>Usar, abrir, esconderte (mantén en algunas acciones)</dd><dt>F</dt><dd>Linterna</dd><dt>R (mantener)</dt><dd>Girar el dinamo (hace ruido)</dd><dt>Espacio (mantener)</dt><dd>Contener la respiración</dd><dt>1 / 2</dt><dd>Metralleta / escáner</dd><dt>T</dt><dd>Repetir la última grabación</dd><dt>Clic</dt><dd>Disparar ráfaga / escanear (mantener)</dd><dt>Esc</dt><dd>Pausa</dd></dl>
     <button class="back">Volver</button></section>
   <section id="arc" hidden><h2>Grabaciones y fotos</h2>
     <div id="arcL"></div><h3>Fotos recuperadas</h3><div id="arcP"></div>
     <button class="back">Volver</button></section>
-  <section id="pau" hidden><h2>❚❚ PAUSA</h2><button id="res">Reanudar</button><button id="pSkip" hidden>Saltar al apagón</button><button id="pArc">Grabaciones y fotos</button><button id="pOpt">Ajustes</button><button id="pCtl">Controles</button><button id="quit">Expulsar cinta</button></section>
+  <section id="cap" hidden><h2>Capítulos</h2><p class="ct">Toca uno para empezar desde ahí.</p>
+    <div id="capL"></div>
+    <button class="back">Volver</button></section>
+  <section id="pau" hidden><h2>❚❚ PAUSA</h2><button id="res">Reanudar</button><button id="pCap">Capítulos</button><button id="pArc">Grabaciones y fotos</button><button id="pOpt">Ajustes</button><button id="pCtl">Controles</button><button id="quit">Expulsar cinta</button></section>
 </main>
+<button id="cSkip" hidden>Saltar ▸▸</button>
 <div id="view" hidden><div id="vb"></div><button id="vx">✕ Cerrar</button></div>
 <script src="game.js"></script>
 </body>

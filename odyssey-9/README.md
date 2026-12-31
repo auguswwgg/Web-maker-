@@ -25,7 +25,7 @@ Se juega en unos minutos, sin tiempos muertos:
 3. **Uno por uno**: Joe, Forrest y Darren mueren en directo, en el momento clave de cada grabación original. Tras cada cinta, otra oleada.
 4. **Que vengan todas**: resistes en la cápsula, acabas con la Abyssal Master Key y la nave se estrella en Júpiter. En 2167, Joe sale de los restos.
 
-Entre combates, un director de sustos (`src/story.js`) elige apagones, pasos y figuras. «Reducir destellos» en Ajustes quita el parpadeo. En la pausa, «Saltar al apagón» aparece si ya viste el primer acto.
+Entre combates, un director de sustos (`src/story.js`) elige apagones, pasos y figuras. «Reducir destellos» en Ajustes quita el parpadeo. Desde el inicio o la pausa, «Capítulos» permite empezar en cualquiera de las 15 partes.
 
 ## Cómo sobrevivir
 
