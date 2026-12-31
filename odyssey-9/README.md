@@ -22,12 +22,12 @@ Se juega en unos minutos, sin tiempos muertos:
 
 1. **Todos a bordo**: foto del equipo en el puente, Joe te enseña la señal y Mateo mete la llave. Es el primero en morir.
 2. **El apagón**: tomas la metralleta, se va la luz y se oyen patas en el pasillo.
-3. **Uno por uno**: Joe, Forrest y Darren mueren en directo, en el momento clave de cada grabación original. Entre cinta y cinta, la Quieta te sigue: solo camina cuando no la alumbras.
+3. **Uno por uno**: Joe, Forrest y Darren mueren en directo, en el momento clave de cada grabación original. Para avanzar hay que explorar la nave: la tarjeta médica está en los dormitorios, el fusible en la bodega y la antena en el observatorio. Hidroponía y criogenia son opcionales (mira el tubo 01).
 4. **Que vengan todas**: resistes en la cápsula; con el «I GOT A GUN!» de CaseOh tu arma se vuelve minigun, acabas con la Abyssal Master Key y la nave se estrella en Júpiter.
-5. **Capítulo 2, Júpiter**: Mateo sobrevivió. Todo en blanco y negro, de noche y con una sola lámpara. Mateo maneja un rover y tú disparas desde atrás mientras el Caminante los persigue por un cañón con grietas, llaves con patas que saltan de las paredes y filas de Quietas que te miran pasar; hay que saltar un acantilado y Mateo se queda a detener a la horda. La cápsula está rodeada; cada apagón, están más cerca. En 2167, Joe sale de los restos.
+5. **Capítulo 2, Júpiter: ¿quién maneja?**: todo en blanco y negro. Mateo te despierta y te lleva en su carrito, pero por la radio habla otro Mateo, solo en la cápsula de escape. Cuando descubres al impostor, el Caminante te persigue hasta el acantilado. Del otro lado hay dos Mateos idénticos y solo el verdadero dice su nombre completo: «O algo». En la cápsula solo cabe uno. En 2167, Joe sale de los restos.
 6. **Capítulo 3, la Tierra, 2167**: llegas a Houston de noche, sin arma. Joe controla con hilos rojos a la tripulación. Buscas un arma, liberas a Darren, a Forrest y a Mateo, y rompes cuatro llaves clavadas mientras Joe te busca a oscuras.
 
-Entre combates, un director de sustos (`src/story.js`) elige apagones, pasos y figuras. «Reducir destellos» en Ajustes quita el parpadeo. Desde el inicio o la pausa, «Capítulos» permite empezar en cualquiera de las 26 partes, incluidos los finales.
+Los sustos son pocos y van en orden (`PLAN` en `src/story.js`): uno a la vez, con medio minuto o más de calma entre ellos. «Reducir destellos» en Ajustes quita el parpadeo. Desde el inicio o la pausa, «Capítulos» permite empezar en cualquiera de las 26 partes, incluidos los finales.
 
 ## Cómo sobrevivir
 
@@ -49,7 +49,8 @@ Entre combates, un director de sustos (`src/story.js`) elige apagones, pasos y f
 | `src/world.js`, `src/map.js` | Nave, luces, colisiones y rutas |
 | `src/llaves.js` | Llaves nuevas: Zancuda (seis patas), Quieta, Colgada, Enjambre y la gigante |
 | `src/combat.js` | Metralleta, chispas y las llaves que rondan la nave |
-| `src/jupiter.js` | Capítulo 2: cañón, persecución, saltos, sacrificio y despegue |
+| `src/salas.js` | Dormitorios, bodega, criogenia, hidroponía y observatorio |
+| `src/jupiter.js` | Capítulo 2: carrito, radio, persecución, acantilado, los dos Mateos y despegue |
 | `src/tierra.js` | Capítulo 3: Houston en ruinas, antenas, tripulación controlada, Joe y amanecer |
 | `src/crash.js` | Cinemática: caída en Júpiter y Joe en 2167 |
 | `src/post.js` | VHS, SSAO, volumétricos, desenfoque y reflejo planar |

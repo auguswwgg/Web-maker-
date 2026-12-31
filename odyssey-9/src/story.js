@@ -14,7 +14,9 @@ const LINES = {
   m2: ['algo', '¿Capitán? Estoy en la esclusa. Había algo flotando afuera y lo metí.'], m3: ['algo', 'Es solo una llave. Una llave enorme.'], m4: ['algo', 'Capitán… hace un segundo no te estaba mirando.'],
   k3: ['kreek', 'Capitán, se murieron todos los instrumentos. Vuelve al puente. Ya.'], k4: ['kreek', 'Me voy a la bahía médica. No te quedes a oscuras, capitán. Hay algo en la nave.'],
   s1: ['speed', '¡Capitán, soy Darren! ¡Se llevaron a Mateo! ¡Estoy atrapado en el reactor, cierra la válvula!'], s2: ['speed', 'Gracias, bro. Hay algo en los tubos. Susurraba con la voz de Mateo.'], s3: ['speed', 'Sube el disyuntor. Joe está solo en comunicaciones.'],
-  k5: ['kreek', 'Capitán… Joe me está llamando desde el pasillo. Pero tú dijiste que Joe está muerto.'], s4: ['speed', 'Capitán, ya solo quedamos tú y yo. Estoy en el comedor. Apúrate.'], s5: ['speed', '¿Capitán? ¿De verdad eres tú?'],
+  k5: ['kreek', 'Capitán… Joe me está llamando desde el pasillo. Pero tú dijiste que Joe está muerto.'], kc: ['kreek', 'Capitán, me encerré. Hay una tarjeta de repuesto en los dormitorios.'], sf: ['speed', 'Capitán, aquí las puertas no tienen energía. Trae un fusible de la bodega. Apúrate, por favor.'],
+  an: [null, 'Antena fuera de línea. Encendido manual: observatorio.'], cr: [null, 'Tubo uno. Comandante Baker. Estado: fallecido. Estado: reemplazado.'],
+  s4: ['speed', 'Capitán, ya solo quedamos tú y yo. Estoy en el comedor. Apúrate.'], s5: ['speed', '¿Capitán? ¿De verdad eres tú?'],
   w1: [null, '«Capitán. Aquí estamos todos.»'], w2: [null, '«Te estamos esperando.»'], w3: [null, '«¿Por qué nos dejaste?»'],
 };
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -23,9 +25,12 @@ const kf = (t, P) => { let i = 0; while (i < P.length - 2 && t > P[i + 1][0]) i+
 const KEY = { x: 29.9, z: 7.6 };
 const LIVE = { algo: 2.9, joe: 24.9, kreek: 44.9, speed: 115.2 }; // en directo se entra al momento clave
 
+// Una sola cosa a la vez: lo que pasa en cada capítulo, en orden, con medio minuto de calma en medio
+const PLAN = { 10: ['peek', 'corr', 'steps'], 11: ['nada', 'acecho', 'techo'], 12: ['clones', 'nada', 'aby', 'esp'] }, FOE = ['acecho', 'clones', 'aby', 'golden'];
+
 export class Story {
   constructor(c) { this.c = c; this.sc = null; this.q = 0; this.reset(); }
-  reset() { if (this.c.colg) { this.c.colg.off(); this.c.foes.acecho.m.visible = false; } this.busy = false; this.sc = null; this.on = null; this.dt = 9; this.hist = []; this.next = 'corr'; this.fx = null; this.t = 0; this.fl = -1; this.alarm = 0; this.c.g.scene = false; this.c.g.scare = 0; }
+  reset() { if (this.c.colg) { this.c.colg.off(); this.c.foes.acecho.m.visible = false; } this.busy = false; this.sc = null; this.on = null; this.dt = 15; this.plan = []; this.turn = null; this.dread = 0; this.fx = null; this.t = 0; this.fl = -1; this.alarm = 0; this.c.g.scene = false; this.c.g.scare = 0; }
   /* ---- Utilidades ---- */
   say(k) { const [w, s] = LINES[k], d = A.voice(k) || s.length * 0.07; this.c.sub(s, d + 0.4, w); if (this.c.g.ch < 6 || w === null) return d; return d; }
   seq(ks, end) { let t = 0; const go = (i) => { if (i === ks.length) return end?.(); const d = this.say(ks[i]); this.c.later(d + 0.35, () => go(i + 1)); }; go(0); return t; }
@@ -34,11 +39,11 @@ export class Story {
   get dead() { const c = this.c.g.ch; return { algo: c >= 6, joe: c >= 10, kreek: c >= 11, speed: c >= 12 }; }
   /* ---- Estado de la nave en cada capítulo ---- */
   doors() {
-    const { g } = this.c, L = (d, l) => { doorById[d].lock = l; if (l) doorById[d].want = false; }, ch = g.ch; L('bridge', null); L('bridgeW', null); L('cargo', null); L('cargoW', null); L('messN', null); L('messS', null);
-    L('comms', ch >= 6 && ch < 10 ? 'joe' : null); const m = ch >= 6 && (ch < 10 || !g.tapes.has('joe')) ? 'kreek' : null; L('med', m); L('medS', m); L('capsule', g.tapes.size === 4 ? null : 'tapes');
+    const { g } = this.c, L = (d, l) => { doorById[d].lock = l; if (l) doorById[d].want = false; }, ch = g.ch; L('bridge', null); L('bridgeW', null); L('cargo', null); L('cargoW', null); { const f = ch === 11 && !g.sec.fuse ? 'fuse' : null; L('messN', f); L('messS', f); }
+    L('comms', ch >= 6 && ch < 10 ? 'joe' : null); const m = ch >= 6 && (ch < 10 || !g.tapes.has('joe')) ? 'kreek' : ch === 10 && !g.sec.card ? 'card' : null; L('med', m); L('medS', m); L('capsule', g.tapes.size < 4 ? 'tapes' : g.sec.ant ? null : 'ant');
   }
   stage(ch) {
-    const { g, W, crew: C } = this.c; g.ch = ch; const dd = this.dead; g.dead = dd; g.act = ch < 6 ? 0 : !g.hasGun ? 1 : ch < 10 ? 2 : 3; this.doors();
+    const { g, W, crew: C } = this.c; g.ch = ch; const dd = this.dead; g.dead = dd; g.act = ch < 6 ? 0 : !g.hasGun ? 1 : ch < 10 ? 2 : 3; this.doors(); W.items.card.visible = ch <= 10 && !g.sec.card; W.items.fuse.visible = ch <= 11 && !g.sec.fuse; this.plan = [...(PLAN[ch] || [])]; this.turn = null; this.dt = 16;
     W.items.suit.visible = W.items.suit2.visible = dd.algo; for (const [k, a] of [['joe', 10], ['kreek', 11], ['speed', 12]]) { const b = W.bodies[k]; b.m.visible = b.s.on = ch === a; }
     for (const b of W.gore) b.m.visible = b.who ? dd[b.who] : ch >= 6; W.gubby.visible = ch === 10; W.gubby.scale.setScalar(1); for (const k in C) C[k].hide();
     for (const k of ['joe', 'kreek', 'speed', 'algo']) { const T = W.items['tape_' + k]; if (k !== 'algo') T.visible = dd[k] && !g.tapes.has(k); T.userData.ph.visible = k !== 'algo' && dd[k]; } W.items.tape_case.visible = ch >= 10 && !g.sec.x_case; W.items.tape_j67.visible = ch >= 6 && !g.sec.x_j67;
@@ -55,13 +60,17 @@ export class Story {
   armed() { const { later, big, horde } = this.c; later(0.7, () => { this.c.g.sec.arm = 1; this.c.boardStop(); this.dark(1.1); horde.spawn(2, { delay: 1.4, pts: [{ x: 30, z: 14 }, { x: 22, z: 6 }], max: 1, hp: 8 }); doorById.bridge.want = doorById.bridgeW.want = true; A.sfx('bang', { x: 30, z: 12 }, 2); }); }
   took(k) {
     const { later, big, g, horde } = this.c, wave = (n, t) => later(t, () => { if (!this.sc && g.ch === (k === 'joe' ? 10 : k === 'kreek' ? 11 : 12)) { this.mode('off'); A.sfx('powerdown', null, 0.8); A.sfx('skitter', this.back(5), 2); later(1.2, () => this.mode('red')); horde.spawn(n, { max: n > 2 ? 2 : 1, delay: 1.4 }); } }); this.doors();
-    if (k === 'joe') { later(1, () => this.say('k5')); wave(2, 6); } if (k === 'kreek') { later(1, () => this.say('s4')); this.c.W.bodies.joe.m.visible = false; wave(3, 5); } if (k === 'speed') { later(3, () => { this.say('w1'); this.c.W.bodies.kreek.m.visible = false; }); wave(3, 6); }
+    if (k === 'joe') later(1, () => this.seq(['k5', 'kc'])); if (k === 'kreek') { later(1, () => this.seq(['s4', 'sf'])); this.c.W.bodies.joe.m.visible = false; } if (k === 'speed') { later(3, () => { this.seq(['w1', 'an']); this.c.W.bodies.kreek.m.visible = false; }); wave(2, 13); }
   }
   /* ---- Interacciones propias ---- */
   setup(it) {
     const { g, crew: C, later, W } = this.c, S = g; 
     it({ p: V3(30.2, 1.4, 6.6), s: 'TOMAR LA FOTO', r: 3.6, w: 0.1, on: () => g.ch === 0 && !g.sec.pic && this.t > 1.9, fn: () => this.photo() });
     it({ p: V3(42.2, 1.1, 6), s: 'ESCUCHAR LA SEÑAL', r: 2.3, on: () => g.ch === 3 && !g.sec.sig && D(C.joe, { x: 41, z: 6 }) < 1.8, fn: () => this.signal() });
+    const take = (k, it0, s, t) => it({ p: W.items[k].position, s, r: 2.4, w: 0.05, on: () => W.items[k].visible && t(), fn: () => { g.sec[k] = 1; W.items[k].visible = false; this.doors(); A.sfx('locker', null, 1.2); this.c.hint(it0); this.c.checkpoint(); } });
+    take('card', 'TARJETA MÉDICA: ABRE LA BAHÍA MÉDICA', 'TOMAR LA TARJETA MÉDICA', () => g.ch === 10 && g.tapes.has('joe')); take('fuse', 'EL COMEDOR YA TIENE ENERGÍA', 'SACAR EL FUSIBLE', () => g.ch === 11 && g.tapes.has('kreek'));
+    it({ p: W.items.antena.position, s: 'ENCENDER LA ANTENA', r: 2.6, hold: 1.4, w: 0.05, on: () => g.ch === 12 && g.tapes.size === 4 && !g.sec.ant, tick: () => { g.shake = 0.08; }, fn: () => { g.sec.ant = 1; this.doors(); A.sfx('bang', null, 0.8); A.sfx('drone', null, 1); this.c.hint('ANTENA LISTA. ALGO SIGUE ENCENDIDO EN CRIOGENIA…'); this.c.checkpoint(); } });
+    it({ p: V3(60, 1.3, 69), s: 'MIRAR EL TUBO 01', r: 2.6, on: () => g.act > 0 && !g.sec.cr && !this.c.horde.busy, fn: () => { g.sec.cr = 1; A.hush(5); this.say('cr'); g.gl = 0.2; } });
     it({ p: V3(KEY.x, 1.45, KEY.z), s: 'MIRAR LA LLAVE', r: 2.8, on: () => g.ch === 4 && !this.busy, fn: () => this.key() });
   }
   photo() {
@@ -102,7 +111,7 @@ export class Story {
       steps: [[15.3, bang(0.9)], [15.9, bang(1)], [16.4, bang(1.2)], [19.6, () => (g.flick = 0.6)], [22, () => A.sfx('growl', { x: 42, z: 6 }, 1.4)], [26.6, () => { d.lock = null; d.want = true; A.sfx('door', { x: 38, z: 6 }, 1.3); }], [31.6, () => { this.mode('off'); g.flick = 0.8; A.level('rumble', 0.05, 0.05); }], [32.6, () => { this.hit(J); J.pose = 'panic'; }], [36.9, () => { d.want = false; A.sfx('bang', { x: 38, z: 6 }, 2.2); g.shake = 0.8; }], [37.6, () => { J.hide(); E.m.visible = false; }]],
       tick: (t, dt) => { const [x, z] = kf(t, [[26.8, 40.8, 6.4], [28, 39.5, 6], [32.8, 39.5, 6], [34.6, 39.7, 6], [36.9, 42, 6.2]]), up = smooth(32.6, 33.1, t); J.x = x; J.z = z; J.y = up * 0.55; J.yaw = -Math.PI / 2 + Math.sin(t * 0.9) * 0.35 * (1 - up); J.tilt = -up * 0.35; if (J.m.visible) J.anim(dt, t > 26.8 && t < 28 ? 1.4 : 0);
         if (t > 31.8 && t < 37.6) this.put(E.m, lerp(41.6, 40.35, smooth(31.8, 32.7, t)) + (t > 34.6 ? x - 39.7 : 0), 1.5, z, -Math.PI / 2, 0.1, Math.sin(t * 7) * 0.08 * up); if (t > 32.6 && t < 37) { this.strobe(t, 2.2, 0.55); g.shake = Math.max(g.shake, 0.18); } },
-      end: () => { E.away(40); this.dark(1.1, () => { this.go(10); this.next = 'corr'; this.dt = 4; d.want = false; this.c.big('ACTO 3', 'Uno por uno'); this.c.later(0.6, () => { d.want = true; A.sfx('door', { x: 38, z: 6 }, 1.4); }); }); } });
+      end: () => { E.away(40); this.dark(1.1, () => { this.go(10); d.want = false; this.c.big('ACTO 3', 'Uno por uno'); this.c.later(0.6, () => { d.want = true; A.sfx('door', { x: 38, z: 6 }, 1.4); }); }); } });
   }
   forrest() {
     const { g, W, crew: { kreek: K }, foes: { cent: E } } = this.c, B = W.gubby; K.yaw = Math.atan2(B.position.x - K.x, B.position.z - K.z); E.x = 6.4; E.z = 28.6; E.yaw = -0.5; E.h = 1;
@@ -111,7 +120,7 @@ export class Story {
       tick: (t, dt) => { const f = smooth(49.6, 50.1, t); if (t < 47.1) B.position.y = 0.16 + Math.abs(Math.sin(t * 4)) * 0.06; else if (t < 49.6) { const s = 1 + smooth(47.1, 49.5, t) * 2.6; B.scale.set(s, s * 1.2, s); }
         K.tilt = -f * 1.45; K.y = f * 0.16; if (K.m.visible) K.anim(dt, 0); if (t > 47.6 && t < 54) { E.m.visible = true; if (t < 49.6) E.state = 'crawl'; else { E.x = damp(E.x, 5.9, 6, dt); E.z = damp(E.z, 29.1, 6, dt); } E.yaw = Math.atan2(K.x - E.x, K.z - E.z); E.pose(dt, g); if (t > 50.2) E.m.position.y = 1.0 + Math.sin(t * 15) * 0.1; }
         if (t > 47.1 && t < 54) this.strobe(t, 2, 0.6); if (t >= 54) this.mode('off'); },
-      end: () => { E.away(34); this.dark(1.1, () => { this.go(11); this.next = 'techo'; this.dt = 4; }); } });
+      end: () => { E.away(34); this.dark(1.1, () => { this.go(11); }); } });
   }
   darren() {
     const { g, crew: { speed: S }, foes: { aby: E, clones } } = this.c, C = clones.ms, st = (i, x, z) => { const m = C[i]; m.visible = true; m.position.set(x, 0, z); m.rotation.y = Math.atan2(g.p.x - x, g.p.z - z); m.userData.head.rotation.set(0, 0, 0.35); };
@@ -119,7 +128,7 @@ export class Story {
       steps: [[112.6, () => { g.flick = 0.5; A.sfx('thud', { x: 34, z: 26 }, 1.5); }], [115.8, () => { S.pose = 'point'; }], [117.1, () => { this.mode('off'); g.flick = 0.9; A.level('rumble', 0.05, 0.05); st(0, 27.6, 30); st(2, 32.5, 30); }], [119, () => { S.pose = 'panic'; A.sfx('shriek', S, 1.3); st(0, 28.6, 30.6); st(2, 31.6, 30.6); }], [121, () => this.hit(S)], [127.8, () => { S.hide(); E.m.visible = false; C[0].visible = C[2].visible = false; }]],
       tick: (t, dt) => { const up = smooth(121, 121.5, t) * (1 - smooth(123.6, 124.4, t) * 0.8), [x, z] = kf(t, [[123.6, 30, 31.6], [127, 28.7, 33.6], [129, 28.7, 33.6]]); S.x = x; S.z = z; S.y = up * 1.0; S.tilt = -up * 0.4 - smooth(123.8, 124.6, t) * 1.0; const a = t < 112.6 ? 0.8 : Math.atan2(g.p.x - x, g.p.z - z); S.yaw += angDiff(a, S.yaw) * Math.min(1, dt * 5); if (S.m.visible) S.anim(dt, 0);
         if (t > 119.4 && t < 127.8) { const q = S.yaw; this.put(E.m, x - Math.sin(q) * lerp(1.6, 0.8, smooth(119.4, 121, t)), 1.5 + up * 0.15, z - Math.cos(q) * lerp(1.6, 0.8, smooth(119.4, 121, t)), q, 0.1, Math.sin(t * 9) * 0.1); } if (t > 118 && t < 127.8) { this.strobe(t, 2.2, 0.5); g.shake = Math.max(g.shake, t > 121 ? 0.25 : 0); } else if (t > 127.8) this.mode('off'); },
-      end: () => { E.away(45); this.dark(1.3, () => { this.go(12); this.behind(1); }); } });
+      end: () => { E.away(45); this.dark(1.3, () => { this.go(12); }); } });
   }
   /* ---- Bucle ---- */
   update(dt) {
@@ -132,8 +141,8 @@ export class Story {
     if (g.ch === 6 && g.hasGun && !g.sec.fl) { g.sec.fl = 1; this.fl = 0; } if (g.ch === 6 && g.sec.arm && g.tapes.has('algo') && !this.c.horde.busy) this.go(9);
     if (g.ch === 10 && !this.busy && g.tapes.has('joe') && g.p.x < 10.6 && g.p.z > 24 && g.p.z < 35 && D(g.p, C.kreek) < 6.5) this.forrest();
     if (g.ch === 11 && g.tapes.has('kreek') && !this.busy && g.p.x > 23 && g.p.x < 37 && g.p.z > 25 && g.p.z < 35 && D(g.p, C.speed) < 5.5) { this.busy = true; this.say('s5'); this.c.later(1.4, () => { this.busy = false; this.darren(); }); }
-    if ((g.ch === 3 || g.ch === 4) && !this.busy && !g.sec['om' + g.ch] && this.t > (g.ch === 3 ? 3 : 1.5) && Math.hypot(g.p.x - 30, g.p.z - 6) > 4) this.omen(g.ch);
-    this.c.foes.acecho.update(dt, g, g.ch >= 10 && !this.busy && !this.fx && !this.c.horde.busy && !g.finale && !this.c.boardOn() && g.danger < 0.6); this.director(dt);
+    if (g.ch === 3 && !this.busy && !g.sec.om3 && this.t > 3 && Math.hypot(g.p.x - 30, g.p.z - 6) > 4) this.omen(g.ch);
+    this.c.foes.acecho.update(dt, g, this.turn === 'acecho' && !this.busy && !this.fx && !this.c.horde.busy && !g.finale && !this.c.boardOn() && g.danger < 0.6); this.director(dt);
   }
   float(dt) { // la gravedad falla al volver al puente
     if (this.fl < 0) return; const a = this.fl; this.fl += dt; const { W } = this.c; for (const f of W.floats) { if (!a) f.y = f.v.clone(); if (this.fl < 7) { f.m.position.addScaledVector(f.y, dt); f.y.multiplyScalar(1 - dt * 0.12); f.m.rotation.x += f.w.x * dt; f.m.rotation.y += f.w.y * dt; if (f.m.position.y > 2.5) f.y.y = -0.02; } else { f.y.y -= 9 * dt; f.m.position.addScaledVector(f.y, dt); const fl = f.m.position.z > 2.55 ? 0.03 : f.base.y; if (f.m.position.y < fl) { f.m.position.y = fl; f.y.set(0, 0, 0); f.m.rotation.x = f.m.rotation.z = 0; } } }
@@ -142,7 +151,7 @@ export class Story {
   /** Presagio: la luz parpadea y, por un instante, hay alguien al fondo */
   omen(ch) {
     const { g, foes, later } = this.c, q = foes.acecho, c = cells.map(([x, y]) => ({ x: x * T, z: y * T })).filter((c) => { const d = D(c, g.p); return d > 4.5 && d < 13 && ((c.x - g.p.x) * g.fwd.x + (c.z - g.p.z) * g.fwd.z) / d > 0.93 && los(g.p.x, g.p.z, c.x, c.z); }).sort((a, b) => D(a, g.p) - D(b, g.p))[ch === 3 ? 1 : 0]; if (!c) return; g.sec['om' + ch] = 1; this.mode('off'); A.sfx('sw', null, 1); A.level('hum', 0, 0.02);
-    later(0.7, () => { q.show(c.x, c.z, g, ch === 3 ? 1 : 0.3); this.mode('normal'); A.sfx('sting', c, 0.9); A.sfx('drone', null, 1.2); g.gl = 0.4; }); later(1.15, () => { this.mode('off'); q.m.visible = false; }); later(1.75, () => { this.mode('normal'); this.c.bed(); });
+    later(0.7, () => { q.show(c.x, c.z, g, ch === 3 ? 1 : 0.3); this.mode('normal'); A.sfx('drone', null, 1.2); g.gl = 0.2; }); later(1.15, () => { this.mode('off'); q.m.visible = false; }); later(1.75, () => { this.mode('normal'); this.c.bed(); });
   }
   /* ---- Director de sustos: cuando nada te persigue, algo pasa ---- */
   back(d) { const { g } = this.c; return { x: g.p.x - g.fwd.x * d, y: 1.4, z: g.p.z - g.fwd.z * d }; }
@@ -150,13 +159,14 @@ export class Story {
   behind(i) { const m = this.figure(i); if (m) this.fx = { k: 'behind', m, t: 0, s: 0 }; }
   director(dt) {
     const { g, foes, later } = this.c; if (this.fx) return this.effect(dt); if (g.ch < 6 || g.finale || g.mode !== 'play') return; const calm = g.danger < 0.25 && foes.golden.state === 'away' && foes.aby.state === 'away' && foes.cent.state === 'away' && !this.c.horde.busy && clear(foes.clones, g);
-    if (!calm || g.hidden || this.c.boardOn()) return; this.dt -= dt; if (this.dt > 0) return; this.dt = lerp(9, 5, clamp((g.ch - 6) / 6)) * (0.7 + Math.random() * 0.7);
-    const free = foes.acecho.state === 'away', O = [...(free ? ['corr', 'esp'] : []), 'techo', 'steps', 'black', 'door', 'peek', 'bangs', ...(g.ch >= 7 ? ['radio', 'behind'] : [])].filter((k) => !this.hist.includes(k)), k = this.next && free ? this.next : pick(O); this.next = null; this.scare(k);
+    if (this.turn) { const e = foes[this.turn]; if (e.state !== 'away' || (this.tt += dt) > 9) { this.turn = null; this.dt = 26 + Math.random() * 12; } }
+    this.dread = this.plan.length && this.dt < 10 && !this.turn ? (1 - this.dt / 10) * 0.6 : 0; if (this.turn || !calm || g.hidden || this.busy || this.c.boardOn()) return; this.dt -= dt; if (this.dt > 0) return;
+    this.dt = this.plan.length > 1 ? 24 + Math.random() * 12 : 45 + Math.random() * 25; this.dread = 0; this.scare(this.plan.shift() || pick(['steps', 'nada', 'door', 'bangs', 'nada']));
   }
   scare(k) {
-    const { g, later } = this.c; this.hist = [...this.hist, k].slice(-4); if (k !== 'corr' && k !== 'esp') A.sfx('riser', null, 0.7);
-    if (k === 'steps') { for (let i = 0; i < 7; i++) later(1.6 + i * 0.42, () => A.sfx('step', this.back(6 - i * 0.8), 1.5 + i * 0.5, 1.6)); later(5, () => { A.voice(pick(['w2', 'w3', 'm_dear']), { pos: this.back(0.7), g: 1.5, main: false }); g.gl = 0.4; }); }
-    else if (k === 'corr') { let d = 9; while (d > 1 && !los(g.p.x, g.p.z, g.p.x + g.fwd.x * d, g.p.z + g.fwd.z * d)) d -= 0.5; if (d < 4) return this.scare('techo'); this.fx = { k, t: 0, s: 0, q: this.c.foes.acecho }; }
+    const { g, later, foes } = this.c; if (k === 'nada') { A.hush(5); this.fx = { k, t: 0 }; return; } if (FOE.includes(k)) { this.turn = k; this.tt = 0; const e = foes[k]; e.cd = 0; return; }
+    if (k === 'steps') { for (let i = 0; i < 7; i++) later(1.6 + i * 0.42, () => A.sfx('step', this.back(7 - i * 0.7), 1.2 + i * 0.3, 1.6)); }
+    else if (k === 'corr') { let d = 9; while (d > 1 && !los(g.p.x, g.p.z, g.p.x + g.fwd.x * d, g.p.z + g.fwd.z * d)) d -= 0.5; if (d < 5) { this.plan.unshift('corr'); this.dt = 1; return; } this.fx = { k, t: 0, s: 0, q: this.c.foes.acecho }; }
     else if (k === 'techo') this.fx = { k, t: 0, s: 0, q: this.c.colg };
     else if (k === 'esp') this.fx = { k, t: 0, s: 0, q: this.c.foes.acecho };
     else if (k === 'bangs') { const s = Math.random() < 0.5 ? 1 : -1, rx = Math.cos(g.yaw) * 2 * s, rz = -Math.sin(g.yaw) * 2 * s; for (let i = 0; i < 5; i++) later(1 + i * 0.5, () => { const b = this.back(5 - i * 2.4); A.sfx('bang', { x: b.x + rx, z: b.z + rz }, 1 + i * 0.3); g.shake = 0.15 + i * 0.08; }); }
@@ -167,8 +177,8 @@ export class Story {
   }
   at(m, x, z) { const { g } = this.c; m.visible = true; m.position.set(x, 0, z); m.rotation.y = Math.atan2(g.p.x - x, g.p.z - z); }
   effect(dt) {
-    const f = this.fx, { g } = this.c, m = f.m, end = () => { if (m) m.visible = false; this.fx = null; }; f.t += dt; g.scare = 0;
-    if (f.k === 'peek') { const d = D(f.c, g.p); m.rotation.y = Math.atan2(g.p.x - f.c.x, g.p.z - f.c.z); if (f.t > 1.2) m.userData.head.rotation.z = Math.min(1.3, (f.t - 1.2) * 0.9); g.scare = 0.3; if (d < 6 || f.t > 5) { g.flick = 0.5; A.sfx('crack', f.c, 1.6); end(); } }
+    const f = this.fx, { g } = this.c, m = f.m, end = () => { if (m) m.visible = false; this.fx = null; }; f.t += dt; g.scare = 0; if (f.k === 'nada') { g.scare = 0.3 * smooth(0, 4, f.t); if (f.t > 5.5) { g.scare = 0; this.fx = null; } return; }
+    if (f.k === 'peek') { const d = D(f.c, g.p); m.rotation.y = Math.atan2(g.p.x - f.c.x, g.p.z - f.c.z); if (f.t > 1.2) m.userData.head.rotation.z = Math.min(1.3, (f.t - 1.2) * 0.9); g.scare = 0.3; if (d < 6 || f.t > 5) { g.flick = 0.5; end(); } }
     else if (f.k === 'corr') { // el pasillo se apaga lámpara por lámpara, hacia ti
       const R = [15, 11.5, 8.5, 6, 3.8, 2], q = f.q, put = (d, k) => { while (d > 0.7 && !los(g.p.x, g.p.z, g.p.x + g.fwd.x * d, g.p.z + g.fwd.z * d)) d -= 0.3; q.show(g.p.x + g.fwd.x * d, g.p.z + g.fwd.z * d, g, k); }; g.scare = 0.4 + Math.min(6, f.s) * 0.09;
       if (f.s < 6 && f.t > 0.4 + f.s * 0.62) { const r = R[f.s++]; this.c.W.kill(r, g.p); A.sfx('bang', { x: g.p.x + g.fwd.x * r, y: 2.6, z: g.p.z + g.fwd.z * r }, 1.1 + f.s * 0.25); A.sfx('sw', null, 0.9); g.shake = 0.12 * f.s; if (f.s > 1) { put(r * 0.95 + 1.2, 1); g.flick = 0.14; } }
@@ -195,7 +205,7 @@ export class Story {
     switch (g.ch) {
       case 0: return { x: 30.2, z: 8 }; case 3: return P(C.joe.m); case 4: return KEY;
       case 6: return !g.hasGun ? P(i.gun) : g.tapes.has('algo') ? null : { x: 32.1, z: 9.4 }; case 9: return null;
-      case 10: return g.tapes.has('joe') ? { x: 8, z: 29 } : P(i.tape_joe); case 11: return g.tapes.has('kreek') ? { x: 30, z: 30 } : P(i.tape_kreek); case 12: return !g.tapes.has('speed') ? P(i.tape_speed) : g.sec.suit && !g.sec.file ? { x: 35.3, z: 8.6 } : { x: 54.6, z: 44 };
+      case 10: return g.tapes.has('joe') ? (g.sec.card ? { x: 6, z: 30 } : { x: 7.4, z: 65 }) : P(i.tape_joe); case 11: return g.tapes.has('kreek') ? (g.sec.fuse ? { x: 30, z: 30 } : { x: 34, z: 74 }) : P(i.tape_kreek); case 12: return !g.tapes.has('speed') ? P(i.tape_speed) : g.sec.suit && !g.sec.file ? { x: 35.3, z: 8.6 } : g.sec.ant ? { x: 54.6, z: 44 } : { x: 75, z: 3.4 };
     } return null;
   }
   goal() {
@@ -203,8 +213,8 @@ export class Story {
     switch (g.ch) {
       case 0: return 'TOMA LA FOTO DEL EQUIPO'; case 3: return g.sec.sig ? 'ESCUCHA' : 'SIGUE A JOE A COMUNICACIONES'; case 4: return 'MATEO METIÓ ALGO A LA NAVE. MÍRALO';
       case 6: return !g.hasGun ? 'TOMA LA METRALLETA' : 'REVISA EL TRAJE DE MATEO'; case 9: return '¿JOE?';
-      case 10: return t.has('joe') ? 'FORREST NO RESPONDE. VE A LA BAHÍA MÉDICA' : 'RECUPERA LA GRABADORA DE JOE'; case 11: return t.has('kreek') ? 'DARREN TE ESPERA EN EL COMEDOR' : 'RECUPERA LA GRABADORA DE FORREST';
-      case 12: return !t.has('speed') ? 'RECUPERA LA GRABADORA DE DARREN' : g.sec.suit && !g.sec.file ? 'CÁPSULA DE COMUNICACIONES (O EL EXPEDIENTE #04 EN EL PUENTE)' : g.sec.file && !g.sec.self ? 'ESCANÉATE: APUNTA EL ESCÁNER A TUS PIES' : 'YA NO QUEDA NADIE. LLEVA LAS CINTAS A LA CÁPSULA';
+      case 10: return t.has('joe') ? (g.sec.card ? 'ENTRA A LA BAHÍA MÉDICA' : 'BUSCA LA TARJETA MÉDICA EN LOS DORMITORIOS') : 'RECUPERA LA GRABADORA DE JOE'; case 11: return t.has('kreek') ? (g.sec.fuse ? 'DARREN TE ESPERA EN EL COMEDOR' : 'BUSCA UN FUSIBLE EN LA BODEGA') : 'RECUPERA LA GRABADORA DE FORREST';
+      case 12: return !t.has('speed') ? 'RECUPERA LA GRABADORA DE DARREN' : !g.sec.ant ? 'ENCIENDE LA ANTENA EN EL OBSERVATORIO' : g.sec.suit && !g.sec.file ? 'CÁPSULA DE COMUNICACIONES (O EL EXPEDIENTE #04 EN EL PUENTE)' : g.sec.file && !g.sec.self ? 'ESCANÉATE: APUNTA EL ESCÁNER A TUS PIES' : 'YA NO QUEDA NADIE. LLEVA LAS CINTAS A LA CÁPSULA';
     } return '';
   }
 }

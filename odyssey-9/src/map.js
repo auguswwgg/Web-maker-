@@ -1,5 +1,5 @@
 // Planta de la nave: rejilla de 2 m. y = -norte (la ventana del puente mira a -z).
-export const T = 2, H = 2.8, W = 32, D = 29;
+export const T = 2, H = 2.8, W = 43, D = 39;
 export const grid = new Uint8Array(W * D);
 export const idx = (x, y) => y * W + x;
 export const ROOMS = [
@@ -10,6 +10,11 @@ export const ROOMS = [
   { id: 'reactor', name: 'REACTOR', x: 25, y: 11, w: 6, h: 8 },
   { id: 'cargo', name: 'ESCLUSA DE CARGA', x: 12, y: 22, w: 7, h: 6 },
   { id: 'capsule', name: 'CÁPSULA DE COMUNICACIONES', x: 25, y: 21, w: 4, h: 3 },
+  { id: 'dorm', name: 'DORMITORIOS', x: 1, y: 30, w: 7, h: 6 },
+  { id: 'store', name: 'BODEGA', x: 12, y: 31, w: 11, h: 7 },
+  { id: 'cryo', name: 'CRIOGENIA', x: 29, y: 30, w: 8, h: 6 },
+  { id: 'hydro', name: 'HIDROPONÍA', x: 34, y: 11, w: 8, h: 7 },
+  { id: 'obs', name: 'OBSERVATORIO', x: 34, y: 1, w: 8, h: 6 },
 ];
 const HALLS = [
   [15, 6, 1, 4], [16, 8, 12, 1], [27, 8, 1, 3], // eje y galería norte
@@ -19,8 +24,12 @@ const HALLS = [
   [6, 14, 1, 1], [24, 14, 1, 1], [24, 22, 1, 1], [19, 3, 1, 1],
   [3, 18, 1, 7], [3, 24, 9, 1],
 ];
-for (const r of ROOMS) for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) grid[idx(x, y)] = 1 + ROOMS.indexOf(r);
-for (const [X, Y, w, h] of HALLS) for (let y = Y; y < Y + h; y++) for (let x = X; x < X + w; x++) if (!grid[idx(x, y)]) grid[idx(x, y)] = 100;
+const VIEJA = HALLS.length; // lo anterior conserva su decorado; lo que sigue es la ampliación
+HALLS.push([28, 8, 5, 1], [32, 5, 1, 25], [31, 14, 1, 1], [33, 14, 1, 1], [33, 5, 1, 1], // pasillo este
+  [19, 27, 13, 1], [23, 23, 1, 5], [3, 25, 1, 5], [9, 25, 1, 9], [8, 33, 4, 1], [23, 33, 6, 1]); // sur
+const base0 = new Uint8Array(W * D); export const base = (x, y) => x >= 0 && y >= 0 && x < W && y < D && base0[idx(x, y)] > 0;
+for (const r of ROOMS) for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) { grid[idx(x, y)] = 1 + ROOMS.indexOf(r); if (ROOMS.indexOf(r) < 7) base0[idx(x, y)] = 1; }
+HALLS.forEach(([X, Y, w, h], i) => { for (let y = Y; y < Y + h; y++) for (let x = X; x < X + w; x++) { if (!grid[idx(x, y)]) grid[idx(x, y)] = 100; if (i < VIEJA) base0[idx(x, y)] = 1; } });
 
 export const open = (x, y) => x >= 0 && y >= 0 && x < W && y < D && grid[idx(x, y)] > 0;
 export const cellOf = (wx, wz) => [Math.round(wx / T), Math.round(wz / T)];
@@ -40,13 +49,26 @@ export const DOORS = [
   { id: 'messN', x: 15, y: 12, ns: true, label: 'COMEDOR' },
   { id: 'messS', x: 15, y: 18, ns: true, label: 'COMEDOR' },
   { id: 'capsule', x: 24, y: 22, ns: false, lock: 'tapes', label: 'CÁPSULA' },
+  { id: 'reactorE', x: 31, y: 14, ns: false, label: 'REACTOR' },
+  { id: 'hydro', x: 33, y: 14, ns: false, label: 'HIDROPONÍA' },
+  { id: 'obs', x: 33, y: 5, ns: false, label: 'OBSERVATORIO' },
+  { id: 'cryo', x: 32, y: 29, ns: true, label: 'CRIOGENIA' },
+  { id: 'cryoW', x: 28, y: 33, ns: false, label: 'CRIOGENIA' },
+  { id: 'storeE', x: 23, y: 33, ns: false, label: 'BODEGA' },
+  { id: 'storeW', x: 11, y: 33, ns: false, label: 'BODEGA' },
+  { id: 'dorm', x: 3, y: 29, ns: true, label: 'DORMITORIOS' },
+  { id: 'dormE', x: 8, y: 33, ns: false, label: 'DORMITORIOS' },
+  { id: 'cargoE', x: 19, y: 27, ns: false, label: 'ESCLUSA DE CARGA' },
 ];
 for (const d of DOORS) { d.open = 0; d.want = false; d.wx = d.x * T; d.wz = d.y * T; }
 export const doorAt = new Map(DOORS.map((d) => [idx(d.x, d.y), d]));
 export const doorById = Object.fromEntries(DOORS.map((d) => [d.id, d]));
 
 /** BFS; ignora puertas (las entidades las abren) salvo las que tienen cerrojo. */
-export function path(ax, az, bx, bz) {
+let tapN = -1; const tap = new Uint8Array(W * D);
+const tapadas = () => { if (tapN === solids.length) return tap; tapN = solids.length; tap.fill(0); for (const [x, y] of cells) if (solids.some((s) => x * T > s.x0 - 0.25 && x * T < s.x1 + 0.25 && y * T > s.z0 - 0.25 && y * T < s.z1 + 0.25)) tap[idx(x, y)] = 1; return tap; };
+export function path(ax, az, bx, bz) { const l = busca(ax, az, bx, bz, tapadas()); return l.length ? l : busca(ax, az, bx, bz, null); }
+function busca(ax, az, bx, bz, no) {
   const [sx, sy] = cellOf(ax, az), [ex, ey] = cellOf(bx, bz);
   if (!open(sx, sy) || !open(ex, ey)) return [];
   const prev = new Int32Array(W * D).fill(-1), q = [idx(ex, ey)], goal = idx(sx, sy);
@@ -56,7 +78,7 @@ export function path(ax, az, bx, bz) {
     const x = c % W, y = (c / W) | 0;
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
       const n = idx(x + dx, y + dy);
-      if (!open(x + dx, y + dy) || prev[n] >= 0 || doorAt.get(n)?.lock) continue;
+      if (!open(x + dx, y + dy) || prev[n] >= 0 || doorAt.get(n)?.lock || (no && no[n] && n !== goal)) continue;
       prev[n] = c; q.push(n);
     }
   }
@@ -72,6 +94,14 @@ export function los(ax, az, bx, bz) {
     if (!open(x, y)) return false;
     const dr = doorAt.get(idx(x, y)); if (dr && dr.open < 0.5) return false;
   }
+  return true;
+}
+/** ¿Cabe el cuerpo en línea recta de a a b? (paredes y muebles) */
+export function paso(ax, az, bx, bz) {
+  const d = Math.hypot(bx - ax, bz - az) || 1, n = Math.ceil(d / 0.3), p = { x: 0, z: 0 };
+  for (let i = 1; i <= n; i++) { p.x = ax + ((bx - ax) * i) / n; p.z = az + ((bz - az) * i) / n; const [cx, cy] = cellOf(p.x, p.z);
+    for (let y = cy - 1; y <= cy + 1; y++) for (let x = cx - 1; x <= cx + 1; x++) if (!open(x, y) && Math.abs(p.x - x * T) < 1.45 && Math.abs(p.z - y * T) < 1.45) return false;
+    for (const s of solids) if (s.on !== false && p.x > s.x0 - 0.25 && p.x < s.x1 + 0.25 && p.z > s.z0 - 0.25 && p.z < s.z1 + 0.25) return false; }
   return true;
 }
 export const solids = []; // {x0,x1,z0,z1,on}

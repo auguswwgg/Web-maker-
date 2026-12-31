@@ -18,23 +18,23 @@ export function snapshots(renderer, m, env) {
 }
 
 export class Paranoia {
-  constructor(g, opt, el, faces, free, sub) { Object.assign(this, { g, opt, el, faces, free, sub }); this.t = 12; this.last = ''; this.ev = null; this.lie = ''; el.append(...faces); }
-  reset() { this.t = 9; this.ev = null; this.lie = ''; this.el.hidden = true; }
+  constructor(g, opt, el, faces, free, sub) { Object.assign(this, { g, opt, el, faces, free, sub }); this.t = 24; this.n = 0; this.last = ''; this.ev = null; this.lie = ''; el.append(...faces); }
+  reset() { this.t = 24; this.n = 0; this.ev = null; this.lie = ''; this.el.hidden = true; }
   /** s: { on, where, p, fear, calm } en cada cuadro */
   update(dt, s) {
     if (!s.on) { if (this.ev) this.reset(); A.fear(s.fear || 0, dt); return; } A.fear(s.fear, dt); if (s.calm) A.far(dt, s.p, s.where, s.rate ?? 1); if (this.ev) return this.run(dt, s);
-    this.t -= dt * (s.rate ?? 1); if (this.t > 0 || !s.calm) return; this.t = 8 + Math.random() * 11; const O = ['susurro', 'susurro', 'mentira', 'nuca', 'silencio', ...(this.opt.fl ? [] : ['cara'])].filter((k) => k !== this.last); this.start(pick(O), s);
+    this.t -= dt * (s.rate ?? 1); if (this.t > 0 || !s.calm) return; this.t = 32 + Math.random() * 30; const O = ['susurro', 'susurro', 'mentira', 'nuca', 'silencio', ...(this.opt.fl || this.n ? [] : ['cara'])].filter((k) => k !== this.last); this.start(pick(O), s);
   }
-  start(k, s) { this.last = k; this.ev = { k, t: 0, s: 0 }; this.run(0, s); }
+  start(k, s) { this.last = k; if (k === 'cara') this.n = 1; this.ev = { k, t: 0, s: 0 }; this.run(0, s); }
   back(s, d) { return { x: s.p.x + Math.sin(this.g.yaw) * d, y: 1.6, z: s.p.z + Math.cos(this.g.yaw) * d }; }
   run(dt, s) {
     const e = this.ev, { g } = this; e.t += dt; const once = (n, f) => { if (e.s < n) { e.s = n; f(); } }, end = () => { this.ev = null; this.lie = ''; this.el.hidden = true; };
     if (e.k === 'susurro') { once(1, () => { const k = pick(Object.keys(WH)), d = A.whisper(k, pick([-1, 1, 0]), 0.95); e.d = d || 1.5; g.gl = Math.max(g.gl, 0.12); if (this.free()) this.sub('«' + WH[k] + '»', e.d + 0.7); }); if (e.t > e.d + 0.5) end(); }
     else if (e.k === 'mentira') { once(1, () => { this.lie = pick(LIE); g.gl = Math.max(g.gl, 0.35); A.sfx('sw', null, 0.5); }); if (e.t > 1.5) { g.gl = Math.max(g.gl, 0.3); end(); } }
     else if (e.k === 'nuca') { once(1, () => A.sfx('rattle', this.back(s, 0.8), 1.7)); if (e.t > 1.7) once(2, () => A.sfx(pick(['click', 'gasp', 'laugh']), this.back(s, 0.7), 1.3)); if (e.t > 3) end(); }
-    else if (e.k === 'silencio') { once(1, () => A.hush(3.4)); if (e.t > 3.1) { once(2, () => { A.sfx(pick(['knock', 'bang', 'shriek']), this.back(s, 3), 2.4); g.shake = Math.max(g.shake, 0.35); }); end(); } }
+    else if (e.k === 'silencio') { once(1, () => A.hush(3.4)); if (e.t > 3.1) { if (Math.random() < 0.4) once(2, () => A.sfx('knock', this.back(s, 5), 1.6)); end(); } }
     else { // cara: un solo parpadeo de la cinta
-      if (e.t > 0.05) once(1, () => { const i = Math.random() < 0.5 ? 0 : 1; this.faces.forEach((c, j) => { c.hidden = i !== j; }); this.el.hidden = false; A.sfx('gasp', null, 1.1); A.sfx('sw', null, 0.9); g.gl = Math.max(g.gl, 0.6); }); if (e.t > 0.17) this.el.hidden = true; if (e.t > 0.9) end();
+      if (e.t > 0.05) once(1, () => { const i = Math.random() < 0.5 ? 0 : 1; this.faces.forEach((c, j) => { c.hidden = i !== j; }); this.el.hidden = false; A.sfx('sw', null, 0.7); g.gl = Math.max(g.gl, 0.6); }); if (e.t > 0.17) this.el.hidden = true; if (e.t > 0.9) end();
     }
   }
   /** Cuadro completo a propósito (la muerte) */

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { T, H, cells, open, DOORS, ROOMS, solids, cellOf, grid, idx, roomAt } from './map.js';
+import { salas } from './salas.js';
+import { T, H, cells, open, base, DOORS, ROOMS, solids, cellOf, grid, idx, roomAt } from './map.js';
 import { boxUV, flat, buildSuit, buildWalker, buildGubby, wave, glowTex } from './entities.js';
 import { canvasTex, signTex, bloodTex, smokeTex } from './textures.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -22,7 +23,7 @@ export class World {
       rust: S(tx.bloodIron, { color: 0xb08a70 }), rubber: new THREE.MeshStandardMaterial({ color: 0x0b0c0d, roughness: 0.85 }), glow: new THREE.MeshBasicMaterial({ color: 0x1c5a4a }), crate: S(tx.door, { color: 0x9aa08a }),
     };
     this.mats.grey = S(tx.wall, { color: 0x6f787c, metalness: 0.6 }); Object.assign(this.mats, { yellow: S(tx.dark, { map: null, color: 0xb07d18, metalness: 0.2 }), blue: S(tx.dark, { map: null, color: 0x1f4a78, metalness: 0.2 }), steel: S(tx.dark, { color: 0xffffff, metalness: 1 }) }); this.buckets = new Map();
-    this.shell(post); this.doors(); this.props(); this.gallery(); this.dress(); for (const b of this.gore) for (const k in this.bodies) if (b.x !== undefined && Math.hypot(b.x - this.bodies[k].x, b.z - this.bodies[k].z) < 2.4) b.who = k; this.flush(); this.sky(); this.lights(); this.steam(); this.dust();
+    this.shell(post); this.doors(); this.props(); this.gallery(); this.dress(); salas(this); for (const b of this.gore) for (const k in this.bodies) if (b.x !== undefined && Math.hypot(b.x - this.bodies[k].x, b.z - this.bodies[k].z) < 2.4) b.who = k; this.flush(); this.sky(); this.lights(); this.steam(); this.dust();
   }
   put(mat, g, x = 0, y = 0, z = 0, ry = 0) { g = flat(boxUV(g)); if (ry) g.rotateY(ry); g.translate(x, y, z); const [cx, cy] = cellOf(x, z), k = `${mat}|${cx >> 3}|${cy >> 3}`; if (!this.buckets.has(k)) this.buckets.set(k, []); this.buckets.get(k).push(g); }
   flush() { for (const [k, l] of this.buckets) { const o = new THREE.Mesh(mergeGeometries(l), this.mats[k.split('|')[0]]); o.castShadow = o.receiveShadow = !k.startsWith('glow'); this.scene.add(o); } this.buckets.clear(); }
@@ -47,11 +48,11 @@ export class World {
     }
     const ceil = [M([box(2, 0.06, 2, 0, H + 0.03, 0)]), M([box(2, 0.12, 0.14, 0, H - 0.05, -0.93), box(0.1, 0.1, 2, -0.55, H - 0.05, 0), box(0.24, 0.05, 2, 0.5, H - 0.06, 0), cyl(0.05, 2, 0.32, H - 0.1, 0, 'z', 8), cyl(0.03, 2, 0.7, H - 0.11, 0, 'z', 6)])];
     const inst = new Map(), add = (k, x, z, ry) => { const [cx, cy] = cellOf(x, z), q = `${k}|${cx >> 3}|${cy >> 3}`; if (!inst.has(q)) inst.set(q, []); inst.get(q).push(new THREE.Matrix4().makeRotationY(ry).setPosition(x, 0, z)); };
-    const r = rng(12), fl = [];
+    const r1 = rng(12), r2 = rng(58), fl = []; let r = r1;
     for (const [x, y] of cells) {
-      const X = x * T, Z = y * T, g = new THREE.PlaneGeometry(T, T); g.rotateX(-Math.PI / 2); g.translate(X, 0, Z); fl.push(g); add('ceil', X, Z, r() < 0.5 && grid[idx(x, y)] < 100 ? Math.PI : 0);
-      for (const [dx, dy, ry] of [[0, -1, 0], [0, 1, Math.PI], [-1, 0, Math.PI / 2], [1, 0, -Math.PI / 2]]) if (!open(x + dx, y + dy)) {
-        const win = dy === -1 && ((y === 1 && x >= 13 && x <= 17) || (y === 8 && x >= 20 && x <= 26)); const q = r();
+      const old = base(x, y); r = old ? r1 : r2; const X = x * T, Z = y * T, g = new THREE.PlaneGeometry(T, T); g.rotateX(-Math.PI / 2); g.translate(X, 0, Z); fl.push(g); add('ceil', X, Z, r() < 0.5 && grid[idx(x, y)] < 100 ? Math.PI : 0);
+      for (const [dx, dy, ry] of [[0, -1, 0], [0, 1, Math.PI], [-1, 0, Math.PI / 2], [1, 0, -Math.PI / 2]]) if (old ? !base(x + dx, y + dy) : !open(x + dx, y + dy)) {
+        const win = dy === -1 && ((y === 1 && x >= 13 && x <= 17) || (y === 8 && x >= 20 && x <= 26) || (y === 1 && x >= 35 && x <= 40)); const q = r(); if (open(x + dx, y + dy)) continue;
         add(win ? 'w' : q < 0.3 ? 'a' : q < 0.48 ? 'b' : q < 0.66 ? 'c' : q < 0.84 ? 'd' : 'e', X + dx, Z + dy, ry);
       }
     }
@@ -72,7 +73,9 @@ export class World {
     };
     this.floor = new THREE.Mesh(fg, fm); this.floor.receiveShadow = true; this.scene.add(this.floor); this.noReflect.push(this.floor);
     // Luminarias
-    const L = [[15, 2], [13, 4], [17, 4], [15, 7], [18, 8], [22, 8], [26, 8], [9, 3], [9, 7], [8, 10], [12, 10], [15, 10], [19, 10], [23, 10], [7, 14], [7, 18], [23, 14], [23, 18], [23, 21], [9, 20], [12, 20], [15, 20], [19, 20], [13, 14], [17, 16], [15, 15], [2, 13], [4, 16], [28, 12], [26, 14], [29, 14], [28, 17], [3, 20], [3, 23], [7, 24], [13, 23], [17, 23], [15, 26], [27, 22], [20, 3], [27, 9]];
+    const L = [[15, 2], [13, 4], [17, 4], [15, 7], [18, 8], [22, 8], [26, 8], [9, 3], [9, 7], [8, 10], [12, 10], [15, 10], [19, 10], [23, 10], [7, 14], [7, 18], [23, 14], [23, 18], [23, 21], [9, 20], [12, 20], [15, 20], [19, 20], [13, 14], [17, 16], [15, 15], [2, 13], [4, 16], [28, 12], [26, 14], [29, 14], [28, 17], [3, 20], [3, 23], [7, 24], [13, 23], [17, 23], [15, 26], [27, 22], [20, 3], [27, 9],
+      [30, 8], [32, 6], [32, 11], [32, 14], [32, 18], [32, 22], [32, 26], [29, 27], [25, 27], [21, 27], [23, 25], [3, 27], [9, 27], [9, 31], [10, 33], [26, 33], [3, 32], [6, 34], [6, 31], [13, 33], [15, 32], [17, 36], [19, 32], [21, 35], [31, 32], [34, 32], [31, 34], [35, 34], [34, 12], [38, 16], [41, 13], [35, 3], [38, 5], [40, 3]];
+    r = r1;
     this.lampMat = new THREE.MeshBasicMaterial({ color: 0xffffff }); const lm = new THREE.InstancedMesh(mergeGeometries([box(0.5, 0.05, 0.16), box(0.12, 0.09, 0.12)].map(flat)), this.lampMat, L.length), cg = new THREE.InstancedMesh(M([box(0.6, 0.04, 0.24, 0, 0.03, 0), box(0.02, 0.08, 0.2, -0.15), box(0.02, 0.08, 0.2, 0.15)]), this.mats.dark, L.length);
     L.forEach(([x, y], i) => { const m = new THREE.Matrix4().setPosition(x * T, H - 0.15, y * T); lm.setMatrixAt(i, m); cg.setMatrixAt(i, m); this.lamps.push({ x: x * T, y: H - 0.35, z: y * T, ph: r() * 6.28, dead: false, cold: i % 5 !== 0 && i % 2 === 1, i }); }); this.scene.add(lm, cg); this.lampMesh = lm;
   }
@@ -167,7 +170,7 @@ export class World {
     const br = new THREE.Group(); br.add(new THREE.Mesh(M([box(0.6, 0.9, 0.16)]), this.mats.door)); const lev = new THREE.Mesh(box(0.07, 0.34, 0.07, 0, -0.17, 0.08), vm); br.add(lev); br.position.set(51.5, 1.4, 36.85); br.rotation.y = Math.PI; this.scene.add(br); this.items.breaker = br; this.lever = lev; this.sign('DISYUNTOR AUXILIAR', '', 51.5, 37, Math.PI, 2.35);
     this.locker(60.5, 24, -Math.PI / 2); this.locker(49.45, 34.2, Math.PI / 2); this.locker(49.45, 24, Math.PI / 2);
     /* Esclusa */
-    const cg = M([box(1, 1, 1), box(1.04, 0.1, 0.1, 0, 0.47, 0.47), box(1.04, 0.1, 0.1, 0, -0.47, 0.47), box(1.04, 0.1, 0.1, 0, 0.47, -0.47), box(0.1, 1.02, 0.1, 0.47, 0, 0.47), box(0.1, 1.02, 0.1, -0.47, 0, 0.47), box(0.1, 1.02, 0.1, 0.47, 0, -0.47), box(0.1, 1.02, 0.1, -0.47, 0, -0.47)]), C = [[24.2, 47, 1.2], [25.4, 47.1, 1], [24.3, 47, 1, 1.2], [27, 50.6, 1.3], [28.2, 50.7, 1], [27.1, 50.6, 0.9, 1.3], [33.2, 46.9, 1.3], [34.4, 47, 1.1], [33.3, 46.9, 1, 1.3], [35.9, 50.8, 1.3], [35.9, 52, 1.1], [35.8, 50.9, 1, 1.3], [24, 53.6, 1.2], [32.6, 51.2, 1.2]];
+    const cg = M([box(1, 1, 1), box(1.04, 0.1, 0.1, 0, 0.47, 0.47), box(1.04, 0.1, 0.1, 0, -0.47, 0.47), box(1.04, 0.1, 0.1, 0, 0.47, -0.47), box(0.1, 1.02, 0.1, 0.47, 0, 0.47), box(0.1, 1.02, 0.1, -0.47, 0, 0.47), box(0.1, 1.02, 0.1, 0.47, 0, -0.47), box(0.1, 1.02, 0.1, -0.47, 0, -0.47)]), C = [[25.4, 44.4, 1.2], [26.6, 44.5, 1], [25.5, 44.4, 1, 1.2], [27, 50.6, 1.3], [28.2, 50.7, 1], [27.1, 50.6, 0.9, 1.3], [33.2, 46.9, 1.3], [34.4, 47, 1.1], [33.3, 46.9, 1, 1.3], [35.9, 50.8, 1.3], [35.9, 52, 1.1], [35.8, 50.9, 1, 1.3], [24, 53.6, 1.2], [32.6, 51.2, 1.2]];
     const im = new THREE.InstancedMesh(cg, this.mats.crate, C.length), q = new THREE.Quaternion(); C.forEach(([x, z, s, y = 0], i) => { q.setFromAxisAngle(V3(0, 1, 0), (r() - 0.5) * 0.3); im.setMatrixAt(i, new THREE.Matrix4().compose(V3(x, y + s / 2, z), q, V3(s, s, s))); if (!y) this.solid(x, z, s * 1.04, s * 1.04); }); im.castShadow = im.receiveShadow = true; im.computeBoundingSphere(); this.scene.add(im);
     this.put('door', M([box(4, 2.4, 0.2, 0, 1.25, 0), cyl(0.5, 0.3, 0, 1.3, -0.1, 'z', 24), cyl(0.36, 0.42, 0, 1.3, -0.1, 'z', 6)]), 30, 0, 54.85); this.sign('ESCLUSA EXTERIOR — VACÍO', '', 30, 55, Math.PI, 2.85);
     const mt = buildSuit(tx, 'O ALGO', 'hang', 0xd6d2c4); mt.position.set(32.1, 0.02, 10.2); mt.rotation.y = Math.PI; this.scene.add(mt); this.items.suit = mt; this.items.suit2 = new THREE.Group(); this.put('dark', M([box(1, 0.08, 0.1, 0, 2.18, 0), cyl(0.03, 0.6, 0, 2.45, 0), box(0.08, 2.2, 0.08, -0.6, 1.1, 0.2), box(0.08, 2.2, 0.08, 0.6, 1.1, 0.2)]), 32.1, 0, 10.35); this.solid(32.1, 10.4, 1.1, 0.7); this.tape('algo', 32.1, 1.38, 9.9, 0); this.items.tape_algo.visible = false;
@@ -199,12 +202,12 @@ export class World {
         float L=clamp(dot(vN,normalize(vec3(.62,.35,.72)))*1.15+.08,0.,1.); float rim=pow(1.-max(dot(vN,vV),0.),3.); gl_FragColor=vec4(c*c*L*.62*uB+vec3(.4,.2,.08)*rim*L*uB*.5,1.); }` })); this.jup.position.set(-26, -46, -238); this.jup.rotation.z = 0.12; this.scene.add(this.jup);
     // Haces de luz ocre por los ventanales
     const sm = this.shaftMat = new THREE.ShaderMaterial({ uniforms: { uT: wave.uT, uI: { value: 1 } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: 'varying vec2 vU;varying vec3 vW;void main(){vU=uv;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}', fragmentShader: 'varying vec2 vU;varying vec3 vW;uniform float uT,uI;void main(){float a=pow(1.-vU.x,1.6)*smoothstep(0.,.25,vU.y)*smoothstep(1.,.75,vU.y);a*=.72+.28*sin(vW.x*3.+vW.z*2.-uT*.4);a*=smoothstep(.2,1.6,distance(vW,cameraPosition));gl_FragColor=vec4(vec3(.85,.52,.22)*a*.05*uI,1.);}' });
-    const sh = []; for (const [x0, x1, z] of [[26, 34, 1], [40, 52, 15]]) for (let x = x0; x <= x1; x += 0.5) { const g = new THREE.PlaneGeometry(1, 1), p2 = g.attributes.position, L = z === 1 ? 6.5 : 2.2; for (let i = 0; i < 4; i++) { const f = g.attributes.uv.getX(i), t = g.attributes.uv.getY(i); p2.setXYZ(i, x + f * L * 0.22, 0.85 + t * 1.5 - f * L * 0.34, z + f * L); } sh.push(g); } const s = new THREE.Mesh(mergeGeometries(sh), sm); s.renderOrder = 5; this.scene.add(s); this.noReflect.push(s);
+    const sh = []; for (const [x0, x1, z] of [[26, 34, 1], [40, 52, 15], [70, 80, 1]]) for (let x = x0; x <= x1; x += 0.5) { const g = new THREE.PlaneGeometry(1, 1), p2 = g.attributes.position, L = z === 1 ? 6.5 : 2.2; for (let i = 0; i < 4; i++) { const f = g.attributes.uv.getX(i), t = g.attributes.uv.getY(i); p2.setXYZ(i, x + f * L * 0.22, 0.85 + t * 1.5 - f * L * 0.34, z + f * L); } sh.push(g); } const s = new THREE.Mesh(mergeGeometries(sh), sm); s.renderOrder = 5; this.scene.add(s); this.noReflect.push(s);
     this.walker = buildWalker(this.tx); this.walker.scale.setScalar(1.7); this.walker.position.set(48, -2.2, 6); this.walker.visible = false; this.walker.traverse((o) => { o.castShadow = false; }); this.scene.add(this.walker);
   }
   lights() {
     this.hemi = new THREE.HemisphereLight(0x7b98ac, 0x3a322c, 0.5); this.scene.add(this.hemi); this.scene.fog = new THREE.FogExp2(0x0b1218, 0.026);
-    const d = (this.sun = new THREE.DirectionalLight(0xe0a050, 3.2)), c = V3(31, 0, 28); d.position.copy(c).add(V3(-0.22, 0.34, -1).normalize().multiplyScalar(70)); d.target.position.copy(c); d.castShadow = true; const k = d.shadow.camera; k.left = -36; k.right = 36; k.top = 26; k.bottom = -26; k.near = 5; k.far = 140; d.shadow.mapSize.set(2048, 2048); d.shadow.bias = -0.0006; d.shadow.normalBias = 0.05; d.shadow.autoUpdate = false; d.shadow.needsUpdate = true; this.scene.add(d, d.target);
+    const d = (this.sun = new THREE.DirectionalLight(0xe0a050, 3.2)), c = V3(42, 0, 36); d.position.copy(c).add(V3(-0.22, 0.34, -1).normalize().multiplyScalar(95)); d.target.position.copy(c); d.castShadow = true; const k = d.shadow.camera; k.left = -52; k.right = 52; k.top = 38; k.bottom = -38; k.near = 5; k.far = 190; d.shadow.mapSize.set(2048, 2048); d.shadow.bias = -0.0006; d.shadow.normalBias = 0.05; d.shadow.autoUpdate = false; d.shadow.needsUpdate = true; this.scene.add(d, d.target);
     this.pool = [0, 1, 2, 3].map(() => { const l = new THREE.PointLight(0xffffff, 0, 14, 1.35); this.scene.add(l); return l; });
     this.core = this.lamps.length; this.lamps.push({ x: 55, y: 1.4, z: 28, ph: 0, core: true, i: -1 });
   }
@@ -224,7 +227,7 @@ export class World {
   setMode(m) { this.mode = m; this.R = 0; this.lampMat.color.set(m === 'off' ? 0x050505 : 0xffffff); { const c = new THREE.Color(); for (const l of this.lamps) if (!l.core) this.lampMesh.setColorAt(l.i, c.set(m === 'normal' || l.cold ? 0xdff0ff : 0xff1a0a)); this.lampMesh.instanceColor.needsUpdate = true; } this.strip.color.set(m === 'off' ? 0 : m === 'red' ? 0xd87a28 : 0x9fc8e0); this.hemi.intensity = m === 'normal' ? 2.5 : m === 'red' ? 1.1 : 0.22; this.scene.environmentIntensity = m === 'normal' ? 0.9 : m === 'red' ? 0.5 : 0.35; for (const b of this.btnMats) b.emissiveIntensity = m === 'off' ? 0 : m === 'red' ? 0.12 : 0.4; for (const k in this.crtMat) this.crtMat[k].color.set(m === 'off' ? 0x000000 : 0xc8c8c8); }
 
   update(dt, t, p, threat) {
-    wave.uT.value = t; this.uJ.uT.value = t;
+    wave.uT.value = t; this.uJ.uT.value = t; this.cryo.visible = p.z > 50 && p.x > 44;
     for (const d of DOORS) { d.open = clamp(d.open + (d.want ? dt * 3.2 : -dt * 3)); const s = d.open * 0.9; d.leaf[0].position.x = s; d.leaf[1].position.x = -s; for (const l of d.leds) l.material = d.lock ? this.ledR : this.ledG; }
     const near = this.lamps.map((l) => [Math.hypot(l.x - p.x, l.z - p.z), l]).sort((a, b) => a[0] - b[0]); const used = this.pool.map((q) => q.userData.l), want = near.slice(0, 4).map((x) => x[1]);
     this.pool.forEach((q) => { if (q.userData.l && !want.includes(q.userData.l)) q.userData.l = null; }); for (const w of want) if (!used.includes(w)) { const q = this.pool.find((z) => !z.userData.l); if (q) { q.userData.l = w; q.userData.k = 0; q.position.set(w.x, w.y, w.z); } }

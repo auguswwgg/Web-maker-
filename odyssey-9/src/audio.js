@@ -119,9 +119,9 @@ export function whisper(k, q = 0, g = 1) {
   const b = snd[k]; if (!ac || !b || ac.state !== 'running') return 0; const s = ac.createBufferSource(), p = ac.createStereoPanner?.() || G(1), t = ac.currentTime, d = b.duration; s.buffer = b; s.connect(G(g, p)); p.connect(master); p.connect(G(0.18, rev)); if (p.pan) { p.pan.setValueAtTime(q ? q * 0.95 : -1, t); if (!q) p.pan.linearRampToValueAtTime(1, t + d); } s.start(); return d;
 }
 /** Sonidos lejanos que no se explican. Devuelve cuál sonó */
-const FAR = { nave: ['bang', 'duct', 'creak', 'moan', 'skitter', 'knock', 'laugh', 'scrape', 'sob', 'shriek', 'step'], canon: ['moan', 'shriek', 'growl', 'laugh', 'scrape', 'creak', 'sob'], ciudad: ['moan', 'sob', 'laugh', 'shriek', 'scrape', 'keys', 'clatter', 'bang', 'creak'] }; let farT = 6, farL = '';
+const FAR = { nave: ['bang', 'duct', 'creak', 'moan', 'skitter', 'knock', 'laugh', 'scrape', 'sob', 'shriek', 'step'], canon: ['moan', 'shriek', 'growl', 'laugh', 'scrape', 'creak', 'sob'], ciudad: ['moan', 'sob', 'laugh', 'shriek', 'scrape', 'keys', 'clatter', 'bang', 'creak'] }; let farT = 12, farL = '';
 export function far(dt, p, where, k = 1) {
-  if (!ac || (farT -= dt * k) > 0) return ''; farT = 4 + Math.random() * 8; let n = pick(FAR[where]); if (n === farL) n = pick(FAR[where]); farL = n; const a = Math.random() * 6.28, r = 9 + Math.random() * 12, q = { x: p.x + Math.sin(a) * r, y: 1 + Math.random() * 4, z: p.z + Math.cos(a) * r }, o = pan(q, 2.4), l = F('lowpass', 1500 + Math.random() * 1800, 0.6, o), e = G(2.2, l); shot(n, e, 1, 0.16); return n;
+  if (!ac || (farT -= dt * k) > 0) return ''; farT = 13 + Math.random() * 20; let n = pick(FAR[where]); if (n === farL) n = pick(FAR[where]); farL = n; const a = Math.random() * 6.28, r = 9 + Math.random() * 12, q = { x: p.x + Math.sin(a) * r, y: 1 + Math.random() * 4, z: p.z + Math.cos(a) * r }, o = pan(q, 2.4), l = F('lowpass', 1500 + Math.random() * 1800, 0.6, o), e = G(2.2, l); shot(n, e, 1, 0.16); return n;
 }
 let fearV = 0;
 /** Miedo de 0 a 1: sube los violines, el coro y el murmullo de gente */
