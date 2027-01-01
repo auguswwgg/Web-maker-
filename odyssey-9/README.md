@@ -41,7 +41,7 @@ El 12 de mayo de 2012, un niño que graba con la videocámara de su papá entra 
 
 ## Terror analógico
 
-La imagen es la de una videocámara: 4:3, color corrido, grano y fecha en pantalla (el 4:3 se apaga en Ajustes). En los momentos de calma la señal se corta y entran transmisiones ajenas: avisos, conteos y cámaras. Se saltan con USAR.
+La imagen es la de una videocámara a pantalla completa: color corrido, grano y fecha (el cuadro 4:3 se puede encender en Ajustes). En los momentos de calma la señal se corta y entran transmisiones ajenas: avisos, conteos y cámaras. Se saltan con USAR.
 
 ## Supervivencia: la colina
 

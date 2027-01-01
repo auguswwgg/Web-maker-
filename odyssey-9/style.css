@@ -112,14 +112,22 @@ article.off img{filter:brightness(.28)}article.talk p{color:#fff}
 
 /* Videocámara: letra blanca plana con sombra dura, dentro del cuadro 4:3 */
 :root{--m:0px}
-#hud,#sub,#big{text-shadow:2px 2px 0 #000c;color:#e6e4d8}#hud{left:var(--m);right:var(--m);padding:max(18px,4vh) max(16px,2.6vw);filter:blur(.35px)}
+#hud,#sub,#big{text-shadow:2px 2px 0 #000c;color:#e6e4d8}#hud{left:var(--m);right:var(--m);padding:max(18px,4vh,env(safe-area-inset-top)) max(16px,2.6vw,env(safe-area-inset-right)) max(18px,4vh) max(16px,2.6vw,env(safe-area-inset-left));filter:blur(.35px)}
 #rec i{background:#c23a2c;border-radius:50%}#fecha{position:absolute;left:max(16px,2.6vw);bottom:max(18px,4vh);font-size:clamp(17px,2.1vw,28px);white-space:pre}
 #low{bottom:calc(max(18px,4vh) + 1.6em);left:max(16px,2.6vw)}#obj{transition:opacity 1.2s;max-width:30vw}#obj.ido{opacity:0}#rui{font-size:1em;font-weight:400;letter-spacing:-.02em}#rui.ambar,#oxi.ambar{color:#e6d9a8}#rui.rojo,#oxi.rojo,#bat.rojo{color:#e07a66}
 #nav{color:#e6e4d8;opacity:0;font-size:17px}#nav i{font-size:19px}#hint{color:#e6e4d8}#cross{opacity:.22}
 #sub{left:calc(var(--m) + 5%);right:calc(var(--m) + 5%)}.tch #sub{left:calc(var(--m) + 10px);right:calc(var(--m) + 10px)}
 #big{left:var(--m);right:var(--m);font-size:clamp(30px,5vw,64px)}#big.cinta:not(:empty){background:#1018a8;text-shadow:none;place-content:start;text-align:left;padding:12vh 5vw;animation:salta .12s steps(2) 5;z-index:3}.bn #big.cinta:not(:empty){background:#000}@keyframes salta{50%{transform:translateY(5px)}}
-#sen{position:fixed;inset:0;z-index:8;background:#000;display:grid;place-items:center;cursor:pointer}#sen[hidden]{display:none}#sen canvas{width:min(100vw,133.33vh);height:auto;filter:contrast(.92) blur(.5px)}
+#sen{position:fixed;inset:0;z-index:8;background:#000;display:grid;place-items:center;cursor:pointer}#sen[hidden]{display:none}#sen canvas{width:100%;height:100%;filter:contrast(.92) blur(.5px)}
 .tch #obj{max-width:42%}.tch #rec,.tch #tapes,.tch #fecha{font-size:16px}.tch #fecha{bottom:10px}
 @media(orientation:portrait) and (max-width:600px){.tch #fecha{top:18px;bottom:auto;left:auto;right:18px}.tch #tapes{top:42px}}
 @media(prefers-reduced-motion:reduce){#big.cinta:not(:empty){animation:none}}
-.gar #stick{display:none}.gar.tch #cSkip{bottom:auto;top:128px;right:20px}
+.gar #stick{display:none}#cSkip{bottom:auto;top:max(56px,9vh);right:max(20px,env(safe-area-inset-right))}.tch #cSkip{bottom:auto;top:128px;right:max(20px,env(safe-area-inset-right))}
+@media(orientation:landscape){.tch #fecha{top:max(18px,4vh);bottom:auto;left:50%;transform:translateX(-50%)}}
+/* En las escenas nada tapa la imagen: el expediente baja a una esquina */
+.cine #hint,.cine #obj,.cine #nav,.cine #low,.cine #tapes,.cine #prompt,.cine #cross{display:none}
+.cine #tape{top:auto;right:auto;bottom:max(14px,3vh);left:max(16px,2.6vw,env(safe-area-inset-left));width:min(400px,62vw);max-width:none;transform:none;background:none;padding:0}.cine #tape header{display:none}.cine #tape article{background:#000a;padding:8px;gap:10px;align-items:center}.cine #tape article img{width:clamp(44px,13vh,84px)}.cine #tape article b{font-size:18px}.cine #tape article small{font-size:13px}.cine #tape article p{font-size:17px;margin:.15em 0 0}
+.cine #fecha{display:none}
+@media(orientation:portrait) and (max-width:600px){.cine #tape{width:auto;right:16px;bottom:96px}}
+.cine #touch button:not(#tp),.cine #stick{opacity:0;pointer-events:none}
+.cine #tape article small:first-of-type{display:none}
