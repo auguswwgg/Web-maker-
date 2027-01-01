@@ -30,6 +30,12 @@ Cada objetivo muestra qué hacer, cómo hacerlo y una marca con la distancia. El
 
 `tools/` contiene los scripts que generaron personajes, mapa y voces.
 
+## Aventuras
+
+`js/aventura.js`. Mientras juegas llegan sorpresas con tiempo límite: envíos en paracaídas, estrellas caídas, mapas del tesoro, carreras a pie contra Jake o Mandy, manadas de jabalíes y el Colmillo, un jabalí gigante. En la pestaña «Aventuras» (tecla U) se elige su frecuencia y hay ocho retos que empiezan desde cualquier lugar: dos carreras de coche con rival, eslalon en lancha, vuelo de aros, tiro al blanco, caza, tesoro y carrera a pie. Los cinco primeros guardan récord y medalla.
+
+Todo da puntos, también pescar, construir, descubrir lugares y hacer saltos o derrapes con el coche. Cada nivel permite elegir una mejora permanente. En los combates, moverse y saltar esquiva; un jabalí que falla o choca queda aturdido y recibe el doble de daño.
+
 ## Modo libre y vehículos
 
 Tecla L, o Mochila → Modo libre.

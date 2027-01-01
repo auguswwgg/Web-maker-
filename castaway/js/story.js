@@ -53,7 +53,7 @@ export class Story{constructor(){this.t=0;this.mk=null;on('fish',()=>{if(G.jake.
   helpMandy(){const M=G.mandy;G.pl.holdAct({t:'Ayúdala a ponerse de pie: mantén pulsado',T:2.2,pose:'lift',face:M.p,done:()=>{S.flags.mandyUp=1;M.h.stop('trap',.9);M.fixed=false;M.sitting=0;M.h.noFoot=0;M.talking=0;Rel.mem('mandy','hallada','La encontraste entre las rocas.',4);Rel.gain('mandy',4,null,4);scene('mandy2')}})}
   // ---- motor
   get q(){return QUESTS[S.quest.main]}get step(){return this.q?.s[S.quest.step]}
-  update(dt){if((this.t-=dt)>0)return;this.t=.3;const q=S.quest;if(q.main===0&&q.step===0&&!F().sc_jake1&&near(pl('crash').jake,9)&&!playing)scene('jake1');if(q.main===1&&!F().sc_mandy1&&near(POI.rocks,34)&&!playing)scene('mandy1');
+  update(dt){if((this.t-=dt)>0||G.av?.prep||G.av?.cur?.solo)return;this.t=.3;const q=S.quest;if(q.main===0&&q.step===0&&!F().sc_jake1&&near(pl('crash').jake,9)&&!playing)scene('jake1');if(q.main===1&&!F().sc_mandy1&&near(POI.rocks,34)&&!playing)scene('mandy1');
     const s=this.step;if(s&&!this.lock){if(!F()[`on_${q.main}_${q.step}`]){F()[`on_${q.main}_${q.step}`]=1;s.on?.();G.ui.obj(s.t)}if(s.ok())this.next(s)}
     for(const[k,d]of Object.entries(SIDE)){if(!q.side[k]&&d.on()){q.side[k]=1;if(q.main>0)G.ui.log(`Nueva tarea: ${d.t}`,1)}else if(q.side[k]===1&&d.ok?.()){q.side[k]=2;G.ui.log(`Completado: ${d.t}`,1);G.audio.chime();if(d.sc)scene(d.sc);for(const[n,v]of Object.entries(d.rw||{}))Rel.gain(n,v[0],null,v[1])}}
     // eventos sueltos
@@ -63,10 +63,10 @@ export class Story{constructor(){this.t=0;this.mk=null;on('fish',()=>{if(G.jake.
     const t=G.fauna.near(G.pl.p,9,['turtle']);if(t&&isNight()&&G.mandy.live&&dist2(G.mandy.p,G.pl.p)<12&&q.side.tortugas===1)F().turtles=1;
     for(const n of['jake','mandy']){const s=S.npc[n];if(s.down&&F()['downT_'+n]&&S.t-F()['downT_'+n]>240&&dist2(G[n].p,G.pl.p)>60&&!F()['left_'+n+S.day]){F()['left_'+n+S.day]=1;Rel.gain(n,-9,null,-12);Rel.mem(n,'abandono','Le dejaste atrás cuando no podía levantarse.',-6);const o=Rel.other(n);if(G[o].live){S.npc[n].down=0;S.npc[n].health=40;Rel.mem(n,'saved_o',`${NAME[o]} le ayudó.`,4);S.jm.rel=clamp(S.jm.rel+8,0,100);G.ui.log(`${NAME[o]} encontró a ${NAME[n]}.`)}s.leftSay=1}if(s.leftSay&&dist2(G[n].p,G.pl.p)<6){s.leftSay=0;say(n,'left');s.angry=S.t}const d=S.npc[Rel.other(n)].rel-s.rel;if(d>30&&G[n].live&&dist2(G[n].p,G.pl.p)<7&&!F()['lo_'+n+S.day]&&chance(.02)){F()['lo_'+n+S.day]=1;say(n,'left_out');s.mood-=8}}
     this.up11(.3)}
-  async next(s){this.lock=1;const q=S.quest;G.audio.chime();if(s.end){const e=s.end();if(e?.then)await e}if(++q.step>=this.q.s.length){q.done.push(q.main);G.ui.log(`Capítulo completado: ${this.q.t}`,1);q.main++;q.step=0;G.saver?.auto();if(this.q){G.ui.chapter(q.main+1,this.q.t);if(q.main===5)this.trail=1}}this.lock=0}
+  async next(s){this.lock=1;const q=S.quest;G.audio.chime();emit('step');if(s.end){const e=s.end();if(e?.then)await e}if(++q.step>=this.q.s.length){q.done.push(q.main);G.ui.log(`Capítulo completado: ${this.q.t}`,1);q.main++;q.step=0;G.saver?.auto();if(this.q){G.ui.chapter(q.main+1,this.q.t);if(q.main===5)this.trail=1}}this.lock=0}
   /** objetivo actual: pasos, instrucción y marcas en el mundo. main: principal, side: tarea seguida, sos: compañero caído */
   goal(){if(this.gl&&S.t-this.glT<.45&&S.t>=this.glT)return this.gl;this.glT=S.t;const q=S.quest,s=this.step;const m=s?pack(HOW[q.main]?.[q.step],q.main+'.'+q.step):{st:[],k:-1,T:[]};if(s&&!m.T.length&&!m.c?.f&&s.p&&!(q.main===2)){const p=s.p();if(p)m.T=[{p:V(p.x,p.y??hAt(p.x,p.z),p.z),n:this.q.t}]}let d=null;if(q.side[q.track]===1)d={...pack(HOWS[q.track],q.track),t:SIDE[q.track].t};const sos=['jake','mandy'].filter(n=>G[n].live&&S.npc[n].down).map(n=>({p:G[n].p.clone().setY(G[n].p.y+.9),n:`Ayuda a ${NAME[n]}`}));return this.gl={...m,side:d,sos}}
-  marker(){const g=this.goal();return(g.sos[0]||g.T[0]||g.side?.T[0])?.p||null}
+  marker(){if(G.av?.cur?.solo)return G.av.cur.T()[0]?.p||null;const g=this.goal();return(g.sos[0]||g.T[0]||g.side?.T[0])?.p||null}
   sideTargets(k){return pack(HOWS[k],k).T}
   sideSteps(k){return pack(HOWS[k],k)}
   // ---- hallazgos

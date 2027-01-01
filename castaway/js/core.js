@@ -7,7 +7,7 @@ export const newState=()=>({v:3,seed:Math.random()*1e6|0,t:0,day:1,hour:8.2,name
   p:{x:20,y:4,z:1020,yaw:0,hunger:72,thirst:62,energy:80,sleep:86,temp:36.8,health:78,stress:45,hyg:70,wet:0,wounds:[],sick:0,poison:0},
   inv:[],hand:null,tool:null,taken:{},trees:[],coco:{},builds:[],sites:[],items:[],fires:[],flags:{},quest:{main:0,step:0,done:[],side:{}},journal:[],found:{},
   npc:{jake:{on:0,x:20,z:1014,rel:46,rom:0,romS:'',trust:50,mood:40,hunger:70,thirst:60,energy:75,health:62,stress:55,mem:[],order:'',known:{}},mandy:{on:0,x:300,z:925,rel:42,rom:0,romS:'',trust:46,mood:35,hunger:70,thirst:60,energy:75,health:80,stress:60,mem:[],order:'',known:{}}},
-  jm:{rel:52,mood:0},weather:{k:'claro',cloud:.35,storm:0,fog:0,rain:0,wind:1,next:3},animals:{},promises:[],stats:{fish:0,trees:0,built:0,cooked:0,km:0},rescue:0,ending:'',veh:[],free:{}});
+  jm:{rel:52,mood:0},weather:{k:'claro',cloud:.35,storm:0,fog:0,rain:0,wind:1,next:3},animals:{},promises:[],stats:{fish:0,trees:0,built:0,cooked:0,km:0},rescue:0,ending:'',veh:[],free:{},av:null});
 export let S=newState();export const setState=s=>{S=s;return s};
 const L={};export const on=(e,f)=>(L[e]||=[]).push(f);export const emit=(e,...a)=>(L[e]||[]).forEach(f=>f(...a));
 export const rand=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);export const pick=a=>a[Math.random()*a.length|0];export const chance=p=>Math.random()<p;
