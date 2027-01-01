@@ -27,7 +27,7 @@ const KEY = { x: 29.9, z: 7.6 };
 const LIVE = { algo: 2.9, joe: 24.9, kreek: 44.9, speed: 115.2 }; // en directo se entra al momento clave
 
 // Una sola cosa a la vez: lo que pasa en cada capítulo, en orden, con medio minuto de calma en medio
-const PLAN = { 10: ['muertos', 'corr', 'steps'], 11: ['muertos', 'acecho', 'techo'], 12: ['clones', 'muertos', 'aby', 'esp'] }, FOE = ['acecho', 'clones', 'aby', 'golden'];
+const PLAN = { 10: ['muertos', 'oye', 'corr'], 11: ['muertos', 'acecho', 'techo'], 12: ['clones', 'oye', 'muertos', 'esp'] }, FOE = ['acecho', 'clones', 'aby', 'golden', 'oye'];
 
 export class Story {
   constructor(c) { this.c = c; this.sc = null; this.q = 0; this.reset(); }
@@ -60,8 +60,8 @@ export class Story {
   /** Primera oleada nada más tomar el arma */
   armed() { const { later, big, horde } = this.c; later(0.7, () => { this.c.g.sec.arm = 1; this.c.boardStop(); this.dark(1.1); horde.spawn(2, { delay: 1.4, pts: [{ x: 30, z: 14 }, { x: 22, z: 6 }], max: 1, hp: 8 }); doorById.bridge.want = doorById.bridgeW.want = true; A.sfx('bang', { x: 30, z: 12 }, 2); }); }
   took(k) {
-    const { later, big, g, horde } = this.c, wave = (n, t) => later(t, () => { if (!this.sc && g.ch === (k === 'joe' ? 10 : k === 'kreek' ? 11 : 12)) { this.mode('off'); A.sfx('powerdown', null, 0.8); A.sfx('skitter', this.back(5), 2); later(1.2, () => this.mode('red')); horde.spawn(n, { max: n > 2 ? 2 : 1, delay: 1.4 }); } }); this.doors();
-    if (k === 'joe') later(1, () => this.seq(['k5', 'kc'])); if (k === 'kreek') { later(1, () => this.seq(['s4', 'sf'])); this.c.W.bodies.joe.m.visible = false; } if (k === 'speed') { later(3, () => { this.seq(['w1', 'an']); this.c.W.bodies.kreek.m.visible = false; }); wave(2, 13); }
+    const { later, big, g, horde, foes } = this.c, wave = (n, t) => later(t, () => { if (!this.sc && g.ch === (k === 'joe' ? 10 : k === 'kreek' ? 11 : 12)) { this.mode('off'); A.sfx('powerdown', null, 0.8); A.sfx('skitter', this.back(5), 2); later(1.2, () => this.mode('red')); horde.spawn(n, { max: n > 2 ? 2 : 1, delay: 1.4 }); } }); this.doors();
+    if (k === 'joe') later(1, () => this.seq(['k5', 'kc'])); if (k === 'kreek') { later(1, () => this.seq(['s4', 'sf'])); this.c.W.bodies.joe.m.visible = false; } if (k === 'speed') { later(3, () => { this.seq(['w1', 'an']); this.c.W.bodies.kreek.m.visible = false; }); foes.oye.cd = Math.max(foes.oye.cd, 24); wave(2, 13); }
   }
   /* ---- Interacciones propias ---- */
   setup(it) {
@@ -143,7 +143,7 @@ export class Story {
     if (g.ch === 10 && !this.busy && g.tapes.has('joe') && g.p.x < 10.6 && g.p.z > 24 && g.p.z < 35 && D(g.p, C.kreek) < 6.5) this.forrest();
     if (g.ch === 11 && g.tapes.has('kreek') && !this.busy && g.p.x > 23 && g.p.x < 37 && g.p.z > 25 && g.p.z < 35 && D(g.p, C.speed) < 5.5) { this.busy = true; this.say('s5'); this.c.later(1.4, () => { this.busy = false; this.darren(); }); }
     if (g.ch === 3 && !this.busy && !g.sec.om3 && this.t > 3 && Math.hypot(g.p.x - 30, g.p.z - 6) > 4) this.omen(g.ch);
-    this.c.foes.acecho.update(dt, g, this.turn === 'acecho' && !this.busy && !this.fx && !this.c.horde.busy && !g.finale && !this.c.boardOn() && g.danger < 0.6); this.director(dt);
+    this.c.foes.acecho.update(dt, g, this.turn === 'acecho' && !this.busy && !this.fx && !this.c.horde.busy && !g.finale && !this.c.boardOn() && !this.c.foes.oye.on && g.danger < 0.6); this.director(dt);
   }
   float(dt) { // la gravedad falla al volver al puente
     if (this.fl < 0) return; const a = this.fl; this.fl += dt; const { W } = this.c; for (const f of W.floats) { if (!a) f.y = f.v.clone(); if (this.fl < 7) { f.m.position.addScaledVector(f.y, dt); f.y.multiplyScalar(1 - dt * 0.12); f.m.rotation.x += f.w.x * dt; f.m.rotation.y += f.w.y * dt; if (f.m.position.y > 2.5) f.y.y = -0.02; } else { f.y.y -= 9 * dt; f.m.position.addScaledVector(f.y, dt); const fl = f.m.position.z > 2.55 ? 0.03 : f.base.y; if (f.m.position.y < fl) { f.m.position.y = fl; f.y.set(0, 0, 0); f.m.rotation.x = f.m.rotation.z = 0; } } }
@@ -159,7 +159,7 @@ export class Story {
   figure(i) { const { clones } = this.c.foes; if (clones.state !== 'away') return null; const L = [0, 1, 2].filter((k) => this.dead[['joe', 'speed', 'kreek'][k]]); const k = i ?? pick(L.length ? L : [0]); clones.cd = Math.max(clones.cd, 12); const m = clones.ms[k], u = m.userData; u.inner.visible = false; u.halves.forEach((h) => (h.rotation.y = 0)); u.head.rotation.set(0, 0, 0); return m; }
   behind(i) { const m = this.figure(i); if (m) this.fx = { k: 'behind', m, t: 0, s: 0 }; }
   director(dt) {
-    const { g, foes, later } = this.c; if (this.fx) { this.c.asoma.hide(); return this.effect(dt); } if (g.ch < 6 || g.finale || g.mode !== 'play') return this.c.asoma.hide(); const calm = g.danger < 0.25 && foes.golden.state === 'away' && foes.aby.state === 'away' && foes.cent.state === 'away' && !this.c.horde.busy && clear(foes.clones, g);
+    const { g, foes, later } = this.c; if (this.fx) { this.c.asoma.hide(); return this.effect(dt); } if (g.ch < 6 || g.finale || g.mode !== 'play') return this.c.asoma.hide(); const calm = g.danger < 0.25 && foes.golden.state === 'away' && foes.aby.state === 'away' && foes.cent.state === 'away' && !foes.oye.on && !this.c.ev() && !this.c.horde.busy && clear(foes.clones, g);
     this.asomar(dt, calm); if (this.fx) return; if (this.turn) { const e = foes[this.turn]; if (e.state !== 'away' || (this.tt += dt) > 9) { this.turn = null; this.dt = 26 + Math.random() * 12; } }
     this.dread = this.plan.length && this.dt < 10 && !this.turn ? (1 - this.dt / 10) * 0.6 : 0; if (this.turn || !calm || g.hidden || this.busy || this.c.boardOn()) return; this.dt -= dt; if (this.dt > 0) return;
     this.dt = this.plan.length > 1 ? 24 + Math.random() * 12 : 45 + Math.random() * 25; this.dread = 0; this.scare(this.plan.shift() || pick(['steps', 'nada', 'door', 'bangs', 'nada']));

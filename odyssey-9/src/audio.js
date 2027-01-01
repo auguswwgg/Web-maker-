@@ -200,3 +200,11 @@ export function tickMusic(dt) {
 
 /** Para pruebas: cuántas grabaciones hay listas y el nivel de salida */
 export function probe() { if (!ac) return null; if (!probe.n) { probe.n = ac.createAnalyser(); probe.n.fftSize = 32768; lpf.connect(probe.n); } const d = new Float32Array(32768); probe.n.getFloatTimeDomainData(d); return { st: ac.state, n: Object.keys(snd).length, loops: Object.keys(loops), pk: Math.max(...Array.from({ length: 32 }, (_, i) => Math.max(...d.subarray(i * 1024, i * 1024 + 1024)))), rms: Math.sqrt(d.reduce((a, b) => a + b * b, 0) / d.length) }; }
+
+/** El micrófono como oído del monstruo: solo se mide el volumen; no se graba ni sale de aquí */
+let mic = null;
+export async function micOn(on) {
+  if (!on) { mic?.st.getTracks().forEach((t) => t.stop()); mic = null; return true; } if (mic) return true; init(); const st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false } }), an = ac.createAnalyser(); an.fftSize = 1024; ac.createMediaStreamSource(st).connect(an); mic = { st, an, d: new Float32Array(1024), base: 0.01 }; return true;
+}
+/** De 0 a 1: cuánto más fuerte que el ruido de fondo de tu cuarto */
+export function micNivel(dt) { if (!mic) return 0; mic.an.getFloatTimeDomainData(mic.d); let s = 0; for (const v of mic.d) s += v * v; const r = Math.sqrt(s / mic.d.length); mic.base += (r - mic.base) * Math.min(1, dt * (r < mic.base ? 2 : 0.06)); return clamp((r - mic.base * 2.2 - 0.012) / 0.12); }

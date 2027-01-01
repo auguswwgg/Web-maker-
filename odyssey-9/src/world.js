@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import * as A from './audio.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { salas } from './salas.js';
 import { T, H, cells, open, base, DOORS, ROOMS, solids, cellOf, grid, idx, roomAt } from './map.js';
@@ -8,6 +9,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { buildSMG } from './combat.js';
 import { IMG } from './media.js';
 import { rng, clamp, lerp, damp } from './util.js';
+import { aparatos } from './soporte.js';
 
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const box = (w, h, d, x = 0, y = 0, z = 0) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
@@ -23,10 +25,25 @@ export class World {
       rust: S(tx.bloodIron, { color: 0xb08a70 }), rubber: new THREE.MeshStandardMaterial({ color: 0x0b0c0d, roughness: 0.85 }), glow: new THREE.MeshBasicMaterial({ color: 0x1c5a4a }), crate: S(tx.door, { color: 0x9aa08a }),
     };
     this.mats.grey = S(tx.wall, { color: 0x6f787c, metalness: 0.6 }); Object.assign(this.mats, { yellow: S(tx.dark, { map: null, color: 0xb07d18, metalness: 0.2 }), blue: S(tx.dark, { map: null, color: 0x1f4a78, metalness: 0.2 }), steel: S(tx.dark, { color: 0xffffff, metalness: 1 }) }); this.buckets = new Map();
-    this.shell(post); this.doors(); this.props(); this.gallery(); this.dress(); salas(this); for (const b of this.gore) for (const k in this.bodies) if (b.x !== undefined && Math.hypot(b.x - this.bodies[k].x, b.z - this.bodies[k].z) < 2.4) b.who = k; this.flush(); this.sky(); this.lights(); this.steam(); this.dust();
+    this.shell(post); this.doors(); this.props(); this.gallery(); this.dress(); salas(this); for (const b of this.gore) for (const k in this.bodies) if (b.x !== undefined && Math.hypot(b.x - this.bodies[k].x, b.z - this.bodies[k].z) < 2.4) b.who = k; aparatos(this); this.flush(); this.sky(); this.lights(); this.steam(); this.dust(); this.vidrios();
   }
   put(mat, g, x = 0, y = 0, z = 0, ry = 0) { g = flat(boxUV(g)); if (ry) g.rotateY(ry); g.translate(x, y, z); const [cx, cy] = cellOf(x, z), k = `${mat}|${cx >> 3}|${cy >> 3}`; if (!this.buckets.has(k)) this.buckets.set(k, []); this.buckets.get(k).push(g); }
-  flush() { for (const [k, l] of this.buckets) { const o = new THREE.Mesh(mergeGeometries(l), this.mats[k.split('|')[0]]); o.castShadow = o.receiveShadow = !k.startsWith('glow'); this.scene.add(o); } this.buckets.clear(); }
+  flush() { for (const [k, l] of this.buckets) { const o = new THREE.Mesh(mergeGeometries(l), this.mats[k.split('|')[0]]); o.castShadow = o.receiveShadow = !k.startsWith('glow'); this.scene.add(o); (this.fijos ||= []).push(o); } this.buckets.clear(); }
+  /** Abolla el escondite h (k de 0 a 1) moviendo los vértices de la malla fija */
+  aplasta(h, k) {
+    if (!h.tri) { h.tri = []; const lk = h.kind === 'locker', w = lk ? 0.46 : (h.w || 1) / 2 + 0.08, d = lk ? 0.4 : (h.d || 2) / 2 + 0.08, s = lk && Math.abs(Math.sin(h.ry)) > 0.5, X = s ? d : w, Z = s ? w : d, H1 = lk ? 2.12 : 1.9; for (const o of this.fijos) { o.geometry.boundingBox || o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox; if (b.min.x > h.x + X || b.max.x < h.x - X || b.min.z > h.z + Z || b.max.z < h.z - Z) continue; const a = o.geometry.attributes.position.array, L = []; for (let i = 0; i < a.length; i += 9) { let ok = 1; for (let j = 0; j < 9 && ok; j += 3) ok = Math.abs(a[i + j] - h.x) < X && Math.abs(a[i + j + 2] - h.z) < Z && a[i + j + 1] < H1; if (ok) L.push(i); } if (L.length) h.tri.push({ o, L, p: new Float32Array(L.flatMap((i) => [...a.slice(i, i + 9)])), n: new Float32Array(L.flatMap((i) => [...o.geometry.attributes.normal.array.slice(i, i + 9)])) }); } }
+    const q = h.x * 3.1 + h.z * 1.7, A1 = V3(), B = V3(), C = V3(), lk = h.kind === 'locker', dx = Math.sin(h.ry), dz = Math.cos(h.ry); this.rotos ||= new Set(); this.rotos.add(h); for (const t of h.tri) { const a = t.o.geometry.attributes.position, n = t.o.geometry.attributes.normal; t.L.forEach((i, m) => { for (let j = 0; j < 9; j += 3) { const x = t.p[m * 9 + j], y = t.p[m * 9 + j + 1], z = t.p[m * 9 + j + 2], f = y / (lk ? 2.05 : 0.9), u = (c) => Math.sin(x * 7.3 * c + q) * Math.cos(y * 5.1 * c + q * 2) * Math.sin(z * 8.7 * c - q), pin = 1 - Math.sin(Math.min(1, f) * Math.PI) * 0.42 * k; a.array[i + j] = h.x + (x - h.x) * pin + u(1) * 0.2 * k * f + dx * 0.34 * k * f * f; a.array[i + j + 1] = Math.max(0.01, y * (1 - (lk ? 0.34 : 0.72) * k) + u(1.7) * 0.16 * k * f); a.array[i + j + 2] = h.z + (z - h.z) * pin + u(1.3) * 0.2 * k * f + dz * 0.34 * k * f * f; } A1.fromArray(a.array, i); B.fromArray(a.array, i + 3).sub(A1); C.fromArray(a.array, i + 6).sub(A1); B.cross(C).normalize(); for (let j = 0; j < 9; j += 3) B.toArray(n.array, i + j); }); a.needsUpdate = n.needsUpdate = true; }
+  }
+  /** Devuelve los escondites a como estaban */
+  sana() { for (const h of this.rotos || []) { h.roto = 0; for (const t of h.tri) { const a = t.o.geometry.attributes.position, n = t.o.geometry.attributes.normal; t.L.forEach((i, m) => { a.array.set(t.p.subarray(m * 9, m * 9 + 9), i); n.array.set(t.n.subarray(m * 9, m * 9 + 9), i); }); a.needsUpdate = n.needsUpdate = true; } } this.rotos?.clear(); if (this.hoja) this.hoja.visible = false; }
+  /** La puerta arrancada sale volando y se queda en el piso */
+  puerta(h) { if (!this.hoja) { const p = [box(0.74, 1.4, 0.03, 0, -0.28, 0), box(0.74, 0.12, 0.03, 0, 0.97, 0)]; for (let i = 0; i < 6; i++) p.push(box(0.74, 0.035, 0.03, 0, 0.47 + i * 0.075, 0)); this.hoja = new THREE.Mesh(M(p), this.mats.door); this.hoja.castShadow = this.hoja.receiveShadow = true; this.hoja.rotation.order = 'YXZ'; this.scene.add(this.hoja); } const o = this.hoja, s = Math.sin(h.ry), c = Math.cos(h.ry); o.visible = true; o.position.set(h.x + s * 0.5, 1, h.z + c * 0.5); o.rotation.set(0, h.ry, 0); this.hv = { x: s * 1.6 + c * 1.5, y: 2.2, z: c * 1.6 - s * 1.5, t: 0 }; }
+  vuela(dt) { const v = this.hv, o = this.hoja; if (!v || v.t > 2) return; v.t += dt; if (o.position.y > 0.05 || v.y > 0) { v.y -= 9 * dt; o.position.x += v.x * dt; o.position.y = Math.max(0.04, o.position.y + v.y * dt); o.position.z += v.z * dt; o.rotation.x = Math.max(-Math.PI / 2, o.rotation.x - dt * 3.4); o.rotation.z += dt * 1.5; } else { if (v.t < 9) A.sfx('clatter', o.position, 1.6); o.rotation.x = -Math.PI / 2; v.t = 99; } }
+  /** Vidrio tirado en los pasillos: cruje si no vas agachado */
+  vidrios() {
+    const r = rng(404), L = [], C = cells.filter(([x, y]) => grid[idx(x, y)] === 100 && !DOORS.some((d) => Math.abs(d.x - x) + Math.abs(d.y - y) < 3)); this.vid = []; while (this.vid.length < 15 && C.length) { const [x, y] = C.splice(Math.floor(r() * C.length), 1)[0]; if (this.vid.some((v) => Math.hypot(v.x - x * T, v.z - y * T) < 11)) continue; const ew = open(x - 1, y) || open(x + 1, y), q = r() < 0.5 ? -0.42 : 0.42, v = { x: x * T + (ew ? 0 : q), z: y * T + (ew ? q : 0) }; this.vid.push(v); for (let i = 0; i < 46; i++) { const a = r() * 6.28, d = Math.sqrt(r()) * 0.55, k = 0.03 + r() ** 2 * 0.1; L.push(new THREE.Matrix4().compose(V3(v.x + Math.cos(a) * d, 0.014 + r() * 0.012, v.z + Math.sin(a) * d), new THREE.Quaternion().setFromEuler(new THREE.Euler((r() - 0.5) * 0.5, r() * 6, (r() - 0.5) * 0.5)), V3(k, k, k))); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-0.6, 0, -0.5, 0.1, 0.06, 0.9, 0.8, 0, -0.4]), 3)); g.computeVertexNormals(); const m = (this.vidM = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: 0xa8c4c8, roughness: 0.12, metalness: 0.5, side: THREE.DoubleSide, emissive: 0x1c2a2c }), L.length)); L.forEach((q, i) => m.setMatrixAt(i, q)); m.frustumCulled = false; m.receiveShadow = true; m.visible = false; this.scene.add(m); this.noReflect.push(m);
+  }
   solid(x, z, w, d) { const s = { x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2, on: true }; solids.push(s); return s; }
 
   shell(post) {
@@ -91,7 +108,7 @@ export class World {
       this.scene.add(G); d.g = G;
     }
   }
-  sign(txt, arrow, x, z, ry, y = 2.02, sub = '') { const t = signTex(txt, sub, arrow), p = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.275), new THREE.MeshStandardMaterial({ map: t, roughness: 0.6, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.09 })); p.position.set(x + Math.sin(ry) * 0.16, y - 0.3, z + Math.cos(ry) * 0.16); p.rotation.y = ry; this.scene.add(p); return p; }
+  sign(txt, arrow, x, z, ry, y = 2.02, sub = '') { (this.letras ||= []).push([x, z]); const t = signTex(txt, sub, arrow), p = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.275), new THREE.MeshStandardMaterial({ map: t, roughness: 0.6, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.09 })); p.position.set(x + Math.sin(ry) * 0.16, y - 0.3, z + Math.cos(ry) * 0.16); p.rotation.y = ry; this.scene.add(p); return p; }
   blood(x, z, s, seed, wall) { const p = new THREE.Mesh(new THREE.PlaneGeometry(s, s), new THREE.MeshStandardMaterial({ map: bloodTex(seed), transparent: true, roughness: 0.14, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); if (wall === undefined) { p.rotation.x = -Math.PI / 2; p.position.set(x, 0.012, z); p.renderOrder = 1; this.noReflect.push(p); } else { p.rotation.y = wall; p.position.set(x + Math.sin(wall) * 0.09, 1.25, z + Math.cos(wall) * 0.09); } this.scene.add(p); this.gore.push({ m: p, x, z }); return p; }
 
   screens() {
@@ -105,7 +122,7 @@ export class World {
     const p = [box(0.8, 2.05, 0.05, 0, 1.03, -0.27), box(0.04, 2.05, 0.58, -0.39, 1.03, 0), box(0.04, 2.05, 0.58, 0.39, 1.03, 0), box(0.8, 0.04, 0.58, 0, 2.05, 0), box(0.8, 0.06, 0.58, 0, 0.03, 0), box(0.74, 1.4, 0.03, 0, 0.72, 0.28), box(0.74, 0.12, 0.03, 0, 1.97, 0.28), box(0.03, 0.2, 0.03, 0.28, 1.1, 0.31)]; for (let i = 0; i < 6; i++) p.push(box(0.74, 0.035, 0.03, 0, 1.47 + i * 0.075, 0.28)); this.put('door', M(p), x, 0, z, ry);
     const w = Math.abs(Math.sin(ry)) > 0.5; this.solid(x, z, w ? 0.6 : 0.82, w ? 0.82 : 0.6); this.hides.push({ kind: 'locker', x, z, ry, y: 1.62 });
   }
-  table(x, z, w = 1.7, d = 0.9, hide = true) { this.put('grey', M([box(w, 0.06, d, 0, 0.8, 0), box(0.07, 0.8, 0.07, -w / 2 + 0.08, 0.4, -d / 2 + 0.08), box(0.07, 0.8, 0.07, w / 2 - 0.08, 0.4, -d / 2 + 0.08), box(0.07, 0.8, 0.07, -w / 2 + 0.08, 0.4, d / 2 - 0.08), box(0.07, 0.8, 0.07, w / 2 - 0.08, 0.4, d / 2 - 0.08), box(w - 0.1, 0.35, 0.03, 0, 0.6, -d / 2 + 0.06)]), x, 0, z); this.solid(x, z, w, d); if (hide) this.hides.push({ kind: 'mesa', x, z, ry: 0, y: 0.5 }); }
+  table(x, z, w = 1.7, d = 0.9, hide = true) { this.put('grey', M([box(w, 0.06, d, 0, 0.8, 0), box(0.07, 0.8, 0.07, -w / 2 + 0.08, 0.4, -d / 2 + 0.08), box(0.07, 0.8, 0.07, w / 2 - 0.08, 0.4, -d / 2 + 0.08), box(0.07, 0.8, 0.07, -w / 2 + 0.08, 0.4, d / 2 - 0.08), box(0.07, 0.8, 0.07, w / 2 - 0.08, 0.4, d / 2 - 0.08), box(w - 0.1, 0.35, 0.03, 0, 0.6, -d / 2 + 0.06)]), x, 0, z); this.solid(x, z, w, d); if (hide) this.hides.push({ kind: 'mesa', x, z, ry: 0, y: 0.5, w, d }); }
   chair(x, z, ry, solid = true) { this.put('rubber', M([box(0.5, 0.1, 0.5, 0, 0.48, 0), box(0.5, 0.75, 0.1, 0, 0.9, 0.27), box(0.07, 0.08, 0.4, -0.29, 0.7, 0), box(0.07, 0.08, 0.4, 0.29, 0.7, 0), cyl(0.05, 0.45, 0, 0.23, 0), cyl(0.27, 0.05, 0, 0.03, 0)]), x, 0, z, ry); if (solid) this.solid(x, z, 0.5, 0.5); }
   console_(x, z, w, ry) {
     const s = new THREE.Shape(); s.moveTo(-0.4, 0); s.lineTo(0.3, 0); s.lineTo(0.42, 0.74); s.lineTo(-0.05, 0.92); s.lineTo(-0.4, 0.95); this.put('grey', M([new THREE.ExtrudeGeometry(s, { depth: w, bevelEnabled: false }).rotateY(-Math.PI / 2).translate(w / 2, 0, 0)]), x, 0, z, ry);

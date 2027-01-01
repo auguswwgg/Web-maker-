@@ -7,6 +7,7 @@ FX={'tape':'highpass=f=260,lowpass=f=3400,acompressor=threshold=-22dB:ratio=6:ma
 'radio':'highpass=f=420,lowpass=f=2900,acompressor=threshold=-26dB:ratio=9:makeup=8,acrusher=bits=9:mix=0.35',
 'pa':'highpass=f=350,lowpass=f=3400,aecho=0.8:0.6:60|110:0.35|0.2,acompressor=threshold=-20dB:ratio=5:makeup=4',
 'mim':'asetrate=22050*0.82,aresample=22050,lowpass=f=2800,vibrato=f=4.5:d=0.35,aecho=0.8:0.7:90|230:0.4|0.3',
+'oye':'asetrate=22050*0.7,aresample=22050,atempo=1.12,vibrato=f=6:d=0.12,tremolo=f=23:d=0.35,lowpass=f=3000,aecho=0.8:0.75:31|77:0.5|0.3,acompressor=threshold=-22dB:ratio=6:makeup=7',
 'joe':'asetrate=22050*0.86,aresample=22050,lowpass=f=3400,aecho=0.8:0.6:70|160:0.28|0.18,acompressor=threshold=-20dB:ratio=5:makeup=5',
 'fed':'asetrate=22050*0.8,aresample=22050,atempo=1.1,lowpass=f=2600,aecho=0.8:0.6:40:0.4,acompressor=threshold=-20dB:ratio=6:makeup=5'}
 L=[('intro','les','pa',1.1,"Odyssey nine. Zero two, forty, U T C. Orbit stable. All five crew members on board."),
@@ -90,6 +91,20 @@ C=[
 ('q3','norman','radio',1.15,"The lights are going out, Captain. Look around you."),
 ('q4','norman','radio',.95,"It's the big one! Shoot it in the eye!"),
 ('q5','norman','radio',1.15,"No one is coming to get us, Captain. Hold on. Or something."),
+('o1','les','oye',1.2,"I heard you, Captain."),
+('o2','les','oye',1.3,"I can hear your heart."),
+('o3','norman','near',1.25,"Captain? It's gone. You can come out now."),
+('o4','les','oye',1.3,"Nobody. Nobody in here."),
+('o5','les','oye',1.15,"Found you."),
+('o6','les','oye',1.15,"You cannot lock a door on a key."),
+('o7','les','oye',1.1,"Run."),
+('o8','les','oye',1.15,"Too slow, Captain."),
+('o9','les','oye',1.3,"Breathe for me. Just once."),
+('oa','bryce','mim',1.25,"Don't move. It can hear us."),
+('oc','john','near',1.15,"Captain? Why did you close the door?"),
+('od','les','pa',1.0,"Warning. Oxygen leak."),
+('oe','les','pa',1.0,"Main power offline."),
+('ob','les','oye',1.25,"I like it when they hide."),
 ]
 L+=[(n,v,fx,ls,t) for n,v,fx,ls,t in C]
 W={k:PiperVoice.load(v+'.onnx') for k,v in V.items()}

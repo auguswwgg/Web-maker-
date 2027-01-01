@@ -6,7 +6,7 @@ const D = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const R = (a, b) => a + Math.random() * (b - a);
 const face = (o, p) => Math.atan2(p.x - o.x, p.z - o.z);
 /** Celda aleatoria a cierta distancia de recorrido, opcionalmente fuera de la vista */
-function spot(p, min, max, hidden = true) {
+export function spot(p, min, max, hidden = true) {
   for (let i = 0; i < 80; i++) { const [x, y] = pick(cells), c = { x: x * T, z: y * T }; if (doorAt.has(idx(x, y))) continue; if (hidden && los(p.x, p.z, c.x, c.z)) continue; const l = path(c.x, c.z, p.x, p.z).length; if (l * T >= min && l * T <= max) return c; }
   return null;
 }

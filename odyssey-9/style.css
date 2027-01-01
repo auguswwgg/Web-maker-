@@ -105,3 +105,7 @@ article.off img{filter:brightness(.28)}article.talk p{color:#fff}
 #cSkip.ola{bottom:auto;top:62px}.tch #cSkip.ola{bottom:auto;right:auto;left:50%;top:30%;transform:translateX(-50%)}
 @media(max-height:480px){#title h1{font-size:min(15vh,64px)}#title nav{column-gap:26px}#title nav button{min-height:44px}#title .w{max-width:none;font-size:14px;margin-top:.3em}#est h2{font-size:26px;margin:0 0 .2em}#est{max-height:94vh;padding:14px 22px}#eV{float:right;width:min(38%,250px);margin:0 0 8px 14px}#estP .bts button{min-height:44px}}
 @media(max-width:600px) and (orientation:portrait){#title nav button{font-size:22px;line-height:1.1;padding-top:6px;padding-bottom:6px}#title .k{display:none}}
+#rui.ambar,#oxi.ambar{color:#ffc46a}#rui.rojo,#oxi.rojo,#bat.rojo{color:#ff4a36;animation:lat .9s steps(2) infinite}@keyframes lat{50%{opacity:.62}}@media(prefers-reduced-motion:reduce){#rui.rojo,#oxi.rojo,#bat.rojo{animation:none}}
+#hint{top:118px}#rui{font-size:1.18em;font-weight:700;margin-top:2px}#rui,#oxi,#bat{white-space:nowrap}
+.tch #low{line-height:1.25}
+.tch #hint{top:146px;left:24%;right:24%;font-size:17px}@media(orientation:portrait) and (max-width:600px){.tch #obj{top:184px}.tch #hint{top:236px;left:6%;right:6%}}

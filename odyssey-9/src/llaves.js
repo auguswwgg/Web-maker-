@@ -7,11 +7,11 @@ import { Asoma } from './susto.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z), PI = Math.PI, UP = V3(0, 1, 0), RUST = [0.8, 0.62, 0.52], MEAT = [0.52, 0.2, 0.17], BONE = [0.78, 0.7, 0.54], DARK = [0.012, 0.008, 0.008];
-const cyl = (a, b, l, y, n = 12) => new THREE.CylinderGeometry(a, b, l, n, 5).translate(0, y, 0);
+export const cyl = (a, b, l, y, n = 12) => new THREE.CylinderGeometry(a, b, l, n, 5).translate(0, y, 0);
 /** Deforma con ruido para que nada se vea liso ni nuevo */
-const rough = (g, k, f = 3) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), n = 1 + (fbm(x * 0.4 + 0.5 + z * 0.3, y * 0.4 + 0.5 + z * 0.2, f * 4, 3, 7) - 0.5) * k; p.setXYZ(i, x * n, y, z * n); } g.computeVertexNormals(); return g; };
-const tint = (g, c) => { g = flat(g); paint(g, c); const p = g.attributes.position, q = g.attributes.color; for (let i = 0; i < p.count; i++) { const k = 0.6 + 0.8 * fbm(p.getX(i) * 0.5 + 0.5 + p.getZ(i) * 0.4, p.getY(i) * 0.5 + 0.5, 18, 3, 3); q.setXYZ(i, c[0] * k, c[1] * k, c[2] * k); } return boxUV(g, 1.8); };
-const strand = (pts, r, n = 18, m = 7) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => V3(...p))), n, r, m);
+export const rough = (g, k, f = 3) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), n = 1 + (fbm(x * 0.4 + 0.5 + z * 0.3, y * 0.4 + 0.5 + z * 0.2, f * 4, 3, 7) - 0.5) * k; p.setXYZ(i, x * n, y, z * n); } g.computeVertexNormals(); return g; };
+export const tint = (g, c) => { g = flat(g); paint(g, c); const p = g.attributes.position, q = g.attributes.color; for (let i = 0; i < p.count; i++) { const k = 0.6 + 0.8 * fbm(p.getX(i) * 0.5 + 0.5 + p.getZ(i) * 0.4, p.getY(i) * 0.5 + 0.5, 18, 3, 3); q.setXYZ(i, c[0] * k, c[1] * k, c[2] * k); } return boxUV(g, 1.8); };
+export const strand = (pts, r, n = 18, m = 7) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => V3(...p))), n, r, m);
 const BIT = [[0.02, -0.72], [0.34, -0.7], [0.34, -0.8], [0.22, -0.81], [0.22, -0.88], [0.37, -0.89], [0.37, -1.0], [0.25, -1.01], [0.25, -1.08], [0.33, -1.09], [0.33, -1.2], [0.02, -1.22]];
 const bit = (k = 1) => { const s = new THREE.Shape(); BIT.forEach(([x, y], i) => s[i ? 'lineTo' : 'moveTo'](x * k, y)); return new THREE.ExtrudeGeometry(s, { depth: 0.05, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 2 }).translate(0, 0, -0.025); };
 
@@ -27,8 +27,8 @@ function boneGeo(shin) {
   const L = []; if (shin) { L.push(tint(rough(cyl(0.012, 0.075, 1, 0.5, 9), 0.7), RUST), tint(new THREE.SphereGeometry(0.095, 12, 9), MEAT)); for (let i = 0; i < 5; i++) L.push(tint(new THREE.ConeGeometry(0.02, 0.2 - i * 0.02, 6).rotateZ(-1.0).translate(0.1, 0.12 + i * 0.14, 0).rotateY(i * 2.2), BONE)); }
   else { L.push(tint(rough(cyl(0.07, 0.095, 1, 0.5, 10), 0.8), MEAT)); for (let i = 0; i < 4; i++) L.push(tint(strand([[Math.cos(i * 1.6) * 0.09, 0, Math.sin(i * 1.6) * 0.09], [Math.cos(i * 1.6 + 0.6) * 0.1, 0.5, Math.sin(i * 1.6 + 0.6) * 0.1], [Math.cos(i * 1.6 + 1) * 0.07, 1, Math.sin(i * 1.6 + 1) * 0.07]], 0.018, 10, 5), RUST)); } return mergeGeometries(L);
 }
-const cache = {}, geo = (k, f) => cache[k] || (cache[k] = f()); // la misma malla sirve para los tres capítulos
-const mat = (tx, o = {}) => new THREE.MeshStandardMaterial({ ...tx.bloodIron, vertexColors: true, roughness: 0.75, metalness: 0.35, envMapIntensity: 0.6, ...o });
+const cache = {}; export const geo = (k, f) => cache[k] || (cache[k] = f()); // la misma malla sirve para los tres capítulos
+export const mat = (tx, o = {}) => new THREE.MeshStandardMaterial({ ...tx.bloodIron, vertexColors: true, roughness: 0.75, metalness: 0.35, envMapIntensity: 0.6, ...o });
 
 /** Patas de todas las Zancudas en dos dibujos: muslos y espinillas */
 class Patas {
@@ -84,7 +84,7 @@ function quietaGeo() {
   add(cyl(0.05, 0.07, 0.3, 1.98), MEAT); add(rough(cyl(0.24, 0.13, 0.55, 1.62, 18).scale(1, 1, 0.62), 0.5), MEAT); for (let i = 0; i < 6; i++) add(new THREE.TorusGeometry(0.235 - i * 0.017, 0.017, 7, 26).rotateX(PI / 2).scale(1, 1, 0.68).translate(0, 1.84 - i * 0.08, 0.01), BONE); add(rough(cyl(0.13, 0.2, 0.25, 1.24, 16), 0.4), MEAT);
   for (let i = 0; i < 30; i++) { const a = (i / 30) * 6.283, k = 0.19 + r() * 0.05, l = 0.95 + r() * 0.2, x = Math.cos(a), z = Math.sin(a), o = 0.17 + r() * 0.08; const g = mergeGeometries([flat(new THREE.CylinderGeometry(0.02, 0.026, l, 7).translate(0, -l / 2, 0)), flat(new THREE.BoxGeometry(0.1, 0.045, 0.03).translate(0.05, -l + 0.06, 0)), flat(new THREE.BoxGeometry(0.075, 0.035, 0.03).translate(0.04, -l + 0.16, 0)), flat(new THREE.TorusGeometry(0.05, 0.015, 6, 14).translate(0, 0.04, 0))]); g.rotateY(r() * 6).rotateX(z * o).rotateZ(-x * o * -1).translate(x * k, 1.16, z * k); add(g, RUST); } return mergeGeometries(L); // falda de llaves colgando
 }
-function brazoGeo() { const L = [tint(rough(cyl(0.05, 0.035, 0.75, -0.37), 0.6), MEAT), tint(new THREE.SphereGeometry(0.055, 12, 9).translate(0, -0.75, 0), BONE), tint(rough(cyl(0.036, 0.026, 0.8, -1.15), 0.6), RUST)]; for (let i = 0; i < 5; i++) { const g = mergeGeometries([flat(new THREE.CylinderGeometry(0.013, 0.007, 0.36, 6).translate(0, -0.18, 0)), flat(new THREE.BoxGeometry(0.055, 0.022, 0.014).translate(0.028, -0.3, 0)), flat(new THREE.BoxGeometry(0.04, 0.02, 0.014).translate(0.02, -0.24, 0))]); g.rotateZ((i - 2) * 0.2).translate((i - 2) * 0.018, -1.53, 0); L.push(tint(g, RUST)); } return mergeGeometries(L); }
+export function brazoGeo() { const L = [tint(rough(cyl(0.05, 0.035, 0.75, -0.37), 0.6), MEAT), tint(new THREE.SphereGeometry(0.055, 12, 9).translate(0, -0.75, 0), BONE), tint(rough(cyl(0.036, 0.026, 0.8, -1.15), 0.6), RUST)]; for (let i = 0; i < 5; i++) { const g = mergeGeometries([flat(new THREE.CylinderGeometry(0.013, 0.007, 0.36, 6).translate(0, -0.18, 0)), flat(new THREE.BoxGeometry(0.055, 0.022, 0.014).translate(0.028, -0.3, 0)), flat(new THREE.BoxGeometry(0.04, 0.02, 0.014).translate(0.02, -0.24, 0))]); g.rotateZ((i - 2) * 0.2).translate((i - 2) * 0.018, -1.53, 0); L.push(tint(g, RUST)); } return mergeGeometries(L); }
 export class Quieta {
   constructor(s, G, AR, mt) { const m = (this.m = new THREE.Group()); const b = new THREE.Mesh(G, mt); b.castShadow = true; m.add(b); this.ar = [-1, 1].map((q) => { const o = new THREE.Mesh(AR, mt); o.position.set(q * 0.25, 1.82, 0); o.castShadow = true; m.add(o); return o; }); this.sp = [-1, 1].map((q) => { const o = new THREE.Mesh(new THREE.SphereGeometry(0.012, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.8, 1.6, 1.3) })); o.position.set(q * 0.075, 2.375, 0.162); m.add(o); return o; }); s.add(m); this.off(); }
   off() { this.on = false; this.m.visible = false; }
