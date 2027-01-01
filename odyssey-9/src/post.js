@@ -30,15 +30,15 @@ export class Post {
         if(uFlash>.001){ float st=md/12., t=st*h2(gl_FragCoord.yx+fract(uTime)*61.), s=0.; vec3 o=vec3(.16,-.12,0.);
           for(int i=0;i<12;i++){ vec3 x=rd*t; vec3 q=x-o; float L=length(q); float c=dot(q/L,uFD); vec3 w=(uCW*vec4(x,1.)).xyz;
             float n=vn(w.xz*1.7+vec2(uTime*.13,w.y*2.1))*.65+vn(w.xy*5.-uTime*.2)*.35; s+=smoothstep(.925,.99,c)*n*n/(1.+L*L*.16); t+=st; }
-          vol+=vec3(.82,.93,1.)*s*st*.055*uFlash*uFog; }
+          vol+=vec3(1.,.94,.8)*s*st*.055*uFlash*uFog; }
         gl_FragColor=vec4(vol,ao); }`, { tD: v(null), uIP: v(new THREE.Matrix4()), uCW: v(new THREE.Matrix4()), uRes: v(new THREE.Vector2()), uL: v(V4()), uLC: v([0, 1, 2, 3].map(() => new THREE.Color())), uFD: v(new THREE.Vector3(0, 0, -1)), uFlash: v(1), uFog: v(1), uAO: v(1) });
     this.mBr = mat('uniform sampler2D t; uniform vec2 px; void main(){ vec3 c=vec3(0.); for(int x=0;x<2;x++)for(int y=0;y<2;y++) c+=min(texture2D(t,vUv+(vec2(x,y)*2.-1.)*px).rgb,vec3(12.)); c*=.25; float l=max(c.r,max(c.g,c.b)); gl_FragColor=vec4(c*smoothstep(.55,1.6,l),1.); }', { t: v(null), px: v(new THREE.Vector2()) });
     this.mBl = mat('uniform sampler2D t; uniform vec2 px; void main(){ vec4 c=texture2D(t,vUv)*.2; for(int i=1;i<5;i++){ float w=.18-float(i)*.03; c+=(texture2D(t,vUv+px*float(i)*1.6)+texture2D(t,vUv-px*float(i)*1.6))*w; } gl_FragColor=c; }', { t: v(null), px: v(new THREE.Vector2()) });
-    this.mV = mat(`uniform sampler2D t,tD,tA,tB; uniform mat4 uRe; uniform vec2 uRes; uniform float uGl,uSt,uRew,uBW,uBlur,uFlashW,uHide,uExp,uFade,uSan,uDark,uCrt; uniform vec3 uTint;
+    this.mV = mat(`uniform sampler2D t,tD,tA,tB; uniform mat4 uRe; uniform vec2 uRes; uniform float uGl,uSt,uRew,uBW,uBlur,uFlashW,uHide,uExp,uFade,uSan,uDark,uCrt,uAR; uniform vec3 uTint;
       vec3 scene(vec2 u){ vec4 a=texture2D(tA,u); return texture2D(t,u).rgb*a.a+a.rgb+texture2D(tB,u).rgb*.9; }
       vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
       void main(){ vec2 uv=vUv, c=uv-.5; float asp=uRes.x/uRes.y, r2=dot(c*vec2(asp,1.),c*vec2(asp,1.));
-        uv=.5+c*(.9+.17*r2); // ojo de pez
+        uv=.5+c*(.95+.07*r2); // lente de videocámara
         float ln=floor(vUv.y*240.), fr=floor(uTime*24.);
         float wob=(vn(vec2(ln*.09,uTime*3.))-.5)*.0034+(vn(vec2(ln*.7,uTime*9.))-.5)*.0011+smoothstep(.93,1.,vUv.y)*(vn(vec2(ln*.25,uTime*5.))-.5)*.02; // inestabilidad de base de tiempos
         float hs=step(.86,vn(vec2(floor(vUv.y*14.),fr*.7)))*uGl; wob+=hs*(h1(floor(vUv.y*14.)+fr)-.5)*.22+uGl*(h1(ln+fr)-.5)*.022;
@@ -46,27 +46,27 @@ export class Post {
         float hsw=smoothstep(.022,.0,vUv.y); wob+=hsw*(.03+.02*h1(ln+fr)); // conmutación de cabezas
         uv.x+=wob; uv.y=mix(uv.y,fract(uv.y+uGl*step(.93,h1(fr*.31))*.35+uRew*uTime*2.3),step(.001,uGl+uRew)); uv=clamp(uv,.002,.998);
         // desenfoque de movimiento por reproyección
-        float dp=texture2D(tD,uv).x; vec4 q=uRe*vec4(vec3(uv,dp)*2.-1.,1.); vec2 vel=clamp((uv-(q.xy/q.w*.5+.5))*uBlur,-.035,.035);
-        vec3 col=vec3(0.); float jt=h2(gl_FragCoord.xy+fr)-.5; for(int i=0;i<5;i++) col+=scene(uv-vel*((float(i)+jt)/5.));
+        float dp=texture2D(tD,uv).x; vec4 q=uRe*vec4(vec3(uv,dp)*2.-1.,1.); vec2 vel=clamp((uv-(q.xy/q.w*.5+.5))*uBlur,-.035,.035); float LW=(uAR>0.?uAR/asp:1.);
+        vec3 col=vec3(0.); float jt=h2(gl_FragCoord.xy+fr)-.5; for(int i=0;i<5;i++) col+=scene(uv-vel*((float(i)+jt)/5.)+vec2((float(i)-2.)*.00115*LW,0.)); // 330 líneas de luminancia
         col/=5.;
         // croma de baja resolución desplazado + aberración radial
-        float ca=.0026+.005*r2+uGl*.012; vec2 o=vec2(ca,0.);
-        vec3 cr=vec3(0.); for(int i=-2;i<3;i++){ vec2 k=vec2(float(i)*.0034+.0032,0.); cr+=vec3(scene(uv+k+o+c*ca).r,scene(uv+k).g,scene(uv+k-o-c*ca).b); } cr/=5.;
+        float ca=.0012+uGl*.012; vec2 o=vec2(ca,0.);
+        vec3 cr=vec3(0.); for(int i=-2;i<3;i++){ vec2 k=vec2((float(i)*.0078+.0075)*LW,-.0022); cr+=vec3(scene(uv+k+o+c*ca).r,scene(uv+k).g,scene(uv+k-o-c*ca).b); } cr/=5.;
         col=aces(col*uExp); cr=aces(cr*uExp); const vec3 W=vec3(.299,.587,.114); float Y=dot(col,W); vec3 ch=cr-dot(cr,W);
-        float sh=dot(aces(scene(uv+vec2(1.6/uRes.x,0.))*uExp),W); Y+=(Y-sh)*.6; float gh=dot(aces(scene(uv-vec2(.011,0.))*uExp),W); Y+=(Y-gh)*.07; // realce de borde típico de cinta
-        float ph=(vn(vec2(vUv.y*3.,uTime*.6))-.5)*.35; ch=ch*cos(ph)+cross(vec3(.57735),ch)*sin(ph); col=Y+ch*1.2; // deriva de fase del color
-        col=mix(col,vec3(Y),.35*uSan); col*=mix(vec3(1.),uTint,.8); col+=vec3(.012,.014,.03)*(1.-uBW); // sombras frías
+        float sh=dot(aces(scene(uv+vec2(.0032*LW,0.))*uExp),W); Y+=(Y-sh)*.6; float gh=dot(aces(scene(uv-vec2(.011,0.))*uExp),W); Y+=(Y-gh)*.07; // realce de borde típico de cinta
+        float ph=(vn(vec2(vUv.y*3.,uTime*.6))-.5)*.35; ch=ch*cos(ph)+cross(vec3(.57735),ch)*sin(ph); ch+=(vec3(vn(vec2(vUv.x*38.,ln*.35+fr*9.)),vn(vec2(vUv.x*34.+9.,ln*.3-fr*7.)),vn(vec2(vUv.x*36.+4.,ln*.33+fr*5.)))-.5)*(.085-.05*Y); col=Y+ch*.62; // color lavado y sucio, como tercera copia
+        col=mix(col,vec3(Y),.35*uSan); col*=mix(vec3(1.),uTint,.8); col=mix(col,vec3(Y)*uTint,.18); col=col/(1.+.16*col); // las luces se queman suave
         if(uBW>.01){ float g=smoothstep(.02,.72,Y); col=mix(col,vec3(g*1.12),uBW); }
-        col*=1.-.36*smoothstep(.2,.75,r2)*(1.+uSan*.7);
+        col*=1.-.26*smoothstep(.15,.7,r2)*(1.+uSan*.7); col=col*.9+vec3(.046,.05,.042)*(1.-.3*uBW); // negros lechosos
         if(uHide>.5){ float s=smoothstep(.13,.22,abs(fract(vUv.y*7.)-.5)); float w=smoothstep(.36,.3,abs(vUv.x-.5))*smoothstep(.45,.4,abs(vUv.y-.53)); col*=s*w*.95; }
-        float gr=h2(floor(gl_FragCoord.xy*720./uRes.y)*.7+fract(uTime*7.13)*917.), g2=vn(vec2(vUv.x*300.,ln*1.3+fr*17.)); col+=((gr-.5)*.05+(g2-.5)*.075)*(1.+uGl*2.+uSan);
+        float gr=h2(floor(gl_FragCoord.xy*720./uRes.y)*.7+fract(uTime*7.13)*917.), g2=vn(vec2(vUv.x*300.,ln*1.3+fr*17.)); col+=((gr-.5)*.05+(g2-.5)*.1)*(1.35-.9*Y)*(1.+uGl*2.+uSan);
         col+=step(.9986,h1(floor(vUv.x*42.+h1(ln)*9.)*12.9898+ln*78.233+mod(fr,97.)*3.117))*.4*(.35+uGl*3.); // drop-outs
         col+=trk*vec3(g2*.6); col+=smoothstep(.93,.965,tr)*(1.-trk)*step(.2,h1(floor(uTime*.045)+3.))*step(.8,g2)*.3; { float cy=fract(uTime*.021+.3), cs=step(.55,h1(floor(uTime*.021+.3)+9.)); col+=cs*smoothstep(.006,0.,abs(vUv.y-cy-(vn(vec2(vUv.x*9.,fr))-.5)*.004))*(.25+.5*g2); } col=mix(col,vec3(gr),hsw*.4);
         float sn=h2(vec2(floor(vUv.x*uRes.x*.5),ln)+fract(uTime*3.7)*511.); col=mix(col,vec3(sn*.85+.05),uSt);
         if(uRew>.01){ float b=step(.62,vn(vec2(vUv.y*9.+uTime*13.,fr))); col=mix(col,vec3(Y)*.8,.6*uRew); col+=b*step(.4,h2(vec2(floor(vUv.x*90.),ln+fr)))*.75*uRew; }
-        col*=.93+.09*sin(vUv.y*3.14159*2.*270.); col*=1.+.02*sin(vUv.y*9.-uTime*5.); col*=1.-.05*h1(fr);
-        col=col*uFade*uDark+uFlashW; gl_FragColor=vec4(pow(max(col,0.),vec3(1./1.12)),1.); }`,
-    { t: v(null), tD: v(null), tA: v(null), tB: v(null), uRe: v(new THREE.Matrix4()), uRes: v(new THREE.Vector2()), uGl: v(0), uSt: v(0), uRew: v(0), uBW: v(0), uBlur: v(0.5), uFlashW: v(0), uHide: v(0), uExp: v(1.25), uFade: v(1), uSan: v(0), uDark: v(1), uCrt: v(1), uTint: v(new THREE.Color(0.86, 0.98, 1.1)) });
+        col*=.97+.04*sin(vUv.y*3.14159*2.*240.); col*=1.+.02*sin(vUv.y*9.-uTime*5.); col*=1.-.05*h1(fr);
+        col=col*uFade*uDark+uFlashW; if(uAR>0.){ float e=abs(vUv.x-.5+wob*.35)*asp/uAR; col*=smoothstep(.5,.4955,e); } gl_FragColor=vec4(pow(max(col,0.),vec3(1./1.12)),1.); }`,
+    { t: v(null), tD: v(null), tA: v(null), tB: v(null), uRe: v(new THREE.Matrix4()), uRes: v(new THREE.Vector2()), uGl: v(0), uSt: v(0), uRew: v(0), uBW: v(0), uBlur: v(0.5), uFlashW: v(0), uHide: v(0), uExp: v(1.25), uFade: v(1), uSan: v(0), uDark: v(1), uCrt: v(1), uAR: v(0), uTint: v(new THREE.Color(0.86, 0.98, 1.1)) });
     this.u = this.mV.uniforms; this.prev = new THREE.Matrix4(); this.vp = new THREE.Matrix4();
     // Reflejo planar del suelo
     this.refl = rt({ depthBuffer: true }); this.rc = new THREE.PerspectiveCamera(); this.refM = { value: new THREE.Matrix4() };

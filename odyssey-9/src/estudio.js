@@ -5,13 +5,15 @@ import { LINES as NAVE } from './story.js';
 import { LINES as JUP } from './jupiter.js';
 import { LINES as TIE } from './tierra.js';
 import { LINES as COL } from './colina.js';
+import { LINES as GAR } from './garaje.js';
+import { LINES as SEN } from './analogo.js';
 import { LINES as OYE } from './oyente.js';
 
 const $ = (i) => document.getElementById(i), MB = 60;
 const KEYS = { k_grito: ['Grito del susto', 'Suena cuando la llave te salta a la cara. Si es video, la cara eres tú.', 2.6], k_asoma: ['Cuando se asoma', 'Muy bajito, desde la esquina donde te mira.', 4], k_ataque: ['Cuando ataca', 'Gruñido o grito al lanzarse sobre ti.', 2.2], k_susurro: ['Susurro al oído', 'Se oye pegado a una oreja, sin avisar.', 6] };
-const WHO = { algo: 'Mateo', joe: 'Joe', speed: 'Darren', kreek: 'Forrest', oye: 'El Oyente', null: 'Computadora y susurros' };
+const WHO = { algo: 'Mateo', joe: 'Joe', speed: 'Darren', kreek: 'Forrest', oye: 'El Oyente', nino: 'El niño', vende: 'El señor de la venta', null: 'Computadora y susurros' };
 /** Todas las líneas, agrupadas por personaje: { algo: [[clave, texto]…] } */
-function lineas() { const L = {}, add = (w, k, s) => (L[WHO[w] ? w : null] ??= []).push([k, s]); for (const k in NAVE) add(NAVE[k][0], k, NAVE[k][1]); for (const k in JUP) add('algo', k, JUP[k]); for (const k in COL) add('algo', k, COL[k]); for (const k in OYE) add('oye', k, OYE[k][1]); for (const k in TIE) add(TIE[k][1] === 'j67' ? 'joe' : TIE[k][1], k, TIE[k][0]); return L; }
+function lineas() { const L = {}, add = (w, k, s) => (L[WHO[w] ? w : null] ??= []).push([k, s]); for (const k in NAVE) add(NAVE[k][0], k, NAVE[k][1]); for (const k in JUP) add('algo', k, JUP[k]); for (const k in COL) add('algo', k, COL[k]); for (const k in GAR) add(GAR[k][0], k, GAR[k][1]); for (const k in SEN) add(null, k, SEN[k][1]); for (const k in OYE) add('oye', k, OYE[k][1]); for (const k in TIE) add(TIE[k][1] === 'j67' ? 'joe' : TIE[k][1], k, TIE[k][0]); return L; }
 
 /* ---- Almacén ---- */
 let db = null; const mem = new Map();

@@ -223,8 +223,8 @@ export class World {
     this.walker = buildWalker(this.tx); this.walker.scale.setScalar(1.7); this.walker.position.set(48, -2.2, 6); this.walker.visible = false; this.walker.traverse((o) => { o.castShadow = false; }); this.scene.add(this.walker);
   }
   lights() {
-    this.hemi = new THREE.HemisphereLight(0x7b98ac, 0x3a322c, 0.5); this.scene.add(this.hemi); this.scene.fog = new THREE.FogExp2(0x0b1218, 0.026);
-    const d = (this.sun = new THREE.DirectionalLight(0xe0a050, 3.2)), c = V3(42, 0, 36); d.position.copy(c).add(V3(-0.22, 0.34, -1).normalize().multiplyScalar(95)); d.target.position.copy(c); d.castShadow = true; const k = d.shadow.camera; k.left = -52; k.right = 52; k.top = 38; k.bottom = -38; k.near = 5; k.far = 190; d.shadow.mapSize.set(2048, 2048); d.shadow.bias = -0.0006; d.shadow.normalBias = 0.05; d.shadow.autoUpdate = false; d.shadow.needsUpdate = true; this.scene.add(d, d.target);
+    this.hemi = new THREE.HemisphereLight(0x8c9488, 0x3a342c, 0.5); this.scene.add(this.hemi); this.scene.fog = new THREE.FogExp2(0x080907, 0.046);
+    const d = (this.sun = new THREE.DirectionalLight(0xd8b888, 2.3)), c = V3(42, 0, 36); d.position.copy(c).add(V3(-0.22, 0.34, -1).normalize().multiplyScalar(95)); d.target.position.copy(c); d.castShadow = true; const k = d.shadow.camera; k.left = -52; k.right = 52; k.top = 38; k.bottom = -38; k.near = 5; k.far = 190; d.shadow.mapSize.set(2048, 2048); d.shadow.bias = -0.0006; d.shadow.normalBias = 0.05; d.shadow.autoUpdate = false; d.shadow.needsUpdate = true; this.scene.add(d, d.target);
     this.pool = [0, 1, 2, 3].map(() => { const l = new THREE.PointLight(0xffffff, 0, 14, 1.35); this.scene.add(l); return l; });
     this.core = this.lamps.length; this.lamps.push({ x: 55, y: 1.4, z: 28, ph: 0, core: true, i: -1 });
   }
@@ -241,7 +241,7 @@ export class World {
   /** mode: normal | off | red */
   /** Se apagan las lámparas que estén a más de R metros */
   kill(R, p) { this.R = R; const c = new THREE.Color(0x030303); for (const l of this.lamps) if (!l.core && Math.hypot(l.x - p.x, l.z - p.z) > R) this.lampMesh.setColorAt(l.i, c); this.lampMesh.instanceColor.needsUpdate = true; }
-  setMode(m) { this.mode = m; this.R = 0; this.lampMat.color.set(m === 'off' ? 0x050505 : 0xffffff); { const c = new THREE.Color(); for (const l of this.lamps) if (!l.core) this.lampMesh.setColorAt(l.i, c.set(m === 'normal' || l.cold ? 0xdff0ff : 0xff1a0a)); this.lampMesh.instanceColor.needsUpdate = true; } this.strip.color.set(m === 'off' ? 0 : m === 'red' ? 0xd87a28 : 0x9fc8e0); this.hemi.intensity = m === 'normal' ? 2.5 : m === 'red' ? 1.1 : 0.22; this.scene.environmentIntensity = m === 'normal' ? 0.9 : m === 'red' ? 0.5 : 0.35; for (const b of this.btnMats) b.emissiveIntensity = m === 'off' ? 0 : m === 'red' ? 0.12 : 0.4; for (const k in this.crtMat) this.crtMat[k].color.set(m === 'off' ? 0x000000 : 0xc8c8c8); }
+  setMode(m) { this.mode = m; this.R = 0; this.lampMat.color.set(m === 'off' ? 0x050505 : 0xffffff); { const c = new THREE.Color(); for (const l of this.lamps) if (!l.core) this.lampMesh.setColorAt(l.i, c.set(m === 'normal' || l.cold ? 0xdfeee0 : 0xc9a468)); this.lampMesh.instanceColor.needsUpdate = true; } this.strip.color.set(m === 'off' ? 0 : m === 'red' ? 0x4a4434 : 0x9fc8e0); this.hemi.intensity = m === 'normal' ? 2.5 : m === 'red' ? 1.1 : 0.22; this.scene.environmentIntensity = m === 'normal' ? 0.9 : m === 'red' ? 0.5 : 0.35; for (const b of this.btnMats) b.emissiveIntensity = m === 'off' ? 0 : m === 'red' ? 0.12 : 0.4; for (const k in this.crtMat) this.crtMat[k].color.set(m === 'off' ? 0x000000 : 0xc8c8c8); }
 
   update(dt, t, p, threat) {
     wave.uT.value = t; this.uJ.uT.value = t; this.cryo.visible = p.z > 50 && p.x > 44;
@@ -249,7 +249,7 @@ export class World {
     const near = this.lamps.map((l) => [Math.hypot(l.x - p.x, l.z - p.z), l]).sort((a, b) => a[0] - b[0]); const used = this.pool.map((q) => q.userData.l), want = near.slice(0, 4).map((x) => x[1]);
     this.pool.forEach((q) => { if (q.userData.l && !want.includes(q.userData.l)) q.userData.l = null; }); for (const w of want) if (!used.includes(w)) { const q = this.pool.find((z) => !z.userData.l); if (q) { q.userData.l = w; q.userData.k = 0; q.position.set(w.x, w.y, w.z); } }
     for (const q of this.pool) { const l = q.userData.l; if (!l) { q.intensity = 0; continue; } q.userData.k = damp(q.userData.k, 1, 3, dt); let I = 0; const fl = Math.sin(t * 13 + l.ph * 9) * Math.sin(t * 5.3 + l.ph) > 0.82 - threat * 0.75 ? 0.15 : 1;
-      if (l.core) { q.color.set(0xff3a10); I = this.mode === 'off' ? 0 : 7 + 3 * Math.sin(t * 1.3); } else if (this.mode === 'normal') { q.color.set(0xcfe4ff); I = 21 * fl; } else if (this.mode === 'red' && !l.dead) { q.color.set(l.cold ? 0xa9d2ea : 0xff2a14); I = l.cold ? 9 * fl : (4.5 + 9 * Math.max(0, Math.sin(t * 1.9 + l.ph * 0.3)) ** 2) * fl; } if (this.R && Math.hypot(l.x - p.x, l.z - p.z) > this.R) I = 0; q.intensity = I * q.userData.k; }
+      if (l.core) { q.color.set(0xff3a10); I = this.mode === 'off' ? 0 : 7 + 3 * Math.sin(t * 1.3); } else if (this.mode === 'normal') { q.color.set(0xcfe4ff); I = 21 * fl; } else if (this.mode === 'red' && !l.dead) { q.color.set(l.cold ? 0xc4d6bc : 0xe0a860); I = (l.cold ? 9 : 7.5) * fl; } if (this.R && Math.hypot(l.x - p.x, l.z - p.z) > this.R) I = 0; q.intensity = I * q.userData.k; }
     for (const s of this.glints) { if (s.userData.of) s.visible = s.userData.of.visible; s.material.opacity = 0.13 + 0.1 * Math.sin(t * 3); }
     this.coreMat.color.setRGB(0.9 + 0.5 * Math.sin(t * 1.3), 0.16, 0.03).multiplyScalar(this.mode === 'off' ? 0 : 1.2);
     for (const k in this.steams) { const s = this.steams[k]; s.visible = s.material.uniforms.uOn.value > 0.01 && s.userData.c.distanceToSquared(p) < 200; }

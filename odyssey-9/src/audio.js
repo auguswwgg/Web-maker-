@@ -15,7 +15,7 @@ export function init() {
   if (ac) { ac.resume(); return; }
   ac = new (window.AudioContext || window.webkitAudioContext)();
   const comp = ac.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4; comp.attack.value = 0.002; comp.release.value = 0.22; const lim = ac.createDynamicsCompressor(); lim.threshold.value = -4; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.08; comp.connect(lim); lim.connect(ac.destination);
-  lpf = ac.createBiquadFilter(); lpf.type = 'lowpass'; lpf.frequency.value = 20000; lpf.Q.value = 0.3; lpf.connect(comp); master = ac.createGain(); master.gain.value = vol; master.connect(lpf); bedBus = ac.createGain(); bedBus.connect(master);
+  lpf = ac.createBiquadFilter(); lpf.type = 'lowpass'; lpf.frequency.value = 20000; lpf.Q.value = 0.3; { const d = ac.createDelay(0.1), h = ac.createBiquadFilter(); d.delayTime.value = 0.03; for (const [f, a] of [[0.63, 0.0011], [0.17, 0.0018], [7.3, 0.00005]]) { const o = ac.createOscillator(), q = ac.createGain(); o.frequency.value = f; q.gain.value = a; o.connect(q); q.connect(d.delayTime); o.start(); } h.type = 'highshelf'; h.frequency.value = 6200; h.gain.value = -6; lpf.connect(d); d.connect(h); h.connect(comp); } master = ac.createGain(); master.gain.value = vol; master.connect(lpf); bedBus = ac.createGain(); bedBus.connect(master);
   dry = ac.createGain(); dry.connect(master);
   const sr = ac.sampleRate;
   noiseBuf = ac.createBuffer(1, sr * 3, sr); brownBuf = ac.createBuffer(1, sr * 4, sr);
@@ -208,3 +208,6 @@ export async function micOn(on) {
 }
 /** De 0 a 1: cuánto más fuerte que el ruido de fondo de tu cuarto */
 export function micNivel(dt) { if (!mic) return 0; mic.an.getFloatTimeDomainData(mic.d); let s = 0; for (const v of mic.d) s += v * v; const r = Math.sqrt(s / mic.d.length); mic.base += (r - mic.base) * Math.min(1, dt * (r < mic.base ? 2 : 0.06)); return clamp((r - mic.base * 2.2 - 0.012) / 0.12); }
+
+/** Tono de aviso de la señal intrusa: dos senos desafinados, secos */
+export function tono(s) { if (!ac || ac.state !== 'running') return; const t = ac.currentTime + 0.3, q = ac.createGain(); q.gain.setValueAtTime(0, t); q.gain.linearRampToValueAtTime(0.07, t + 0.01); q.gain.setValueAtTime(0.07, t + s); q.gain.linearRampToValueAtTime(0, t + s + 0.02); q.connect(master); for (const f of [617, 791]) { const o = ac.createOscillator(); o.frequency.value = f; o.connect(q); o.start(t); o.stop(t + s + 0.1); } }

@@ -35,6 +35,14 @@ Desde la muerte de Joe aparece el medidor **RUIDO**: correr, disparar, el dinamo
 
 Aparatos en las paredes: pilas, tableros para los apagones, reservas de oxígeno para las fugas, calmantes contra las alucinaciones y altavoces para mandar al monstruo a otro lado. Con poco aire o cordura la nave miente: figuras, monstruos que no están y medidores falsos. En Ajustes se puede activar el micrófono para que te oiga de verdad; solo mide el volumen y no graba.
 
+## El niño y la cinta
+
+El 12 de mayo de 2012, un niño que graba con la videocámara de su papá entra a una venta de garaje en una casa abandonada y se lleva una cinta: ODYSSEY-9. Lo que se juega es esa cinta, vista en la tele de su sala. Entre capítulos la cinta se detiene y la sala va cambiando; después del final, la cinta muestra la sala. Todo se puede saltar.
+
+## Terror analógico
+
+La imagen es la de una videocámara: 4:3, color corrido, grano y fecha en pantalla (el 4:3 se apaga en Ajustes). En los momentos de calma la señal se corta y entran transmisiones ajenas: avisos, conteos y cámaras. Se saltan con USAR.
+
 ## Supervivencia: la colina
 
 Desde el menú: un cerro en Júpiter, a todo color, y oleadas sin fin. Hay Zancudas, Quietas desde la oleada 3, enjambres, apagones y el Caminante cada cinco oleadas. La minigun se calienta y se atasca: dispara en ráfagas. Entre oleadas te curas y puedes tocar «Que vengan». El récord se guarda en el aparato.
@@ -70,6 +78,8 @@ En el menú o la pausa puedes cambiar cualquier diálogo y los sonidos de las ll
 | `src/susto.js` | Susto de la cara y llaves que se asoman y desaparecen |
 | `src/oyente.js` | El Oyente: modelo, oído, caza y destrucción de escondites |
 | `src/soporte.js` | Aparatos de las paredes, apagones, oxígeno y alucinaciones |
+| `src/garaje.js` | La venta de garaje, la sala y lo que pasa entre capítulos |
+| `src/analogo.js` | Transmisiones intrusas |
 | `src/estudio.js` | Grabar o elegir voces y videos propios |
 | `src/crash.js` | Cinemática: caída en Júpiter y Joe en 2167 |
 | `src/post.js` | VHS, SSAO, volumétricos, desenfoque y reflejo planar |

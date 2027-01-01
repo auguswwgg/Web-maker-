@@ -109,3 +109,17 @@ article.off img{filter:brightness(.28)}article.talk p{color:#fff}
 #hint{top:118px}#rui{font-size:1.18em;font-weight:700;margin-top:2px}#rui,#oxi,#bat{white-space:nowrap}
 .tch #low{line-height:1.25}
 .tch #hint{top:146px;left:24%;right:24%;font-size:17px}@media(orientation:portrait) and (max-width:600px){.tch #obj{top:184px}.tch #hint{top:236px;left:6%;right:6%}}
+
+/* Videocámara: letra blanca plana con sombra dura, dentro del cuadro 4:3 */
+:root{--m:0px}
+#hud,#sub,#big{text-shadow:2px 2px 0 #000c;color:#e6e4d8}#hud{left:var(--m);right:var(--m);padding:max(18px,4vh) max(16px,2.6vw);filter:blur(.35px)}
+#rec i{background:#c23a2c;border-radius:50%}#fecha{position:absolute;left:max(16px,2.6vw);bottom:max(18px,4vh);font-size:clamp(17px,2.1vw,28px);white-space:pre}
+#low{bottom:calc(max(18px,4vh) + 1.6em);left:max(16px,2.6vw)}#obj{transition:opacity 1.2s;max-width:30vw}#obj.ido{opacity:0}#rui{font-size:1em;font-weight:400;letter-spacing:-.02em}#rui.ambar,#oxi.ambar{color:#e6d9a8}#rui.rojo,#oxi.rojo,#bat.rojo{color:#e07a66}
+#nav{color:#e6e4d8;opacity:0;font-size:17px}#nav i{font-size:19px}#hint{color:#e6e4d8}#cross{opacity:.22}
+#sub{left:calc(var(--m) + 5%);right:calc(var(--m) + 5%)}.tch #sub{left:calc(var(--m) + 10px);right:calc(var(--m) + 10px)}
+#big{left:var(--m);right:var(--m);font-size:clamp(30px,5vw,64px)}#big.cinta:not(:empty){background:#1018a8;text-shadow:none;place-content:start;text-align:left;padding:12vh 5vw;animation:salta .12s steps(2) 5;z-index:3}.bn #big.cinta:not(:empty){background:#000}@keyframes salta{50%{transform:translateY(5px)}}
+#sen{position:fixed;inset:0;z-index:8;background:#000;display:grid;place-items:center;cursor:pointer}#sen[hidden]{display:none}#sen canvas{width:min(100vw,133.33vh);height:auto;filter:contrast(.92) blur(.5px)}
+.tch #obj{max-width:42%}.tch #rec,.tch #tapes,.tch #fecha{font-size:16px}.tch #fecha{bottom:10px}
+@media(orientation:portrait) and (max-width:600px){.tch #fecha{top:18px;bottom:auto;left:auto;right:18px}.tch #tapes{top:42px}}
+@media(prefers-reduced-motion:reduce){#big.cinta:not(:empty){animation:none}}
+.gar #stick{display:none}.gar.tch #cSkip{bottom:auto;top:128px;right:20px}
