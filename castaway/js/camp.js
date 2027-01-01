@@ -1,5 +1,5 @@
 // Campamento: fogatas paso a paso, cocina y agua, construcción por piezas, desgaste y derrumbe.
-import * as THREE from 'three';import {G,S,V3,rand,clamp,lerp,chance,dist2,emit,hash2,smooth} from './core.js';import {ground,hAt,freshAt,addSolid,rmSolid,interior} from './world.js';import {M,mesh,grp,ubox,ucyl,lump,mk,IT,drop,Inv} from './items.js';import {Body} from './phys.js';import {waveAt,sea} from './gfx.js';import {GB} from './flora.js';
+import * as THREE from 'three';import {G,S,V3,rand,clamp,lerp,chance,dist2,emit,hash2,smooth} from './core.js';import {ground,hAt,freshAt,addSolid,rmSolid,interior} from './world.js';import {M,mesh,grp,ubox,ucyl,lump,mk,IT,drop,Inv} from './items.js';import {Body} from './phys.js';import {coche,lancha} from './modelos.js';import {waveAt,sea} from './gfx.js';import {GB} from './flora.js';
 const V=(x,y,z)=>new V3(x,y,z);
 export class Fires{constructor(){this.R=new Map}
   get L(){return S.fires}
@@ -44,6 +44,8 @@ export const PIECES={
  puente:{n:'Puente',d:'Seis metros de tablones y cuerda.',long:6,parts:()=>[P('log',lg(-.5,0,0,6.2,.08,1.57)),P('log',lg(.5,0,0,6.2,.08,1.57)),...N(8,i=>P('plank',pl(0,.1,-2.7+i*.77,1.25,.05,.62))),...N(2,i=>P('rope',()=>mesh(ucyl(.014,.014,6,5),M.rope,i?.62:-.62,.85,0,1.57)))],bridge:1},
  torre:{n:'Torre de vigilancia',d:'Una plataforma a cinco metros, con escalera.',r:1.6,tower:1,parts:()=>[...N(4,i=>P('log',lg(i%2?.95:-.95,2.5,i>1?.95:-.95,5.2,.09))),...N(4,i=>P('stick',lg(0,1.6+(i%2)*1.6,i>1?.95:-.95,2.3,.035,0,i%2?.95:-.95))),...N(5,i=>P('plank',pl(0,5.05,-.8+i*.4,2.1,.05,.385))),P('rope',()=>{const g=new THREE.Group;for(let i=0;i<13;i++)g.add(mesh(ucyl(.02,.02,.5,6),M.bark,0,.35+i*.38,1.08,0,0,1.57));for(const s of[-.25,.25])g.add(mesh(ucyl(.014,.014,5,5),M.rope,s,2.55,1.08));return g})]},
  trampa:{n:'Trampa de lazo',d:'Atrapa jabalíes y cangrejos mientras haces otra cosa.',r:.5,trap:1,parts:()=>[P('stick',lg(-.3,.35,0,.75,.02,0,.35)),P('stick',lg(.3,.2,0,.45,.02)),P('rope',()=>mesh(new THREE.TorusGeometry(.2,.007,6,24),M.rope,.05,.24,0))]},
+ coche:{n:'Coche todoterreno',d:'Se maneja de verdad. Caben cuatro. Chatarra de la avioneta y los naufragios.',r:2.1,veh:'coche',parts:()=>coche()},
+ lancha:{n:'Lancha con motor',d:'Para rodear la isla por mar. Al terminarla queda en la orilla más cercana.',r:2,veh:'lancha',parts:()=>lancha()},
  poste:{n:'Antorcha de pie',d:'Luz fija para la noche.',r:.4,light:1,parts:()=>[P('stick',lg(0,.75,0,1.5,.03)),P('cloth',()=>mesh(lump(9,[.07,.1,.07]),M.cloth,0,1.52,0))]}};
 export const costOf=k=>{const q={};for(const p of PIECES[k].parts?.()||[])q[p.m]=(q[p.m]||0)+1;return q};
 const inv=(b,p)=>{const c=Math.cos(b.yaw),s=Math.sin(b.yaw),x=p.x-b.x,z=p.z-b.z;return[x*c-z*s,x*s+z*c]};const fwd=(b,x,z)=>{const c=Math.cos(b.yaw),s=Math.sin(b.yaw);return[b.x+x*c+z*s,b.z-x*s+z*c]};export{inv as toLocal,fwd as toWorld};

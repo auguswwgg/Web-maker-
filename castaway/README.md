@@ -30,6 +30,18 @@ Cada objetivo muestra qué hacer, cómo hacerlo y una marca con la distancia. El
 
 `tools/` contiene los scripts que generaron personajes, mapa y voces.
 
+## Modo libre y vehículos
+
+Tecla L, o Mochila → Modo libre.
+
+- Historia: salta a cualquier paso de los 11 capítulos, hacia delante o hacia atrás, y a los tres finales. Al retroceder se guarda y se recarga la partida.
+- Relaciones: todo al máximo, controles por persona, pareja, y Jake con Mandy.
+- Invocar: coche, lancha, compañeros, animales mansos, cabaña, fogata y cualquier objeto.
+- Construir gratis, mundo (hora, clima, viajar a cualquier lugar), trucos (invencible, sin necesidades, correr al doble, volar) y todo el vestidor.
+- El coche y la lancha también se construyen pieza a pieza en el menú Construir. Se conducen con las teclas de caminar: Mayús acelera a fondo, Espacio frena, V cambia la cámara, E baja.
+
+Código: `js/libre.js` (panel y saltos de historia), `js/coche.js` (física, asientos, cámara), `js/modelos.js` (piezas de los vehículos).
+
 ## Licencias de terceros
 
 - three.js: MIT (`vendor/`).

@@ -60,7 +60,7 @@ export function forage(px,pz){const R=42;const seen=new Set;for(let i=Math.floor
   for(const[k,e]of live)if(!seen.has(k)){if(e&&ents.includes(e)&&e.key){ents.splice(ents.indexOf(e),1);e.mesh.parent?.remove(e.mesh)}live.delete(k)}}
 export const resetForage=()=>{for(const e of[...ents]){e.body?.remove();e.mesh.parent?.remove(e.mesh)}ents.length=0;live.clear()};
 // ---------- inventario
-export const Inv={list:()=>S.inv,count(id){let n=0;for(const s of S.inv)if(s.id===id)n+=s.n;return n},mass(){let m=0;for(const s of S.inv)m+=IT[s.id].m*s.n+(s.data?.ml||0)/1000;if(S.hand)m+=IT[S.hand.id].m;return m},
+export const Inv={list:()=>S.inv,count(id){let n=0;for(const s of S.inv)if(s.id===id)n+=s.n;return n},mass(){if(S.free?.mass)return 0;let m=0;for(const s of S.inv)m+=IT[s.id].m*s.n+(s.data?.ml||0)/1000;if(S.hand)m+=IT[S.hand.id].m;return m},
   add(id,n=1,data=null,age=S.t){const d=IT[id];if(d.data||data){S.inv.push({id,n:1,data:data||d.data(),t:age})}else{const s=S.inv.find(s=>s.id===id&&(!d.spoil||Math.abs(s.t-age)<120));if(s)s.n+=n;else S.inv.push({id,n,t:age})}emit('inv',id,n)},
   take(id,n=1){for(let i=S.inv.length-1;i>=0&&n>0;i--){const s=S.inv[i];if(s.id!==id)continue;const k=Math.min(n,s.n);s.n-=k;n-=k;if(s.n<=0)S.inv.splice(i,1)}emit('inv',id,-1);return n<=0},
   has(o){return Object.entries(o).every(([k,n])=>this.count(k)>=n)},full(id){return this.mass()+IT[id].m>34}};

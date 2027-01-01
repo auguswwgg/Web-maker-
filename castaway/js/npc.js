@@ -21,7 +21,7 @@ export class NPC extends Actor{constructor(id,js,opt){super(js,opt);this.id=id;t
   speak(t,o={}){const h=G.audio.speak(this.id,t,this.headP(),this.h);if(!h.real)this.h.talk=h.dur*.92;this.vh?.end?.();this.vh=h;G.ui.sub(this.id,t,h.dur+.5,this);this.lastSay=S.t;return h.dur}
   shut(){this.vh?.end?.();this.h.talk=0}
   // corrutinas
-  run(name,g){if(this.job?.return)this.job.return();this.fixed=false;this.reset();this.jobN=name;this.job=g;this.wait=0}
+  run(name,g){if(this.ride)return;if(this.job?.return)this.job.return();this.fixed=false;this.reset();this.jobN=name;this.job=g;this.wait=0}
   reset(){this.want=null;this.h.stop('act',.35);this.h.stop('rest',.5);this.h.eyesClosed=0;this.h.crouch=0;this.h.noFoot=0;this.fixed=false;this.sleeping=0;this.sitting=0;if(this.tool){this.unhold();this.tool=null}}
   tickJob(dt){if(!this.job)return;if(this.wait>0){this.wait-=dt;return}this.dt=dt;const r=this.job.next();if(r.done){this.job=null;this.jobN='';this.want=null;return}if(typeof r.value==='number')this.wait=r.value}
   *go(p,{r=1.1,run=0,max=40}={}){let t=0,best=1e9,bt=0,skip=0;while(t<max){const q=typeof p==='function'?p():p;if(!q)return false;const d=dist2(this.p,q);if(d<r){this.want=null;return true}t+=this.dt;bt+=this.dt;if(d<best-.25){best=d;bt=0}if(bt>2.2){this.side*=-1;skip=1.1;bt=0;best=d+.6;if(++this.stuckN>5){this.stuckN=0;if(!G.seen(this.p)){const k=Math.min(1,6/d);this.tp(lerp(this.p.x,q.x,k),lerp(this.p.z,q.z,k))}else return false}}skip-=this.dt;this.want={x:q.x,z:q.z,run:run||d>14?1:0,off:skip>0?this.side*1.25:0,near:d};yield}this.want=null;return dist2(this.p,typeof p==='function'?p():p)<r*2}
@@ -78,7 +78,7 @@ export class NPC extends Actor{constructor(id,js,opt){super(js,opt);this.id=id;t
   update(dt){if(!this.live)return;const s=this.s,pl=G.pl;const k=dt/60*(G.timeK||1);if(S.quest.main>0){s.hunger=clamp(s.hunger-k*1.5,0,100);s.thirst=clamp(s.thirst-k*2.1,0,100);s.energy=clamp(s.energy-k*(this.sleeping?-9:.9*(per(this.id).energy||1)),0,100)}{const K=per(this.id).stress||1;s.stress=clamp(s.stress+dt*(S.weather.storm>.5?.05*K:G.gfx.night>.6&&!(G.fireNear<9)?.02*K:-.05/K),0,100)};s.health=clamp(s.health+k*(s.hunger>30&&s.thirst>30?1.6:s.hunger<4||s.thirst<4?-1.6:0),0,100);this.sayCd-=dt;
     if(s.angry&&S.t-s.angry>520*(per(this.id).forgive||1)){s.angry=0;Rel.gain(this.id,1)}
     const danger=G.fauna.near(this.p,7,['boar']);if(danger&&danger.st==='charge'&&!this.fixed&&this.jobN!=='flee'){if(this.sayCd<0){say(this.id,'boar');this.sayCd=14}this.run('flee',this.flee(danger.p))}
-    if((S.flags.wave&&this.jobN!=='wave'||G.pl.down&&this.jobN!=='revive'||s.down&&this.jobN!=='down')&&!this.duet)this.job=null;
+    if((S.flags.wave&&this.jobN!=='wave'||G.pl.down&&this.jobN!=='revive'||s.down&&this.jobN!=='down')&&!this.duet&&!this.ride)this.job=null;
     if(!this.duet&&!this.talking){if(!this.job)this.think();this.tickJob(dt)}else if(this.talking){this.want=null;if(!this.sitting&&!this.sleeping)this.faceTo(pl.p,dt,5)}
     const w=this.wants.set(0,0,0);if(this.want&&!this.fixed&&!this.duet){let dx=this.want.x-this.p.x,dz=this.want.z-this.p.z,l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;let a=Math.atan2(dx,dz)+(this.want.off||0);
       // tantea el terreno por delante
