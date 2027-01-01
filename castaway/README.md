@@ -33,7 +33,15 @@ Cada objetivo muestra qué hacer, cómo hacerlo y una marca con la distancia. El
 ## Licencias de terceros
 
 - three.js: MIT (`vendor/`).
-- Personajes: MakeHuman, activos base publicados por el proyecto como CC0. El paquete de donde se extrajeron aún declara AGPL3 para el programa; revísalo antes de un uso comercial.
+- Personajes, ropa, peinados y accesorios: datos de MakeHuman y su comunidad. Las prendas tienen licencias distintas según su autor: AGPL3 (equipo MakeHuman), CC BY 3.0 (punkduck), CC BY 4.0 (Mindfront), CC BY (DredNicolson) y CC0 (wolgade, activos base). Revísalas antes de un uso comercial.
 - Materiales: Poly Haven, CC0.
 - Texturas de hojas: ez-tree, MIT.
 - Voces sintetizadas con Kokoro 82M, Apache 2.0.
+
+## Ropa, aseo y atajos
+
+- Cinco maletas (avioneta, rocas del este, campamento, estación y Meridian) guardan ropa. Lo que encuentras entra en un armario compartido y lo puede usar cualquier personaje.
+- El editor (Mochila > Gente > Personalizar personajes, o «Cámbiate de aspecto» con un compañero) tiene pestañas de cara, pelo, ropa y tatuajes. Durante la partida, afeitarse o cortarse el pelo pide navaja o cuchillo, y tatuarse pide un estuche.
+- «Bañarte» aparece junto al agua. A Jake y Mandy se les pide desde «Pedirle algo».
+- «Ir allá» (tecla N) lleva al objetivo cuando está a más de 45 m. Pasa el tiempo y los compañeros cercanos vienen.
+- Cada prenda es un archivo `assets/chars/i_*.bin` pegado a la malla base; `js/ropa.js` la ajusta a cada cuerpo. Se generan con `tools/build_chars.py`.

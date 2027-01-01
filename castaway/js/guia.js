@@ -22,7 +22,7 @@ const batt=(...b)=>[c('battery')>0,'Consigue una batería en la mochila marcada:
 /** pasos de cada objetivo principal: [hecho, texto, marcas] */
 export const HOW=[
  [()=>[[near(pl('crash').jake,5),'Camina hacia Jake siguiendo la marca naranja',()=>[T({...pl('crash').jake,y:pl('crash').jake.y+1},'Jake')]],[F().jakeFree,'Toca «Ayudar a Jake» y mantén pulsado hasta levantar el ala',()=>[T({...pl('crash').jake,y:pl('crash').jake.y+1},'Jake')]]],
-  ()=>{const n=['cr1','cr2','cr3','cr4'].filter(b=>F()['box_'+b]).length;return[[n>=3,`Ve a los equipajes marcados (${n} de 3), toca «Abrir» o «Registrar» y luego «Tomar todo»`,()=>box('cr1','cr2','cr3','cr4')]]}],
+  ()=>{const n=['ma1','cr1','cr2','cr3','cr4'].filter(b=>F()['box_'+b]).length;return[[n>=2,`Ve a los equipajes marcados (${n} de 2) y toca «Abrir» o «Registrar». En la maleta hay ropa para todos`,()=>box('ma1','cr1','cr2','cr3','cr4')]]}],
  [()=>[[near(pl('rocks').mandy,5),'Sigue la playa hacia el este hasta las rocas. Mantén el rumbo con la marca',()=>[T({...pl('rocks').mandy,y:pl('rocks').mandy.y+1},'Mandy')]],[F().mandyUp,'Toca «Ayudar a Mandy» y mantén pulsado para levantarla',()=>[T({...pl('rocks').mandy,y:pl('rocks').mandy.y+1},'Mandy')]]]],
  [fire4,()=>raise(['refugio','techo','hamaca','cama'],'refugio'),
   ()=>[[F().ate,edible()?`Abre la Mochila, elige ${IT[edible().id].n.toLowerCase()} y toca «Comer»`:'Come algo: toca «Comer» en una fruta, o «Pelar» en un coco y luego «Comer»',()=>edible()?[]:or(E(FOOD),palm)],[F().drank,S.inv.some(i=>i.id==='bottle'&&i.data.ml>0)?'Abre la Mochila, elige la botella y toca «Beber»':'Mira al agua dulce y toca «Beber». Hervida o filtrada no enferma',()=>S.inv.some(i=>i.id==='bottle'&&i.data.ml>0)?[]:water()]],

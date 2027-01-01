@@ -1,0 +1,32 @@
+// Armario compartido y aseo: maletas con ropa, afeitarse, cortarse el pelo, tatuarse y bañarse. También el atajo al objetivo.
+import {G,S,V3,clamp,dist2} from './core.js';import {Inv,IT} from './items.js';import {SLOT} from './ropa.js';import {POI,hAt,interior,ground,freshAt} from './world.js';import {lookOf,full,femBin,binOf} from './looks.js';
+const BASIC=['top:chaqueta','top:bikini','top:bikini3','top:casual','top:manga','top:sin','bot:jeans','bot:ajustado','bot:short','bot:banador','bot:bikini','bot:bikini3','shoes:cuero','shoes:tenis','shoes:urbano','shoes:sin','hat:sin','hat:negro','glasses:sin','glasses:claros','neck:sin','neck:cadenas'];
+export const owns=(k,v)=>BASIC.includes(k+':'+v)||(S.ward||=[]).includes(k+':'+v);
+const any=(...a)=>a.some(k=>Inv.count(k));
+export const canGroom=q=>{const o=any('knife','razor');if(!o&&!q)G.ui.toast('Necesitas una navaja o un cuchillo. Busca en las maletas de la playa.');return o};
+export const canInk=()=>{const o=any('ink');if(!o)G.ui.toast('Necesitas un estuche de tatuaje. Hay uno en una maleta del campamento, o fabrícalo con carbón, pedernal y fibra.');return o};
+const nameOf=w=>{const[k,v]=w.split(':');return SLOT[k][v][0]};const wait=s=>new Promise(r=>G.waits.push({t:s,r}));
+/** abre una maleta: la ropa queda en el armario de todos y los objetos van a la mochila */
+export async function openCase(u,first,box){S.ward||=[];for(const w of u.wear)if(!S.ward.includes(w))S.ward.push(w);if(first)G.ui.log(`${u.wear.length} prendas nuevas en el armario`,1);const has=Object.keys(box).some(k=>box[k]>0);
+  const i=await G.ui.choose(`${u.label}: ${u.wear.map(nameOf).join(', ')}. Cualquiera puede usarla.`,['Vestirse ahora',has?'Tomar lo demás':'Cerrar la maleta'],0,1);if(has)for(const id in box)while(box[id]>0&&!Inv.full(id)){Inv.add(id);box[id]--;G.ui.gain(id)}if(i===0){const P=G.pl;for(let k=0;k<400&&(G.scene_||P.busy||G.ui.modal);k++)await wait(.15);G.editor('ropa')}}
+// ---------- baño
+const bath={};
+export const swimSafe=w=>{const P=G.pl;return!bath[w]&&!P.busy&&!G.scene_};
+/** cámara a un costado de quien se baña, del lado de la orilla */
+function bathCam(a,at){const d=Math.atan2(at.x-a.p.x,at.z-a.p.z);let t=0;const q=new V3;return{fov:42,t:0,update(dt,c){t+=dt;const b=d+Math.PI*.72+t*.05;c.position.set(a.p.x+Math.sin(b)*3.1,a.p.y+1.5,a.p.z+Math.cos(b)*3.1);c.position.y=Math.max(c.position.y,hAt(c.position.x,c.position.z)+.6);q.set(a.p.x,a.p.y+.75,a.p.z);c.lookAt(q);a.h.group.visible=true;a.h.U.uFP.value=0;G.gfx.dof=0;G.indoor=0;G.under=G.gfx.under=0}}}
+/** se baña en traje de baño: quita la mugre, el cansancio y los nervios */
+export async function bathe(w,at){if(bath[w])return;const a=w==='p'?G.pl:G[w];if(!a.live&&w!=='p')return;let e=at;if(w!=='p'){e=G.freshEdge(a.p,90)||G.waterEdge(a.p,120);if(!e){G.ui.toast('No hay agua cerca. Acérquense al mar o al río.');return}}
+  bath[w]=1;const l=lookOf(w);await G.ui.fade(1,.45);l.swim=1;try{await G.dress(w);G.cine=bathCam(a,w==='p'?e:e.look);if(w==='p'){await G.ui.fade(0,.45);for(let i=0;i<2;i++){await new Promise(r=>{if(!G.pl.play('scoop',2.1,{face:e,on:(t,d)=>{if(Math.random()<d*7)G.fx.splash(e,.3)},done:r}))r()});G.pl.wet=1}S.p.hyg=100;S.p.stress=clamp(S.p.stress-18,0,100);S.p.energy=clamp(S.p.energy+6,0,100);for(const q of S.p.wounds)q.dirty=0;G.audio.splash(G.pl.p,.5)}
+    else{a.job=null;a.reset();a.talking=1;a.tp(e.x,e.z,Math.atan2(e.look.x-e.x,e.look.z-e.z));await G.ui.fade(0,.45);a.h.play(G.ACT.scoop,{id:'act'});for(let i=0;i<8;i++){G.fx.splash(e.look,.3);await wait(.5)}a.h.stop('act');const s=S.npc[w];s.bathT=S.t;s.stress=clamp(s.stress-18,0,100);s.mood=(s.mood||0)+3;a.wet=1;G.audio.splash(e.look,.5)}
+    await G.ui.fade(1,.4)}finally{l.swim=0;G.cine=null;await G.dress(w);if(w!=='p')a.talking=0;bath[w]=0;await G.ui.fade(0,.5)}G.ui.toast(w==='p'?'Limpio y más tranquilo.':`${w==='jake'?'Jake':'Mandy'} vuelve del agua con mejor cara.`)}
+/** la barba crece cada día si no se afeitan */
+export function growBeards(){for(const w of['p','jake','mandy']){const f=full(w);if(femBin(binOf(w))||!['no','sombra'].includes(f.beard))continue;const l=lookOf(w);l.grow=Math.min(5,(l.grow||0)+1);if(l.grow>=4&&f.beard==='no')l.beard='sombra';G.dress(w)}}
+// ---------- ir al objetivo
+const entr=m=>{const p=m.p;if(Math.abs(p.y-hAt(p.x,p.z))<12)return p;let b=null,bd=1e9;for(const q of Object.values(POI)){const d=Math.hypot(q.x-p.x,q.z-p.z);if(d<bd){bd=d;b=q}}return b||p};
+export function travelTo(){if(!G.running||!G.story)return null;const P=G.pl,g=G.story.goal(),m=g.sos[0]||g.T[0]||g.side?.T[0];if(!m)return null;const p=entr(m);const d=dist2(P.p,p);if(d<45)return null;return{p,d,n:m.n}}
+const blocked=()=>{const P=G.pl;if(G.scene_||G.ui.modal||G.duets.cur||P.down||P.rag||P.busy||P.climbing||P.lad||P.sleeping||P.resting||P.swim||G.placing)return'Termina lo que estás haciendo primero.';if(S.flags.wave)return'La ola viene. Corre cuesta arriba.';if(G.fauna.near(P.p,16,['boar']))return'Hay un jabalí demasiado cerca.';if(interior(P.p.x,P.p.y+.3,P.p.z))return'Sal al aire libre primero.'};
+/** camina hasta el objetivo sin tener que hacer el recorrido a mano. El tiempo pasa y los compañeros vienen */
+export async function travel(){const t=travelTo();if(!t||G.going)return;const why=blocked();if(why)return G.ui.toast(why);G.going=1;const P=G.pl;P.cancel();G.input.release();try{await G.ui.fade(1,.45);const wet=(x,z)=>hAt(x,z)<.15||freshAt(x,z)>hAt(x,z)+.1;const a0=Math.atan2(P.p.x-t.p.x,P.p.z-t.p.z);let q=null;for(let r=3.4;r<110&&!q;r+=r<20?2.2:5)for(let i=0;i<16&&!q;i++){const a=a0+(i%2?1:-1)*Math.ceil(i/2)*.393,x=t.p.x+Math.sin(a)*r,z=t.p.z+Math.cos(a)*r;const h=hAt(x,z);if(wet(x,z)||Math.abs(ground(x,z,1e4)-h)>.5||Math.abs(hAt(x+.8,z)-hAt(x-.8,z))>1.3||Math.abs(hAt(x,z+.8)-hAt(x,z-.8))>1.3)continue;q={x,z}}
+    if(!q){G.ui.toast('No hay forma segura de acercarse. Ve caminando.');return}const yaw=Math.atan2(t.p.x-q.x,t.p.z-q.z);const co=['jake','mandy'].filter(n=>G[n].live&&!G[n].fixed&&!S.npc[n].down&&!['stay','rest'].includes(S.npc[n].order)&&(n!=='jake'||S.flags.jakeFree)&&(n!=='mandy'||S.flags.mandyUp)&&dist2(G[n].p,P.p)<60);
+    P.tp(q.x,q.z,yaw);P.cy=yaw;co.forEach((n,i)=>{const b=yaw+Math.PI+(i?-.7:.7);const a=G[n];a.job=null;a.reset();a.tp(q.x+Math.sin(b)*2,q.z+Math.cos(b)*2,yaw)});
+    const h=Math.min(1.2,t.d/700);S.hour+=h;S.t+=h*60;if(S.hour>=24){S.hour-=24;S.day++;G.story.daily()}S.p.thirst=clamp(S.p.thirst-h*3,0,100);S.p.hunger=clamp(S.p.hunger-h*2,0,100);await wait(.5);}finally{await G.ui.fade(0,.6);G.going=0}G.ui.log(`Llegaste: ${t.n}`)}

@@ -1,5 +1,5 @@
 // Personajes: carga, esqueleto, cinemática inversa, marcha procedural, gestos y ragdoll.
-import * as THREE from 'three';import {sculptGeo} from './looks.js';
+import * as THREE from 'three';import {sculptGeo} from './looks.js';import {tatAtlas,tatM} from './ropa.js';
 const V=THREE.Vector3,Q=THREE.Quaternion,M4=THREE.Matrix4;
 const clamp=(x,a,b)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t,smooth=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const TAU=Math.PI*2;
@@ -24,22 +24,23 @@ const FULL=new Float32Array(PN).fill(1);export const MASK={UPPER,RIGHT,LEFT,FULL
 
 // ---------- carga
 const cache={};
+/** lee un archivo [largo][JSON][datos] y devuelve el JSON con get() para sacar cada arreglo */
+export async function readBin(url,onbytes){const r=await fetch(url);if(!r.ok)throw Error(url+' '+r.status);const buf=await r.arrayBuffer();onbytes&&onbytes(buf.byteLength);const n=new DataView(buf).getUint32(0,true);const js=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,n)));const b0=4+n;const A={f:Float32Array,s:Int16Array,S:Uint16Array,B:Uint8Array};js.get=([o,l,t])=>new A[t](buf,b0+o,l);return js}
+/** pertenencia a la cabeza, posición de reposo y gestos */
+export function headAttr(g,bones,p,get){const si=g.attributes.skinIndex.array,sw=g.attributes.skinWeight.array;const headB=new Set(bones.map((b,i)=>/^(head|neck0|eye)/.test(b.n)?i:-1));const ah=new Float32Array(p.nv);
+  for(let v=0;v<p.nv;v++){let s=0;for(let j=0;j<4;j++)if(headB.has(si[v*4+j]))s+=sw[v*4+j]/255;ah[v]=s}
+  g.setAttribute('aHead',new THREE.BufferAttribute(ah,1));g.setAttribute('aO',g.attributes.position);
+  p.mnames=[];if(p.morphs.length){g.morphAttributes.position=[];g.morphAttributes.normal=[];g.morphTargetsRelative=true;
+    for(const m of p.morphs){const I=get(m.i),P=get(m.p),D=get(m.d);const dp=new Float32Array(p.nv*3),dn=new Float32Array(p.nv*3);
+      for(let k=0;k<I.length;k++)for(let c=0;c<3;c++){dp[I[k]*3+c]=P[k*3+c]/20000;dn[I[k]*3+c]=D[k*3+c]/16000}
+      g.morphAttributes.position.push(new THREE.BufferAttribute(dp,3));g.morphAttributes.normal.push(new THREE.BufferAttribute(dn,3));p.mnames.push(m.n)}}}
 export async function loadChar(id,onbytes){
-  if(cache[id])return cache[id];
-  const r=await fetch(`assets/chars/${id}.bin`);const buf=await r.arrayBuffer();onbytes&&onbytes(buf.byteLength);
-  const n=new DataView(buf).getUint32(0,true);const js=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,n)));const b0=4+n;
-  const A={f:Float32Array,s:Int16Array,S:Uint16Array,B:Uint8Array};const get=([o,l,t])=>new A[t](buf,b0+o,l);
+  if(cache[id])return cache[id];const js=await readBin(`assets/chars/${id}.bin`,onbytes),get=js.get;js.PP=get(js.P);js.topo=new Map;
   js.geos=js.parts.map(p=>{const g=new THREE.BufferGeometry();
     g.setAttribute('position',new THREE.BufferAttribute(get(p.pos),3));g.setAttribute('normal',new THREE.BufferAttribute(get(p.nor),3,true));
     g.setAttribute('uv',new THREE.BufferAttribute(get(p.uv),2));const si=get(p.si),sw=get(p.sw);
     g.setAttribute('skinIndex',new THREE.BufferAttribute(si,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(sw,4,true));g.setIndex(new THREE.BufferAttribute(get(p.idx),1));
-    const headB=new Set(js.bones.map((b,i)=>/^(head|neck0|eye)/.test(b.n)?i:-1));const ah=new Float32Array(p.nv);
-    for(let v=0;v<p.nv;v++){let s=0;for(let j=0;j<4;j++)if(headB.has(si[v*4+j]))s+=sw[v*4+j]/255;ah[v]=s}
-    g.setAttribute('aHead',new THREE.BufferAttribute(ah,1));
-    p.mnames=[];if(p.morphs.length){g.morphAttributes.position=[];g.morphAttributes.normal=[];g.morphTargetsRelative=true;
-      for(const m of p.morphs){const I=get(m.i),P=get(m.p),D=get(m.d);const dp=new Float32Array(p.nv*3),dn=new Float32Array(p.nv*3);
-        for(let k=0;k<I.length;k++)for(let c=0;c<3;c++){dp[I[k]*3+c]=P[k*3+c]/20000;dn[I[k]*3+c]=D[k*3+c]/16000}
-        g.morphAttributes.position.push(new THREE.BufferAttribute(dp,3));g.morphAttributes.normal.push(new THREE.BufferAttribute(dn,3));p.mnames.push(m.n)}}
+    headAttr(g,js.bones,p,get);if(p.vi){const vi=get(p.vi),bd=get(js.beard),sc=get(js.scalp),z=new Float32Array(p.nv*2);for(let v=0;v<p.nv;v++){z[v*2]=bd[vi[v]]/255;z[v*2+1]=sc[vi[v]]/255}g.setAttribute('aFuzz',new THREE.BufferAttribute(z,2))}
     return g});
   return cache[id]=js}
 const TL_=new THREE.TextureLoader();const tcache={};
@@ -54,25 +55,34 @@ function charMat(kind,m,U,js,tint){
   if(kind==='skin')mat=new THREE.MeshPhysicalMaterial({map,roughness:.52,specularIntensity:.55,sheen:.25,sheenRoughness:.5,sheenColor:new THREE.Color(.9,.45,.35)});
   else if(kind==='cloth')mat=new THREE.MeshStandardMaterial({map,normalMap:m.normal?ctex(js,m.normal,false):null,roughness:.88,side:THREE.DoubleSide});
   else if(kind==='eye')mat=new THREE.MeshPhysicalMaterial({map,alphaTest:.4,roughness:.12,clearcoat:1,clearcoatRoughness:.04});
+  else if(kind==='metal')mat=new THREE.MeshStandardMaterial({color:m.gold?0xd9a441:m.tint??0x8a7a5a,roughness:.3,metalness:m.gold?.95:.6});
+  else if(kind==='lens')mat=new THREE.MeshPhysicalMaterial({color:0x0c0f10,transparent:true,opacity:m.lens??.12,roughness:.05,clearcoat:1,depthWrite:false,side:THREE.DoubleSide});
   else if(kind==='teeth')mat=new THREE.MeshStandardMaterial({map,roughness:.3,alphaTest:.4,color:0xd8d0c4});
-  else mat=new THREE.MeshStandardMaterial({map,roughness:kind==='hair'?.5:.8,alphaTest:kind==='hair'?.45:.02,transparent:kind!=='hair',depthWrite:kind==='hair',side:THREE.DoubleSide,color:tint||0xffffff});
-  mat.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
+  else mat=new THREE.MeshStandardMaterial({map,roughness:kind==='hair'?.62:.8,alphaTest:kind==='hair'?.45:.02,transparent:kind!=='hair',depthWrite:kind==='hair',side:THREE.DoubleSide,color:tint||0xffffff});
+  if(kind==='cloth'&&m.tint!==undefined)mat.color.set(m.tint);const L={uPush:{value:m.push||0},uC1:{value:new THREE.Color(m.c1||0)},uC2:{value:new THREE.Color(m.c2||0)},uC3:{value:new THREE.Color(m.c3||0)},uBX:{value:new THREE.Vector2(m.bx||9,m.by||9)},uCut:{value:m.cutY??-9}};const beard=kind==='hair'&&m.beard;
+  mat.onBeforeCompile=s=>{Object.assign(s.uniforms,U,L);
     s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>
-      attribute float aHead;varying float vHead;varying vec3 vOP;uniform vec3 uSway;uniform float uT;uniform float uFlut;`)
+      attribute float aHead;attribute vec3 aO;varying float vHead;varying vec3 vOP;uniform float uPush;${kind==='skin'?'attribute vec2 aFuzz;varying vec2 vFz;':''}${kind==='cloth'?'attribute float aEdge;varying float vEd;':''}uniform vec3 uSway;uniform float uT;uniform float uFlut;`)
      .replace('#include <begin_vertex>',`#include <begin_vertex>
-      vHead=aHead;vOP=position;
-      ${kind==='hair'?'float sw=smoothstep(.0,.32,uHeadY-position.y);transformed+=uSway*sw*sw;':''}
+      vHead=aHead;vOP=aO;${kind==='skin'?'vFz=aFuzz;':''}${kind==='cloth'?'vEd=aEdge;transformed+=normal*uPush;':''}
+      ${kind==='hair'&&!beard?'float sw=smoothstep(.0,.32,uHeadY-position.y);transformed+=uSway*sw*sw;':''}
       ${kind==='cloth'?'transformed+=normal*uFlut*(sin(position.y*38.+uT*11.+position.x*20.)*.5+.5);':''}`).replace('uniform vec3 uSway;','uniform vec3 uSway;uniform float uHeadY;');
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-      varying float vHead;varying vec3 vOP;uniform float uFP;uniform float uWet;uniform float uDirt;uniform float uSweat;uniform float uTone;${NOISE3}`)
+      varying float vHead;varying vec3 vOP;uniform float uFP;uniform float uWet;uniform float uDirt;uniform float uSweat;uniform float uTone;uniform vec3 uC1,uC2,uC3,uTint,uTip,uStubC;uniform vec2 uBX,uFz;uniform float uCut;uniform float uHatY,uTipW,uTipY;uniform sampler2D uTatA;uniform mat4 uTatM[8];uniform float uTatI[8];${kind==='skin'?'varying vec2 vFz;':''}${kind==='cloth'?'varying float vEd;':''}${NOISE3}`)
      .replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
-      if(uFP>.5&&vHead>.35)discard;`)
+      if(uFP>.5&&vHead>.35)discard;
+      ${kind==='cloth'?'if(vOP.y<uCut)discard;':''}      ${kind==='hair'&&!beard?'if(vOP.y>uHatY)discard;':''}${beard?'{float q=vn3(vOP*260.)*.008;if(abs(vOP.x)>uBX.x+q||vOP.y>uBX.y+q)discard;}':''}`)
      .replace('#include <map_fragment>',`#include <map_fragment>
       float dn=vn3(vOP*14.)*.6+vn3(vOP*47.)*.4;float dirtM=smoothstep(1.02-uDirt*.62,1.25-uDirt*.6,dn+smoothstep(.9,.0,vOP.y)*.18);
-      ${kind==='skin'?`float pore=vn3(vOP*vec3(900.))*.5+vn3(vOP*vec3(1700.))*.5;diffuseColor.rgb*=.94+.1*pore;diffuseColor.rgb*=uTone;
+      ${kind==='skin'?`float pore=vn3(vOP*vec3(900.))*.5+vn3(vOP*vec3(1700.))*.5;diffuseColor.rgb*=.94+.1*pore;diffuseColor.rgb*=uTone*uTint;
+        for(int i=0;i<8;i++)if(uTatI[i]>-.5){vec3 q=(uTatM[i]*vec4(vOP,1.)).xyz;if(q.z>0.&&abs(q.x)<.49&&abs(q.y)<.49){float id=uTatI[i];vec2 tu=vec2((mod(id,4.)+q.x+.5)*.25,1.-(floor(id/4.)+.5-q.y)*.5);float ink=1.-textureLod(uTatA,tu,1.).r;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.2,.25,.29),ink*.9*smoothstep(0.,.08,q.z));}}
+        {float hs=smoothstep(.35,.62,vn3(vOP*1500.));float fz=max(vFz.x*uFz.x,vFz.y*uFz.y);diffuseColor.rgb=mix(diffuseColor.rgb,uStubC,clamp(fz*(.3+.6*hs),0.,.85));}
+        
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.105,.065),dirtM*.6);`:''}
+      ${kind==='cloth'&&m.pat==='leo'?`{vec3 P3=vOP*vec3(1.,1.15,1.)*62.;vec3 ip=floor(P3),fp=fract(P3);float d1=9.;for(int a=-1;a<2;a++)for(int b=-1;b<2;b++)for(int c=-1;c<2;c++){vec3 o=vec3(a,b,c);vec3 h=vec3(h31(ip+o),h31(ip+o+7.3),h31(ip+o+19.1));d1=min(d1,length(o+h-fp));}float n=vn3(vOP*190.);float ring=smoothstep(.2,.27,d1+n*.1)*(1.-smoothstep(.44,.52,d1+n*.14));ring*=step(.3,vn3(vOP*120.+3.));vec3 k=mix(uC1,uC1*.72,1.-smoothstep(.2,.3,d1));k=mix(k,uC2,ring);k=mix(uC3,k,smoothstep(.055,.075,vEd));diffuseColor.rgb=k*(.55+.45*diffuseColor.r);}`:''}
+      ${kind==='cloth'&&m.pat==='flor'?`{vec3 P3=vOP*26.;vec3 ip=floor(P3),fp=fract(P3)-.5;vec2 h=vec2(h31(ip),h31(ip+5.));vec2 q=(abs(fp.x)>.0?fp.xy:fp.zy)-(h-.5)*.3;float a=atan(q.y,q.x),r=length(q);float fl=1.-smoothstep(.26,.3,r/(.72+.3*cos(a*5.+h.x*6.)));float lf=1.-smoothstep(.0,.05,abs(vn3(vOP*34.)-.5)-.03);vec3 k=mix(uC1,uC3,lf*.8);k=mix(k,uC2,fl);k=mix(k,uC1,(1.-smoothstep(.05,.08,r))*fl);diffuseColor.rgb=k*(.55+.45*diffuseColor.r);}`:''}
       ${kind==='cloth'?`float weave=vn3(vOP*vec3(1300.,1300.,1300.));diffuseColor.rgb*=.88+.2*weave;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.17,.115,.07),dirtM*.75);diffuseColor.rgb*=1.-uWet*.42;`:''}
-      ${kind==='hair'?'diffuseColor.rgb*=1.-uWet*.45;':''}`)
+      ${kind==='hair'?'diffuseColor.rgb*=1.-uWet*.45;':''}${kind==='hair'&&!beard?'diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb/max(diffuse,vec3(.02))*uTip*1.35,uTipW*smoothstep(uTipY,uTipY-.15,vOP.y+(vn3(vOP*vec3(90.,4.,90.))-.5)*.07));':''}`)
      .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
       ${kind==='skin'?`roughnessFactor=mix(roughnessFactor+.1*(pore-.5),.2,clamp(uWet*.85+uSweat*.6*smoothstep(.45,.7,vn3(vOP*160.)),0.,1.));roughnessFactor=mix(roughnessFactor,.9,dirtM*.7);`:''}
       ${kind==='cloth'||kind==='hair'?'roughnessFactor=mix(roughnessFactor,.35,uWet*.7);':''}`)
@@ -83,7 +93,7 @@ function charMat(kind,m,U,js,tint){
         #if NUM_DIR_LIGHTS>0
         {float nl=dot(normal,directionalLights[0].direction);float w=smoothstep(-.35,.15,nl)*(1.-smoothstep(.1,.6,nl));reflectedLight.directDiffuse+=directionalLights[0].color*diffuseColor.rgb*vec3(.32,.075,.04)*w*.32;}
         #endif`:''}`)};
-  mat.customProgramCacheKey=()=>'ch_'+kind;return mat}
+  const ck='ch_'+kind+(m.pat||'')+(beard?'b':'');mat.customProgramCacheKey=()=>ck;mat.userData.ck=ck;return mat}
 
 const _v=[...Array(14)].map(()=>new V),_q=[...Array(10)].map(()=>new Q),_m=new M4,_m2=new M4;
 const X=new V(1,0,0),Y=new V(0,1,0),Z=new V(0,0,1);
@@ -95,7 +105,7 @@ const eul=new THREE.Euler();
 const eQ=(x,y,z,out)=>out.setFromEuler(eul.set(x,y,z,'YXZ'));
 
 export class Human{
-  constructor(js,opt={}){this.js=js;this.id=js.id;this.group=new THREE.Group();this.U={uSway:{value:new V},uHeadY:{value:0},uT:{value:0},uFlut:{value:.001},uFP:{value:0},uWet:{value:0},uDirt:{value:.25},uSweat:{value:0},uTone:{value:opt.tone||1}};
+  constructor(js,opt={}){this.js=js;this.id=js.id;this.group=new THREE.Group();this.U={uSway:{value:new V},uHeadY:{value:0},uT:{value:0},uFlut:{value:.001},uFP:{value:0},uWet:{value:0},uDirt:{value:.25},uSweat:{value:0},uTone:{value:opt.tone||1},uTint:{value:new THREE.Color(1,1,1)},uTip:{value:new THREE.Color},uTipW:{value:0},uTipY:{value:0},uStubC:{value:new THREE.Color},uFz:{value:new THREE.Vector2},uHatY:{value:9},uTatA:{value:tatAtlas()},uTatM:{value:tatM(js)},uTatI:{value:new Array(8).fill(-1)}};
     this.bones=js.bones.map(b=>{const o=new THREE.Bone;o.name=b.n;return o});this.I={};js.bones.forEach((b,i)=>this.I[b.n]=i);
     this.H=js.bones.map(b=>new V(...b.h));this.T=js.bones.map(b=>new V(...b.t));
     js.bones.forEach((b,i)=>{const o=this.bones[i];if(b.p>=0){this.bones[b.p].add(o);o.position.copy(this.H[i]).sub(this.H[b.p])}else{this.group.add(o);o.position.copy(this.H[i])}});
@@ -118,15 +128,16 @@ export class Human{
     this.phase=Math.random();this.t=Math.random()*100;this.look=null;this.lookW=0;this.lkY=0;this.lkP=0;this.expr={};this.exprT={};this.exprHold={};this.blink=2;this.talk=0;this.mode='stand';this.speed=0;this.mv=new THREE.Vector2(0,1);this.crouch=0;this.load=0;this.limp=0;this.cold=0;this.fatigue=0;
     this.breath=0;this.groundFn=null;this.footY={L:0,R:0};this.pelvisDrop=0;this.footPrev={L:1,R:1};this.onStep=null;this.sway=new V;this.swayV=new V;this.lastHead=new V;this.turn=0;this.air=0;this.swim=0;this.climb=0;this.aimPitch=0}
   /** viste el esqueleto: piel, ojos, pelo, ropa y forma del cuerpo. Se puede repetir en cualquier momento */
-  dress(js,opt={}){for(const m of this.meshes||[]){for(const o of[m,m.userData.soft])if(o){o.removeFromParent();o.material.dispose()}m.userData.own?.dispose()}this.js=js;this.meshes=[];const hairSel=opt.hair;
-    js.parts.forEach((p,i)=>{const kind=p.mat.k;if(kind==='hair'&&(hairSel?p.name!==hairSel:js.parts.find(q=>q.mat.k==='hair')!==p)){this.meshes.push(null);return}const md={...p.mat};if(kind==='skin'&&opt.skin)md.map=opt.skin;if(kind==='eye'&&opt.eye)md.map=opt.eye;
-      const mat=charMat(kind,md,this.U,js,(kind==='hair'||kind==='brow')?opt.hairColor:null);if(kind==='cloth'&&opt.cloth&&!/shoes/.test(p.name))mat.color.set(opt.cloth);
+  dress(js,opt={}){for(const m of this.meshes||[]){for(const o of[m,m.userData.soft])if(o){o.removeFromParent();o.material.dispose()}m.userData.own?.dispose()}this.js=js;this.meshes=[];
+    const U=this.U;if(opt.tint)U.uTint.value.set(opt.tint);else U.uTint.value.setRGB(1,1,1);U.uTipW.value=opt.tip?1:0;if(opt.tip)U.uTip.value.set(opt.tip);U.uTipY.value=js.bones.find(b=>b.n==='eye.L').h[1]-.0;U.uStubC.value.set(opt.beardColor??0x2a1d15).multiplyScalar(.55);U.uFz.value.set(opt.fuzz||0,opt.scalp||0);U.uHatY.value=js.hatY??9;U.uTatM.value=tatM(js);U.uTatI.value=opt.tats||new Array(8).fill(-1);
+    js.parts.forEach((p,i)=>{const kind=p.mat.k;const md={...p.mat};if(kind==='skin'&&opt.skin)md.map=opt.skin;if(kind==='eye'&&opt.eye)md.map=opt.eye;
+      const mat=charMat(kind,md,this.U,js,kind==='hair'?(md.beard?opt.beardColor:opt.hairColor):kind==='brow'?opt.browColor:null);
       const m=new THREE.SkinnedMesh(js.geos[i],mat);m.name=p.name;m.bind(this.skeleton,new M4);m.frustumCulled=false;m.castShadow=kind!=='eye'&&kind!=='lash'&&kind!=='brow'&&kind!=='teeth';m.receiveShadow=true;m.userData.i=i;
       this.group.add(m);this.meshes.push(m);
-      if(kind==='hair'){m.userData.hair=1;const m2=mat.clone();m2.onBeforeCompile=mat.onBeforeCompile;m2.customProgramCacheKey=()=>'ch_hair2';m2.alphaTest=.02;m2.transparent=true;m2.depthWrite=false;const f=new THREE.SkinnedMesh(js.geos[i],m2);f.bind(this.skeleton,new M4);f.frustumCulled=false;f.receiveShadow=true;f.renderOrder=2;m.userData.soft=f;this.group.add(f)}});
+      if(kind==='hair'){m.userData.hair=1;const m2=mat.clone();m2.onBeforeCompile=mat.onBeforeCompile;m2.customProgramCacheKey=()=>mat.userData.ck+'2';m2.alphaTest=.02;m2.transparent=true;m2.depthWrite=false;const f=new THREE.SkinnedMesh(js.geos[i],m2);f.bind(this.skeleton,new M4);f.frustumCulled=false;f.receiveShadow=true;f.renderOrder=2;m.userData.soft=f;this.group.add(f)}});
     this.meshes=this.meshes.filter(Boolean);this.shape(opt.shape)}
   /** aplica los deslizadores del cuerpo a piel, ropa y pelo largo */
-  shape(sh){const on=sh&&Object.values(sh).some(v=>v);for(const m of this.meshes){const i=m.userData.i,k=this.js.parts[i].mat.k;if(!['skin','cloth','hair'].includes(k))continue;const u=m.userData;if(on){u.own=sculptGeo(this.js,i,sh,u.own);m.geometry=u.own}else m.geometry=this.js.geos[i];if(u.soft)u.soft.geometry=m.geometry}}
+  shape(sh){const on=sh&&Object.values(sh).some(v=>v);for(const m of this.meshes){const i=m.userData.i,k=this.js.parts[i].mat.k;if(!['skin','cloth','hair','metal'].includes(k))continue;const u=m.userData;if(on){u.own=sculptGeo(this.js,i,sh,u.own);m.geometry=u.own}else m.geometry=this.js.geos[i];if(u.soft)u.soft.geometry=m.geometry}}
   dispose(){this.meshes.forEach(m=>m.material.dispose())}
   get pos(){return this.group.position}
   // capa de acción sobre la locomoción

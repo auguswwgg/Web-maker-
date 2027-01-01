@@ -1,34 +1,29 @@
 // Aspecto de los personajes: escultor corporal, peinados compartidos y combinación de piel, ojos, pelo y ropa.
-import * as THREE from 'three';import {S} from './core.js';import {loadChar} from './human.js';
+import * as THREE from 'three';import {S} from './core.js';import {loadChar} from './human.js';import {compose,SLOT,TOPS,BOTS,TSLOT} from './ropa.js';
 const clamp=(x,a,b)=>x<a?a:x>b?b:x,sm=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)},gs=(x,s)=>Math.exp(-x*x/(s*s));
 /** deslizadores del cuerpo: clave, nombre, extremos. Van de -1 a 1; 0 es la forma original */
 export const SHAPE=[['peso','Complexión','Delgada','Robusta'],['mus','Músculos','Suaves','Marcados'],['homb','Hombros','Estrechos','Anchos'],['pecho','Pecho','Plano','Amplio'],['cint','Cintura','Fina','Ancha'],['glut','Glúteos','Planos','Firmes'],['brazo','Brazos','Finos','Gruesos'],['pierna','Piernas','Finas','Gruesas']];
-export const HAIRS=[['hair_short02','Corto clásico','jake'],['hair_short04','Rapado','player_m'],['hair_short01','Corto con volumen','player_m'],['hair_short03','Corto de lado','player_m'],['hair_ponytail01','Coleta','mandy'],['hair_long01','Largo suelto','player_f'],['hair_Braid01','Trenza','player_f'],['hair_bob01','Melena corta','player_f']];
-export const HAIRC=[[0x241710,'Negro castaño'],[0x5a3a22,'Castaño'],[0xa9773f,'Rubio'],[0x111111,'Negro'],[0x8c3a1c,'Rojizo'],[0xd9c08c,'Rubio claro'],[0x8d8d8d,'Gris'],[0x1f4f63,'Azul'],[0x7c2f4f,'Vino']];
+export const HAIRS=[['no','Al ras'],['hair_short04','Rapado'],['hair_short02','Corto clásico'],['hair_short01','Corto con volumen'],['hair_short03','Corto de lado'],['hair_afro01','Afro'],['hair_bob02','Melena recta'],['hair_bob01','Melena corta'],['hair_ondas','Ondas largas'],['hair_long01','Largo liso'],['hair_long2_alpha7','Largo con flequillo'],['hair_long_alpha7','Largo natural'],['hair_curly','Rizos'],['hair_curly2','Rizos largos'],['hair_ponytail01','Coleta'],['hair_Braid01','Trenza'],['hair_Wig_bun_blonde','Chongo']];
+export const HAIRC=[[0x241710,'Negro castaño'],[0x5a3a22,'Castaño'],[0xa9773f,'Rubio'],[0x111111,'Negro'],[0x8c3a1c,'Rojizo'],[0xd9c08c,'Rubio claro'],[0x8d8d8d,'Gris'],[0x1f4f63,'Azul'],[0x7c2f4f,'Vino'],[0xe8e4da,'Platino'],[0xc98ab0,'Rosa'],[0x3f7a52,'Verde'],[0xb58e68,'Arena']];
 export const EYES=[['eye_brown','Café','#5b3a22'],['eye_blue','Azul','#5d86ad'],['eye_green','Verde','#6b8451'],['eye_grey','Gris','#8e9aa3']];
-export const SKINS=[['Clara','#e6b795'],['Media','#cf9870'],['Oscura','#6b4028'],['Dorada','#d6a578']];
+export const SKINS=[['Clara','#e6b795'],['Media','#cf9870'],['Oscura','#6b4028'],['Dorada','#d6a578'],['Madura','#d9a684'],['Bronceada','#b9825c']];
 export const CLOTH=[[0xffffff,'Original'],[0xff9f86,'Coral'],[0x86b8ff,'Azul'],[0x9be0a0,'Verde'],[0xffdc7a,'Arena'],[0xc6a3f5,'Lavanda'],[0x6f7478,'Carbón'],[0xa8794f,'Tierra']];
 const OLD={player_m:['hair_short04','hair_short01','hair_short03'],player_f:['hair_long01','hair_Braid01','hair_bob01']};
-const BASE={jake:{hair:'hair_short02',eye:1},mandy:{hair:'hair_ponytail01',eye:2}};
+/** aspecto original de cada cuerpo */
+const BASE={jake:{skin:4,hair:'no',hairC:1,eye:2,beard:'candado',beardC:1,top:'chaqueta',bot:'jeans',shoes:'cuero',hat:'negro',glasses:'claros',neck:'sin'},mandy:{skin:5,hair:'hair_ondas',hairC:1,tip:12,eye:0,top:'bikini',bot:'short',shoes:'tenis',hat:'sin',glasses:'sin',neck:'cadenas'},player_m:{top:'casual',bot:'jeans',shoes:'urbano'},player_f:{top:'manga',bot:'ajustado',shoes:'tenis'}};
 export const lookOf=w=>w==='p'?S.look:(S.looks||={})[w]||={};
 export const binOf=w=>w==='p'?S.look.body||'player_m':w;
 export const femBin=b=>b==='mandy'||b==='player_f';
 /** completa un aspecto con los valores originales de ese cuerpo */
-export function full(w){const l=lookOf(w),b=binOf(w),d=BASE[b]||{};return{skin:l.skin||0,hair:typeof l.hair==='string'?l.hair:d.hair||OLD[b][l.hair||0],hairC:l.hairC??(w==='p'?0:-1),eye:l.eye??d.eye??0,cloth:l.cloth||0,shape:l.shape||{},per:l.per||'natural'}}
-
-// ---------- peinado de otro personaje adaptado a esta cabeza
-const headW=js=>{if(js.hw)return js.hw;const i=js.parts.findIndex(p=>p.mat.k==='skin'),g=js.geos[i],p=g.attributes.position.array,a=g.attributes.aHead.array;const y0=js.bones.find(b=>b.n==='eye.L').h[1];let m=0;for(let v=0;v<a.length;v++)if(a[v]>.9&&Math.abs(p[v*3+1]-y0)<.05)m=Math.max(m,Math.abs(p[v*3]));return js.hw=m};
-const fits={};
-async function hairFor(js,id){const src=HAIRS.find(h=>h[0]===id);if(!src||src[2]===js.id)return null;const key=js.id+id;if(fits[key])return fits[key];const o=await loadChar(src[2]);const i=o.parts.findIndex(p=>p.name===id),g0=o.geos[i];const e0=o.bones.find(b=>b.n==='eye.L').h,e1=js.bones.find(b=>b.n==='eye.L').h;const same=femBin(o.id)===femBin(js.id);const k=headW(js)/headW(o)*(same?1:1.035);
-  const P=g0.attributes.position.array,Q=new Float32Array(P.length);for(let v=0;v<P.length;v+=3){Q[v]=P[v]*k;Q[v+1]=e1[1]+(P[v+1]-e0[1])*k;Q[v+2]=e1[2]+(P[v+2]-e0[2])*k}
-  // separa del cráneo lo que quedaría por dentro de la piel
-  const sk=js.geos[js.parts.findIndex(p=>p.mat.k==='skin')],sp=sk.attributes.position.array,sn=sk.attributes.normal,sa=sk.attributes.aHead.array,H=[];for(let v=0;v<sa.length;v++)if(sa[v]>.6&&sp[v*3+1]>e1[1]-.13&&!(sp[v*3+2]>e1[2]-.01&&sp[v*3+1]<e1[1]+.02))H.push(v);
-  for(let v=0;v<Q.length;v+=3){if(Q[v+1]<e1[1]-.13)continue;let b=-1,bd=9e-4;for(const h of H){const x=Q[v]-sp[h*3],y=Q[v+1]-sp[h*3+1],z=Q[v+2]-sp[h*3+2],d=x*x+y*y+z*z;if(d<bd){bd=d;b=h}}if(b<0)continue;const nx=sn.getX(b),ny=sn.getY(b),nz=sn.getZ(b);const d=(Q[v]-sp[b*3])*nx+(Q[v+1]-sp[b*3+1])*ny+(Q[v+2]-sp[b*3+2])*nz;if(d<.0045){const u=.0045-d;Q[v]+=nx*u;Q[v+1]+=ny*u;Q[v+2]+=nz*u}}
-  const g=new THREE.BufferGeometry;for(const n in g0.attributes)g.setAttribute(n,g0.attributes[n]);g.setAttribute('position',new THREE.BufferAttribute(Q,3));g.setIndex(g0.index);if(g0.morphAttributes.position){g.morphAttributes.position=g0.morphAttributes.position;g.morphAttributes.normal=g0.morphAttributes.normal;g.morphTargetsRelative=true}
-  return fits[key]={part:o.parts[i],geo:g,tex:o.tex}}
+export function full(w){const l=lookOf(w),b=binOf(w),d=BASE[b]||{},g=(k,z)=>l[k]??d[k]??z;const o={skin:g('skin',0),hair:typeof l.hair==='string'?l.hair:d.hair||OLD[b][l.hair||0],hairC:(l.hairC??-1)<0?d.hairC??0:l.hairC,tip:g('tip',-1),eye:g('eye',0),cloth:l.cloth||0,shape:l.shape||{},per:l.per||'natural',beard:g('beard','no'),beardC:g('beardC',-1),grow:l.grow||0,tats:l.tats||{},top:g('top'),bot:g('bot'),shoes:g('shoes'),hat:g('hat','sin'),glasses:g('glasses','sin'),neck:g('neck','sin')};
+  // nadie se queda sin traje de baño: es lo mínimo que se lleva puesto
+  if(!TOPS[o.top]||o.top==='sin'&&femBin(b))o.top='bikini3';if(!BOTS[o.bot])o.bot=femBin(b)?'bikini3':'banador';if(l.swim){const f=femBin(b);if(!/bikini|bano/.test(o.top))o.top=f?'bikini2':'sin';if(!/bikini|banador/.test(o.bot))o.bot=f?'bikini2':'banador';o.shoes='sin';o.hat='sin';o.glasses='sin'}if(o.top==='bano')o.bot='';return o}
+const TEXI=[1,2,3,4,5,2],TONE={5:[.9,.79,.7]};
 /** prepara {js,opt} para construir o vestir un cuerpo según su aspecto guardado */
-export async function outfit(w,load=loadChar){const f=full(w),js0=await load(binOf(w));let js=js0;const h=await hairFor(js0,f.hair);if(h){js=Object.create(js0);js.parts=[...js0.parts,h.part];js.geos=[...js0.geos,h.geo];js.tex={...h.tex,...js0.tex}}
-  return{js,opt:{skin:`skin_${femBin(js0.id)?'f':'m'}${f.skin+1}`,hair:f.hair,hairColor:f.hairC<0?null:HAIRC[f.hairC][0],eye:EYES[f.eye][0],cloth:f.cloth?CLOTH[f.cloth][0]:null,shape:f.shape}}}
+export async function outfit(w,load=loadChar){const f=full(w),js0=await load(binOf(w)),c=f.cloth?CLOTH[f.cloth][0]:null;const P=(s,k)=>{const d=SLOT[s][k];return d?[d[1],c&&(s==='top'||s==='bot')&&!d[2]?.pat&&!d[2]?.tint?{...d[2],tint:c}:d[2]]:[null]};
+  const hc=HAIRC[f.hairC][0],bc=f.beardC<0?hc:HAIRC[f.beardC][0],e=js0.bones.find(b=>b.n==='eye.L').h,z={beard:1};const bd={bigote:[['f_bigote',z]],perilla:[['f_barba',{...z,bx:.03,by:e[1]-.088}]],candado:[['f_bigote',z],['f_barba',{...z,bx:.037}]],barba:[['f_bigote',z],['f_barba',z]]}[f.beard]||[];
+  const js=await compose(js0,[P('top',f.top),P('bot',f.bot),P('shoes',f.shoes),P('hat',f.hat),P('glasses',f.glasses),P('neck',f.neck),[f.hair==='no'?null:f.hair],...bd]);const tn=TONE[f.skin];
+  return{js,opt:{skin:`skin_${femBin(js0.id)?'f':'m'}${TEXI[f.skin]}`,tint:tn&&new THREE.Color(...tn),hairColor:hc,browColor:f.hairC>6?null:hc===0xe8e4da?null:hc,tip:f.tip<0?null:HAIRC[f.tip][0],beardColor:bc,eye:EYES[f.eye][0],shape:f.shape,fuzz:f.beard==='sombra'?.8:f.beard==='no'?Math.min(.75,f.grow*.16):.45,scalp:f.hair==='no'?.34:0,tats:TSLOT.map(([k])=>f.tats[k]??-1)}}}
 
 // ---------- escultor
 /** une vértices duplicados por costuras para que las normales no se rompan */
