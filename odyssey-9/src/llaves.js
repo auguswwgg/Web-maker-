@@ -28,7 +28,7 @@ function boneGeo(shin) {
   else { L.push(tint(rough(cyl(0.07, 0.095, 1, 0.5, 10), 0.8), MEAT)); for (let i = 0; i < 4; i++) L.push(tint(strand([[Math.cos(i * 1.6) * 0.09, 0, Math.sin(i * 1.6) * 0.09], [Math.cos(i * 1.6 + 0.6) * 0.1, 0.5, Math.sin(i * 1.6 + 0.6) * 0.1], [Math.cos(i * 1.6 + 1) * 0.07, 1, Math.sin(i * 1.6 + 1) * 0.07]], 0.018, 10, 5), RUST)); } return mergeGeometries(L);
 }
 const cache = {}; export const geo = (k, f) => cache[k] || (cache[k] = f()); // la misma malla sirve para los tres capítulos
-export const mat = (tx, o = {}) => new THREE.MeshStandardMaterial({ ...tx.bloodIron, vertexColors: true, roughness: 0.75, metalness: 0.35, envMapIntensity: 0.6, ...o });
+export const mat = (tx, o = {}) => new THREE.MeshPhysicalMaterial({ ...tx.bloodIron, vertexColors: true, roughness: 0.75, metalness: 0.35, envMapIntensity: 0.6, clearcoat: 0.55, clearcoatRoughness: 0.22, ...o }); // mojadas: barniz sobre hierro
 
 /** Patas de todas las Zancudas en dos dibujos: muslos y espinillas */
 class Patas {

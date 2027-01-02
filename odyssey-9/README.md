@@ -83,7 +83,8 @@ En el menú o la pausa puedes cambiar cualquier diálogo y los sonidos de las ll
 | `src/analogo.js` | Transmisiones intrusas |
 | `src/estudio.js` | Grabar o elegir voces y videos propios |
 | `src/crash.js` | Cinemática: caída en Júpiter y Joe en 2167 |
-| `src/post.js` | VHS, SSAO, volumétricos, desenfoque y reflejo planar |
+| `src/grafica.js` | Superficies subdivididas, barniz, sombras en cascada, partículas suaves, charcos y resortes |
+| `src/post.js` | VHS, SSAO, faros y luz volumétrica, desenfoque de movimiento, reflejos en espacio de pantalla y reflejo planar |
 | `src/story.js` | Capítulos, diálogos, muertes y sustos |
 | `src/audio.js`, `src/voices.js` | Mezcla, espacio, miedo y voces |
 | `src/sonidos.js` | Banco de 74 sonidos (generado) |

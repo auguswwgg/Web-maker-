@@ -7,6 +7,7 @@ import { Crew } from './ai.js';
 import { Sparks } from './combat.js';
 import { buildQuieta, buildColgada } from './llaves.js';
 import { canvasTex } from './textures.js';
+import { haz } from './grafica.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const PI = Math.PI, V3 = (x, y, z) => new THREE.Vector3(x, y, z), $ = (i) => document.getElementById(i);
@@ -26,7 +27,7 @@ const PISTA = ['En la cámara no se mueven si las estás viendo.', 'Cuando parpa
 
 export class Estacion {
   constructor(tx, env, jup) {
-    this.tx = tx; const s = (this.s = new THREE.Scene()); s.environment = env; s.environmentIntensity = 0.1; s.background = new THREE.Color(0x020202); s.fog = new THREE.FogExp2(0x020202, 0.035); this.c = new THREE.PerspectiveCamera(74, 1, 0.04, 200); this.c.rotation.order = 'YXZ'; s.add(this.c); this.look = V3(0, 0, -1); this.fx = new Sparks(s); this.p = V3(0, 0, 0); this.v = V3(0, 0, 0); const r = rng(55);
+    this.tx = tx; const s = (this.s = new THREE.Scene()); s.environment = env; s.environmentIntensity = 0.1; s.background = new THREE.Color(0x020202); s.fog = new THREE.FogExp2(0x020202, 0.035); this.c = new THREE.PerspectiveCamera(74, 1, 0.04, 200); this.c.rotation.order = 'YXZ'; s.add(this.c); this.look = V3(0, 0, -1); this.fx = new Sparks(s, { libre: dentro }); this.p = V3(0, 0, 0); this.v = V3(0, 0, 0); const r = rng(55);
     this.M = { w: new THREE.MeshStandardMaterial({ ...tx.wall, color: 0xa8a396 }), f: new THREE.MeshStandardMaterial({ ...tx.floor, color: 0x8f8c84 }), d: new THREE.MeshStandardMaterial({ ...tx.dark, color: 0xa4a6a8 }), k: new THREE.MeshStandardMaterial({ color: 0x101112, roughness: 0.7 }), t: new THREE.MeshBasicMaterial({ color: 0x0 }), r: new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.6, 1.6) }) };
     this.casa(r); this.cosas(r, jup);
     this.hemi = new THREE.HemisphereLight(0xffffff, 0x8a8a8a, 0.3); s.add(this.hemi); this.luces = [[0, 2.4, -3, 9], [0, 2.4, -11, 9], [-13.5, 3, -8, 12], [13.5, 2.7, -8, 11], [0, 2.6, -17.4, 11]].map(([x, y, z, d]) => { const l = new THREE.PointLight(0xfff4e0, 0, d, 1.5); l.position.set(x, y, z); s.add(l); return l; });
@@ -68,7 +69,7 @@ export class Estacion {
     // Monitores de la consola
     this.scr = canvasTex(512, 160, (g, w, h) => { g.fillStyle = '#020403'; g.fillRect(0, 0, w, h); for (let i = 0; i < 6; i++) { const x = 8 + (i % 3) * 168, y = 6 + Math.floor(i / 3) * 76; g.fillStyle = '#232826'; g.fillRect(x, y, 160, 70); g.fillStyle = '#6a746e'; for (let k = 0; k < 14; k++) g.fillRect(x + r() * 150, y + r() * 64, 4 + r() * 40, 1 + r() * 3); g.fillStyle = '#e8efe9'; g.font = '16px monospace'; g.fillText('CAM 0' + (i + 1), x + 6, y + 18); } }); this.scrM = new THREE.MeshBasicMaterial({ map: this.scr, color: 0x0 }); const sc = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.06), this.scrM); sc.position.set(0, 1.56, -20.55); sc.rotation.x = -0.06; s.add(sc); const sb = new THREE.Mesh(new THREE.BoxGeometry(3.6, 1.24, 0.3), M.k); sb.position.set(0, 1.56, -20.74); s.add(sb); this.scrL = new THREE.PointLight(0xe0f0ff, 0, 7, 1.5); this.scrL.position.set(0, 1.6, -19.9); s.add(this.scrL);
     // La nave que se va a la Tierra, y el carrito afuera
-    this.nave = jup.pod.clone(); this.nave.scale.setScalar(1.55); this.nave.position.set(24, 0, -11); this.nave.visible = true; s.add(this.nave); this.letrero = sig('TRANSPORTE 1', 20.3, 2.9, -11, PI / 2 - 0.3, 3.2); const car = jup.car.clone(); car.position.set(-3.4, 0, 12.5); car.rotation.set(0, 0.9, 0); car.visible = true; s.add(car);
+    this.nave = jup.pod.clone(); this.nave.scale.setScalar(1.55); this.nave.position.set(24, 0, -11); this.nave.visible = true; s.add(this.nave); this.letrero = sig('TRANSPORTE 1', 20.3, 2.9, -11, PI / 2 - 0.3, 3.2); const car = jup.car.clone(); car.children.filter((o) => o.isLight).forEach((o) => car.remove(o)); car.position.set(-3.4, 0, 12.5); car.rotation.set(0, 0.9, 0); car.visible = true; s.add(car);
     const g = new THREE.PlaneGeometry(50, 40, 60, 48).rotateX(-PI / 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), d = Math.hypot(x, z + 10); p.setY(i, -0.05 + smooth(13, 26, d) * (3 + Math.sin(x * 0.7) * 1.4 + Math.cos(z * 0.9) * 1.1) + (Math.sin(x * 2.1) * Math.cos(z * 1.7)) * 0.07); } g.computeVertexNormals(); const su = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x8a8378, roughness: 1, normalMap: jup.nm })); su.position.set(0, 0, 22.8); s.add(su);
   }
   /* ---------- Pantalla de vigilancia ---------- */
@@ -113,6 +114,7 @@ export class Estacion {
   get canUse() { return !!this.prompt && !/FALTA|SIN/.test(this.prompt); }
   get useLabel() { return 'USAR'; }
   ve(e) { const dx = e.x - this.p.x, dz = e.z - this.p.z, d = Math.hypot(dx, dz) || 1, n = Math.hypot(this.look.x, this.look.z) || 1; return !this.mon && (this.lb > 0.3 || (this.luz && this.out <= 0)) && (dx * this.look.x + dz * this.look.z) / (d * n) > 0.72; }
+  haces() { return this.mon || this.lamp.intensity < 1 ? [] : [haz(this.lamp, 0.28)]; }
   hitscan() { return [this.p, false]; }
   fail(dir) { if (this.dead || this.ph === 'manda' || this.sale) return; const { g } = this.api; this.dead = 0.001; this.mon = false; g.gl = 1; this.ui(); this.api.susto(dir, () => this.api.big('TE ALCANZARON', this.ph === 'huye' ? 'Camina sin quitarles la vista de encima.' : pick(PISTA), 2)); }
   turn(to, dt, k = 4, pitch = 0) { const { g } = this.api; g.yaw += angDiff(to, g.yaw) * Math.min(1, dt * k); g.pitch = damp(g.pitch, pitch, k, dt); }

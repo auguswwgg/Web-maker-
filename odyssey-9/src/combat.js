@@ -20,15 +20,26 @@ export function buildSMG(tx) {
 }
 
 /** Chispas y restos: un solo draw call */
+/** Chispas con física: gravedad, aire, rebote en suelo y paredes. Cada una es una raya que se estira con su velocidad y se enfría. */
 export class Sparks {
-  constructor(scene) {
-    const n = (this.n = 260); this.i = 0; this.p = new Float32Array(n * 3).fill(-99); this.c = new Float32Array(n * 3); this.v = new Float32Array(n * 3); this.l = new Float32Array(n); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(this.p, 3)); g.setAttribute('color', new THREE.BufferAttribute(this.c, 3));
-    this.o = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.055, vertexColors: true, map: glowTex(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); this.o.frustumCulled = false; scene.add(this.o);
+  /** suelo(x,z): altura; libre(x,z): falso donde hay pared */
+  constructor(scene, { suelo = null, libre = null } = {}) {
+    const n = (this.n = 320); this.i = 0; this.suelo = suelo; this.libre = libre; this.s = Array.from({ length: n }, () => ({ p: new THREE.Vector3(), v: new THREE.Vector3(), c: [1, 1, 1], l: 0, m: 1, w: 1 })); this.vivas = 0;
+    this.o = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }), n); this.o.setColorAt(0, new THREE.Color(1, 1, 1)); this.o.frustumCulled = false; this.o.count = 0; this.o.visible = false; scene.add(this.o); this.M = new THREE.Matrix4(); this.Q = new THREE.Quaternion(); this.D = new THREE.Vector3(); this.S = new THREE.Vector3(); this.Z = new THREE.Vector3(0, 0, 1); this.C = new THREE.Color();
     this.tr = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.012, 1).translate(0, 0, -0.5), new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 1.9, 0.7), transparent: true, opacity: 0.75, depthWrite: false })); this.tr.visible = false; this.tr.frustumCulled = false; scene.add(this.tr); this.tt = 0;
   }
-  burst(x, y, z, k = 8, s = 3, col = [2.4, 1.3, 0.4]) { for (let j = 0; j < k; j++) { const i = this.i = (this.i + 1) % this.n, q = i * 3, a = Math.random() * 6.28, e = Math.random() * 2 - 0.6, r = s * (0.3 + Math.random()); this.p.set([x, y, z], q); this.v.set([Math.cos(a) * r, e * r, Math.sin(a) * r], q); this.c.set(col, q); this.l[i] = 0.35 + Math.random() * 0.5; } }
+  burst(x, y, z, k = 8, s = 3, col = [2.4, 1.3, 0.4]) { for (let j = 0; j < k; j++) { const o = this.s[(this.i = (this.i + 1) % this.n)], a = Math.random() * 6.28, e = Math.random() * 2 - 0.6, r = s * (0.3 + Math.random()); o.p.set(x, y, z); o.v.set(Math.cos(a) * r, e * r, Math.sin(a) * r); o.c = col; o.l = o.m = 0.45 + Math.random() * 0.75; o.w = 0.6 + Math.random() * 0.8; } }
   tracer(a, b) { this.tr.position.copy(a); this.tr.lookAt(b); this.tr.rotateY(Math.PI); this.tr.scale.z = a.distanceTo(b); this.tr.visible = true; this.tt = 0.03; }
-  update(dt) { if ((this.tt -= dt) < 0) this.tr.visible = false; for (let i = 0; i < this.n; i++) { if (this.l[i] <= 0) continue; const q = i * 3; this.l[i] -= dt; this.v[q + 1] -= 8 * dt; for (let k = 0; k < 3; k++) this.p[q + k] += this.v[q + k] * dt; if (this.p[q + 1] < 0.02) { this.p[q + 1] = 0.02; this.v[q + 1] *= -0.4; } if (this.l[i] <= 0) this.p[q + 1] = -99; else if (this.l[i] < 0.25) for (let k = 0; k < 3; k++) this.c[q + k] *= 1 - dt * 6; } this.o.geometry.attributes.position.needsUpdate = this.o.geometry.attributes.color.needsUpdate = true; }
+  update(dt) {
+    if ((this.tt -= dt) < 0) this.tr.visible = false; let n = 0; const air = Math.exp(-1.1 * dt);
+    for (const o of this.s) {
+      if (o.l <= 0) continue; o.l -= dt; if (o.l <= 0) continue; const { p, v } = o; v.y -= 9.8 * dt; v.multiplyScalar(air); const X = p.x + v.x * dt, Z = p.z + v.z * dt;
+      if (this.libre && !this.libre(X, Z) && this.libre(p.x, p.z)) { if (!this.libre(X, p.z)) v.x *= -0.5; if (!this.libre(p.x, Z)) v.z *= -0.5; v.y *= 0.8; } else { p.x = X; p.z = Z; } p.y += v.y * dt;
+      const f = (this.suelo ? this.suelo(p.x, p.z) : 0) + 0.015; if (p.y < f && v.y < 0 && p.y > f - 1.5) { p.y = f; v.y *= -0.45; v.x *= 0.72; v.z *= 0.72; if (v.y < 0.5) v.y = 0; }
+      const q = o.l / o.m, sp = v.length(), w = 0.0075 * o.w * (0.4 + q); this.D.copy(v).divideScalar(sp || 1); this.Q.setFromUnitVectors(this.Z, sp > 0.01 ? this.D : this.Z); this.o.setMatrixAt(n, this.M.compose(p, this.Q, this.S.set(w, w, Math.max(w, Math.min(0.42, sp * 0.034))))); this.o.setColorAt(n++, this.C.setRGB(o.c[0] * 1.5 * Math.min(1, q * 2.5), o.c[1] * 1.5 * q ** 0.8, o.c[2] * 1.5 * q ** 1.7)); // se enfría: de blanco a rojo
+    }
+    this.o.count = this.vivas = n; this.o.visible = n > 0; if (n) this.o.instanceMatrix.needsUpdate = this.o.instanceColor.needsUpdate = true;
+  }
 }
 
 class Minion extends Walker {
