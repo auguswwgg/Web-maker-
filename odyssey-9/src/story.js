@@ -15,8 +15,8 @@ export const LINES = {
   m2: ['algo', '¿Capitán? Estoy en la esclusa. Había algo flotando afuera y lo metí.'], m3: ['algo', 'Es solo una llave. Una llave enorme.'], m4: ['algo', 'Capitán… hace un segundo no te estaba mirando.'],
   k3: ['kreek', 'Capitán, se murieron todos los instrumentos. Vuelve al puente. Ya.'], k4: ['kreek', 'Me voy a la bahía médica. No te quedes a oscuras, capitán. Hay algo en la nave.'],
   s1: ['speed', '¡Capitán, soy Darren! ¡Se llevaron a Mateo! ¡Estoy atrapado en el reactor, cierra la válvula!'], s2: ['speed', 'Gracias, bro. Hay algo en los tubos. Susurraba con la voz de Mateo.'], s3: ['speed', 'Sube el disyuntor. Joe está solo en comunicaciones.'],
-  k5: ['kreek', 'Capitán… Joe me está llamando desde el pasillo. Pero tú dijiste que Joe está muerto.'], kc: ['kreek', 'Capitán, me encerré. Hay una tarjeta de repuesto en los dormitorios.'], sf: ['speed', 'Capitán, aquí las puertas no tienen energía. Trae un fusible de la bodega. Apúrate, por favor.'],
-  an: [null, 'Antena fuera de línea. Encendido manual: observatorio.'], cr: [null, 'Tubo uno. Comandante Baker. Estado: fallecido. Estado: reemplazado.'],
+  k5: ['kreek', 'Capitán… Joe me está llamando desde el pasillo. Pero tú dijiste que Joe desapareció.'], kc: ['kreek', 'Capitán, me encerré. Hay una tarjeta de repuesto en los dormitorios.'], sf: ['speed', 'Capitán, aquí las puertas no tienen energía. Trae un fusible de la bodega. Apúrate, por favor.'],
+  an: [null, 'Antena fuera de línea. Encendido manual: observatorio.'], cr: [null, 'Tubo uno. Comandante Baker. Copia rechazada. El original sigue vivo.'],
   s4: ['speed', 'Capitán, ya solo quedamos tú y yo. Estoy en el comedor. Apúrate.'], s5: ['speed', '¿Capitán? ¿De verdad eres tú?'],
   w1: [null, '«Capitán. Aquí estamos todos.»'], w2: [null, '«Te estamos esperando.»'], w3: [null, '«¿Por qué nos dejaste?»'],
 };
@@ -27,7 +27,7 @@ const KEY = { x: 29.9, z: 7.6 };
 const LIVE = { algo: 2.9, joe: 24.9, kreek: 44.9, speed: 115.2 }; // en directo se entra al momento clave
 
 // Una sola cosa a la vez: lo que pasa en cada capítulo, en orden, con medio minuto de calma en medio
-const PLAN = { 10: ['muertos', 'oye', 'corr'], 11: ['muertos', 'acecho', 'techo'], 12: ['clones', 'oye', 'muertos', 'esp'] }, FOE = ['acecho', 'clones', 'aby', 'golden', 'oye'];
+const PLAN = { 10: ['muertos', 'oye', 'corr'], 11: ['acecho', 'techo', 'pausa'], 12: ['clones', 'esp', 'oye', 'muertos'] }, FOE = ['acecho', 'clones', 'aby', 'golden', 'oye'];
 
 export class Story {
   constructor(c) { this.c = c; this.sc = null; this.q = 0; this.reset(); }
@@ -185,6 +185,7 @@ export class Story {
       const a = Math.atan2(c.x - g.p.x, c.z - g.p.z); L.forEach((q, i) => { const s = (i - (L.length - 1) / 2) * 0.42, b = (i % 2) * 0.7; this.c.crew[q].place(c.x + Math.cos(a) * s + Math.sin(a) * b, c.z - Math.sin(a) * s + Math.cos(a) * b, a); }); this.fx = { k, t: 0, c, L }; A.hush(6); g.flick = 0.25; }
     else if (k === 'corr') { let d = 9; while (d > 1 && !los(g.p.x, g.p.z, g.p.x + g.fwd.x * d, g.p.z + g.fwd.z * d)) d -= 0.5; if (d < 5) { this.plan.unshift('corr'); this.dt = 1; return; } this.fx = { k, t: 0, s: 0, q: this.c.foes.acecho }; }
     else if (k === 'techo') this.fx = { k, t: 0, s: 0 };
+    else if (k === 'pausa') { let d = 13; while (d > 1 && !los(g.p.x, g.p.z, g.p.x + g.fwd.x * d, g.p.z + g.fwd.z * d)) d -= 0.5; const m = d > 6 && this.figure(); if (!m) { this.plan.unshift('pausa'); this.dt = 1; return; } this.fx = { k, m, t: 0, s: 0, d, a: g.yaw, x: g.p.x, z: g.p.z, fx: g.fwd.x, fz: g.fwd.z }; A.hush(7); }
     else if (k === 'esp') this.fx = { k, t: 0, s: 0, q: this.c.foes.acecho };
     else if (k === 'bangs') { const s = Math.random() < 0.5 ? 1 : -1, rx = Math.cos(g.yaw) * 2 * s, rz = -Math.sin(g.yaw) * 2 * s; for (let i = 0; i < 5; i++) later(1 + i * 0.5, () => { const b = this.back(5 - i * 2.4); A.sfx('bang', { x: b.x + rx, z: b.z + rz }, 1 + i * 0.3); g.shake = 0.15 + i * 0.08; }); }
     else if (k === 'door') { const d = DOORS.filter((q) => !q.lock && Math.hypot(q.wx - g.p.x, q.wz - g.p.z) < 14 && Math.hypot(q.wx - g.p.x, q.wz - g.p.z) > 2).sort(() => Math.random() - 0.5)[0]; if (!d) return this.scare('steps'); later(1.5, () => { d.want = !d.want; A.sfx('door', { x: d.wx, z: d.wz }, 1.8); }); later(2.4, () => { d.want = !d.want; A.sfx('bang', { x: d.wx, z: d.wz }, 2); g.shake = 0.3; }); }
@@ -203,6 +204,8 @@ export class Story {
       if (f.s === 6 && f.t > 4.1) { f.s = 7; this.mode('off'); q.m.visible = false; g.flick = 1.4; A.hush(2); } if (f.s === 7) { g.flick = Math.max(g.flick, 0.1); if (f.t > 4.8 && !f.b) { f.b = 1; A.sfx('rattle', this.back(-0.8), 1.8); } }
       if (f.s === 7 && f.t > 5.9) { f.s = 8; this.cara('front'); } if (f.t > 7.4) { this.mode('red'); this.c.bed(); this.fx = null; }
     }
+    else if (f.k === 'pausa') { // la cinta se pausa sola; cada vez que sigue, está más cerca. Y al final, nada.
+      const n = Math.floor(f.t / 1.5), q = f.t % 1.5, on = q > 0.55; g.scare = 0.35; if (n < 3) { g.flick = on ? 0 : 0.2; if (f.s !== n * 2 + on) { f.s = n * 2 + on; A.sfx('click', null, 1.4); if (on) this.c.big('', ''); else this.c.big('❚❚ PAUSA', '', 0.6); } const d = f.d * [0.95, 0.6, 0.27][n]; if (on) this.at(m, f.x + f.fx * d, f.z + f.fz * d); m.visible = on; m.userData.head.rotation.z = n * 0.45; } else { m.visible = false; if (f.t > 6.5) { A.sfx('click', this.back(1), 1.2); end(); } } }
     else if (f.k === 'techo') { // algo camina por los ductos, se detiene arriba de ti… y cae
       const P = [[0.2, 6], [0.8, 3.2], [1.4, 0.5]]; g.scare = 0.4; if (f.s < 3 && f.t > P[f.s][0]) { const b = this.back(P[f.s++][1]); A.sfx('duct', { ...b, y: 2.9 }, 2.2); g.shake = 0.15 * f.s; this.c.g.fx?.burst(g.p.x + g.fwd.x, 2.6, g.p.z + g.fwd.z, 8, 1.5, [0.4, 0.36, 0.3]); } if (f.s === 3 && f.t > 2.2) { f.s = 4; A.hush(1.6); }
       if (f.s === 4 && f.t > 3.6) { f.s = 5; this.cara('up', () => { A.sfx('skitter', { ...this.back(-1), y: 2.9 }, 1.8); this.fx = null; }); }

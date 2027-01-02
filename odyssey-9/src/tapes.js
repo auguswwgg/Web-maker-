@@ -5,7 +5,7 @@ import * as A from './audio.js';
 export const CREW = {
   algo: { n: 'Mateo O Algo', r: 'RECON UNIT', end: 12.1, st: 'PRESUMED DEAD' },
   case: { n: 'Case Owen Baker', r: 'CAPTAIN', end: 103.5, st: 'INJURED' },
-  joe: { n: 'Joseph Bartolozzi', r: 'COMMS SPEC', end: 37.4, st: 'DECEASED' },
+  joe: { n: 'Joseph Bartolozzi', r: 'COMMS SPEC', end: 37.4, st: 'MISSING' },
   speed: { n: 'Darren Watkins Jr.', r: 'CAM OPS', end: 127.9, st: 'DECEASED' },
   kreek: { n: 'Forrest Waldron', r: 'PILOT', end: 54, st: 'PRESUMED DEAD' },
 };
@@ -31,7 +31,7 @@ export const TAPE = {
   j67: { t: 'Joseph Bartolozzi (2167)', s: 'Final transmission — October 17, 2167', a: 1.75, z: 20.6, b: 'j67', o: 1.75, who: ['j67'], out: OUT2 },
 };
 export const PHOTO = {
-  crew: ['Crew of Jupiter 2011', 'Launch night. All five aboard.'], case: [CREW.case.n, 'CAPTAIN — status: INJURED'], joe: [CREW.joe.n, 'COMMS SPEC — status: DECEASED'], speed: [CREW.speed.n, 'CAM OPS — status: DECEASED'],
+  crew: ['Crew of Jupiter 2011', 'Launch night. All five aboard.'], case: [CREW.case.n, 'CAPTAIN — status: INJURED'], joe: [CREW.joe.n, 'COMMS SPEC — status: MISSING'], speed: [CREW.speed.n, 'CAM OPS — status: DECEASED'],
   kreek: [CREW.kreek.n, 'PILOT — status: PRESUMED DEAD'], algo: [CREW.algo.n, 'RECON UNIT — status: PRESUMED DEAD'], j67: ['Joseph Bartolozzi, 2167', 'Last known photograph.'],
 };
 const el = (t, c, s) => { const e = document.createElement(t); if (c) e.className = c; if (s) e.textContent = s; return e; };

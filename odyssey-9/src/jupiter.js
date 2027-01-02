@@ -126,7 +126,7 @@ export class Jupiter {
   start(at, api) {
     this.api = api; const { g } = api; this.reset(); this.sw = 0; this.qw.p = this.p; this.qw.api = api; this.blk = 0; this.after = null; g.hp = 100; g.yaw = 0; g.pitch = 0; const M = this.mateo; M.place(0.5, 1.2, 0); this.at = at;
     A.level('rumble', 0.7); A.level('air', 0.5); A.level('hum', 0); A.level('static', 0); A.level('dread', 0.06); A.musicBox(0);
-    if (at === 0) { api.big('CAPÍTULO 2', 'Júpiter — 14 AGO 2011', 2.6); this.fade = 0; } if (at === 1) this.run(-4); if (at === 2) this.run(EDGE + 30); if (at === 3) this.dos(true); if (at === 4) this.toPod(true);
+    if (at === 0) { api.big('CAPÍTULO 2', 'Júpiter — 14 AGO 2011', 2.6); this.fade = 0; } if (at === 1) { this.run(-4); api.hint(api.touch ? 'PALANCA: ESQUIVAR. TOCA «SALTAR» EN LAS GRIETAS.' : 'A / D: ESQUIVAR   ESPACIO: SALTAR'); } if (at === 2) this.run(EDGE + 30); if (at === 3) this.dos(true); if (at === 4) this.toPod(true);
   }
   say(k) { const d = A.voice(k) || LINES[k].length * 0.065; this.api.sub(LINES[k], d + 0.4, 'algo'); return d; }
   once(k, f) { if (!this.f[k]) { this.f[k] = 1; f(); } }
@@ -160,7 +160,7 @@ export class Jupiter {
   /* ---- Bucle: devuelve true cuando la cápsula se va ---- */
   update(dt, inp) {
     const { g, opt, touch } = this.api, P = this.p; this.t += dt; const t = this.t; this.u.t.value += dt; this.fx.update(dt); this.slow = Math.max(0, this.slow - dt); g.roll = 0; let ey = 1.62, end = false;
-    if (this.ph === 'wake') this.wake(dt, inp); else if (this.ph === 'leap') this.leaping(dt); else if (this.ph === 'camp') this.camp(dt, inp); else if (this.ph === 'duo') this.duo(dt); else if (this.ph === 'launch') end = this.launching(dt);
+    if (this.ph === 'wake') this.wake(dt, inp); else if (this.ph === 'leap') this.leaping(dt); else if (this.ph === 'camp') end = this.camp(dt, inp); else if (this.ph === 'duo') this.duo(dt); else if (this.ph === 'launch') end = this.launching(dt);
     if (this.free) this.ph === 'run' ? this.drive(dt, inp) : this.walk(dt, inp); if (this.seated) this.sit(dt); if (this.ph === 'run' && this.quiet) this.charla(dt); else if (this.ph === 'run' || this.ph === 'cliff') { this.chase(dt); this.foes(dt); } if (this.ph === 'cliff') this.cliff(dt);
     this.as.update(dt, { p: P, look: this.look, ok: !this.dead && this.sw <= 0 && this.blk <= 0 && ((this.ph === 'camp' && this.t > 5) || (this.ph === 'run' && this.quiet)), min: this.ph === 'camp' ? 3 : 7, cd: this.ph === 'camp' ? [6, 10] : [9, 16], find: () => tras(P, this.look, PIEDRA, this.ph === 'camp' ? 5 : 15, 34, 0.9) });
     if (this.ph === 'pod') { const M = this.mateo; M.anim(dt, 0); this.core.visible = true; this.core.scale.setScalar(1); this.core.position.set(M.x + 0.25, 1.45, M.z - 0.55); if (!this.dead && this.canUse && inp.press.use) { this.ph = 'launch'; this.t = 0; A.sfx('locker', null, 1.4); } }
@@ -204,7 +204,7 @@ export class Jupiter {
   camp(dt, inp) {
     const { g } = this.api, M = this.mateo, P = this.p, t = this.t; if (t > 1.4) this.once('n2', () => this.say('n2')); if (t > 5) this.once('n3', () => this.say('n3')); this.beep.intensity = this.got ? 0 : 5 + 5 * Math.sin(t * 5);
     const dx = M.x - P.x, dz = M.z - P.z, d = Math.hypot(dx, dz) || 1, seen = (dx * this.look.x + dz * this.look.z) / d > 0.45; let sp = 0; if (!seen && d > 1.7 && t > 2) { sp = 3.4; M.x -= (dx / d) * sp * dt; M.z -= (dz / d) * sp * dt; } if (d < 0.75) { P.x -= (dx / d) * dt * 3; P.z -= (dz / d) * dt * 3; } M.yaw = Math.atan2(P.x - M.x, P.z - M.z); M.pose = 'idle'; M.look = 0; M.anim(dt, 0); if (seen && d < 2.3) this.once('cerca', () => { A.sfx('gasp', null, 0.9); });
-    if (this.brd) { this.brd += dt; this.fade = 1 - smooth(0, 0.7, this.brd); if (this.brd > 0.9) { this.brd = 0; this.fade = 1; this.run(-4); this.api.hint(this.api.touch ? 'PALANCA: ESQUIVAR. TOCA «SALTAR» EN LAS GRIETAS.' : 'A / D: ESQUIVAR   ESPACIO: SALTAR'); } return; }
+    if (this.brd) { this.brd += dt; this.fade = 1 - smooth(0, 0.7, this.brd); if (this.brd > 0.9) { if (this.api.est) return 'est'; this.brd = 0; this.fade = 1; this.run(-4); this.api.hint(this.api.touch ? 'PALANCA: ESQUIVAR. TOCA «SALTAR» EN LAS GRIETAS.' : 'A / D: ESQUIVAR   ESPACIO: SALTAR'); } return false; }
     if (inp.press.use && this.canUse) { inp.press.use = 0; if (!this.got) { this.got = 1; this.radio.visible = false; A.sfx('tape', null, 1.4); A.level('static', 0.05, 0.05); this.api.g.gl = 0.3; setTimeout(() => A.level('static', 0.006, 0.4), 1400); } else { this.brd = 0.001; A.sfx('locker', null, 1.4); } }
   }
   walk(dt, { K, tm, press }) {
